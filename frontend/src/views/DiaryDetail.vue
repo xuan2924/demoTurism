@@ -117,7 +117,7 @@
               <span>{{ formatNumber(diary.views) }}</span>
             </div>
             <div class="stat-item">
-              <el-icon><Heart /></el-icon>
+              <el-icon><LikeIcon /></el-icon>
               <span>{{ diary.like_count || 0 }}</span>
             </div>
             <div class="stat-item">
@@ -131,7 +131,7 @@
               :type="diary.is_liked ? 'primary' : 'default'"
               @click="toggleLike"
             >
-              <el-icon><Heart /></el-icon>
+              <el-icon><LikeIcon /></el-icon>
               {{ diary.is_liked ? '已点赞' : '点赞' }}
             </el-button>
 
@@ -220,7 +220,7 @@
                     text
                     @click="likeComment(comment)"
                   >
-                    <el-icon><Heart /></el-icon>
+                    <el-icon><LikeIcon /></el-icon>
                     {{ comment.like_count || 0 }}
                   </el-button>
                 </div>
@@ -244,7 +244,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import {
-  ArrowLeft, Edit, More, Location, View, Heart,
+  ArrowLeft, Edit, More, Location, View, Star as LikeIcon,
   ChatDotRound, Star, Share
 } from '@element-plus/icons-vue'
 import { diaryApi } from '@/api/diary'

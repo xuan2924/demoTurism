@@ -176,7 +176,7 @@
                 <span>{{ diary.comment_count || 0 }}</span>
               </div>
               <div class="stat-item">
-                <el-icon><Heart /></el-icon>
+                <el-icon><LikeIcon /></el-icon>
                 <span>{{ diary.like_count || 0 }}</span>
               </div>
             </div>
@@ -216,7 +216,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import {
   Plus, Search, Filter, Document, Star, Location,
-  View, ChatDotRound, Heart
+  View, ChatDotRound, Star as LikeIcon
 } from '@element-plus/icons-vue'
 import { diaryApi } from '@/api/diary'
 import { placesApi } from '@/api/places'

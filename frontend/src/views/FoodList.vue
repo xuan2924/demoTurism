@@ -176,7 +176,7 @@
                     <span>{{ formatNumber(food.views) }}</span>
                   </div>
                   <div class="stat-item">
-                    <el-icon><ThumbsUp /></el-icon>
+                    <el-icon><Heart /></el-icon>
                     <span>{{ food.like_count || 0 }}</span>
                   </div>
                   <div class="stat-item" v-if="food.distance">
@@ -232,7 +232,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import {
-  Search, Location, Star, View, ThumbsUp, Guide, Phone
+  Search, Location, Star, View, Heart, Guide, Phone
 } from '@element-plus/icons-vue'
 import { foodApi } from '@/api/food'
 import { placesApi } from '@/api/places'

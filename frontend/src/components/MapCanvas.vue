@@ -187,10 +187,19 @@ const drawRoute = (route) => {
   route.segments.forEach(segment => {
     const color = colorMap[segment.road_type] || '#2E75B6'
     
+    // 根据节点ID获取坐标
+    const fromPlace = props.places.find(p => p.id === segment.from)
+    const toPlace = props.places.find(p => p.id === segment.to)
+    
+    if (!fromPlace || !toPlace) {
+      console.warn('找不到地点坐标:', { from: segment.from, to: segment.to })
+      return
+    }
+    
     // 创建路线坐标
     const latlngs = [
-      [segment.from_lat, segment.from_lng],
-      [segment.to_lat, segment.to_lng]
+      [fromPlace.lat, fromPlace.lng],
+      [toPlace.lat, toPlace.lng]
     ]
 
     // 绘制路线
@@ -203,36 +212,44 @@ const drawRoute = (route) => {
     polyline.addTo(map)
     routeLayers.push(polyline)
 
-    // 添加路线方向箭头
-    const arrow = L.polylineDecorator(latlngs, {
-      patterns: [
-        {
-          offset: '50%',
-          repeat: 0,
-          symbol: L.Symbol.arrowHead({
-            pixelSize: 12,
-            polygon: false,
-            pathOptions: {
-              stroke: true,
-              weight: 2,
-              color: color
-            }
-          })
-        }
-      ]
+    // 添加路线方向箭头（简化版本，不依赖polylineDecorator）
+    const midPoint = [
+      (fromPlace.lat + toPlace.lat) / 2,
+      (fromPlace.lng + toPlace.lng) / 2
+    ]
+    
+    const arrowMarker = L.divIcon({
+      className: 'route-arrow',
+      html: `<div style="color: ${color}; font-size: 16px; transform: rotate(${getArrowAngle(fromPlace, toPlace)}deg);">➤</div>`,
+      iconSize: [16, 16],
+      iconAnchor: [8, 8]
     })
-
-    arrow.addTo(map)
-    routeLayers.push(arrow)
+    
+    const arrowMarkerLayer = L.marker(midPoint, { icon: arrowMarker })
+    arrowMarkerLayer.addTo(map)
+    routeLayers.push(arrowMarkerLayer)
   })
 
   // 调整地图视野以包含整个路线
   if (routeLayers.length > 0) {
-    const group = new L.featureGroup(routeLayers)
-    map.fitBounds(group.getBounds().pad(0.1))
+    // 过滤出有效的路线图层（polyline类型）
+    const validRouteLayers = routeLayers.filter(layer => layer.getLatLngs && typeof layer.getLatLngs === 'function')
+    
+    if (validRouteLayers.length > 0) {
+      const group = new L.featureGroup(validRouteLayers)
+      map.fitBounds(group.getBounds().pad(0.1))
+    }
   }
 
   emit('routeUpdate', route)
+}
+
+// 计算箭头角度
+const getArrowAngle = (from, to) => {
+  const dx = to.lng - from.lng
+  const dy = to.lat - from.lat
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI
+  return angle - 90 // 调整角度使箭头指向正确方向
 }
 
 // 清除路线

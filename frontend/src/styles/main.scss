@@ -1,0 +1,215 @@
+@import './variables.scss';
+
+// 全局样式
+.page-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: $sidebar-width;
+  background: #fff;
+  border-right: 1px solid #e4e7ed;
+  overflow-y: auto;
+  padding: $spacing-md;
+}
+
+.map-container {
+  flex: 1;
+  position: relative;
+}
+
+// 地图相关样式
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+.route-info {
+  position: absolute;
+  top: $spacing-md;
+  right: $spacing-md;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: $border-radius-base;
+  padding: $spacing-md;
+  box-shadow: $box-shadow-base;
+  max-width: 300px;
+  z-index: 1000;
+}
+
+// 卡片样式
+.place-card {
+  border: 1px solid #e4e7ed;
+  border-radius: $border-radius-base;
+  padding: $spacing-md;
+  margin-bottom: $spacing-sm;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: $box-shadow-light;
+    transform: translateY(-2px);
+  }
+
+  .place-title {
+    font-size: $font-size-large;
+    font-weight: bold;
+    margin-bottom: $spacing-xs;
+    color: #303133;
+  }
+
+  .place-category {
+    font-size: $font-size-small;
+    color: #909399;
+    margin-bottom: $spacing-xs;
+  }
+
+  .place-rating {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    margin-bottom: $spacing-xs;
+  }
+
+  .place-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+  }
+}
+
+// 日记相关样式
+.diary-item {
+  border-bottom: 1px solid #f0f0f0;
+  padding: $spacing-md 0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .diary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-sm;
+
+    .diary-title {
+      font-size: $font-size-large;
+      font-weight: bold;
+      color: #303133;
+    }
+
+    .diary-meta {
+      font-size: $font-size-small;
+      color: #909399;
+    }
+  }
+
+  .diary-content {
+    color: #606266;
+    line-height: 1.6;
+    margin-bottom: $spacing-sm;
+  }
+
+  .diary-actions {
+    display: flex;
+    gap: $spacing-md;
+    align-items: center;
+  }
+}
+
+// 响应式设计
+@media (max-width: $mobile) {
+  .sidebar {
+    width: 100%;
+    position: absolute;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+
+    &.open {
+      transform: translateX(0);
+    }
+  }
+
+  .route-info {
+    position: fixed;
+    bottom: $spacing-md;
+    right: $spacing-md;
+    top: auto;
+    max-width: calc(100vw - #{$spacing-lg});
+  }
+}
+
+// 工具类
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.full-height {
+  height: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.mb-sm {
+  margin-bottom: $spacing-sm;
+}
+
+.mb-md {
+  margin-bottom: $spacing-md;
+}
+
+.mb-lg {
+  margin-bottom: $spacing-lg;
+}
+
+.mt-sm {
+  margin-top: $spacing-sm;
+}
+
+.mt-md {
+  margin-top: $spacing-md;
+}
+
+.mt-lg {
+  margin-top: $spacing-lg;
+}

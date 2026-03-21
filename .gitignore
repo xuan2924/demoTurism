@@ -4,6 +4,16 @@
 *.swp
 *.swo
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
 # Node.js
 node_modules/
 npm-debug.log*

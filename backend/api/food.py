@@ -4,11 +4,14 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import desc, func
 from typing import List, Optional
 from models.database import get_db
 from models.tables import Food, Place
-from schemas.dto import APIResponse
+from schemas.dto import APIResponse, FoodCreate, FoodUpdate, FoodResponse, PaginatedResponse
 from services import food as food_service
+from algorithms.heap import top_k_recommend
+from api.auth import get_current_user
 import logging
 
 logger = logging.getLogger(__name__)
@@ -257,38 +260,6 @@ async def get_price_ranges(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="获取价格范围失败"
         )
-    query = db.query(Food).join(Place)
-
-    # 过滤条件
-    if place_id:
-        query = query.filter(Food.place_id == place_id)
-    if cuisine:
-        query = query.filter(Food.cuisine == cuisine)
-    if price_range:
-        query = query.filter(Food.price_range == price_range)
-
-    # 按评分倒序
-    query = query.order_by(desc(Food.rating))
-
-    # 计算总数
-    total = query.count()
-
-    # 分页
-    offset = (page - 1) * page_size
-    foods = query.offset(offset).limit(page_size).all()
-
-    food_responses = [FoodResponse.from_orm(food) for food in foods]
-
-    paginated_response = PaginatedResponse(
-        items=food_responses,
-        total=total,
-        page=page,
-        page_size=page_size,
-        total_pages=(total + page_size - 1) // page_size
-    )
-
-    return APIResponse(data=paginated_response.dict())
-
 
 @router.get("/{food_id}", response_model=APIResponse)
 async def get_food_detail(food_id: int, db: Session = Depends(get_db)):
@@ -503,7 +474,7 @@ async def rate_food(
 async def create_food(
         food_data: FoodCreate,
         db: Session = Depends(get_db),
-        current_user=Depends(get_current_user_placeholder)
+        current_user=Depends(get_current_user)
 ):
     """创建美食（管理员）"""
     # 验证景点是否存在
@@ -528,7 +499,7 @@ async def update_food(
         food_id: int,
         food_update: FoodUpdate,
         db: Session = Depends(get_db),
-        current_user=Depends(get_current_user_placeholder)
+        current_user=Depends(get_current_user)
 ):
     """更新美食信息（管理员）"""
     food = db.query(Food).filter(Food.id == food_id).first()
@@ -563,7 +534,7 @@ async def update_food(
 async def delete_food(
         food_id: int,
         db: Session = Depends(get_db),
-        current_user=Depends(get_current_user_placeholder)
+        current_user=Depends(get_current_user)
 ):
     """删除美食（管理员）"""
     food = db.query(Food).filter(Food.id == food_id).first()

@@ -187,7 +187,7 @@
 
                 <div class="food-actions">
                   <el-button size="small" @click.stop="navigateToFood(food)">
-                    <el-icon><Navigation /></el-icon>
+                    <el-icon><Guide /></el-icon>
                     导航
                   </el-button>
                   <el-button size="small" @click.stop="callRestaurant(food)">
@@ -232,7 +232,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import {
-  Search, Location, Star, View, ThumbsUp, Navigation, Phone
+  Search, Location, Star, View, ThumbsUp, Guide, Phone
 } from '@element-plus/icons-vue'
 import { foodApi } from '@/api/food'
 import { placesApi } from '@/api/places'

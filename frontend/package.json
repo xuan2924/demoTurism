@@ -11,6 +11,7 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@vueuse/core": "^10.5.0",
     "axios": "^1.6.0",
     "element-plus": "^2.4.0",

@@ -321,9 +321,10 @@ const searchPlaces = async () => {
       q: searchQuery.value,
       limit: 50
     })
-    places.value = response.data || []
+    places.value = response.data?.items || []
   } catch (error) {
     console.error('搜索景点失败:', error)
+    places.value = []
   }
 }
 
@@ -517,9 +518,10 @@ let searchDebounceTimer = null
 const initData = async () => {
   try {
     const response = await placesApi.getList({ limit: 100 })
-    places.value = response.data || []
+    places.value = response.data?.items || []
   } catch (error) {
     console.error('加载景点数据失败:', error)
+    places.value = []
   }
 }
 

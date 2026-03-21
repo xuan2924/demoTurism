@@ -22,19 +22,19 @@
         </template>
         <el-space direction="vertical" size="small">
           <el-checkbox 
-            v-model="mapLayers.places" 
+            v-model="mapStore.mapLayers.places"
             @change="toggleLayer('places')"
           >
             景点标注
           </el-checkbox>
           <el-checkbox 
-            v-model="mapLayers.routes" 
+            v-model="mapStore.mapLayers.routes"
             @change="toggleLayer('routes')"
           >
             路线显示
           </el-checkbox>
           <el-checkbox 
-            v-model="mapLayers.facilities" 
+            v-model="mapStore.mapLayers.facilities"
             @change="toggleLayer('facilities')"
           >
             设施标注

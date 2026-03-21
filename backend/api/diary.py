@@ -4,10 +4,11 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import desc
 from typing import List, Optional
 from models.database import get_db
 from models.tables import Diary, User, Place
-from schemas.dto import APIResponse, DiaryCreate, DiaryUpdate
+from schemas.dto import APIResponse, DiaryCreate, DiaryUpdate, DiaryResponse, PaginatedResponse
 from services import diary as diary_service
 from api.auth import get_current_user
 import logging
@@ -371,6 +372,7 @@ async def get_diaries(
     page_size: int = Query(20, ge=1, le=100),
     place_id: Optional[int] = Query(None),
     user_id: Optional[int] = Query(None),
+    sort: str = Query("latest", pattern="^(latest|oldest|popular)$"),
     db: Session = Depends(get_db)
 ):
     """获取日记列表（分页）"""
@@ -382,8 +384,13 @@ async def get_diaries(
     if user_id:
         query = query.filter(Diary.user_id == user_id)
     
-    # 按创建时间倒序
-    query = query.order_by(desc(Diary.created_at))
+    # 排序
+    if sort == "latest":
+        query = query.order_by(desc(Diary.created_at))
+    elif sort == "oldest":
+        query = query.order_by(Diary.created_at)
+    elif sort == "popular":
+        query = query.order_by(desc(Diary.views))
     
     # 计算总数
     total = query.count()
@@ -426,7 +433,7 @@ async def update_diary(
     diary_id: int,
     diary_update: DiaryUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user_placeholder)
+    current_user: User = Depends(get_current_user)
 ):
     """更新日记"""
     diary = db.query(Diary).filter(Diary.id == diary_id).first()
@@ -474,7 +481,7 @@ async def update_diary(
 async def delete_diary(
     diary_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user_placeholder)
+    current_user: User = Depends(get_current_user)
 ):
     """删除日记"""
     diary = db.query(Diary).filter(Diary.id == diary_id).first()

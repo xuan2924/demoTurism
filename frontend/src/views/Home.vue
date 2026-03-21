@@ -348,6 +348,7 @@ const loadRecommendPlaces = async () => {
     recommendPlaces.value = response.data || []
   } catch (error) {
     console.error('加载推荐景点失败:', error)
+    recommendPlaces.value = []
   } finally {
     loading.value = false
   }

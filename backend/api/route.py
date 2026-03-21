@@ -5,10 +5,12 @@
 from fastapi import APIRouter, HTTPException, status, Query, Depends
 from typing import List, Optional
 from sqlalchemy.orm import Session
-from schemas.dto import APIResponse, RoutePlanRequest
+from schemas.dto import APIResponse, RoutePlanRequest, RouteResponse, RouteSegment
 from models.database import get_db
 from services import route as route_service
 from core.graph_loader import get_global_graph
+from algorithms.graph import Graph
+from algorithms.dijkstra import find_shortest_path
 import logging
 
 logger = logging.getLogger(__name__)
@@ -118,116 +120,6 @@ async def indoor_navigation(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="室内导航失败"
         )
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="无法找到可达路径"
-                )
-            
-            segments = _create_segments(graph, path, request.vehicle)
-            
-        else:
-            # 多目标路径规划（TSP）
-            if request.strategy == "distance":
-                path, total_cost = tsp_dp(
-                    graph, 
-                    request.start_node, 
-                    request.end_nodes, 
-                    request.return_to_start
-                )
-            else:
-                # 对于时间和多模式策略，使用贪心算法
-                path, total_cost = greedy_tsp(
-                    graph, 
-                    request.start_node, 
-                    request.end_nodes, 
-                    request.return_to_start
-                )
-            
-            if not path or total_cost == float('inf'):
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="无法找到可达路径"
-                )
-            
-            segments = _create_segments(graph, path, request.vehicle)
-        
-        # 计算总距离和时间
-        total_distance = sum(seg.distance for seg in segments)
-        total_time = sum(seg.time for seg in segments)
-        
-        route_response = RouteResponse(
-            path=path,
-            total_distance=total_distance,
-            total_time=total_time,
-            segments=segments
-        )
-        
-        return APIResponse(data=route_response.dict())
-        
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"路径规划失败: {str(e)}"
-        )
-
-@router.get("/indoor", response_model=APIResponse)
-async def indoor_navigation(
-    building_id: int = Query(...),
-    src_floor: int = Query(...),
-    src_room: str = Query(...),
-    dst_floor: int = Query(...),
-    dst_room: str = Query(...)
-):
-    """室内导航"""
-    try:
-        graph = get_graph()
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="图数据未初始化"
-        )
-    
-    # 室内导航逻辑（简化实现）
-    # 实际应用中需要更复杂的室内地图数据结构
-    
-    # 查找建筑内的入口和出口节点
-    building_nodes = graph.get_nodes_by_type("building")
-    entrance_nodes = [node for node in building_nodes if node.id == building_id]
-    
-    if not entrance_nodes:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="建筑物不存在"
-        )
-    
-    # 简化的室内路径规划
-    # 实际应用中需要楼层平面图和房间连接关系
-    indoor_segments = [
-        {
-            "floor": src_floor,
-            "instruction": f"从 {src_room} 出发，向楼梯间移动",
-            "distance": 50.0,
-            "time": 60.0
-        },
-        {
-            "floor": src_floor,
-            "instruction": f"乘坐楼梯到 {dst_floor} 层",
-            "distance": 30.0,
-            "time": 45.0
-        },
-        {
-            "floor": dst_floor,
-            "instruction": f"从楼梯间移动到 {dst_room}",
-            "distance": 40.0,
-            "time": 48.0
-        }
-    ]
-    
-    return APIResponse(data={
-        "building_id": building_id,
-        "segments": indoor_segments,
-        "total_distance": sum(seg["distance"] for seg in indoor_segments),
-        "total_time": sum(seg["time"] for seg in indoor_segments)
-    })
 
 @router.get("/shortest", response_model=APIResponse)
 async def shortest_path(
@@ -238,7 +130,7 @@ async def shortest_path(
 ):
     """计算两点间最短路径"""
     try:
-        graph = get_graph()
+        graph = get_global_graph()
     except RuntimeError as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

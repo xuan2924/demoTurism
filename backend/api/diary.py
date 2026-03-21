@@ -1,53 +1,332 @@
+"""
+日记API - 包含全文搜索、压缩存储、评分等功能
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import desc, or_
 from typing import List, Optional
 from models.database import get_db
 from models.tables import Diary, User, Place
-from schemas.dto import (
-    DiaryResponse, DiaryCreate, DiaryUpdate, APIResponse, 
-    PaginatedResponse
-)
-from algorithms.huffman import compress_text, decompress_text
-from algorithms.search import InvertedIndex, search_diaries
-from datetime import datetime
-import json
+from schemas.dto import APIResponse, DiaryCreate, DiaryUpdate
+from services import diary as diary_service
+from api.auth import get_current_user
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/diary", tags=["diary"])
 
-# 全局倒排索引实例
-inverted_index = InvertedIndex()
-
-def get_current_user_placeholder():
-    """临时占位符，后续可以替换为真实的用户认证"""
-    return None
-
+# 在应用启动时初始化搜索索引
 def initialize_search_index(db: Session):
-    """初始化搜索索引"""
-    global inverted_index
-    diaries = db.query(Diary).all()
-    
-    for diary in diaries:
-        # 添加到倒排索引
-        words = diary.title.split() + diary.content.split()
-        for word in words:
-            if word not in inverted_index:
-                inverted_index[word] = []
-            inverted_index[word].append({
-                "diary_id": diary.id,
-                "title": diary.title,
-                "content_snippet": diary.content[:100] + "..." if len(diary.content) > 100 else diary.content
-            })
+    """初始化全文搜索索引"""
+    diary_service.initialize_search_index(db)
 
 @router.post("/", response_model=APIResponse)
 async def create_diary(
     diary_data: DiaryCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user_placeholder)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
-    """创建日记"""
-    # 验证景点是否存在
-    if diary_data.place_id:
+    """
+    创建日记
+    
+    自动进行哈夫曼压缩存储
+    """
+    try:
+        if not current_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="未登录"
+            )
+        
+        # 验证景点是否存在
+        if diary_data.place_id:
+            place = db.query(Place).filter(Place.id == diary_data.place_id).first()
+            if not place:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="景点不存在"
+                )
+        
+        result = diary_service.create_diary(
+            db,
+            user_id=current_user.id,
+            title=diary_data.title,
+            content=diary_data.content,
+            place_id=diary_data.place_id,
+            media_urls=diary_data.media_urls
+        )
+        
+        return APIResponse(
+            code=201,
+            msg="日记创建成功",
+            data=result
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"创建日记失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="创建日记失败"
+        )
+
+@router.get("/{diary_id}", response_model=APIResponse)
+async def get_diary_detail(
+    diary_id: int,
+    db: Session = Depends(get_db)
+):
+    """获取日记详情"""
+    try:
+        result = diary_service.get_diary(db, diary_id)
+        
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="日记不存在"
+            )
+        
+        return APIResponse(
+            code=200,
+            msg="获取日记成功",
+            data=result
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"获取日记失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取日记失败"
+        )
+
+@router.put("/{diary_id}", response_model=APIResponse)
+async def update_diary(
+    diary_id: int,
+    diary_data: DiaryUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """更新日记"""
+    try:
+        if not current_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="未登录"
+            )
+        
+        # 验证权限
+        diary = db.query(Diary).filter(Diary.id == diary_id).first()
+        if not diary:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="日记不存在"
+            )
+        
+        if diary.user_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="无权修改他人日记"
+            )
+        
+        result = diary_service.update_diary(
+            db,
+            diary_id,
+            title=diary_data.title,
+            content=diary_data.content,
+            place_id=diary_data.place_id,
+            media_urls=diary_data.media_urls
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="日记更新成功",
+            data=result
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"更新日记失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="更新日记失败"
+        )
+
+@router.delete("/{diary_id}", response_model=APIResponse)
+async def delete_diary(
+    diary_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """删除日记"""
+    try:
+        if not current_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="未登录"
+            )
+        
+        # 验证权限
+        diary = db.query(Diary).filter(Diary.id == diary_id).first()
+        if not diary:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="日记不存在"
+            )
+        
+        if diary.user_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="无权删除他人日记"
+            )
+        
+        success = diary_service.delete_diary(db, diary_id)
+        
+        return APIResponse(
+            code=200,
+            msg="日记删除成功",
+            data={"success": success}
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"删除日记失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="删除日记失败"
+        )
+
+@router.get("/search/content", response_model=APIResponse)
+async def search_diaries(
+    query: str = Query(..., description="搜索关键词"),
+    use_heat: bool = Query(False, description="是否按热度排序"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """
+    全文搜索日记
+    
+    支持：
+    - 关键词搜索（标题和内容）
+    - 热度排序
+    """
+    try:
+        result = diary_service.search_diaries(
+            db,
+            query,
+            use_heat=use_heat,
+            top_k=limit
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="搜索成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"搜索失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="搜索失败"
+        )
+
+@router.get("/trending", response_model=APIResponse)
+async def get_trending_diaries(
+    limit: int = Query(10, ge=1, le=50),
+    db: Session = Depends(get_db)
+):
+    """获取热门日记"""
+    try:
+        result = diary_service.get_trending_diaries(db, limit)
+        
+        return APIResponse(
+            code=200,
+            msg="获取热门日记成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"获取热门日记失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取热门日记失败"
+        )
+
+@router.get("/user/{user_id}", response_model=APIResponse)
+async def get_user_diaries(
+    user_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """获取用户的日记列表"""
+    try:
+        result = diary_service.get_user_diaries(db, user_id, skip, limit)
+        
+        return APIResponse(
+            code=200,
+            msg="获取日记列表成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"获取日记列表失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取日记列表失败"
+        )
+
+@router.get("/place/{place_id}", response_model=APIResponse)
+async def get_place_diaries(
+    place_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """获取某个地点的日记"""
+    try:
+        result = diary_service.get_place_diaries(db, place_id, skip, limit)
+        
+        return APIResponse(
+            code=200,
+            msg="获取地点日记成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"获取地点日记失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取地点日记失败"
+        )
+
+@router.post("/{diary_id}/rate", response_model=APIResponse)
+async def rate_diary(
+    diary_id: int,
+    rating: float = Query(..., ge=0, le=5),
+    db: Session = Depends(get_db)
+):
+    """对日记评分"""
+    try:
+        result = diary_service.rate_diary(db, diary_id, rating)
+        
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="日记不存在"
+            )
+        
+        return APIResponse(
+            code=200,
+            msg="评分成功",
+            data=result
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"评分失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="评分失败"
+        )
         place = db.query(Place).filter(Place.id == diary_data.place_id).first()
         if not place:
             raise HTTPException(

@@ -1,23 +1,187 @@
+"""
+附近查询API - 基于位置的搜索
+"""
+
 from fastapi import APIRouter, HTTPException, status, Query, Depends
-from typing import List, Optional
-from schemas.dto import PlaceResponse, APIResponse
-from algorithms.dijkstra import find_nearby_nodes
-from core.graph_loader import get_graph
+from typing import Optional
 from sqlalchemy.orm import Session
+from schemas.dto import APIResponse
 from models.database import get_db
-from models.tables import Place
+from services import nearby as nearby_service
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/nearby", tags=["nearby facilities"])
 
-@router.get("/facilities", response_model=APIResponse)
-async def get_nearby_facilities(
-    node_id: int = Query(...),
-    radius_m: float = Query(500, ge=0),  # 默认500米
-    category: Optional[str] = Query(None),
-    limit: int = Query(10, ge=1, le=50),
+@router.get("/places", response_model=APIResponse)
+async def get_nearby_places(
+    latitude: float = Query(..., ge=-90, le=90),
+    longitude: float = Query(..., ge=-180, le=180),
+    radius_meters: float = Query(1000, ge=1, description="搜索半径（米）"),
+    place_type: Optional[str] = Query(None, description="景点类型过滤"),
+    limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
-    """获取附近设施"""
+    """
+    查找附近的景点
+    
+    参数：
+        latitude: 纬度
+        longitude: 经度
+        radius_meters: 搜索半径（米）
+        place_type: 景点类型过滤 (scenic/building/facility)
+        limit: 返回最多多少个结果
+    """
+    try:
+        result = nearby_service.get_nearby_places(
+            db,
+            latitude,
+            longitude,
+            radius_meters,
+            place_type,
+            limit
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="查询成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"查询失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="查询失败"
+        )
+
+@router.get("/foods", response_model=APIResponse)
+async def get_nearby_foods(
+    latitude: float = Query(..., ge=-90, le=90),
+    longitude: float = Query(..., ge=-180, le=180),
+    radius_meters: float = Query(1000, ge=1),
+    cuisine_filter: Optional[str] = Query(None),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """查找附近的美食"""
+    try:
+        result = nearby_service.get_nearby_foods(
+            db,
+            latitude,
+            longitude,
+            radius_meters,
+            cuisine_filter,
+            limit
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="查询成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"查询失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="查询失败"
+        )
+
+@router.get("/diaries", response_model=APIResponse)
+async def get_nearby_diaries(
+    latitude: float = Query(..., ge=-90, le=90),
+    longitude: float = Query(..., ge=-180, le=180),
+    radius_meters: float = Query(1000, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """查找附近的日记"""
+    try:
+        result = nearby_service.get_nearby_diaries(
+            db,
+            latitude,
+            longitude,
+            radius_meters,
+            limit
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="查询成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"查询失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="查询失败"
+        )
+
+@router.get("/search", response_model=APIResponse)
+async def search_places_by_location_and_keyword(
+    latitude: float = Query(..., ge=-90, le=90),
+    longitude: float = Query(..., ge=-180, le=180),
+    keyword: str = Query(...),
+    radius_meters: float = Query(1000, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """在特定位置范围内搜索景点"""
+    try:
+        result = nearby_service.search_places_by_location_and_keyword(
+            db,
+            latitude,
+            longitude,
+            keyword,
+            radius_meters,
+            limit
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="搜索成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"搜索失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="搜索失败"
+        )
+
+@router.get("/area", response_model=APIResponse)
+async def get_places_by_area(
+    min_lat: float = Query(..., ge=-90, le=90),
+    max_lat: float = Query(..., ge=-90, le=90),
+    min_lng: float = Query(..., ge=-180, le=180),
+    max_lng: float = Query(..., ge=-180, le=180),
+    place_type: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """获取某个区域内的所有景点"""
+    try:
+        result = nearby_service.get_places_by_area(
+            db,
+            min_lat,
+            max_lat,
+            min_lng,
+            max_lng,
+            place_type,
+            limit
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="获取成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"获取失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取失败"
+        )
     try:
         graph = get_graph()
     except RuntimeError as e:

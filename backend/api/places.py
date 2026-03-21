@@ -1,22 +1,78 @@
+"""
+景点管理API - 包含推荐、热度排序等功能
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_
 from typing import List, Optional
 from models.database import get_db
-from models.tables import Place, User
-from schemas.dto import (
-    PlaceResponse, PlaceCreate, PlaceUpdate, APIResponse, 
-    PaginatedResponse
-)
-from algorithms.heap import top_k_recommend
-from core.graph_loader import get_graph
-import math
+from models.tables import Place
+from schemas.dto import APIResponse, PlaceResponse
+from services import recommend as recommend_service
+from api.auth import get_current_user
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/places", tags=["places"])
 
-def get_current_user_placeholder():
-    """临时占位符，后续可以替换为真实的用户认证"""
-    return None
+@router.get("/recommend", response_model=APIResponse)
+async def get_recommended_places(
+    k: int = Query(10, ge=1, le=50, description="返回前K个推荐"),
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    获取个性化推荐景点
+    
+    基于用户兴趣和景点热度的Top-K推荐
+    使用堆结构实现O(n·log k)复杂度的不完全排序
+    """
+    try:
+        # 如果用户未登录，返回通用推荐
+        user_id = current_user.id if current_user else None
+        
+        if user_id:
+            result = recommend_service.get_recommended_places_for_user(db, user_id, k)
+        else:
+            result = recommend_service.get_top_k_places(db, k)
+        
+        return APIResponse(
+            code=200,
+            msg="获取推荐成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"获取推荐失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取推荐失败"
+        )
+
+@router.get("/trending", response_model=APIResponse)
+async def get_trending_places(
+    limit: int = Query(10, ge=1, le=50, description="返回最多多少个"),
+    db: Session = Depends(get_db)
+):
+    """
+    获取热门景点（按热度排序）
+    
+    基于用户浏览量、评分等因素
+    """
+    try:
+        result = recommend_service.get_trending_places(db, limit)
+        
+        return APIResponse(
+            code=200,
+            msg="获取热门景点成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"获取热门景点失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取热门景点失败"
+        )
 
 @router.get("/", response_model=APIResponse)
 async def get_places(
@@ -27,27 +83,100 @@ async def get_places(
     db: Session = Depends(get_db)
 ):
     """获取景点列表（分页）"""
-    query = db.query(Place)
-    
-    # 过滤条件
-    if category:
-        query = query.filter(Place.category == category)
-    if place_type:
-        query = query.filter(Place.type == place_type)
-    
-    # 计算总数
-    total = query.count()
-    
-    # 分页
-    offset = (page - 1) * page_size
-    places = query.offset(offset).limit(page_size).all()
-    
-    place_responses = [PlaceResponse.from_orm(place) for place in places]
-    
-    paginated_response = PaginatedResponse(
-        items=place_responses,
-        total=total,
-        page=page,
+    try:
+        query = db.query(Place)
+        
+        # 过滤条件
+        if category:
+            query = query.filter(Place.category == category)
+        if place_type:
+            query = query.filter(Place.type == place_type)
+        
+        # 计算总数
+        total = query.count()
+        
+        # 分页
+        offset = (page - 1) * page_size
+        places = query.offset(offset).limit(page_size).all()
+        
+        place_responses = [
+            {
+                "id": p.id,
+                "name": p.name,
+                "type": p.type,
+                "category": p.category,
+                "lat": p.lat,
+                "lng": p.lng,
+                "heat": p.heat,
+                "rating": p.rating,
+                "rating_count": p.rating_count,
+                "tags": p.tags
+            }
+            for p in places
+        ]
+        
+        return APIResponse(
+            code=200,
+            msg="获取景点列表成功",
+            data={
+                "items": place_responses,
+                "total": total,
+                "page": page,
+                "page_size": page_size
+            }
+        )
+    except Exception as e:
+        logger.error(f"获取景点列表失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取景点列表失败"
+        )
+
+@router.get("/{place_id}", response_model=APIResponse)
+async def get_place_detail(
+    place_id: int,
+    db: Session = Depends(get_db)
+):
+    """获取景点详情"""
+    try:
+        place = db.query(Place).filter(Place.id == place_id).first()
+        
+        if not place:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="景点不存在"
+            )
+        
+        # 增加热度
+        recommend_service.increment_place_heat(db, place_id)
+        
+        result = {
+            "id": place.id,
+            "name": place.name,
+            "type": place.type,
+            "category": place.category,
+            "lat": place.lat,
+            "lng": place.lng,
+            "parent_id": place.parent_id,
+            "heat": place.heat,
+            "rating": place.rating,
+            "rating_count": place.rating_count,
+            "tags": place.tags
+        }
+        
+        return APIResponse(
+            code=200,
+            msg="获取景点详情成功",
+            data=result
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"获取景点详情失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取景点详情失败"
+        )
         page_size=page_size,
         total_pages=math.ceil(total / page_size)
     )

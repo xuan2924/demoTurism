@@ -1,53 +1,123 @@
-from fastapi import APIRouter, HTTPException, status, Query
+"""
+路线规划API - 支持单目标、多目标(TSP)、多工具路线规划
+"""
+
+from fastapi import APIRouter, HTTPException, status, Query, Depends
 from typing import List, Optional
-from schemas.dto import (
-    RoutePlanRequest, RouteResponse, RouteSegment, APIResponse
-)
-from algorithms.dijkstra import find_shortest_path, find_nearby_nodes
-from algorithms.tsp_dp import tsp_dp, greedy_tsp
-from core.graph_loader import get_graph
-from algorithms.graph import Graph
+from sqlalchemy.orm import Session
+from schemas.dto import APIResponse, RoutePlanRequest
+from models.database import get_db
+from services import route as route_service
+from core.graph_loader import get_global_graph
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/route", tags=["route planning"])
 
 @router.post("/plan", response_model=APIResponse)
-async def plan_route(request: RoutePlanRequest):
-    """路线规划"""
+async def plan_route(
+    request: RoutePlanRequest,
+    db: Session = Depends(get_db)
+):
+    """
+    规划路线
+    
+    支持：
+    - 单目标路线规划（Dijkstra）
+    - 多目标路线优化（TSP）
+    - 多交通工具混合路线
+    - 返回起点选项
+    """
     try:
-        graph = get_graph()
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="图数据未初始化"
+        result = route_service.plan_route(
+            db,
+            start_node=request.start_node,
+            end_nodes=request.end_nodes,
+            strategy=request.strategy,
+            vehicle=request.vehicle,
+            return_to_start=request.return_to_start
+        )
+        
+        return APIResponse(
+            code=200,
+            msg="路线规划成功",
+            data=result
         )
     
-    # 验证节点存在性
-    if not graph.node_exists(request.start_node):
+    except ValueError as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"起始节点 {request.start_node} 不存在"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
         )
+    except Exception as e:
+        logger.error(f"路线规划失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="路线规划失败"
+        )
+
+@router.get("/nearby", response_model=APIResponse)
+async def get_nearby(
+    place_id: int = Query(...),
+    radius: float = Query(1000, description="搜索半径（米）"),
+    limit: int = Query(10, ge=1, le=50),
+    db: Session = Depends(get_db)
+):
+    """
+    查询附近的地点
     
-    for node_id in request.end_nodes:
-        if not graph.node_exists(node_id):
+    参数：
+        place_id: 参考地点ID
+        radius: 搜索半径（米），默认1000米
+        limit: 返回最多多少个结果
+    """
+    try:
+        result = route_service.find_nearby_places(db, place_id, radius, limit)
+        return APIResponse(
+            code=200,
+            msg="查询成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"查询失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="查询失败"
+        )
+
+@router.get("/indoor/{building_id}", response_model=APIResponse)
+async def indoor_navigation(
+    building_id: int,
+    start_id: int = Query(...),
+    end_id: int = Query(...),
+    db: Session = Depends(get_db)
+):
+    """
+    室内导航：在同一建筑内规划路径
+    
+    基于parent_id逻辑的跨楼层路径搜索
+    """
+    try:
+        result = route_service.navigate_indoors(db, start_id, end_id, building_id)
+        
+        if not result:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"目标节点 {node_id} 不存在"
+                detail="无法规划室内路线"
             )
-    
-    try:
-        if len(request.end_nodes) == 1:
-            # 单目标路径规划
-            path, total_cost = find_shortest_path(
-                graph, 
-                request.start_node, 
-                request.end_nodes[0], 
-                request.strategy,
-                request.vehicle
-            )
-            
-            if not path:
-                raise HTTPException(
+        
+        return APIResponse(
+            code=200,
+            msg="室内导航成功",
+            data=result
+        )
+    except Exception as e:
+        logger.error(f"室内导航失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="室内导航失败"
+        )
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="无法找到可达路径"
                 )

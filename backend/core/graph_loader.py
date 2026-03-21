@@ -1,7 +1,13 @@
 from sqlalchemy.orm import Session
 from models.tables import Place, Edge
 from algorithms.graph import Graph, Node, Edge as GraphEdge
-from typing import Dict, List
+from typing import Dict, List, Optional
+import logging
+
+logger = logging.getLogger(__name__)
+
+# 全局图实例
+_global_graph: Optional[Graph] = None
 
 class GraphLoader:
     """图数据加载器，从数据库加载图结构到内存"""
@@ -46,7 +52,50 @@ class GraphLoader:
                 congestion=edge.congestion,
                 road_type=edge.road_type
             )
-            self.graph.add_bidirectional_edge(edge.from_id, edge.to_id, graph_edge)
+            # 注意：由于数据库中已经存储了双向边，这里不需要再次调用add_bidirectional_edge
+            self.graph.add_edge(edge.from_id, edge.to_id, graph_edge)
+
+def initialize_graph(db: Session) -> Graph:
+    """
+    初始化全局图实例
+    
+    在应用启动时调用，将图从数据库加载到内存
+    """
+    global _global_graph
+    
+    try:
+        loader = GraphLoader(db)
+        _global_graph = loader.load_graph()
+        logger.info(f"图数据加载完成：{_global_graph.get_node_count()} 个节点，"
+                   f"{_global_graph.get_edge_count()} 条边")
+        return _global_graph
+    except Exception as e:
+        logger.error(f"图数据加载失败: {e}")
+        raise
+
+def get_global_graph() -> Optional[Graph]:
+    """
+    获取全局图实例
+    
+    返回：
+        全局图实例，如果未初始化则返回None
+    """
+    return _global_graph
+
+def reload_graph(db: Session) -> Graph:
+    """
+    重新加载图数据（在数据库更新后调用）
+    """
+    global _global_graph
+    
+    try:
+        loader = GraphLoader(db)
+        _global_graph = loader.load_graph()
+        logger.info("图数据已重新加载")
+        return _global_graph
+    except Exception as e:
+        logger.error(f"图数据重新加载失败: {e}")
+        raise
     
     def reload_graph(self) -> Graph:
         """重新加载图结构"""

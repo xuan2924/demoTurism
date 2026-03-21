@@ -23,9 +23,18 @@ class DijkstraResult:
             current = self.previous.get(current)
         
         return path[::-1]  # 反转路径
+    
+    def get_distance(self, target: int) -> float:
+        """获取到目标点的距离"""
+        return self.distances.get(target, math.inf)
 
 def dijkstra_distance(graph: Graph, start: int) -> DijkstraResult:
-    """基于距离的Dijkstra算法（最短距离）"""
+    """
+    基于距离的Dijkstra算法（最短距离）
+    
+    使用场景：查找两点间的最短物理距离
+    时间复杂度：O((V+E)log V)
+    """
     result = DijkstraResult()
     
     # 初始化
@@ -60,7 +69,13 @@ def dijkstra_distance(graph: Graph, start: int) -> DijkstraResult:
     return result
 
 def dijkstra_time(graph: Graph, start: int, vehicle: str = "walk") -> DijkstraResult:
-    """基于时间的Dijkstra算法（最短时间）"""
+    """
+    基于时间的Dijkstra算法（最短时间）
+    
+    考虑拥挤度和交通工具速度
+    参数：
+        vehicle: "walk" | "bike" | "cart"
+    """
     result = DijkstraResult()
     
     # 初始化
@@ -95,7 +110,13 @@ def dijkstra_time(graph: Graph, start: int, vehicle: str = "walk") -> DijkstraRe
     return result
 
 def dijkstra_multimodal(graph: Graph, start: int, vehicles: List[str] = ["walk", "bike", "cart"]) -> DijkstraResult:
-    """多模式交通的Dijkstra算法"""
+    """
+    多模式交通的Dijkstra算法（支持混合交通）
+    
+    支持在不同地点切换交通工具，换乘成本为0
+    
+    返回：包含最优时间的DijkstraResult
+    """
     result = DijkstraResult()
     
     # 初始化
@@ -105,49 +126,112 @@ def dijkstra_multimodal(graph: Graph, start: int, vehicles: List[str] = ["walk",
     
     result.distances[start] = 0
     
-    # 使用优先队列，状态为 (time_cost, node_id, vehicle)
+    # 使用优先队列，状态为 (time_cost, node_id)
+    # 我们跟踪的是到达每个节点的最小时间，不关心具体的交通工具
     heap = MinHeap()
-    heap.push((0, start, "walk"))  # 默认从步行开始
+    heap.push((0, start))
     
-    # 记录每个节点每种交通工具的最优时间
-    best_times: Dict[Tuple[int, str], float] = {}
-    best_times[(start, "walk")] = 0
+    # 记录每个节点的最佳时间
+    best_times: Dict[int, float] = {}
+    best_times[start] = 0
     
     while heap:
-        current_time, current_node, current_vehicle = heap.pop()
+        current_time, current_node = heap.pop()
         
         if current_node in result.visited:
             continue
         
-        # 更新全局最优结果
-        if current_time < result.distances[current_node]:
-            result.distances[current_node] = current_time
-            # 这里简化处理，不记录具体的交通工具转换
+        result.visited.add(current_node)
+        result.distances[current_node] = current_time
         
-        # 检查所有邻居
+        # 检查所有邻居，尝试所有可能的交通工具
         for edge in graph.get_neighbors(current_node):
             neighbor = edge.to
             
             # 尝试所有可能的交通工具
+            best_time_to_neighbor = math.inf
+            best_vehicle = None
+            
             for vehicle in vehicles:
-                # 换乘成本（这里简化为0，实际可以设置换乘时间）
-                transfer_cost = 0
+                # 换乘成本为0（在节点处免费切换交通工具）
+                time_cost = current_time + edge.get_time_cost(vehicle)
                 
-                # 计算到达邻居的时间
-                time_cost = current_time + transfer_cost + edge.get_time_cost(vehicle)
-                
-                state = (neighbor, vehicle)
-                if state not in best_times or time_cost < best_times[state]:
-                    best_times[state] = time_cost
-                    heap.push((time_cost, neighbor, vehicle))
-    
-    # 重新构建路径（简化版本）
-    # 实际应用中需要更复杂的状态追踪
-    result.visited = set(node_id for (node_id, _) in best_times.keys())
+                if time_cost < best_time_to_neighbor:
+                    best_time_to_neighbor = time_cost
+                    best_vehicle = vehicle
+            
+            if neighbor not in best_times or best_time_to_neighbor < best_times[neighbor]:
+                best_times[neighbor] = best_time_to_neighbor
+                result.distances[neighbor] = best_time_to_neighbor
+                result.previous[neighbor] = current_node
+                heap.push((best_time_to_neighbor, neighbor))
     
     return result
 
-def find_shortest_path(graph: Graph, start: int, end: int, strategy: str = "distance", vehicle: str = "walk") -> Tuple[List[int], float]:
+def find_shortest_path(
+    graph: Graph,
+    start: int,
+    end: int,
+    strategy: str = "distance",
+    vehicle: str = "walk",
+    vehicles: List[str] = ["walk", "bike", "cart"]
+) -> Tuple[List[int], float]:
+    """
+    查找两点间的最短路径
+    
+    参数：
+        graph: 图对象
+        start: 起点ID
+        end: 终点ID
+        strategy: "distance" | "time" | "multimodal"
+        vehicle: 单工具时的选择 "walk" | "bike" | "cart"
+        vehicles: 多工具时的选择列表
+    
+    返回：(路径列表, 成本值)
+    """
+    if not graph.node_exists(start) or not graph.node_exists(end):
+        return [], math.inf
+    
+    if strategy == "distance":
+        result = dijkstra_distance(graph, start)
+    elif strategy == "time":
+        result = dijkstra_time(graph, start, vehicle)
+    elif strategy == "multimodal":
+        result = dijkstra_multimodal(graph, start, vehicles)
+    else:
+        raise ValueError(f"Unknown strategy: {strategy}")
+    
+    path = result.get_path(end)
+    cost = result.get_distance(end)
+    
+    return path, cost
+
+def find_multiple_targets(
+    graph: Graph,
+    start: int,
+    targets: List[int],
+    strategy: str = "distance",
+    vehicle: str = "walk"
+) -> Dict[int, Tuple[List[int], float]]:
+    """
+    一次计算从起点到多个目标的最短路径
+    
+    返回：{target_id: (path, cost), ...}
+    """
+    if strategy == "distance":
+        result = dijkstra_distance(graph, start)
+    elif strategy == "time":
+        result = dijkstra_time(graph, start, vehicle)
+    else:
+        result = dijkstra_multimodal(graph, start)
+    
+    paths = {}
+    for target in targets:
+        path = result.get_path(target)
+        cost = result.get_distance(target)
+        paths[target] = (path, cost)
+    
+    return paths
     """找到两点间的最短路径"""
     if strategy == "distance":
         result = dijkstra_distance(graph, start)

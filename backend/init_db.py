@@ -44,7 +44,7 @@ def create_sample_data():
         for user in users:
             db.add(user)
         db.commit()
-        print("✓ 创建示例用户")
+        print("创建示例用户")
         
         # 创建示例景点
         places = [
@@ -168,7 +168,7 @@ def create_sample_data():
         for place in places:
             db.add(place)
         db.commit()
-        print("✓ 创建示例景点")
+        print("创建示例景点")
         
         # 创建道路连接
         edges = [
@@ -198,7 +198,7 @@ def create_sample_data():
         for edge in edges:
             db.add(edge)
         db.commit()
-        print("✓ 创建道路连接")
+        print("创建道路连接")
         
         # 创建美食数据
         foods = [
@@ -247,7 +247,7 @@ def create_sample_data():
         for food in foods:
             db.add(food)
         db.commit()
-        print("✓ 创建美食数据")
+        print("创建美食数据")
         
         # 创建示例日记
         diaries = [
@@ -316,16 +316,16 @@ def create_sample_data():
         for diary in diaries:
             db.add(diary)
         db.commit()
-        print("✓ 创建示例日记")
+        print("创建示例日记")
         
-        print("\n🎉 示例数据创建完成！")
+        print("\n示例数据创建完成！")
         print("\n用户账号：")
         print("- admin / admin123")
         print("- traveler1 / password123") 
         print("- foodie / food123")
         
     except Exception as e:
-        print(f"❌ 创建示例数据失败: {e}")
+        print(f"创建示例数据失败: {e}")
         db.rollback()
     finally:
         db.close()

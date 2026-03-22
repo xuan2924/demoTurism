@@ -232,7 +232,6 @@ def find_optimal_tour(
     destinations = locations[1:]
     
     return tsp_dp(graph, start, destinations, return_to_start, strategy)
-        return [start], 0.0
     
     # 预计算所有节点对之间的最短距离
     all_nodes = [start] + destinations

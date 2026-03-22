@@ -209,12 +209,6 @@ def get_compression_ratio(original_text: str) -> float:
     compressed_bytes = len(binary_str) // 8 + (1 if len(binary_str) % 8 else 0)
     
     return (1 - compressed_bytes / original_bytes) * 100
-        
-        traverse(node.left, code + "0")
-        traverse(node.right, code + "1")
-    
-    traverse(root, "")
-    return encoding_table
 
 def compress_text(text: str) -> Tuple[str, Dict[str, str]]:
     """哈夫曼压缩文本"""

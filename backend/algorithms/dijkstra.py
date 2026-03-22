@@ -232,20 +232,6 @@ def find_multiple_targets(
         paths[target] = (path, cost)
     
     return paths
-    """找到两点间的最短路径"""
-    if strategy == "distance":
-        result = dijkstra_distance(graph, start)
-    elif strategy == "time":
-        result = dijkstra_time(graph, start, vehicle)
-    elif strategy == "multimodal":
-        result = dijkstra_multimodal(graph, start, [vehicle])
-    else:
-        raise ValueError(f"Unknown strategy: {strategy}")
-    
-    path = result.get_path(end)
-    distance = result.distances.get(end, math.inf)
-    
-    return path, distance
 
 def find_nearby_nodes(graph: Graph, start: int, radius: float, strategy: str = "distance") -> List[Tuple[int, float]]:
     """找到指定半径内的所有节点"""

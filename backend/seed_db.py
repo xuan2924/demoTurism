@@ -72,7 +72,7 @@ def generate_users(db: Session) -> list:
     for i, username in enumerate(usernames):
         user = User(
             username=username,
-            password_hash=get_password_hash("password123"),
+            password_hash=get_password_hash("pass123"),
             email=f"{username}@tourism.com",
             interests=random.sample(INTERESTS_POOL, k=random.randint(2, 5))
         )
@@ -411,6 +411,15 @@ def seed_database():
         logger.info("=" * 60)
         logger.info("开始填充数据库...")
         logger.info("=" * 60)
+        
+        # 检查数据库是否已有数据
+        user_count = db.query(User).count()
+        place_count = db.query(Place).count()
+        
+        if user_count > 0 or place_count > 0:
+            logger.info(f"数据库已有数据 (用户: {user_count}, 地点: {place_count})")
+            logger.info("跳过数据填充。如需重新填充，请先清空数据库。")
+            return
         
         # 1. 生成用户
         users = generate_users(db)

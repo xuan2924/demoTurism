@@ -202,7 +202,7 @@
 
         <!-- 空状态 -->
         <el-empty
-          v-if="!loading && foods.length === 0"
+          v-if="!loading && (!foods || foods.length === 0)"
           description="暂无美食推荐"
         >
           <el-button type="primary" @click="resetFilters">
@@ -228,7 +228,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import {

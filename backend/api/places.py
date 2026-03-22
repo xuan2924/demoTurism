@@ -11,7 +11,7 @@ from models.database import get_db
 from models.tables import Place, User
 from schemas.dto import APIResponse, PlaceResponse, PlaceCreate, PlaceUpdate, PaginatedResponse
 from services import recommend as recommend_service
-from core.graph_loader import get_graph
+from core.graph_loader import get_global_graph
 from algorithms.heap import top_k_recommend
 from api.auth import get_current_user
 import logging
@@ -202,7 +202,7 @@ async def get_nearby_places(
 ):
     """获取附近景点"""
     try:
-        graph = get_graph()
+        graph = get_global_graph()
         
         if not graph.node_exists(node_id):
             raise HTTPException(

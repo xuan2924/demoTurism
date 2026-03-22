@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session
 from schemas.dto import APIResponse
 from models.database import get_db
 from services import nearby as nearby_service
+from core.graph_loader import get_global_graph
+from algorithms.dijkstra import find_nearby_nodes
+from schemas.dto import PlaceResponse
 import logging
 
 logger = logging.getLogger(__name__)
@@ -182,50 +185,6 @@ async def get_places_by_area(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="获取失败"
         )
-    try:
-        graph = get_graph()
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="图数据未初始化"
-        )
-    
-    if not graph.node_exists(node_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="节点不存在"
-        )
-    
-    # 使用Dijkstra算法查找附近节点
-    nearby_nodes = find_nearby_nodes(graph, node_id, radius_m, "distance")
-    
-    # 限制返回数量
-    nearby_nodes = nearby_nodes[:limit]
-    
-    # 获取节点信息
-    node_ids = [node_id for node_id, _ in nearby_nodes]
-    places = db.query(Place).filter(Place.id.in_(node_ids)).all()
-    
-    # 过滤分类
-    if category:
-        places = [place for place in places if place.category == category]
-    
-    # 构建响应数据
-    result = []
-    place_dict = {place.id: place for place in places}
-    
-    for node_id, distance in nearby_nodes:
-        if node_id in place_dict:
-            place = place_dict[node_id]
-            place_data = PlaceResponse.from_orm(place).dict()
-            place_data["distance"] = distance
-            
-            # 计算步行时间（假设步行速度1.4m/s）
-            place_data["walking_time"] = distance / 1.4
-            
-            result.append(place_data)
-    
-    return APIResponse(data=result)
 
 @router.get("/scenic", response_model=APIResponse)
 async def get_nearby_scenic_spots(
@@ -236,7 +195,7 @@ async def get_nearby_scenic_spots(
 ):
     """获取附近景点"""
     try:
-        graph = get_graph()
+        graph = get_global_graph()
     except RuntimeError as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -279,6 +238,75 @@ async def get_nearby_scenic_spots(
     
     return APIResponse(data=result)
 
+@router.get("/facilities", response_model=APIResponse)
+async def get_nearby_facilities(
+    node_id: int = Query(..., description="当前节点ID"),
+    radius_m: float = Query(1000, ge=0, description="搜索半径（米）"),
+    category: Optional[str] = Query(None, description="设施类别过滤"),
+    limit: int = Query(20, ge=1, le=100, description="返回数量限制"),
+    db: Session = Depends(get_db)
+):
+    """
+    查找附近的服务设施
+    
+    参数：
+    - node_id: 当前节点ID
+    - radius_m: 搜索半径（米）
+    - category: 设施类别过滤
+    - limit: 返回数量限制
+    """
+    try:
+        graph = get_global_graph()
+    except RuntimeError as e:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="图数据未初始化"
+        )
+    
+    if not graph.node_exists(node_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="节点不存在"
+        )
+    
+    # 使用Dijkstra算法查找附近节点
+    from algorithms.dijkstra import find_nearby_nodes
+    nearby_nodes = find_nearby_nodes(graph, node_id, radius_m, "distance")
+    
+    # 获取设施信息
+    node_ids = [node_id for node_id, _ in nearby_nodes]
+    query = db.query(Place).filter(
+        Place.id.in_(node_ids),
+        Place.type == "facility"
+    )
+    
+    if category:
+        query = query.filter(Place.category == category)
+    
+    facilities = query.limit(limit).all()
+    
+    # 构建响应数据
+    result = []
+    for facility in facilities:
+        # 计算实际距离
+        distance = next((dist for nid, dist in nearby_nodes if nid == facility.id), 0)
+        
+        result.append({
+            "id": facility.id,
+            "name": facility.name,
+            "category": facility.category,
+            "description": facility.description,
+            "latitude": facility.lat,
+            "longitude": facility.lng,
+            "distance_m": distance,
+            "walking_time": distance / 1.4  # 假设步行速度1.4m/s
+        })
+    
+    # 按距离排序
+    result.sort(key=lambda x: x["distance_m"])
+    
+    return APIResponse(data=result)
+
 @router.get("/facilities/types", response_model=APIResponse)
 async def get_facility_types(db: Session = Depends(get_db)):
     """获取设施类型列表"""
@@ -298,7 +326,7 @@ async def get_nearby_emergency_facilities(
 ):
     """获取附近应急设施"""
     try:
-        graph = get_graph()
+        graph = get_global_graph()
     except RuntimeError as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -350,7 +378,7 @@ async def get_nearby_services(
 ):
     """获取附近服务设施"""
     try:
-        graph = get_graph()
+        graph = get_global_graph()
     except RuntimeError as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

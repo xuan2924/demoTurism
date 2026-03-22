@@ -1,0 +1,47 @@
+{
+  "scenic": {
+    "name": "崆峒山",
+    "lat": 35.542,
+    "lng": 106.531,
+    "type": "scenic",
+    "category": "景区",
+    "city": "平凉"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFIAAZY7",
+      "name": "崆峒山国家地质公园-老母殿",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;寺庙道观",
+      "typecode": "110205",
+      "address": "城西12公里处平凉崆峒山旅游区内",
+      "lat": 35.543294,
+      "lng": 106.526353,
+      "distance": 444.0
+    },
+    {
+      "amap_id": "B0FFI9UIMG",
+      "name": "崆峒山国家地质公园-王母宫",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "城西12公里处平凉崆峒山旅游区内",
+      "lat": 35.543375,
+      "lng": 106.526224,
+      "distance": 458.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0GUKDD1HN",
+      "name": "公共厕所(GS-PL-0421)",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "王母宫内",
+      "lat": 35.543328,
+      "lng": 106.527353,
+      "distance": 361.0
+    }
+  ]
+}

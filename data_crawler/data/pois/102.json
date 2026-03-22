@@ -1,0 +1,36 @@
+{
+  "scenic": {
+    "name": "武隆天生三桥",
+    "lat": 29.331,
+    "lng": 107.753,
+    "type": "scenic",
+    "category": "景区",
+    "city": "重庆"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0LANRXTUO",
+      "name": "龙山苑",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;住宅小区",
+      "typecode": "120302",
+      "address": [],
+      "lat": 29.331893,
+      "lng": 107.748409,
+      "distance": 456.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0K2AZVULN",
+      "name": "良田小院",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "黄金村良天子组",
+      "lat": 29.32933,
+      "lng": 107.748831,
+      "distance": 445.0
+    }
+  ]
+}

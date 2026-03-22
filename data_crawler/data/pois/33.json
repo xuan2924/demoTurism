@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "五台山",
+    "lat": 39.078,
+    "lng": 113.593,
+    "type": "scenic",
+    "category": "景区",
+    "city": "忻州"
+  },
+  "buildings": [],
+  "facilities": []
+}

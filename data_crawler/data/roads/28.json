@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "华山",
+    "lat": 34.4748,
+    "lng": 110.089,
+    "type": "scenic",
+    "category": "景区",
+    "city": "渭南"
+  },
+  "edges": [],
+  "node_count": 0
+}

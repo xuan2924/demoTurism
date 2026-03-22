@@ -15,7 +15,7 @@
 ## 技术栈
 
 - **框架**: FastAPI 0.110.0
-- **数据库**: MySQL 8.0+ (开发) / PostgreSQL (生产)
+- **数据库**: MySQL 8.0.45
 - **ORM**: SQLAlchemy 2.0
 - **缓存**: Redis 7.0+
 - **认证**: JWT + bcrypt
@@ -199,11 +199,10 @@ docker run -d \
 
 ### 生产环境配置
 
-1. 使用 PostgreSQL 替代 MySQL
-2. 配置 Redis 集群
-3. 启用 HTTPS
-4. 配置负载均衡
-5. 设置监控和日志
+1. 配置 Redis 集群
+2. 启用 HTTPS
+3. 配置负载均衡
+4. 设置监控和日志
 
 ## 开发指南
 

@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "南京农业大学",
+    "lat": 32.086,
+    "lng": 118.843,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  "edges": [],
+  "node_count": 0
+}

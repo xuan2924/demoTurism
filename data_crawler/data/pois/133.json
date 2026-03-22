@@ -1,0 +1,24 @@
+{
+  "scenic": {
+    "name": "梵净山",
+    "lat": 27.906,
+    "lng": 108.683,
+    "type": "scenic",
+    "category": "景区",
+    "city": "铜仁"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFHJ45KZ",
+      "name": "梵净山风景区-太子石",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "太平乡黑湾河梵净山景区",
+      "lat": 27.906875,
+      "lng": 108.682404,
+      "distance": 113.0
+    }
+  ],
+  "facilities": []
+}

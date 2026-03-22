@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "梵净山",
+    "lat": 27.906,
+    "lng": 108.683,
+    "type": "scenic",
+    "category": "景区",
+    "city": "铜仁"
+  },
+  "edges": [],
+  "node_count": 0
+}

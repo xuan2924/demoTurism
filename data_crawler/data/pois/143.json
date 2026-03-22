@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "镜泊湖",
+    "lat": 43.875,
+    "lng": 128.983,
+    "type": "scenic",
+    "category": "景区",
+    "city": "牡丹江"
+  },
+  "buildings": [],
+  "facilities": []
+}

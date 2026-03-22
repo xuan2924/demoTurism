@@ -6,7 +6,7 @@
 
 - [ ] Python 3.8+ 已安装
 - [ ] `requirements.txt` 已安装: `pip install -r requirements.txt`
-- [ ] SQLite可用（默认）
+- [ ] MySQL 8.0.45 已安装并运行
 - [ ] VS Code或其他IDE已打开项目
 
 ---
@@ -27,7 +27,7 @@ python seed_db.py
 ✓ 生成了 440 条边
 ✓ 生成了 40 篇日记
 ✓ 生成了 30 项美食
-数据库初始化完成！位置: tourism.db
+数据库初始化完成！
 ```
 
 ### Step 2️⃣: 验证系统（1分钟）
@@ -148,7 +148,7 @@ API层 (/api/v1/...)  [places, route, diary, food, nearby]
     ↓
 算法层 (/algorithms/...)  [heap, dijkstra, tsp_dp, huffman, search]
     ↓
-数据库 (tourism.db)
+数据库 (MySQL 8.0.45)
 ```
 
 ---
@@ -165,10 +165,7 @@ pip install -r requirements.txt
 ### Q2: 数据库已存在，想重新初始化
 
 ```bash
-# 删除旧数据库
-del tourism.db
-
-# 重新生成
+# 清空数据库后重新执行
 python seed_db.py
 ```
 

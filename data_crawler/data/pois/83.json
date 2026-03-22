@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "洱海",
+    "lat": 25.798,
+    "lng": 100.186,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大理"
+  },
+  "buildings": [],
+  "facilities": []
+}

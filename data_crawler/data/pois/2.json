@@ -1,0 +1,245 @@
+{
+  "scenic": {
+    "name": "长城八达岭",
+    "lat": 40.3598,
+    "lng": 116.0204,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  "buildings": [
+    {
+      "amap_id": "B000A9LEZO",
+      "name": "北五楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内",
+      "lat": 40.35928,
+      "lng": 116.020021,
+      "distance": 66.0
+    },
+    {
+      "amap_id": "B000A9LFLJ",
+      "name": "北六楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "八达岭镇八达岭长城内(东北角)",
+      "lat": 40.360737,
+      "lng": 116.019944,
+      "distance": 111.0
+    },
+    {
+      "amap_id": "B0LA25K5NG",
+      "name": "北七楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "八达岭镇八达岭长城内(东北角)",
+      "lat": 40.361471,
+      "lng": 116.01959,
+      "distance": 198.0
+    },
+    {
+      "amap_id": "B0FFI6M6W1",
+      "name": "好汉坡",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "八达岭第八级",
+      "lat": 40.361798,
+      "lng": 116.021049,
+      "distance": 229.0
+    },
+    {
+      "amap_id": "B000A9LFKB",
+      "name": "北九楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内(东侧)",
+      "lat": 40.358931,
+      "lng": 116.023516,
+      "distance": 281.0
+    },
+    {
+      "amap_id": "B000A9LFTT",
+      "name": "北八楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "216省道附近",
+      "lat": 40.362068,
+      "lng": 116.02199,
+      "distance": 286.0
+    },
+    {
+      "amap_id": "B0FFGYYCVS",
+      "name": "下山滑车",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "八达岭长城内",
+      "lat": 40.357707,
+      "lng": 116.018359,
+      "distance": 290.0
+    },
+    {
+      "amap_id": "B0FFFDKE58",
+      "name": "八达岭长城-八达岭下山缆车",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城(东北角)",
+      "lat": 40.362156,
+      "lng": 116.021961,
+      "distance": 293.0
+    },
+    {
+      "amap_id": "B000A9LFT8",
+      "name": "八达岭长城-北四楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内",
+      "lat": 40.357711,
+      "lng": 116.017883,
+      "distance": 315.0
+    },
+    {
+      "amap_id": "B0FFIYBTHQ",
+      "name": "最美红叶穿行区",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "八达岭镇八达岭长城内",
+      "lat": 40.357679,
+      "lng": 116.017799,
+      "distance": 323.0
+    },
+    {
+      "amap_id": "B0JDGUYZI4",
+      "name": "好汉石",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "八达岭熊乐园北侧300米",
+      "lat": 40.357406,
+      "lng": 116.018227,
+      "distance": 324.0
+    },
+    {
+      "amap_id": "B000A9LEV0",
+      "name": "八达岭长城-北十楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内(东侧)",
+      "lat": 40.358751,
+      "lng": 116.024004,
+      "distance": 327.0
+    },
+    {
+      "amap_id": "B0FFFDFCV7",
+      "name": "八达岭长城-最美赏红城墙",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内(东侧)",
+      "lat": 40.358749,
+      "lng": 116.02416,
+      "distance": 339.0
+    },
+    {
+      "amap_id": "B0FFF3J32G",
+      "name": "八达岭长城-上山滑车",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内",
+      "lat": 40.356635,
+      "lng": 116.020862,
+      "distance": 354.0
+    },
+    {
+      "amap_id": "B000A9LF5O",
+      "name": "北十一楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "G6京藏高速58号出口八达岭长城内(东侧)",
+      "lat": 40.357164,
+      "lng": 116.023317,
+      "distance": 383.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFG84PSS",
+      "name": "公共卫生间",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "区滚天沟缆车出站口北八楼下",
+      "lat": 40.361314,
+      "lng": 116.021243,
+      "distance": 183.0
+    },
+    {
+      "amap_id": "B0H2P5OLPS",
+      "name": "公共厕所(北京市延庆区八达岭北八楼)",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "八达岭北八楼公共卫生间",
+      "lat": 40.361468,
+      "lng": 116.020239,
+      "distance": 186.0
+    },
+    {
+      "amap_id": "B0H02SD79D",
+      "name": "北八楼公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "八达岭景区北八楼",
+      "lat": 40.361385,
+      "lng": 116.02134,
+      "distance": 193.0
+    },
+    {
+      "amap_id": "B0FFF2O7NJ",
+      "name": "八达岭长城-公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "G6京藏高速58号出口八达岭长城内",
+      "lat": 40.355529,
+      "lng": 116.019722,
+      "distance": 478.0
+    },
+    {
+      "amap_id": "B0LDCSR8JH",
+      "name": "醉面(八达岭长城店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "八达岭路京张高铁八达岭长城站向北400米(八达岭索道斜对面)",
+      "lat": 40.361375,
+      "lng": 116.015025,
+      "distance": 488.0
+    },
+    {
+      "amap_id": "B0FFGDRBS5",
+      "name": "八达岭长城熊乐园售票处(暂停营业)",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;公园景点售票处",
+      "typecode": "070306",
+      "address": "京藏高速(八达岭长城内)",
+      "lat": 40.357054,
+      "lng": 116.021656,
+      "distance": 323.0
+    }
+  ]
+}

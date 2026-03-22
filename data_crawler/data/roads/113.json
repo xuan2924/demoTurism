@@ -1,0 +1,253 @@
+{
+  "scenic": {
+    "name": "沙湖",
+    "lat": 38.821,
+    "lng": 106.323,
+    "type": "scenic",
+    "category": "景区",
+    "city": "石嘴山"
+  },
+  "edges": [
+    {
+      "from_node": 6934712624,
+      "from_lat": 38.8170428,
+      "from_lng": 106.3259895,
+      "to_node": 6934712594,
+      "to_lat": 38.8203945,
+      "to_lng": 106.3291113,
+      "distance": 460.49,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712594,
+      "from_lat": 38.8203945,
+      "from_lng": 106.3291113,
+      "to_node": 8574828057,
+      "to_lat": 38.8209663,
+      "to_lng": 106.3296582,
+      "distance": 79.29,
+      "highway": "primary"
+    },
+    {
+      "from_node": 8574828057,
+      "from_lat": 38.8209663,
+      "from_lng": 106.3296582,
+      "to_node": 6934712595,
+      "to_lat": 38.8232491,
+      "to_lng": 106.3318418,
+      "distance": 316.57,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712595,
+      "from_lat": 38.8232491,
+      "from_lng": 106.3318418,
+      "to_node": 6934712596,
+      "to_lat": 38.8269896,
+      "to_lng": 106.3353181,
+      "distance": 513.5,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712596,
+      "from_lat": 38.8269896,
+      "from_lng": 106.3353181,
+      "to_node": 6934712597,
+      "to_lat": 38.8324722,
+      "to_lng": 106.3405053,
+      "distance": 757.33,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712597,
+      "from_lat": 38.8324722,
+      "from_lng": 106.3405053,
+      "to_node": 6934712625,
+      "to_lat": 38.8385005,
+      "to_lng": 106.3462123,
+      "distance": 832.87,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712623,
+      "from_lat": 38.8168039,
+      "from_lng": 106.325767,
+      "to_node": 6934712624,
+      "to_lat": 38.8170428,
+      "to_lng": 106.3259895,
+      "distance": 32.82,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712689,
+      "from_lat": 38.8170824,
+      "from_lng": 106.3259196,
+      "to_node": 6934712688,
+      "to_lat": 38.8168436,
+      "to_lng": 106.3256973,
+      "distance": 32.8,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712694,
+      "from_lat": 38.8385403,
+      "from_lng": 106.3461427,
+      "to_node": 6934712693,
+      "to_lat": 38.8325121,
+      "to_lng": 106.3404357,
+      "distance": 832.86,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712693,
+      "from_lat": 38.8325121,
+      "from_lng": 106.3404357,
+      "to_node": 6934712692,
+      "to_lat": 38.8270293,
+      "to_lng": 106.3352483,
+      "distance": 757.36,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712692,
+      "from_lat": 38.8270293,
+      "from_lng": 106.3352483,
+      "to_node": 6934712691,
+      "to_lat": 38.8232889,
+      "to_lng": 106.3317722,
+      "distance": 513.48,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712691,
+      "from_lat": 38.8232889,
+      "from_lng": 106.3317722,
+      "to_node": 8574828056,
+      "to_lat": 38.8210524,
+      "to_lng": 106.3296328,
+      "distance": 310.15,
+      "highway": "primary"
+    },
+    {
+      "from_node": 8574828056,
+      "from_lat": 38.8210524,
+      "from_lng": 106.3296328,
+      "to_node": 6934712690,
+      "to_lat": 38.8204344,
+      "to_lng": 106.3290417,
+      "distance": 85.7,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712690,
+      "from_lat": 38.8204344,
+      "from_lng": 106.3290417,
+      "to_node": 6934712689,
+      "to_lat": 38.8170824,
+      "to_lng": 106.3259196,
+      "distance": 460.53,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712688,
+      "from_lat": 38.8168436,
+      "from_lng": 106.3256973,
+      "to_node": 6934712687,
+      "to_lat": 38.8148963,
+      "to_lng": 106.3238543,
+      "distance": 269.04,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712687,
+      "from_lat": 38.8148963,
+      "from_lng": 106.3238543,
+      "to_node": 6934712686,
+      "to_lat": 38.811845,
+      "to_lng": 106.3209575,
+      "distance": 422.03,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712686,
+      "from_lat": 38.811845,
+      "from_lng": 106.3209575,
+      "to_node": 6934712685,
+      "to_lat": 38.8086263,
+      "to_lng": 106.3179159,
+      "distance": 444.47,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712685,
+      "from_lat": 38.8086263,
+      "from_lng": 106.3179159,
+      "to_node": 6934712684,
+      "to_lat": 38.805211,
+      "to_lng": 106.3146919,
+      "distance": 471.45,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712684,
+      "from_lat": 38.805211,
+      "from_lng": 106.3146919,
+      "to_node": 8574828014,
+      "to_lat": 38.8046518,
+      "to_lng": 106.3142023,
+      "distance": 75.27,
+      "highway": "primary"
+    },
+    {
+      "from_node": 8574828013,
+      "from_lat": 38.8045884,
+      "from_lng": 106.3142513,
+      "to_node": 6934712609,
+      "to_lat": 38.8051721,
+      "to_lng": 106.3147624,
+      "distance": 78.57,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712609,
+      "from_lat": 38.8051721,
+      "from_lng": 106.3147624,
+      "to_node": 6934712610,
+      "to_lat": 38.8085865,
+      "to_lng": 106.3179855,
+      "distance": 471.32,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712610,
+      "from_lat": 38.8085865,
+      "from_lng": 106.3179855,
+      "to_node": 6934712611,
+      "to_lat": 38.811805,
+      "to_lng": 106.321027,
+      "distance": 444.44,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712611,
+      "from_lat": 38.811805,
+      "from_lng": 106.321027,
+      "to_node": 6934712612,
+      "to_lat": 38.8148564,
+      "to_lng": 106.3239238,
+      "distance": 422.04,
+      "highway": "primary"
+    },
+    {
+      "from_node": 6934712612,
+      "from_lat": 38.8148564,
+      "from_lng": 106.3239238,
+      "to_node": 6934712623,
+      "to_lat": 38.8168039,
+      "to_lng": 106.325767,
+      "distance": 269.07,
+      "highway": "primary"
+    }
+  ],
+  "node_count": 26
+}

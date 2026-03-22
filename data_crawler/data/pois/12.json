@@ -1,0 +1,333 @@
+{
+  "scenic": {
+    "name": "天门山",
+    "lat": 29.05,
+    "lng": 110.4793,
+    "type": "scenic",
+    "category": "景区",
+    "city": "张家界"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFF33RQ8",
+      "name": "天门山国家森林公园-凌霄台",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门山国家森林公园-觅仙奇境景区",
+      "lat": 29.048555,
+      "lng": 110.48007,
+      "distance": 177.0
+    },
+    {
+      "amap_id": "B02E80MYR4",
+      "name": "天门山国家森林公园-李娜别墅",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门山国家森林公园-觅仙奇境景区",
+      "lat": 29.04775,
+      "lng": 110.480015,
+      "distance": 259.0
+    },
+    {
+      "amap_id": "B0FFIBAXHB",
+      "name": "天门山国家森林公园-自助贩卖机",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "大庸路附近天门山国家森林公园内(北侧)",
+      "lat": 29.047813,
+      "lng": 110.480383,
+      "distance": 265.0
+    },
+    {
+      "amap_id": "B0FFG1OZZF",
+      "name": "天门山国家森林公园-吊索神峪",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "官黎坪天门山国家森林公园内(北侧)",
+      "lat": 29.048175,
+      "lng": 110.481475,
+      "distance": 293.0
+    },
+    {
+      "amap_id": "B0FFIPZ4Y1",
+      "name": "天门山索道-上站",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "官黎坪街道大坪镇大庸路天门山索道内",
+      "lat": 29.047739,
+      "lng": 110.48094,
+      "distance": 298.0
+    },
+    {
+      "amap_id": "B0FFJO9LHW",
+      "name": "天门山国家森林公园-盘龙崖玻璃栈道",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "官黎坪街道天门山国家森林公园盆景石区",
+      "lat": 29.051176,
+      "lng": 110.482098,
+      "distance": 302.0
+    },
+    {
+      "amap_id": "B0L0RH53SS",
+      "name": "天门山国家森林公园-福缘栈道",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门路天门山国家森林公园内(北侧)",
+      "lat": 29.04843,
+      "lng": 110.481873,
+      "distance": 305.0
+    },
+    {
+      "amap_id": "B0FFJO9LI7",
+      "name": "天门山大索道上站隧洞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "大坪镇天门山国家森林公园-吊索神峪天门山国家森林公园内(北侧)",
+      "lat": 29.047627,
+      "lng": 110.481091,
+      "distance": 316.0
+    },
+    {
+      "amap_id": "B0FFJO9LI0",
+      "name": "天门山国家森林公园-珙桐园",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门山国家森林公园-东线",
+      "lat": 29.049334,
+      "lng": 110.482931,
+      "distance": 361.0
+    },
+    {
+      "amap_id": "B0FFFDPLWZ",
+      "name": "天门山国家森林公园-西线玻璃栈道",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;国家级景点",
+      "typecode": "110202",
+      "address": "大坪镇官黎坪天门山国家森林公园内(北侧)",
+      "lat": 29.046777,
+      "lng": 110.478675,
+      "distance": 363.0
+    },
+    {
+      "amap_id": "B0FFJO9LHU",
+      "name": "天门山国家森林公园-鲲鹏顶",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门山国家森林公园盘龙崖",
+      "lat": 29.051658,
+      "lng": 110.482783,
+      "distance": 385.0
+    },
+    {
+      "amap_id": "B0FFG1ODOE",
+      "name": "天门山国家森林公园-倚虹关",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "官黎坪天门山国家森林公园内(北侧)",
+      "lat": 29.046195,
+      "lng": 110.478825,
+      "distance": 426.0
+    },
+    {
+      "amap_id": "B0L0RH4OEW",
+      "name": "天门山国家森林公园-高空云廊",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门路天门山国家森林公园内(北侧)",
+      "lat": 29.049809,
+      "lng": 110.483693,
+      "distance": 428.0
+    },
+    {
+      "amap_id": "B0FFKJTJ5O",
+      "name": "天门山国家森林公园-天空步道",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "官黎坪街道天门山国家森林公园-盆景石区",
+      "lat": 29.050103,
+      "lng": 110.483733,
+      "distance": 431.0
+    },
+    {
+      "amap_id": "B0FFGMDKRP",
+      "name": "云梦仙顶",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "官黎坪天门山国家森林公园内(北侧)",
+      "lat": 29.046831,
+      "lng": 110.482156,
+      "distance": 449.0
+    },
+    {
+      "amap_id": "B0FFJOH5HM",
+      "name": "天门山国家森林公园-许愿林",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天门山景区内",
+      "lat": 29.045619,
+      "lng": 110.479044,
+      "distance": 488.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFJO9LPV",
+      "name": "天门山国家森林公园-大索道上站医疗救护站",
+      "group": "facility",
+      "amap_type": "医疗保健服务;医疗保健服务场所;医疗保健服务场所",
+      "typecode": "090000",
+      "address": "官黎坪街道天门山国家森林公园公安派出所天门山国家森林公园内(北侧)",
+      "lat": 29.047751,
+      "lng": 110.480185,
+      "distance": 264.0
+    },
+    {
+      "amap_id": "B0FFJOL0ZC",
+      "name": "天门山李娜别墅厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共设施;公共设施",
+      "typecode": "200000",
+      "address": "天门山索道天门山国家森林公园(北侧)",
+      "lat": 29.047801,
+      "lng": 110.480562,
+      "distance": 273.0
+    },
+    {
+      "amap_id": "B0FFJO9LI1",
+      "name": "天门山国家森林公园-索道上站入口小卖部",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "官黎坪街道天门山国家森林公园公安派出所天门山国家森林公园内(北侧)",
+      "lat": 29.047893,
+      "lng": 110.480785,
+      "distance": 275.0
+    },
+    {
+      "amap_id": "B0FFG6RJYM",
+      "name": "天门山国家森林公园-公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "天门山国家森林公园大索道上站内",
+      "lat": 29.047868,
+      "lng": 110.480932,
+      "distance": 285.0
+    },
+    {
+      "amap_id": "B0FFJO9LI5",
+      "name": "天门山大索道上站问询",
+      "group": "facility",
+      "amap_type": "生活服务;信息咨询中心;信息咨询中心",
+      "typecode": "070200",
+      "address": "大坪镇天门山国家森林公园-吊索神峪天门山国家森林公园内(北侧)",
+      "lat": 29.047606,
+      "lng": 110.481004,
+      "distance": 313.0
+    },
+    {
+      "amap_id": "B0FFJO9LI6",
+      "name": "天门山大索道上站出口商亭",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "大坪镇天门山国家森林公园-天门学院天门山国家森林公园内(北侧)",
+      "lat": 29.04757,
+      "lng": 110.480943,
+      "distance": 314.0
+    },
+    {
+      "amap_id": "B0FFLM4BPJ",
+      "name": "天门山玻璃栈道-收费处",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;售票处",
+      "typecode": "070300",
+      "address": "官黎坪天门山国家森林公园内(北侧)",
+      "lat": 29.046992,
+      "lng": 110.478753,
+      "distance": 339.0
+    },
+    {
+      "amap_id": "B0FFJOL0ZA",
+      "name": "天门山盘龙崖玻璃栈道卫生间",
+      "group": "facility",
+      "amap_type": "公共设施;公共设施;公共设施",
+      "typecode": "200000",
+      "address": "大庸路附近天门山国家森林公园内(北侧)",
+      "lat": 29.051124,
+      "lng": 110.482606,
+      "distance": 345.0
+    },
+    {
+      "amap_id": "B0FFJOL0Z3",
+      "name": "天门山西线玻璃栈道厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共设施;公共设施",
+      "typecode": "200000",
+      "address": "大庸路附近天门山国家森林公园内(北侧)",
+      "lat": 29.046882,
+      "lng": 110.478892,
+      "distance": 349.0
+    },
+    {
+      "amap_id": "B0FFJO9LHZ",
+      "name": "天门山国家森林公园-珙桐园商亭",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "大坪镇天门山国家森林公园-捭阖",
+      "lat": 29.049482,
+      "lng": 110.483209,
+      "distance": 384.0
+    },
+    {
+      "amap_id": "B0FFG2GRDT",
+      "name": "天门山国家森林公园摄影部",
+      "group": "facility",
+      "amap_type": "生活服务;摄影冲印店;摄影冲印",
+      "typecode": "071300",
+      "address": "官黎坪天门山国家森林公园内(北侧)",
+      "lat": 29.046233,
+      "lng": 110.47884,
+      "distance": 421.0
+    },
+    {
+      "amap_id": "B0FFJO9LIC",
+      "name": "云梦仙顶餐厅",
+      "group": "facility",
+      "amap_type": "购物服务;家居建材市场;建材五金市场|餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "060603|050000",
+      "address": "天门山索道站",
+      "lat": 29.047063,
+      "lng": 110.482065,
+      "distance": 423.0
+    },
+    {
+      "amap_id": "B0FFG2DXJC",
+      "name": "山顶观光缆车售票处(天门山森林观光缆车北站店)",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;售票处",
+      "typecode": "070300",
+      "address": "天门山森林观光缆车北站",
+      "lat": 29.046509,
+      "lng": 110.48156,
+      "distance": 446.0
+    }
+  ]
+}

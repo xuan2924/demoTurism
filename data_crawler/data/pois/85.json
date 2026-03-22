@@ -1,0 +1,256 @@
+{
+  "scenic": {
+    "name": "滇池",
+    "lat": 24.831,
+    "lng": 102.66,
+    "type": "scenic",
+    "category": "景区",
+    "city": "昆明"
+  },
+  "buildings": [
+    {
+      "amap_id": "B03670YXEB",
+      "name": "观音山小学",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;小学",
+      "typecode": "141203",
+      "address": "碧鸡镇居民委员会观音山村",
+      "lat": 24.833571,
+      "lng": 102.662857,
+      "distance": 406.0
+    },
+    {
+      "amap_id": "B0FFKIRFTG",
+      "name": "李培莲墓石牌坊",
+      "group": "building",
+      "amap_type": "生活服务;丧葬设施;陵园|风景名胜;风景名胜;风景名胜",
+      "typecode": "071901|110200",
+      "address": "高蒋段与014县道交叉口西320米",
+      "lat": 24.83458,
+      "lng": 102.66218,
+      "distance": 455.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0H0T5QF1R",
+      "name": "观音山草莓园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;采摘园",
+      "typecode": "080503",
+      "address": "碧鸡镇观音山村",
+      "lat": 24.830551,
+      "lng": 102.660624,
+      "distance": 80.0
+    },
+    {
+      "amap_id": "B0K0J7EAOZ",
+      "name": "乐呵呵草莓园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;采摘园",
+      "typecode": "080503",
+      "address": "高蒋段",
+      "lat": 24.830375,
+      "lng": 102.659148,
+      "distance": 110.0
+    },
+    {
+      "amap_id": "B0I0PHYI0D",
+      "name": "老五有机草莓园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;采摘园",
+      "typecode": "080503",
+      "address": "高蒋段",
+      "lat": 24.832781,
+      "lng": 102.660807,
+      "distance": 214.0
+    },
+    {
+      "amap_id": "B0FFJLGT4I",
+      "name": "水花草莓采摘园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;体育休闲服务场所;体育休闲服务场所",
+      "typecode": "080000",
+      "address": "高海辅道欣月农庄右前方七十米",
+      "lat": 24.830018,
+      "lng": 102.657806,
+      "distance": 247.0
+    },
+    {
+      "amap_id": "B0FFH2E2ME",
+      "name": "欣月农庄",
+      "group": "facility",
+      "amap_type": "体育休闲服务;体育休闲服务场所;体育休闲服务场所",
+      "typecode": "080000",
+      "address": "水花草莓采摘园南侧130米",
+      "lat": 24.828833,
+      "lng": 102.658077,
+      "distance": 309.0
+    },
+    {
+      "amap_id": "B0J2AR9FOG",
+      "name": "建华便利店",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "碧鸡镇观音山村",
+      "lat": 24.828221,
+      "lng": 102.659756,
+      "distance": 310.0
+    },
+    {
+      "amap_id": "B0LRR6JXY4",
+      "name": "瓦金佬将鱼坊",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "观音山公路",
+      "lat": 24.834114,
+      "lng": 102.661702,
+      "distance": 386.0
+    },
+    {
+      "amap_id": "B0I0DXU0B0",
+      "name": "乡间小味",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "高蒋段与114乡道交叉口东220米",
+      "lat": 24.834523,
+      "lng": 102.661285,
+      "distance": 413.0
+    },
+    {
+      "amap_id": "B0FFJSMUD4",
+      "name": "冬萍草莓园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;采摘园",
+      "typecode": "080503",
+      "address": "高蒋段附近",
+      "lat": 24.829002,
+      "lng": 102.656385,
+      "distance": 427.0
+    },
+    {
+      "amap_id": "B0FFHRLWXD",
+      "name": "娅丽草莓园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;体育休闲服务场所;体育休闲服务场所",
+      "typecode": "080000",
+      "address": "碧鸡镇高海路观音山村内",
+      "lat": 24.830385,
+      "lng": 102.655811,
+      "distance": 428.0
+    },
+    {
+      "amap_id": "B0FFFS8QDL",
+      "name": "乡村情园农家乐",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "高蒋段与014县道交叉口西360米",
+      "lat": 24.834499,
+      "lng": 102.661844,
+      "distance": 431.0
+    },
+    {
+      "amap_id": "B0FFF61NC7",
+      "name": "航天月饭店",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "观音山公路114乡道",
+      "lat": 24.834314,
+      "lng": 102.662279,
+      "distance": 434.0
+    },
+    {
+      "amap_id": "B0FFJRCL4N",
+      "name": "阿秋酒坊",
+      "group": "facility",
+      "amap_type": "购物服务;专卖店;烟酒专卖店",
+      "typecode": "061210",
+      "address": "碧鸡镇观音山村",
+      "lat": 24.832179,
+      "lng": 102.655822,
+      "distance": 442.0
+    },
+    {
+      "amap_id": "B0HB7H17P1",
+      "name": "人帮玉堂超市",
+      "group": "facility",
+      "amap_type": "购物服务;专卖店;珠宝首饰工艺品",
+      "typecode": "061202",
+      "address": "高蒋段与114乡道交叉口东北240米",
+      "lat": 24.834936,
+      "lng": 102.660926,
+      "distance": 448.0
+    },
+    {
+      "amap_id": "B0FFKIRFTG",
+      "name": "李培莲墓石牌坊",
+      "group": "facility",
+      "amap_type": "生活服务;丧葬设施;陵园|风景名胜;风景名胜;风景名胜",
+      "typecode": "071901|110200",
+      "address": "高蒋段与014县道交叉口西320米",
+      "lat": 24.83458,
+      "lng": 102.66218,
+      "distance": 455.0
+    },
+    {
+      "amap_id": "B0FFFPQFSP",
+      "name": "观山缘家常菜",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "高蒋段与014县道交叉口西280米",
+      "lat": 24.834547,
+      "lng": 102.662438,
+      "distance": 465.0
+    },
+    {
+      "amap_id": "B0KGOUD0LI",
+      "name": "观音山村星露谷月季主题花园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;体育休闲服务场所;体育休闲服务场所",
+      "typecode": "080000",
+      "address": "高蒋段z108号",
+      "lat": 24.835166,
+      "lng": 102.660559,
+      "distance": 467.0
+    },
+    {
+      "amap_id": "B0KD5RWLRZ",
+      "name": "一心堂药房(高蒋段店)",
+      "group": "facility",
+      "amap_type": "医疗保健服务;医药保健销售店;药房",
+      "typecode": "090601",
+      "address": "老兵之家西南侧80米",
+      "lat": 24.834631,
+      "lng": 102.662515,
+      "distance": 477.0
+    },
+    {
+      "amap_id": "B0FFIMU4PU",
+      "name": "喜多多无公害非转基因草莓采摘园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;采摘园",
+      "typecode": "080503",
+      "address": "碧鸡镇观音山",
+      "lat": 24.828665,
+      "lng": 102.655848,
+      "distance": 493.0
+    },
+    {
+      "amap_id": "B0FFF4ZA7W",
+      "name": "汇丰楼饭店",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "观音山村汇丰楼饭店",
+      "lat": 24.834785,
+      "lng": 102.662658,
+      "distance": 499.0
+    }
+  ]
+}

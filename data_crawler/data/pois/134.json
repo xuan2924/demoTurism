@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "纳木错",
+    "lat": 30.757,
+    "lng": 90.596,
+    "type": "scenic",
+    "category": "景区",
+    "city": "那曲"
+  },
+  "buildings": [],
+  "facilities": []
+}

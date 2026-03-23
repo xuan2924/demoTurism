@@ -1,0 +1,157 @@
+{
+  "scenic": {
+    "name": "塔尔寺",
+    "lat": 36.483,
+    "lng": 101.569,
+    "type": "scenic",
+    "category": "景区",
+    "city": "西宁"
+  },
+  "buildings": [
+    {
+      "amap_id": "B03CB06N7N",
+      "name": "塔尔寺-密宗经院",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "居板古巷26号塔尔寺(西南角)",
+      "lat": 36.485115,
+      "lng": 101.565324,
+      "distance": 404.0
+    },
+    {
+      "amap_id": "B03CB06N7M",
+      "name": "塔尔寺-酥油花馆",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "居板古巷26号塔尔寺(西南角)",
+      "lat": 36.485916,
+      "lng": 101.566053,
+      "distance": 418.0
+    },
+    {
+      "amap_id": "B0FFH0DR03",
+      "name": "藏经楼",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "塔尔寺内(西南角)",
+      "lat": 36.485631,
+      "lng": 101.565404,
+      "distance": 435.0
+    },
+    {
+      "amap_id": "B0FFKCOOWJ",
+      "name": "却西活佛院",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "居板古巷26号塔尔寺(西南角)",
+      "lat": 36.486205,
+      "lng": 101.566199,
+      "distance": 436.0
+    },
+    {
+      "amap_id": "B0FFLQ1TAS",
+      "name": "塔尔寺-金刚坛城殿",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "金塔路塔尔寺内(西南角)",
+      "lat": 36.485145,
+      "lng": 101.564733,
+      "distance": 450.0
+    },
+    {
+      "amap_id": "B0FFFZP9BH",
+      "name": "塔尔寺-度母殿",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "居板古巷26号塔尔寺(西南角)",
+      "lat": 36.485364,
+      "lng": 101.564867,
+      "distance": 453.0
+    },
+    {
+      "amap_id": "B0HDT7KCIZ",
+      "name": "吉祥行宫",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "塔尔寺内(西南角)",
+      "lat": 36.486556,
+      "lng": 101.566494,
+      "distance": 454.0
+    },
+    {
+      "amap_id": "B03CB06N7L",
+      "name": "塔尔寺-时轮经院",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "居板古巷26号塔尔寺",
+      "lat": 36.486691,
+      "lng": 101.566612,
+      "distance": 463.0
+    },
+    {
+      "amap_id": "B0GUM19E5G",
+      "name": "遍知殿",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "金塔路塔尔寺内",
+      "lat": 36.487046,
+      "lng": 101.566843,
+      "distance": 490.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0H3ZZFVQ2",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "居板古巷28号",
+      "lat": 36.482598,
+      "lng": 101.567351,
+      "distance": 154.0
+    },
+    {
+      "amap_id": "B0LRFH74F2",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "塔尔寺-酥油花馆东南侧",
+      "lat": 36.485611,
+      "lng": 101.56629,
+      "distance": 378.0
+    },
+    {
+      "amap_id": "B0LRFH6UW5",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "塔尔寺-密宗经院西南侧90米",
+      "lat": 36.48441,
+      "lng": 101.56463,
+      "distance": 421.0
+    },
+    {
+      "amap_id": "B0IRM7L56E",
+      "name": "khawacan服饰咖啡露营空间(塔尔寺店)",
+      "group": "facility",
+      "amap_type": "体育休闲服务;体育休闲服务场所;体育休闲服务场所",
+      "typecode": "080000",
+      "address": "黄茨湾巷75号",
+      "lat": 36.483774,
+      "lng": 101.574479,
+      "distance": 497.0
+    }
+  ]
+}

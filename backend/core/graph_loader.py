@@ -1,12 +1,11 @@
 from sqlalchemy.orm import Session
 from models.tables import Place, Edge
 from algorithms.graph import Graph, Node, Edge as GraphEdge
-from typing import Dict, List, Optional
+from typing import Optional
 import logging
 
 logger = logging.getLogger(__name__)
 
-# 全局图实例
 _global_graph: Optional[Graph] = None
 
 class GraphLoader:
@@ -52,8 +51,7 @@ class GraphLoader:
                 congestion=edge.congestion,
                 road_type=edge.road_type
             )
-            # 确保添加双向边以支持路径查找
-            self.graph.add_bidirectional_edge(edge.from_id, edge.to_id, graph_edge)
+            self.graph.add_edge(edge.from_id, edge.to_id, graph_edge)
 
 def initialize_graph(db: Session) -> Graph:
     """
@@ -82,6 +80,11 @@ def get_global_graph() -> Optional[Graph]:
     """
     return _global_graph
 
+def get_graph() -> Graph:
+    if _global_graph is None:
+        raise RuntimeError("Graph not initialized. Call initialize_graph first.")
+    return _global_graph
+
 def reload_graph(db: Session) -> Graph:
     """
     重新加载图数据（在数据库更新后调用）
@@ -96,5 +99,3 @@ def reload_graph(db: Session) -> Graph:
     except Exception as e:
         logger.error(f"图数据重新加载失败: {e}")
         raise
-
-# 注意：全局变量和函数定义已在文件开头定义，此处删除重复代码

@@ -1,0 +1,43 @@
+{
+  "scenic": {
+    "name": "武隆天生三桥",
+    "lat": 29.331,
+    "lng": 107.753,
+    "type": "scenic",
+    "category": "景区",
+    "city": "重庆"
+  },
+  "edges": [
+    {
+      "from_node": 3070320782,
+      "from_lat": 29.3269702,
+      "from_lng": 107.7548463,
+      "to_node": 4503846522,
+      "to_lat": 29.3265559,
+      "to_lng": 107.7550415,
+      "distance": 49.8,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 4503846522,
+      "from_lat": 29.3265559,
+      "from_lng": 107.7550415,
+      "to_node": 3070320768,
+      "to_lat": 29.3247075,
+      "to_lng": 107.7558618,
+      "distance": 220.38,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 3070320768,
+      "from_lat": 29.3247075,
+      "from_lng": 107.7558618,
+      "to_node": 4503846521,
+      "to_lat": 29.3243378,
+      "to_lng": 107.756025,
+      "distance": 44.05,
+      "highway": "secondary"
+    }
+  ],
+  "node_count": 4
+}

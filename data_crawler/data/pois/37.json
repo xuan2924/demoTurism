@@ -1,0 +1,399 @@
+{
+  "scenic": {
+    "name": "嘉峪关",
+    "lat": 39.801,
+    "lng": 98.226,
+    "type": "scenic",
+    "category": "景区",
+    "city": "嘉峪关"
+  },
+  "buildings": [
+    {
+      "amap_id": "B079100049",
+      "name": "嘉峪关文物景区",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;国家级景点",
+      "typecode": "110202",
+      "address": "峪泉镇",
+      "lat": 39.800827,
+      "lng": 98.227762,
+      "distance": 151.0
+    },
+    {
+      "amap_id": "B0FFKMSFCE",
+      "name": "茅草亭",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "长城文化旅游景区内",
+      "lat": 39.800357,
+      "lng": 98.224113,
+      "distance": 176.0
+    },
+    {
+      "amap_id": "B0FFHHJX6M",
+      "name": "雄关水寨",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.801323,
+      "lng": 98.223932,
+      "distance": 180.0
+    },
+    {
+      "amap_id": "B0FFHHXG3O",
+      "name": "壁雕",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区嘉峪关关城文物景区内",
+      "lat": 39.802825,
+      "lng": 98.224933,
+      "distance": 222.0
+    },
+    {
+      "amap_id": "B0GUKCFYG7",
+      "name": "民俗村",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区嘉峪关关城文物景区内",
+      "lat": 39.802886,
+      "lng": 98.225122,
+      "distance": 222.0
+    },
+    {
+      "amap_id": "B0FFHHW9X4",
+      "name": "绿色迷宫",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.800655,
+      "lng": 98.222692,
+      "distance": 285.0
+    },
+    {
+      "amap_id": "B0FFIB19WU",
+      "name": "嘉峪关文物景区-长廊",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.801012,
+      "lng": 98.222638,
+      "distance": 287.0
+    },
+    {
+      "amap_id": "B0FFHHCN4M",
+      "name": "嘉峪关文物旅游景区-茅草亭",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "长城文化旅游景区内",
+      "lat": 39.800888,
+      "lng": 98.222577,
+      "distance": 293.0
+    },
+    {
+      "amap_id": "B0FFH0MNB1",
+      "name": "关帝庙",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;寺庙道观",
+      "typecode": "110205",
+      "address": "嘉峪关城楼景区关城里",
+      "lat": 39.803459,
+      "lng": 98.224319,
+      "distance": 309.0
+    },
+    {
+      "amap_id": "B0FFHHWOOE",
+      "name": "太岁馆",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.803279,
+      "lng": 98.223906,
+      "distance": 310.0
+    },
+    {
+      "amap_id": "B0FFFDWV7P",
+      "name": "嘉峪关内城",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关文物景区(西北角)",
+      "lat": 39.803559,
+      "lng": 98.224195,
+      "distance": 324.0
+    },
+    {
+      "amap_id": "B0HDHGB3WJ",
+      "name": "嘉峪关关城景区",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;国家级景点",
+      "typecode": "110202",
+      "address": "峪泉镇",
+      "lat": 39.803676,
+      "lng": 98.224201,
+      "distance": 335.0
+    },
+    {
+      "amap_id": "B0FFGE3XWB",
+      "name": "嘉峪关长城文化旅游景区",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;国家级景点",
+      "typecode": "110202",
+      "address": "双拥路与关城北路交叉口南420米",
+      "lat": 39.803698,
+      "lng": 98.224194,
+      "distance": 337.0
+    },
+    {
+      "amap_id": "B0FFHHXKL8",
+      "name": "风雨林",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.801048,
+      "lng": 98.221962,
+      "distance": 345.0
+    },
+    {
+      "amap_id": "B0FFG2CE13",
+      "name": "人民的创造",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "关城南路与双拥路交叉口南360米",
+      "lat": 39.804091,
+      "lng": 98.225455,
+      "distance": 347.0
+    },
+    {
+      "amap_id": "B07910LKB8",
+      "name": "黑山石雕群",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区嘉峪关关城文物景区内",
+      "lat": 39.80412,
+      "lng": 98.225759,
+      "distance": 347.0
+    },
+    {
+      "amap_id": "B0FFHHX9LL",
+      "name": "林则徐像",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关文物景区(西北角)",
+      "lat": 39.804123,
+      "lng": 98.225807,
+      "distance": 348.0
+    },
+    {
+      "amap_id": "B0FFHPZ25I",
+      "name": "吊桥",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.801574,
+      "lng": 98.221929,
+      "distance": 353.0
+    },
+    {
+      "amap_id": "B0FFIC79JS",
+      "name": "嘉峪关文物旅游景区-观景平台",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇关城南路嘉峪关长城文化旅游景区内",
+      "lat": 39.80337,
+      "lng": 98.223151,
+      "distance": 359.0
+    },
+    {
+      "amap_id": "B0FFG29JVP",
+      "name": "名人颂词园",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇关城南路",
+      "lat": 39.804405,
+      "lng": 98.226382,
+      "distance": 380.0
+    },
+    {
+      "amap_id": "B0L19XIYKP",
+      "name": "水池",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.804077,
+      "lng": 98.223629,
+      "distance": 398.0
+    },
+    {
+      "amap_id": "B0FFHHXSFM",
+      "name": "湖心岛",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.801869,
+      "lng": 98.221433,
+      "distance": 402.0
+    },
+    {
+      "amap_id": "B0FFFD8F2G",
+      "name": "嘉峪关文物景区-九眼泉湖",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "关城南路嘉峪关长城文化旅游景区",
+      "lat": 39.803904,
+      "lng": 98.222414,
+      "distance": 445.0
+    },
+    {
+      "amap_id": "B0FFFYL1RZ",
+      "name": "魏晋砖壁画石刻园",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇关城南路与双拥路交叉口南260米",
+      "lat": 39.805003,
+      "lng": 98.225968,
+      "distance": 445.0
+    },
+    {
+      "amap_id": "B0FFHHXAC7",
+      "name": "鹅池",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关长城文化旅游景区内",
+      "lat": 39.804409,
+      "lng": 98.223016,
+      "distance": 457.0
+    },
+    {
+      "amap_id": "B0JDN767H9",
+      "name": "八棵树公路文化广场",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园广场",
+      "typecode": "110100",
+      "address": "兰新西路93号",
+      "lat": 39.796908,
+      "lng": 98.225372,
+      "distance": 458.0
+    },
+    {
+      "amap_id": "B0FFHHY64V",
+      "name": "嘉峪关文物旅游景区-古诗词园",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峪泉镇嘉峪关文物景区(西北角)",
+      "lat": 39.805304,
+      "lng": 98.225257,
+      "distance": 483.0
+    },
+    {
+      "amap_id": "B0FFHHUZR3",
+      "name": "嘉峪关文物旅游景区-故事园",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "双拥路与关城北路交叉口南220米",
+      "lat": 39.805365,
+      "lng": 98.225571,
+      "distance": 487.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFH22UYM",
+      "name": "西玉工艺品有限公司",
+      "group": "facility",
+      "amap_type": "购物服务;专卖店;礼品饰品店",
+      "typecode": "061209",
+      "address": "嘉峪关市西玉工艺有限公司东北1门旁",
+      "lat": 39.802444,
+      "lng": 98.22771,
+      "distance": 217.0
+    },
+    {
+      "amap_id": "B0KUHGBOOX",
+      "name": "Pull-Tab拉环咖啡(嘉峪关市游客服务中心店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;咖啡厅;咖啡厅",
+      "typecode": "050500",
+      "address": "峪泉镇嘉峪关关城景区文昌阁",
+      "lat": 39.803459,
+      "lng": 98.225913,
+      "distance": 273.0
+    },
+    {
+      "amap_id": "B0FFFX2SOL",
+      "name": "嘉峪关文物旅游景区-公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "嘉峪关文物景区游客服务中心(仿古步行街)",
+      "lat": 39.803271,
+      "lng": 98.224296,
+      "distance": 291.0
+    },
+    {
+      "amap_id": "B0FFKCXNB4",
+      "name": "中国农业银行自助售票机",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;售票处",
+      "typecode": "070300",
+      "address": "关城南路与双拥路交叉口南440米",
+      "lat": 39.80347,
+      "lng": 98.224798,
+      "distance": 293.0
+    },
+    {
+      "amap_id": "B0FFG1Z3NI",
+      "name": "嘉峪关旅游信息咨询中心",
+      "group": "facility",
+      "amap_type": "生活服务;信息咨询中心;信息咨询中心",
+      "typecode": "070200",
+      "address": "峪泉镇嘉峪关文物景区(西北角)",
+      "lat": 39.803475,
+      "lng": 98.224806,
+      "distance": 293.0
+    },
+    {
+      "amap_id": "B0FFICAFGS",
+      "name": "嘉峪关文物旅游景区-公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "玉泉镇嘉峪关文物景区附近仿古步行街内",
+      "lat": 39.805077,
+      "lng": 98.224527,
+      "distance": 471.0
+    },
+    {
+      "amap_id": "B07910LKL9",
+      "name": "仿古步行街",
+      "group": "facility",
+      "amap_type": "购物服务;特色商业街;步行街",
+      "typecode": "061001",
+      "address": "关城南路嘉峪关长城文化旅游景区",
+      "lat": 39.805327,
+      "lng": 98.224611,
+      "distance": 496.0
+    }
+  ]
+}

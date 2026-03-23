@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "丹霞山",
+    "lat": 25.0108,
+    "lng": 113.7376,
+    "type": "scenic",
+    "category": "景区",
+    "city": "韶关"
+  },
+  "edges": [],
+  "node_count": 0
+}

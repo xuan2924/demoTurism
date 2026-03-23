@@ -1,0 +1,80 @@
+{
+  "scenic": {
+    "name": "普陀山",
+    "lat": 30.0079,
+    "lng": 122.385,
+    "type": "scenic",
+    "category": "景区",
+    "city": "舟山"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFKZV4UC",
+      "name": "普陀山白云洞站",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "普陀山风景名胜区(西北角)",
+      "lat": 30.006959,
+      "lng": 122.384609,
+      "distance": 111.0
+    },
+    {
+      "amap_id": "B0FFJEAJOR",
+      "name": "白云古洞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "普陀山",
+      "lat": 30.00916,
+      "lng": 122.385639,
+      "distance": 153.0
+    },
+    {
+      "amap_id": "B0FFFW3SKL",
+      "name": "佛顶山景区",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "普陀山镇梅芩路1号普陀山风景名胜区(西北角)",
+      "lat": 30.0085,
+      "lng": 122.388425,
+      "distance": 336.0
+    },
+    {
+      "amap_id": "B0H24RLUFR",
+      "name": "海天佛国石",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "普陀山镇梅芩路1号普陀山风景名胜区(西北角)",
+      "lat": 30.007231,
+      "lng": 122.389129,
+      "distance": 404.0
+    },
+    {
+      "amap_id": "B0FFGHF7L0",
+      "name": "普陀山风景名胜区-刀劈石",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "普陀山国家级风景名胜区内",
+      "lat": 30.009825,
+      "lng": 122.389373,
+      "distance": 472.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFFOWSJP",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "梅芩路115号普陀山内",
+      "lat": 30.009024,
+      "lng": 122.389672,
+      "distance": 467.0
+    }
+  ]
+}

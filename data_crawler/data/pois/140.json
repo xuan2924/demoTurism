@@ -1,0 +1,47 @@
+{
+  "scenic": {
+    "name": "金石滩",
+    "lat": 39.097,
+    "lng": 121.974,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大连"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFLFPQO3",
+      "name": "NOON诺恩艺术中心",
+      "group": "building",
+      "amap_type": "科教文化服务;博物馆;博物馆",
+      "typecode": "140100",
+      "address": "金石滩北马山庄72号NOON诺恩艺术中心",
+      "lat": 39.095663,
+      "lng": 121.978322,
+      "distance": 401.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0H0269L72",
+      "name": "北马山庄自在农园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;休闲场所",
+      "typecode": "080500",
+      "address": "光谷路金石滩龙山村",
+      "lat": 39.094074,
+      "lng": 121.978153,
+      "distance": 484.0
+    },
+    {
+      "amap_id": "B0HGX91Q5F",
+      "name": "北马瑜伽",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;健身中心",
+      "typecode": "080111",
+      "address": "北马山庄3号楼",
+      "lat": 39.094807,
+      "lng": 121.97897,
+      "distance": 493.0
+    }
+  ]
+}

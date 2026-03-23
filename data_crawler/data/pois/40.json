@@ -1,0 +1,69 @@
+{
+  "scenic": {
+    "name": "天山天池",
+    "lat": 43.887,
+    "lng": 88.124,
+    "type": "scenic",
+    "category": "景区",
+    "city": "昌吉"
+  },
+  "buildings": [
+    {
+      "amap_id": "B03E20MRNT",
+      "name": "福寿观",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;寺庙道观",
+      "typecode": "110205",
+      "address": "天池西岸",
+      "lat": 43.886468,
+      "lng": 88.128512,
+      "distance": 366.0
+    },
+    {
+      "amap_id": "B0K3DCQH9A",
+      "name": "名人园",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "111省道",
+      "lat": 43.8904,
+      "lng": 88.127077,
+      "distance": 451.0
+    },
+    {
+      "amap_id": "B0FFKY4F52",
+      "name": "天山天池国际冰雪公园",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园广场",
+      "typecode": "110100",
+      "address": "吐乌大高速天山天池风景区内(南侧)",
+      "lat": 43.888747,
+      "lng": 88.126923,
+      "distance": 304.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0LUKUUQA6",
+      "name": "杉野舒境网红观光咖啡简餐",
+      "group": "facility",
+      "amap_type": "餐饮服务;咖啡厅;咖啡厅",
+      "typecode": "050500",
+      "address": "天山天池风景区海西杉野舒境观光咖啡屋",
+      "lat": 43.889421,
+      "lng": 88.127067,
+      "distance": 364.0
+    },
+    {
+      "amap_id": "B03E20MRO0",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "天山天池风景区内(南侧)",
+      "lat": 43.890491,
+      "lng": 88.126674,
+      "distance": 443.0
+    }
+  ]
+}

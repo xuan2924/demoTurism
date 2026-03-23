@@ -1,0 +1,80 @@
+{
+  "scenic": {
+    "name": "太阳岛",
+    "lat": 45.771,
+    "lng": 126.573,
+    "type": "scenic",
+    "category": "景区",
+    "city": "哈尔滨"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0K0OUNM7X",
+      "name": "太阳岛绿色运动公园",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园",
+      "typecode": "110101",
+      "address": "雪乡街与冰峰路交叉口南260米",
+      "lat": 45.772225,
+      "lng": 126.573242,
+      "distance": 137.0
+    },
+    {
+      "amap_id": "B0LU41X367",
+      "name": "钻石海西",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;住宅小区",
+      "typecode": "120302",
+      "address": "冰花路与雪景街交叉口西220米",
+      "lat": 45.771,
+      "lng": 126.575,
+      "distance": 155.0
+    },
+    {
+      "amap_id": "B0I21ZQ703",
+      "name": "冰雪大世界老园(不对外开放)",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "雪景街与松北大道交叉口西220米",
+      "lat": 45.773788,
+      "lng": 126.573992,
+      "distance": 319.0
+    },
+    {
+      "amap_id": "B0K0TAPR9X",
+      "name": "全总哈尔滨劳模技能交流基地会议中心",
+      "group": "building",
+      "amap_type": "科教文化服务;会展中心;会展中心",
+      "typecode": "140300",
+      "address": "冰峰路与雪乡街交叉口西南360米",
+      "lat": 45.771818,
+      "lng": 126.567134,
+      "distance": 464.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0G3FUKJ3C",
+      "name": "沙滩部落海鲜烧烤",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;特色/地方风味餐厅",
+      "typecode": "050118",
+      "address": "雪景街与冰花路交叉口东南180米",
+      "lat": 45.769492,
+      "lng": 126.578665,
+      "distance": 470.0
+    },
+    {
+      "amap_id": "B0KDXOHCBM",
+      "name": "时光里·太阳岛沙滩露营",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;露营地",
+      "typecode": "080504",
+      "address": "冰雪大世界路与冰花路交叉口东北220米",
+      "lat": 45.772894,
+      "lng": 126.578675,
+      "distance": 488.0
+    }
+  ]
+}

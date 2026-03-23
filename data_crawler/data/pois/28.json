@@ -1,0 +1,410 @@
+{
+  "scenic": {
+    "name": "华山",
+    "lat": 34.4748,
+    "lng": 110.089,
+    "type": "scenic",
+    "category": "景区",
+    "city": "渭南"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFFFVAS6",
+      "name": "华山风景名胜区-三公山",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.473796,
+      "lng": 110.090262,
+      "distance": 160.0
+    },
+    {
+      "amap_id": "B0FFFHVSB5",
+      "name": "华山风景名胜区-二仙坎",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476664,
+      "lng": 110.087193,
+      "distance": 265.0
+    },
+    {
+      "amap_id": "B0FFFHVS6N",
+      "name": "华山风景名胜区-迎阳洞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476416,
+      "lng": 110.086681,
+      "distance": 278.0
+    },
+    {
+      "amap_id": "B0FFHHCJQU",
+      "name": "一片云",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476689,
+      "lng": 110.086985,
+      "distance": 280.0
+    },
+    {
+      "amap_id": "B0FFFO6YKR",
+      "name": "平步登云",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476968,
+      "lng": 110.087211,
+      "distance": 291.0
+    },
+    {
+      "amap_id": "B0FFH6D7M5",
+      "name": "思过崖",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.475557,
+      "lng": 110.085707,
+      "distance": 313.0
+    },
+    {
+      "amap_id": "B0FFFHVS7Y",
+      "name": "迎客松",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "华山镇玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.4776,
+      "lng": 110.088132,
+      "distance": 321.0
+    },
+    {
+      "amap_id": "B0FFL34EJS",
+      "name": "高山芦苇",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "集灵路中段华山风景名胜区内(东南角)",
+      "lat": 34.47715,
+      "lng": 110.08695,
+      "distance": 322.0
+    },
+    {
+      "amap_id": "B0FFFHVSIY",
+      "name": "华山风景名胜区-下棋亭",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.477638,
+      "lng": 110.088281,
+      "distance": 322.0
+    },
+    {
+      "amap_id": "B0FFFHVRZ4",
+      "name": "华山风景名胜区-平安钟",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476094,
+      "lng": 110.085818,
+      "distance": 325.0
+    },
+    {
+      "amap_id": "B0FFF4L4A8",
+      "name": "华山风景名胜区-福地",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.47608,
+      "lng": 110.085781,
+      "distance": 327.0
+    },
+    {
+      "amap_id": "B0K2F9TDB7",
+      "name": "大朝元洞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "集灵路华山风景名胜区(东南角)",
+      "lat": 34.47588,
+      "lng": 110.085633,
+      "distance": 331.0
+    },
+    {
+      "amap_id": "B0FFFHVSAA",
+      "name": "华山风景名胜区-雷神殿",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476068,
+      "lng": 110.085596,
+      "distance": 342.0
+    },
+    {
+      "amap_id": "B0FFF342XG",
+      "name": "华山风景名胜区-长空栈道",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "华山镇玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.475894,
+      "lng": 110.085508,
+      "distance": 342.0
+    },
+    {
+      "amap_id": "B0FFHHJPW9",
+      "name": "直通天庭",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476236,
+      "lng": 110.085594,
+      "distance": 351.0
+    },
+    {
+      "amap_id": "B0FFFN581R",
+      "name": "华山风景名胜区-南天门",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "华山镇玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476276,
+      "lng": 110.085545,
+      "distance": 357.0
+    },
+    {
+      "amap_id": "B0FFFHVS6G",
+      "name": "华山风景名胜区-朝阳基",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.477993,
+      "lng": 110.08798,
+      "distance": 367.0
+    },
+    {
+      "amap_id": "B0FFFHVS0D",
+      "name": "华山风景名胜区-湖北花楸",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.477278,
+      "lng": 110.086002,
+      "distance": 389.0
+    },
+    {
+      "amap_id": "B0FFFHVRON",
+      "name": "华山风景名胜区-避诏崖",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.476724,
+      "lng": 110.085291,
+      "distance": 402.0
+    },
+    {
+      "amap_id": "B0FFFFU5ZE",
+      "name": "华山风景名胜区-朝阳台",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.47833,
+      "lng": 110.088041,
+      "distance": 402.0
+    },
+    {
+      "amap_id": "B0FFFN5802",
+      "name": "华山风景名胜区-观日台",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478415,
+      "lng": 110.088263,
+      "distance": 408.0
+    },
+    {
+      "amap_id": "B0FFHHD9RL",
+      "name": "玉峰高生处",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478462,
+      "lng": 110.088048,
+      "distance": 416.0
+    },
+    {
+      "amap_id": "B0FFFHVRUQ",
+      "name": "华山风景名胜区-藤山柳",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478034,
+      "lng": 110.086574,
+      "distance": 423.0
+    },
+    {
+      "amap_id": "B0FFF36574",
+      "name": "东峰",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478539,
+      "lng": 110.088029,
+      "distance": 425.0
+    },
+    {
+      "amap_id": "B0FFHHJPYR",
+      "name": "东峰绝顶",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.47863,
+      "lng": 110.088005,
+      "distance": 436.0
+    },
+    {
+      "amap_id": "B0FFHHIL4I",
+      "name": "力扶元气",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478686,
+      "lng": 110.087971,
+      "distance": 442.0
+    },
+    {
+      "amap_id": "B0FFG291JF",
+      "name": "二将军",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478558,
+      "lng": 110.086396,
+      "distance": 481.0
+    },
+    {
+      "amap_id": "B0FFF342B9",
+      "name": "华山风景名胜区-三凤山",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.474641,
+      "lng": 110.08822,
+      "distance": 73.0
+    },
+    {
+      "amap_id": "B0FFFHVQC5",
+      "name": "华山风景名胜区-鹞子翻身",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.477852,
+      "lng": 110.088277,
+      "distance": 346.0
+    },
+    {
+      "amap_id": "B0FFFN57ZV",
+      "name": "华山风景名胜区-细莘坪",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478218,
+      "lng": 110.086537,
+      "distance": 442.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFFHVS2J",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "玉泉路南段华山风景名胜区内附近",
+      "lat": 34.475915,
+      "lng": 110.085945,
+      "distance": 306.0
+    },
+    {
+      "amap_id": "B0FFFHVSFB",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "华山风景名胜区(东南角)",
+      "lat": 34.477941,
+      "lng": 110.088069,
+      "distance": 359.0
+    },
+    {
+      "amap_id": "B0FFFHCFFC",
+      "name": "华山东峰饭店",
+      "group": "facility",
+      "amap_type": "住宿服务;住宿服务相关;住宿服务相关|餐饮服务;中餐厅;中餐厅",
+      "typecode": "100000|050100",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.477982,
+      "lng": 110.088067,
+      "distance": 364.0
+    },
+    {
+      "amap_id": "B0L2GPS0K2",
+      "name": "东东包",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "东峰南侧60米",
+      "lat": 34.477975,
+      "lng": 110.088025,
+      "distance": 364.0
+    },
+    {
+      "amap_id": "B0L1B4YQBL",
+      "name": "MountHuaScenicArea",
+      "group": "facility",
+      "amap_type": "购物服务;购物相关场所;购物相关场所",
+      "typecode": "060000",
+      "address": "东峰南侧60米",
+      "lat": 34.477975,
+      "lng": 110.088025,
+      "distance": 364.0
+    },
+    {
+      "amap_id": "B0FFFHVS2W",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "玉泉路南段华山风景名胜区内(东南角)",
+      "lat": 34.478444,
+      "lng": 110.087635,
+      "distance": 424.0
+    }
+  ]
+}

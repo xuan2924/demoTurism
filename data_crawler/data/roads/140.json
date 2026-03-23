@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "金石滩",
+    "lat": 39.097,
+    "lng": 121.974,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大连"
+  },
+  "edges": [],
+  "node_count": 0
+}

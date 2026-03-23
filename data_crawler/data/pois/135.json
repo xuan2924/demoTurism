@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "雅鲁藏布大峡谷",
+    "lat": 29.834,
+    "lng": 94.902,
+    "type": "scenic",
+    "category": "景区",
+    "city": "林芝"
+  },
+  "buildings": [],
+  "facilities": []
+}

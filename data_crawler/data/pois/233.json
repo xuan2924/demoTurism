@@ -1,0 +1,113 @@
+{
+  "scenic": {
+    "name": "华北电力大学",
+    "lat": 40.207,
+    "lng": 116.268,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0L2AL32HH",
+      "name": "白浮泉公园-观景广场",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;城市广场",
+      "typecode": "110105",
+      "address": "白浮泉公园(西南角)",
+      "lat": 40.207949,
+      "lng": 116.264253,
+      "distance": 335.0
+    },
+    {
+      "amap_id": "B0KUM10XJG",
+      "name": "白浮泉公园-亲子广场",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园广场",
+      "typecode": "110100",
+      "address": "白浮泉公园(东南角)",
+      "lat": 40.205221,
+      "lng": 116.271775,
+      "distance": 377.0
+    },
+    {
+      "amap_id": "B0KUM161DF",
+      "name": "白浮泉公园-滨水木平台",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;观景点",
+      "typecode": "110209",
+      "address": "白浮泉公园",
+      "lat": 40.210522,
+      "lng": 116.266645,
+      "distance": 408.0
+    },
+    {
+      "amap_id": "B0KUM173YI",
+      "name": "白浮泉公园-剧场广场",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园广场",
+      "typecode": "110100",
+      "address": "白浮泉公园",
+      "lat": 40.211108,
+      "lng": 116.266692,
+      "distance": 470.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0LBF7VMN5",
+      "name": "白浮泉公园-儿童乐园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;休闲场所",
+      "typecode": "080500",
+      "address": "白浮泉公园(东南角)",
+      "lat": 40.207993,
+      "lng": 116.273128,
+      "distance": 449.0
+    },
+    {
+      "amap_id": "B0FFM7PU85",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "滨海公园内",
+      "lat": 40.207855,
+      "lng": 116.273531,
+      "distance": 479.0
+    },
+    {
+      "amap_id": "B0KUM12069",
+      "name": "白浮泉公园-飞盘场",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;休闲场所",
+      "typecode": "080500",
+      "address": "白浮泉公园(东南角)",
+      "lat": 40.204776,
+      "lng": 116.272836,
+      "distance": 479.0
+    },
+    {
+      "amap_id": "B0FFJMIPH8",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共设施;公共设施",
+      "typecode": "200000",
+      "address": [],
+      "lat": 40.203578,
+      "lng": 116.264513,
+      "distance": 482.0
+    },
+    {
+      "amap_id": "B0K1NSOWU6",
+      "name": "双位健身车",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;户外健身场所",
+      "typecode": "080108",
+      "address": "景兴街与南丰路交叉口西北180米",
+      "lat": 40.205247,
+      "lng": 116.273324,
+      "distance": 492.0
+    }
+  ]
+}

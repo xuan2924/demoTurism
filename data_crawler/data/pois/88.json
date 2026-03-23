@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "腾冲热海",
+    "lat": 24.968,
+    "lng": 98.464,
+    "type": "scenic",
+    "category": "景区",
+    "city": "保山"
+  },
+  "buildings": [],
+  "facilities": []
+}

@@ -1,0 +1,83 @@
+{
+  "scenic": {
+    "name": "石河子大学",
+    "lat": 44.307,
+    "lng": 86.042,
+    "type": "scenic",
+    "category": "校园",
+    "city": "石河子"
+  },
+  "edges": [
+    {
+      "from_node": 3071836687,
+      "from_lat": 44.3055697,
+      "from_lng": 86.0606295,
+      "to_node": 2614289409,
+      "to_lat": 44.3055769,
+      "to_lng": 86.0552591,
+      "distance": 427.34,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 2614289409,
+      "from_lat": 44.3055769,
+      "from_lng": 86.0552591,
+      "to_node": 4862569372,
+      "to_lat": 44.3056037,
+      "to_lng": 86.0510243,
+      "distance": 336.99,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 4862569372,
+      "from_lat": 44.3056037,
+      "from_lng": 86.0510243,
+      "to_node": 441208893,
+      "to_lat": 44.3056162,
+      "to_lng": 86.0490482,
+      "distance": 157.25,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 441208893,
+      "from_lat": 44.3056162,
+      "from_lng": 86.0490482,
+      "to_node": 1942805467,
+      "to_lat": 44.3056469,
+      "to_lng": 86.0440717,
+      "distance": 396.01,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 1942805467,
+      "from_lat": 44.3056469,
+      "from_lng": 86.0440717,
+      "to_node": 1942805462,
+      "to_lat": 44.3056438,
+      "to_lng": 86.0414482,
+      "distance": 208.76,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 1942805462,
+      "from_lat": 44.3056438,
+      "from_lng": 86.0414482,
+      "to_node": 9653147727,
+      "to_lat": 44.3056653,
+      "to_lng": 86.0377061,
+      "distance": 297.78,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9653147727,
+      "from_lat": 44.3056653,
+      "from_lng": 86.0377061,
+      "to_node": 1942805350,
+      "to_lat": 44.3056685,
+      "to_lng": 86.0371565,
+      "distance": 43.74,
+      "highway": "secondary"
+    }
+  ],
+  "node_count": 8
+}

@@ -1,0 +1,58 @@
+{
+  "scenic": {
+    "name": "白云山",
+    "lat": 23.1866,
+    "lng": 113.2976,
+    "type": "scenic",
+    "category": "景区",
+    "city": "广州"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFLEBDWH",
+      "name": "龙虎岗",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "广园中路801号白云山风景名胜区",
+      "lat": 23.184907,
+      "lng": 113.298706,
+      "distance": 219.0
+    },
+    {
+      "amap_id": "B00141WQWI",
+      "name": "沐霞亭",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "广园中路801号白云山风景名胜区内",
+      "lat": 23.185983,
+      "lng": 113.293599,
+      "distance": 415.0
+    },
+    {
+      "amap_id": "B0FFHLLVHP",
+      "name": "白云山风景名胜区-刘山后土龙神",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;寺庙道观",
+      "typecode": "110205",
+      "address": "白云山风景名胜区内",
+      "lat": 23.186056,
+      "lng": 113.292767,
+      "distance": 498.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B00140LBRM",
+      "name": "摩星岭售票处(云天北路)",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;公园景点售票处",
+      "typecode": "070306",
+      "address": "广园中路801号白云山风景名胜区内",
+      "lat": 23.183021,
+      "lng": 113.299627,
+      "distance": 449.0
+    }
+  ]
+}

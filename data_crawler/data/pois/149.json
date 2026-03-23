@@ -1,0 +1,377 @@
+{
+  "scenic": {
+    "name": "上海交通大学",
+    "lat": 31.0295,
+    "lng": 121.4375,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFF2K0FT",
+      "name": "上海交通大学闵行校区系统生物医学研究院行为与疾病遗传学中心",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "东川路800号上海交通大学闵行校区东川路800附近",
+      "lat": 31.029236,
+      "lng": 121.43893,
+      "distance": 139.0
+    },
+    {
+      "amap_id": "B0FFFFG1PU",
+      "name": "上海交通大学闵行校区系统生物医学研究院比较生物医学研究中心",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "东川路800上海交通大学闵行校区",
+      "lat": 31.029236,
+      "lng": 121.438931,
+      "distance": 139.0
+    },
+    {
+      "amap_id": "B0H69CMICW",
+      "name": "上海交通大学国家电投智慧能源创新学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "剑川路665号",
+      "lat": 31.030267,
+      "lng": 121.435398,
+      "distance": 217.0
+    },
+    {
+      "amap_id": "B0FFG8UZL5",
+      "name": "上海交通大学植物园",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;植物园",
+      "typecode": "110103",
+      "address": "江川路街道东川路800号",
+      "lat": 31.027782,
+      "lng": 121.436279,
+      "distance": 223.0
+    },
+    {
+      "amap_id": "B0FFG8UZJN",
+      "name": "上海交通大学闵行校区系统生物医学研究院",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "东川路800上海交通大学闵行校区",
+      "lat": 31.029672,
+      "lng": 121.439857,
+      "distance": 225.0
+    },
+    {
+      "amap_id": "B0FFHHGTCM",
+      "name": "上海交通大学闵行校区园林植物标本园",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;植物园|科教文化服务;科教文化场所;科教文化场所",
+      "typecode": "110103|140000",
+      "address": "东川路800号上海交通大学闵行校区",
+      "lat": 31.028013,
+      "lng": 121.435558,
+      "distance": 248.0
+    },
+    {
+      "amap_id": "B001577E08",
+      "name": "上海交通大学闵行校区园林树木园",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;植物园",
+      "typecode": "110103",
+      "address": "江川路街道东川路800号上海交通大学植物园内(西侧)",
+      "lat": 31.028013,
+      "lng": 121.435558,
+      "distance": 248.0
+    },
+    {
+      "amap_id": "B0J6P51CW4",
+      "name": "上海交通大学闵行校区北图书馆",
+      "group": "building",
+      "amap_type": "科教文化服务;图书馆;图书馆",
+      "typecode": "140500",
+      "address": "东川路800号上海交通大学(闵行本部校区)",
+      "lat": 31.030362,
+      "lng": 121.435023,
+      "distance": 255.0
+    },
+    {
+      "amap_id": "B0HKYMQ0T8",
+      "name": "淡水河畔科创园东区",
+      "group": "building",
+      "amap_type": "商务住宅;产业园区;产业园区",
+      "typecode": "120100",
+      "address": "剑川路610号",
+      "lat": 31.032013,
+      "lng": 121.435806,
+      "distance": 323.0
+    },
+    {
+      "amap_id": "B0IKYUGRHI",
+      "name": "大零号湾",
+      "group": "building",
+      "amap_type": "商务住宅;产业园区;产业园区",
+      "typecode": "120100",
+      "address": "闽吴支线与都会路交叉口东220米",
+      "lat": 31.031936,
+      "lng": 121.435628,
+      "distance": 324.0
+    },
+    {
+      "amap_id": "B0LANRVTOY",
+      "name": "淡水河畔",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;住宅小区",
+      "typecode": "120302",
+      "address": "闽吴支线与都会路交叉口东240米",
+      "lat": 31.032041,
+      "lng": 121.435826,
+      "distance": 324.0
+    },
+    {
+      "amap_id": "B00155KX6G",
+      "name": "上海电力工业学校",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;职业技术学校",
+      "typecode": "141206",
+      "address": "剑川路665号",
+      "lat": 31.031299,
+      "lng": 121.4348,
+      "distance": 326.0
+    },
+    {
+      "amap_id": "B0FFHJI6EJ",
+      "name": "上海交通大学闵行校区转化医学研究院",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "东川路800号上海交通大学(闵行本部校区)",
+      "lat": 31.029012,
+      "lng": 121.441336,
+      "distance": 369.0
+    },
+    {
+      "amap_id": "B0LBL7PKLV",
+      "name": "哥伦比亚大学创新教育(上海)中心",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "剑川路与文治大道交叉口西300米",
+      "lat": 31.032825,
+      "lng": 121.437625,
+      "distance": 370.0
+    },
+    {
+      "amap_id": "B00155LYJP",
+      "name": "上海交通大学闵行校区图书馆主馆(不对外开放)",
+      "group": "building",
+      "amap_type": "科教文化服务;图书馆;图书馆",
+      "typecode": "140500",
+      "address": "东川路800号",
+      "lat": 31.02615,
+      "lng": 121.437075,
+      "distance": 375.0
+    },
+    {
+      "amap_id": "B001577NTF",
+      "name": "上海交通大学闵行校区生物医学工程学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "东川路800号上海交通大学(闵行本部校区)",
+      "lat": 31.030225,
+      "lng": 121.441438,
+      "distance": 384.0
+    },
+    {
+      "amap_id": "B0FFM1T9C0",
+      "name": "剑川路600号基地",
+      "group": "building",
+      "amap_type": "商务住宅;产业园区;产业园区|公司企业;公司;公司",
+      "typecode": "120100|170200",
+      "address": "剑川路600号",
+      "lat": 31.032949,
+      "lng": 121.43732,
+      "distance": 384.0
+    },
+    {
+      "amap_id": "B0HK9H3WBF",
+      "name": "上海交通大学元知机器人研究院",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "剑川路610号32幢",
+      "lat": 31.032157,
+      "lng": 121.434593,
+      "distance": 405.0
+    },
+    {
+      "amap_id": "B0L3ASUPNX",
+      "name": "上海交通大学国家大学科技园F6栋",
+      "group": "building",
+      "amap_type": "商务住宅;产业园区;产业园区",
+      "typecode": "120100",
+      "address": "剑川路600号剑川路600号基地",
+      "lat": 31.033175,
+      "lng": 121.436975,
+      "distance": 412.0
+    },
+    {
+      "amap_id": "B0FFFGYU3M",
+      "name": "上海交通大学闵行校区网络信息中心",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "东川路800上海交通大学闵行校区",
+      "lat": 31.025789,
+      "lng": 121.436911,
+      "distance": 416.0
+    },
+    {
+      "amap_id": "B00155R1D5",
+      "name": "上海交通大学(闵行本部校区)",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "东川路800号",
+      "lat": 31.025626,
+      "lng": 121.436882,
+      "distance": 435.0
+    },
+    {
+      "amap_id": "B0FFG8UZCC",
+      "name": "上海交通大学闵行校区创业学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "东川路800号上海交通大学(闵行本部校区)",
+      "lat": 31.026004,
+      "lng": 121.434914,
+      "distance": 460.0
+    },
+    {
+      "amap_id": "B0FFFPM2N9",
+      "name": "上海交通大学闵行校区学生联合会",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "东川路800上海交通大学闵行校区学生服务中心2层",
+      "lat": 31.028546,
+      "lng": 121.432617,
+      "distance": 477.0
+    },
+    {
+      "amap_id": "B001570LGN",
+      "name": "上海交通大学闵行校区药学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "东川路800上海交通大学闵行校区",
+      "lat": 31.02973,
+      "lng": 121.442661,
+      "distance": 492.0
+    },
+    {
+      "amap_id": "B0FFF0FWMS",
+      "name": "涵泽湖",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "东川路800上海交通大学闵行校区",
+      "lat": 31.025931,
+      "lng": 121.434388,
+      "distance": 495.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0LD5XTV9T",
+      "name": "7Days Coffee",
+      "group": "facility",
+      "amap_type": "餐饮服务;咖啡厅;咖啡厅",
+      "typecode": "050500",
+      "address": "东川路800号交通大学植物园内",
+      "lat": 31.028536,
+      "lng": 121.436177,
+      "distance": 165.0
+    },
+    {
+      "amap_id": "B0KA5Y9NT7",
+      "name": "左岸咖啡(国家电投店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;咖啡厅;咖啡厅",
+      "typecode": "050500",
+      "address": "南洋北路与学森路交叉口东北120米",
+      "lat": 31.029181,
+      "lng": 121.43552,
+      "distance": 192.0
+    },
+    {
+      "amap_id": "B0FFKXRBNN",
+      "name": "上海交通大学闵行校区第七餐饮大楼",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "东川路800号上海交通大学(闵行本部校区)",
+      "lat": 31.029675,
+      "lng": 121.441147,
+      "distance": 348.0
+    },
+    {
+      "amap_id": "B0H25ZLM8L",
+      "name": "菜鸟智能柜",
+      "group": "facility",
+      "amap_type": "生活服务;生活服务场所;生活服务场所",
+      "typecode": "070000",
+      "address": "东川路800号",
+      "lat": 31.026325,
+      "lng": 121.437175,
+      "distance": 354.0
+    },
+    {
+      "amap_id": "B0FFG8UWZB",
+      "name": "应急掩蔽场所(宣怀大道)",
+      "group": "facility",
+      "amap_type": "公共设施;紧急避难场所;紧急避难场所",
+      "typecode": "200400",
+      "address": "东川路800上海交通大学闵行校区",
+      "lat": 31.026844,
+      "lng": 121.440112,
+      "distance": 386.0
+    },
+    {
+      "amap_id": "B0FFG57ZCE",
+      "name": "上海交通大学闵行校区2号网球场",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;网球场",
+      "typecode": "080103",
+      "address": "东川路800号上海交通大学闵行校区",
+      "lat": 31.027958,
+      "lng": 121.433752,
+      "distance": 396.0
+    },
+    {
+      "amap_id": "B0GRNS7U6K",
+      "name": "上海交通大学转化医学研究院转化医学中心",
+      "group": "facility",
+      "amap_type": "医疗保健服务;医疗保健服务场所;医疗保健服务场所",
+      "typecode": "090000",
+      "address": "上海交通大学转化医学研究院(建设中)",
+      "lat": 31.028995,
+      "lng": 121.441691,
+      "distance": 403.0
+    },
+    {
+      "amap_id": "B0L3VAH0T3",
+      "name": "悸动烧仙草(闵行交通大学店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;冷饮店;冷饮店",
+      "typecode": "050700",
+      "address": "东川路800号交通大学第五食堂一楼",
+      "lat": 31.025626,
+      "lng": 121.436882,
+      "distance": 435.0
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "scenic": {
+    "name": "涠洲岛",
+    "lat": 21.047,
+    "lng": 109.11,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北海"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0L2B5JFTN",
+      "name": "蓝桥仙人掌",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "梵特希·宿(涠洲岛店)西南侧90米",
+      "lat": 21.047099,
+      "lng": 109.110418,
+      "distance": 44.0
+    },
+    {
+      "amap_id": "B0FFLD8GEF",
+      "name": "城仔景区",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "涠洲岛城仔村",
+      "lat": 21.045966,
+      "lng": 109.109957,
+      "distance": 115.0
+    },
+    {
+      "amap_id": "B0FFG644PC",
+      "name": "涠洲岛-圣母教堂",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;教堂",
+      "typecode": "110206",
+      "address": "南湾街156号",
+      "lat": 21.047301,
+      "lng": 109.110267,
+      "distance": 43.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0LGT9X9ZW",
+      "name": "ILL.古树咖啡",
+      "group": "facility",
+      "amap_type": "餐饮服务;咖啡厅;咖啡厅",
+      "typecode": "050500",
+      "address": "涠洲岛城仔村83号",
+      "lat": 21.046062,
+      "lng": 109.109482,
+      "distance": 117.0
+    },
+    {
+      "amap_id": "B0FFK8BWU2",
+      "name": "冰雪士多店",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "涠洲镇竹蔗寮村委下石螺村14号涠洲岛",
+      "lat": 21.045972,
+      "lng": 109.109705,
+      "distance": 118.0
+    },
+    {
+      "amap_id": "B0L0DNMANO",
+      "name": "城仔村舞台",
+      "group": "facility",
+      "amap_type": "体育休闲服务;影剧院;剧场",
+      "typecode": "080603",
+      "address": "城仔村民委员会西北侧220米",
+      "lat": 21.045654,
+      "lng": 109.110096,
+      "distance": 150.0
+    },
+    {
+      "amap_id": "B0LU750QDY",
+      "name": "阿星家电维修",
+      "group": "facility",
+      "amap_type": "生活服务;维修站点;维修站点",
+      "typecode": "071200",
+      "address": "涠洲岛城仔村69号",
+      "lat": 21.045377,
+      "lng": 109.110013,
+      "distance": 180.0
+    },
+    {
+      "amap_id": "B0L3T58NCI",
+      "name": "涠洲岛城仔村篮球场",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;篮球场馆",
+      "typecode": "080104",
+      "address": "城仔村民委员会西北侧220米",
+      "lat": 21.045325,
+      "lng": 109.109725,
+      "distance": 188.0
+    },
+    {
+      "amap_id": "B0LR0CNL1M",
+      "name": "得闲小院",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;休闲场所",
+      "typecode": "080500",
+      "address": "城仔村1号",
+      "lat": 21.04458,
+      "lng": 109.112023,
+      "distance": 341.0
+    },
+    {
+      "amap_id": "B0J3S7B5L3",
+      "name": "涠洲岛方寸小院",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "涠洲岛白沙寮村21号",
+      "lat": 21.048502,
+      "lng": 109.113693,
+      "distance": 418.0
+    }
+  ]
+}

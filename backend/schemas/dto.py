@@ -32,14 +32,45 @@ class Token(BaseModel):
     expires_in: int
     user: UserResponse
 
-# Place schemas
+# ScenicArea schemas
+class ScenicAreaBase(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+    category: str = Field(..., min_length=1, max_length=64)
+    city: Optional[str] = Field(None, max_length=64)
+    lat: float = Field(..., ge=-90, le=90)
+    lng: float = Field(..., ge=-180, le=180)
+    description: Optional[str] = None
+    tags: Optional[List[str]] = []
+
+class ScenicAreaCreate(ScenicAreaBase):
+    pass
+
+class ScenicAreaUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=128)
+    category: Optional[str] = Field(None, min_length=1, max_length=64)
+    city: Optional[str] = Field(None, max_length=64)
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lng: Optional[float] = Field(None, ge=-180, le=180)
+    description: Optional[str] = None
+    tags: Optional[List[str]] = None
+
+class ScenicAreaResponse(ScenicAreaBase):
+    id: int
+    heat: int
+    rating: float
+    rating_count: int
+    
+    class Config:
+        from_attributes = True
+
+# Place schemas (internal spots: building / facility)
 class PlaceBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=128)
-    type: str = Field(..., pattern="^(scenic|building|facility|junction)$")
+    type: str = Field(..., pattern="^(building|facility)$")
     category: str = Field(..., min_length=1, max_length=64)
     lat: float = Field(..., ge=-90, le=90)
     lng: float = Field(..., ge=-180, le=180)
-    parent_id: Optional[int] = None
+    scenic_id: Optional[int] = None
     tags: Optional[List[str]] = []
 
 class PlaceCreate(PlaceBase):
@@ -50,7 +81,7 @@ class PlaceUpdate(BaseModel):
     category: Optional[str] = Field(None, min_length=1, max_length=64)
     lat: Optional[float] = Field(None, ge=-90, le=90)
     lng: Optional[float] = Field(None, ge=-180, le=180)
-    parent_id: Optional[int] = None
+    scenic_id: Optional[int] = None
     tags: Optional[List[str]] = None
 
 class PlaceResponse(PlaceBase):
@@ -84,7 +115,7 @@ class EdgeResponse(EdgeBase):
 class DiaryBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
-    place_id: Optional[int] = None
+    scenic_id: Optional[int] = None
     media_urls: Optional[List[str]] = []
 
 class DiaryCreate(DiaryBase):
@@ -93,7 +124,7 @@ class DiaryCreate(DiaryBase):
 class DiaryUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     content: Optional[str] = Field(None, min_length=1)
-    place_id: Optional[int] = None
+    scenic_id: Optional[int] = None
     media_urls: Optional[List[str]] = None
 
 class DiaryResponse(DiaryBase):
@@ -110,7 +141,7 @@ class DiaryResponse(DiaryBase):
 # Food schemas
 class FoodBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=128)
-    place_id: int
+    scenic_id: int
     cuisine: str = Field(..., min_length=1, max_length=64)
     price_range: Optional[str] = Field(None, pattern="^[$]{1,4}$")
     description: Optional[str] = None
@@ -122,6 +153,7 @@ class FoodCreate(FoodBase):
 
 class FoodUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=128)
+    scenic_id: Optional[int] = None
     cuisine: Optional[str] = Field(None, min_length=1, max_length=64)
     price_range: Optional[str] = Field(None, pattern="^[$]{1,4}$")
     description: Optional[str] = None

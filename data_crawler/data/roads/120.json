@@ -1,0 +1,133 @@
+{
+  "scenic": {
+    "name": "法门寺",
+    "lat": 34.4435,
+    "lng": 107.902,
+    "type": "scenic",
+    "category": "景区",
+    "city": "宝鸡"
+  },
+  "edges": [
+    {
+      "from_node": 7473987064,
+      "from_lat": 34.4390471,
+      "from_lng": 107.9000699,
+      "to_node": 7473986828,
+      "to_lat": 34.4389716,
+      "to_lng": 107.8995658,
+      "distance": 46.98,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 7473986828,
+      "from_lat": 34.4389716,
+      "from_lng": 107.8995658,
+      "to_node": 10108697131,
+      "to_lat": 34.4388114,
+      "to_lng": 107.8984951,
+      "distance": 99.79,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 10108697131,
+      "from_lat": 34.4388114,
+      "from_lng": 107.8984951,
+      "to_node": 4632825738,
+      "to_lat": 34.4385917,
+      "to_lng": 107.8970267,
+      "distance": 136.86,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 4632825738,
+      "from_lat": 34.4385917,
+      "from_lng": 107.8970267,
+      "to_node": 4632825737,
+      "to_lat": 34.4385284,
+      "to_lng": 107.8965943,
+      "distance": 40.27,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 4632825737,
+      "from_lat": 34.4385284,
+      "from_lng": 107.8965943,
+      "to_node": 4632825739,
+      "to_lat": 34.4384635,
+      "to_lng": 107.8961558,
+      "distance": 40.86,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 4632825739,
+      "from_lat": 34.4384635,
+      "from_lng": 107.8961558,
+      "to_node": 7473987029,
+      "to_lat": 34.4384397,
+      "to_lng": 107.896,
+      "distance": 14.53,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 7473986827,
+      "from_lat": 34.4394511,
+      "from_lng": 107.8994602,
+      "to_node": 7473986828,
+      "to_lat": 34.4389716,
+      "to_lng": 107.8995658,
+      "distance": 54.19,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 7473986828,
+      "from_lat": 34.4389716,
+      "from_lng": 107.8995658,
+      "to_node": 7473986829,
+      "to_lat": 34.4389152,
+      "to_lng": 107.8995783,
+      "distance": 6.38,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 7473986829,
+      "from_lat": 34.4389152,
+      "from_lng": 107.8995783,
+      "to_node": 4632825752,
+      "to_lat": 34.4388388,
+      "to_lng": 107.8995951,
+      "distance": 8.63,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 7473986843,
+      "from_lat": 34.4400176,
+      "from_lng": 107.898252,
+      "to_node": 7473986842,
+      "to_lat": 34.4390266,
+      "to_lng": 107.8984505,
+      "distance": 111.69,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 7473986842,
+      "from_lat": 34.4390266,
+      "from_lng": 107.8984505,
+      "to_node": 10108697132,
+      "to_lat": 34.438854,
+      "to_lng": 107.8984863,
+      "distance": 19.47,
+      "highway": "pedestrian"
+    },
+    {
+      "from_node": 10108697132,
+      "from_lat": 34.438854,
+      "from_lng": 107.8984863,
+      "to_node": 10108697131,
+      "to_lat": 34.4388114,
+      "to_lng": 107.8984951,
+      "distance": 4.81,
+      "highway": "pedestrian"
+    }
+  ],
+  "node_count": 13
+}

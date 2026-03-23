@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "中国石油大学(华东)",
+    "lat": 36.006,
+    "lng": 120.068,
+    "type": "scenic",
+    "category": "校园",
+    "city": "青岛"
+  },
+  "buildings": [],
+  "facilities": []
+}

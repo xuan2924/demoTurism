@@ -40,7 +40,7 @@
 
 - **Node.js** 16+
 - **Python** 3.8+
-- **MySQL** 8.0+
+- **MySQL** 8.0.45
 - **Redis** 7.0+ (可选)
 
 ### 安装步骤
@@ -74,7 +74,23 @@ cp .env.example .env
 python seed_db.py
 ```
 
-3. **前端设置**
+3. **数据初始化**
+```bash
+# 进入数据爬取目录
+cd data_crawler
+
+# 配置环境变量
+cp .env.example .env
+# 编辑 .env 文件，填写数据库连接信息
+
+# 执行 schema.sql 建表
+mysql -u <用户名> -p <数据库名> < schema.sql
+
+# 导入数据
+python 04_import_to_db.py
+```
+
+4. **前端设置**
 ```bash
 # 进入前端目录
 cd frontend
@@ -83,7 +99,7 @@ cd frontend
 npm install
 ```
 
-4. **启动服务**
+5. **启动服务**
 
 启动后端服务：
 ```bash
@@ -97,7 +113,7 @@ cd frontend
 npm run dev
 ```
 
-5. **访问应用**
+6. **访问应用**
 - 前端应用: http://localhost:3000
 - 后端API: http://localhost:8000
 - API文档: http://localhost:8000/docs
@@ -129,6 +145,12 @@ demoTurism/
 │   │   ├── stores/         # 状态管理
 │   │   └── router/         # 路由配置
 │   └── package.json
+├── data_crawler/           # 数据爬取与导入
+│   ├── 01_crawl_pois.py    # 爬取POI数据
+│   ├── 02_crawl_roads.py   # 爬取道路数据
+│   ├── 04_import_to_db.py  # 导入数据到数据库
+│   ├── schema.sql          # 数据库建表脚本（含scenic_area + place双表）
+│   └── data/               # 爬取的原始数据
 └── README.md
 ```
 
@@ -136,7 +158,7 @@ demoTurism/
 
 ### 后端技术
 - **框架**: FastAPI 0.110.0
-- **数据库**: MySQL 8.0+ / PostgreSQL
+- **数据库**: MySQL 8.0.45
 - **ORM**: SQLAlchemy 2.0
 - **缓存**: Redis 7.0+
 - **认证**: JWT + bcrypt
@@ -201,10 +223,12 @@ demoTurism/
 - `GET /api/v1/auth/me` - 获取用户信息
 
 ### 景点模块
-- `GET /api/v1/places` - 获取景点列表
-- `GET /api/v1/places/search` - 搜索景点
-- `GET /api/v1/places/popular` - 热门景点
-- `GET /api/v1/places/{id}` - 景点详情
+- `GET /api/v1/places` - 获取内部地点列表
+- `GET /api/v1/places/search` - 搜索景区/地点
+- `GET /api/v1/places/popular` - 热门景区
+- `GET /api/v1/places/recommend` - 个性化景区推荐
+- `GET /api/v1/places/scenic/{id}/children` - 景区内地点
+- `GET /api/v1/places/{id}` - 地点详情
 
 ### 路线规划
 - `POST /api/v1/route/plan` - 路线规划
@@ -249,10 +273,9 @@ docker-compose up -d
 ```
 
 ### 生产环境
-1. 使用PostgreSQL替代MySQL
-2. 配置Redis集群
-3. 启用HTTPS
-4. 配置负载均衡
+1. 配置Redis集群
+2. 启用HTTPS
+3. 配置负载均衡
 
 ## 🧪 测试
 

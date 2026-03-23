@@ -1,0 +1,377 @@
+{
+  "scenic": {
+    "name": "泰山",
+    "lat": 36.2541,
+    "lng": 117.101,
+    "type": "scenic",
+    "category": "景区",
+    "city": "泰安"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFG0FNZY",
+      "name": "泰山风景名胜区-飞云洞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "索道泰山风景名胜区",
+      "lat": 36.254699,
+      "lng": 117.10341,
+      "distance": 226.0
+    },
+    {
+      "amap_id": "B0FFF5EMLQ",
+      "name": "天门居快餐",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "红门路54号泰山风景名胜区南",
+      "lat": 36.25589,
+      "lng": 117.103997,
+      "distance": 334.0
+    },
+    {
+      "amap_id": "B0FFHF8TC9",
+      "name": "泰山风景名胜区-送子娘娘",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "红门路54号泰山风景名胜区内",
+      "lat": 36.255777,
+      "lng": 117.10432,
+      "distance": 351.0
+    },
+    {
+      "amap_id": "B0FFFOMTHA",
+      "name": "泰山风景名胜区-未了轩",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "红门路54号泰山风景名胜区南天门内",
+      "lat": 36.256109,
+      "lng": 117.104033,
+      "distance": 352.0
+    },
+    {
+      "amap_id": "B0FFKWMKA0",
+      "name": "南天门",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点|交通设施服务;交通服务相关;交通服务相关",
+      "typecode": "110000|150000",
+      "address": "红门路54号泰山风景名胜区内",
+      "lat": 36.255761,
+      "lng": 117.104403,
+      "distance": 357.0
+    },
+    {
+      "amap_id": "B0FFKWMB0C",
+      "name": "财神殿",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;寺庙道观",
+      "typecode": "110205",
+      "address": "泰前街道泰前街道红门路54号泰山风景名胜区内",
+      "lat": 36.255881,
+      "lng": 117.104313,
+      "distance": 357.0
+    },
+    {
+      "amap_id": "B0FFL2BHCQ",
+      "name": "泰山风景名胜区-摩空阁",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "南天门",
+      "lat": 36.255784,
+      "lng": 117.104392,
+      "distance": 357.0
+    },
+    {
+      "amap_id": "B021A025AR",
+      "name": "昇仙坊",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "红门路54号泰山风景名胜区",
+      "lat": 36.254648,
+      "lng": 117.105253,
+      "distance": 386.0
+    },
+    {
+      "amap_id": "B0FFHF7EV9",
+      "name": "泰山风景名胜区-万福泉",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "环山路泰山景区泰山风景名胜区内",
+      "lat": 36.256122,
+      "lng": 117.104671,
+      "distance": 399.0
+    },
+    {
+      "amap_id": "B0FFH3PQTC",
+      "name": "泰安市天街牌坊",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "泰前街道红门路54号泰山风景名胜区内",
+      "lat": 36.256052,
+      "lng": 117.104801,
+      "distance": 404.0
+    },
+    {
+      "amap_id": "B0FFFOPERL",
+      "name": "泰山风景名胜区-过街阁",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "天街2号天街内",
+      "lat": 36.255918,
+      "lng": 117.105121,
+      "distance": 421.0
+    },
+    {
+      "amap_id": "B0H3JU6B48",
+      "name": "泰山石刻-神功利济",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "红门路54号泰山风景名胜区内十八盘",
+      "lat": 36.254545,
+      "lng": 117.105682,
+      "distance": 423.0
+    },
+    {
+      "amap_id": "B0FFG0176Y",
+      "name": "白云亭",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "泰山风景名胜区内",
+      "lat": 36.255309,
+      "lng": 117.105741,
+      "distance": 446.0
+    },
+    {
+      "amap_id": "B0FFHFLM99",
+      "name": "岩体侵入接触关系",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "环山路泰山景区泰山风景名胜区内",
+      "lat": 36.255396,
+      "lng": 117.105745,
+      "distance": 449.0
+    },
+    {
+      "amap_id": "B0FFG98I7I",
+      "name": "青云洞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "泰山风景名胜区内",
+      "lat": 36.255449,
+      "lng": 117.106081,
+      "distance": 480.0
+    },
+    {
+      "amap_id": "B0FFKWN3D4",
+      "name": "泰山石刻-仙子流芳莺歌燕舞",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "红门路54号泰山风景名胜区天街",
+      "lat": 36.255433,
+      "lng": 117.106131,
+      "distance": 483.0
+    },
+    {
+      "amap_id": "B0FFFOS36N",
+      "name": "龙门",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "泰前街道泰前街道红门路54号泰山风景名胜区内",
+      "lat": 36.252822,
+      "lng": 117.106309,
+      "distance": 497.0
+    },
+    {
+      "amap_id": "B0FFH2GK46",
+      "name": "泰山风景名胜区-乾隆行宫",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "泰前街道泰山景区岱顶南天门里北天街1号",
+      "lat": 36.257446,
+      "lng": 117.10467,
+      "distance": 497.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFHF7Q0I",
+      "name": "南天门索道售票处",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;售票处",
+      "typecode": "070300",
+      "address": "泰山风景名胜区内",
+      "lat": 36.254359,
+      "lng": 117.102825,
+      "distance": 166.0
+    },
+    {
+      "amap_id": "B0HRUDFXAH",
+      "name": "中天门索道上站售票处",
+      "group": "facility",
+      "amap_type": "生活服务;售票处;售票处",
+      "typecode": "070300",
+      "address": "红门路54号泰山风景名胜区内中天门索道上站",
+      "lat": 36.254792,
+      "lng": 117.103554,
+      "distance": 241.0
+    },
+    {
+      "amap_id": "B0G3NHPCAQ",
+      "name": "德克士(南天门店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;快餐厅;快餐厅",
+      "typecode": "050300",
+      "address": "泰山景区南天门-天门居",
+      "lat": 36.255693,
+      "lng": 117.103734,
+      "distance": 302.0
+    },
+    {
+      "amap_id": "B0HKASIL8V",
+      "name": "天门居公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "天门居广场北西侧小门往下",
+      "lat": 36.255972,
+      "lng": 117.103652,
+      "distance": 316.0
+    },
+    {
+      "amap_id": "B0FFG017GI",
+      "name": "泰山-桃木奇石店",
+      "group": "facility",
+      "amap_type": "购物服务;专卖店;珠宝首饰工艺品",
+      "typecode": "061202",
+      "address": "天街7号",
+      "lat": 36.255875,
+      "lng": 117.103975,
+      "distance": 332.0
+    },
+    {
+      "amap_id": "B0HR6Z906Z",
+      "name": "沪上阿姨·精选茶饮(泰安泰山景区店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;冷饮店;冷饮店",
+      "typecode": "050700",
+      "address": "泰山景区泰山顶天街南天门西北侧",
+      "lat": 36.255925,
+      "lng": 117.104325,
+      "distance": 361.0
+    },
+    {
+      "amap_id": "B0FFKWHZTA",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "南天门索道东北侧240米",
+      "lat": 36.25619,
+      "lng": 117.104243,
+      "distance": 372.0
+    },
+    {
+      "amap_id": "B0LKLH903H",
+      "name": "海尔专卖店(三源市场街店)",
+      "group": "facility",
+      "amap_type": "购物服务;家电电子卖场;家电电子卖场",
+      "typecode": "060300",
+      "address": "财源街道泰山家电市场店",
+      "lat": 36.254175,
+      "lng": 117.105176,
+      "distance": 374.0
+    },
+    {
+      "amap_id": "B0FFFYO618",
+      "name": "南天门红十字救护站",
+      "group": "facility",
+      "amap_type": "医疗保健服务;诊所;诊所",
+      "typecode": "090300",
+      "address": "泰山风景名胜区内",
+      "lat": 36.256294,
+      "lng": 117.104357,
+      "distance": 387.0
+    },
+    {
+      "amap_id": "B0KDMDBCZS",
+      "name": "阿水大杯茶(泰山天街店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;冷饮店;冷饮店",
+      "typecode": "050700",
+      "address": "泰山风景区南天门天街",
+      "lat": 36.256275,
+      "lng": 117.104475,
+      "distance": 394.0
+    },
+    {
+      "amap_id": "B0FFG99GJW",
+      "name": "仙居宾馆-自助餐厅",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "岱顶天街5号仙居宾馆1层",
+      "lat": 36.256331,
+      "lng": 117.104545,
+      "distance": 403.0
+    },
+    {
+      "amap_id": "B0J1AS0LYA",
+      "name": "泰山昌盛快餐",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "泰山风景名胜区北天街2号",
+      "lat": 36.256318,
+      "lng": 117.10459,
+      "distance": 405.0
+    },
+    {
+      "amap_id": "B0LKYA3BJ8",
+      "name": "升仙坊公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "南天门索道东侧240米",
+      "lat": 36.254576,
+      "lng": 117.105492,
+      "distance": 406.0
+    },
+    {
+      "amap_id": "B0FFL3R3SD",
+      "name": "北天街",
+      "group": "facility",
+      "amap_type": "购物服务;特色商业街;特色商业街",
+      "typecode": "061000",
+      "address": "东岳大街西段501号泰山风景名胜区内",
+      "lat": 36.25664,
+      "lng": 117.104535,
+      "distance": 425.0
+    },
+    {
+      "amap_id": "B0FFFP35GH",
+      "name": "来今雨咖啡厅",
+      "group": "facility",
+      "amap_type": "餐饮服务;咖啡厅;咖啡厅",
+      "typecode": "050500",
+      "address": "红门路54号泰山风景名胜区",
+      "lat": 36.255688,
+      "lng": 117.105335,
+      "distance": 427.0
+    }
+  ]
+}

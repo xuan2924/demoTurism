@@ -1,0 +1,24 @@
+{
+  "scenic": {
+    "name": "石林",
+    "lat": 24.792,
+    "lng": 103.325,
+    "type": "scenic",
+    "category": "景区",
+    "city": "昆明"
+  },
+  "buildings": [],
+  "facilities": [
+    {
+      "amap_id": "B0LKAH924V",
+      "name": "沐晨蓝莓有限公司",
+      "group": "facility",
+      "amap_type": "公司企业;公司企业;公司企业|体育休闲服务;休闲场所;采摘园",
+      "typecode": "170000|080503",
+      "address": "堡所公路北侧",
+      "lat": 24.791875,
+      "lng": 103.321325,
+      "distance": 371.0
+    }
+  ]
+}

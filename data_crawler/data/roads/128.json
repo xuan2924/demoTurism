@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "涠洲岛",
+    "lat": 21.047,
+    "lng": 109.11,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北海"
+  },
+  "edges": [],
+  "node_count": 0
+}

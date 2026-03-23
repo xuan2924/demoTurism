@@ -1,0 +1,24 @@
+{
+  "scenic": {
+    "name": "峨眉山",
+    "lat": 29.55,
+    "lng": 103.3322,
+    "type": "scenic",
+    "category": "景区",
+    "city": "乐山"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFH6KTDG",
+      "name": "峨眉山风景区-钻天坡",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "峨眉山风景区内",
+      "lat": 29.550617,
+      "lng": 103.327734,
+      "distance": 437.0
+    }
+  ],
+  "facilities": []
+}

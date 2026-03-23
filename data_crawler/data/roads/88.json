@@ -1,0 +1,153 @@
+{
+  "scenic": {
+    "name": "腾冲热海",
+    "lat": 24.968,
+    "lng": 98.464,
+    "type": "scenic",
+    "category": "景区",
+    "city": "保山"
+  },
+  "edges": [
+    {
+      "from_node": 9800759908,
+      "from_lat": 24.9618964,
+      "from_lng": 98.4678328,
+      "to_node": 11050265223,
+      "to_lat": 24.9621418,
+      "to_lng": 98.4675739,
+      "distance": 37.76,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 11050265223,
+      "from_lat": 24.9621418,
+      "from_lng": 98.4675739,
+      "to_node": 9800759907,
+      "to_lat": 24.9624338,
+      "to_lng": 98.4672922,
+      "distance": 43.14,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759907,
+      "from_lat": 24.9624338,
+      "from_lng": 98.4672922,
+      "to_node": 9800759906,
+      "to_lat": 24.9629402,
+      "to_lng": 98.4669857,
+      "distance": 64.23,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759906,
+      "from_lat": 24.9629402,
+      "from_lng": 98.4669857,
+      "to_node": 9800759905,
+      "to_lat": 24.963587,
+      "to_lng": 98.4667863,
+      "distance": 74.68,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759905,
+      "from_lat": 24.963587,
+      "from_lng": 98.4667863,
+      "to_node": 11050265224,
+      "to_lat": 24.9640627,
+      "to_lng": 98.4667115,
+      "distance": 53.43,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 11050265224,
+      "from_lat": 24.9640627,
+      "from_lng": 98.4667115,
+      "to_node": 9800759904,
+      "to_lat": 24.9644609,
+      "to_lng": 98.4667165,
+      "distance": 44.28,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759904,
+      "from_lat": 24.9644609,
+      "from_lng": 98.4667165,
+      "to_node": 9800759903,
+      "to_lat": 24.9648806,
+      "to_lng": 98.4668165,
+      "distance": 47.74,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759903,
+      "from_lat": 24.9648806,
+      "from_lng": 98.4668165,
+      "to_node": 9800759902,
+      "to_lat": 24.9654573,
+      "to_lng": 98.4670106,
+      "distance": 67.04,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759902,
+      "from_lat": 24.9654573,
+      "from_lng": 98.4670106,
+      "to_node": 11050265225,
+      "to_lat": 24.9660194,
+      "to_lng": 98.4673287,
+      "distance": 70.25,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 11050265225,
+      "from_lat": 24.9660194,
+      "from_lng": 98.4673287,
+      "to_node": 11050265226,
+      "to_lat": 24.966316,
+      "to_lng": 98.467579,
+      "distance": 41.53,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 11050265226,
+      "from_lat": 24.966316,
+      "from_lng": 98.467579,
+      "to_node": 9800759901,
+      "to_lat": 24.9665816,
+      "to_lng": 98.4678635,
+      "distance": 41.17,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759901,
+      "from_lat": 24.9665816,
+      "from_lng": 98.4678635,
+      "to_node": 9800759900,
+      "to_lat": 24.9670457,
+      "to_lng": 98.4684113,
+      "distance": 75.58,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759900,
+      "from_lat": 24.9670457,
+      "from_lng": 98.4684113,
+      "to_node": 9800759899,
+      "to_lat": 24.9674868,
+      "to_lng": 98.4690309,
+      "distance": 79.41,
+      "highway": "secondary"
+    },
+    {
+      "from_node": 9800759899,
+      "from_lat": 24.9674868,
+      "from_lng": 98.4690309,
+      "to_node": 9800759898,
+      "to_lat": 24.967834,
+      "to_lng": 98.4694908,
+      "distance": 60.33,
+      "highway": "secondary"
+    }
+  ],
+  "node_count": 15
+}

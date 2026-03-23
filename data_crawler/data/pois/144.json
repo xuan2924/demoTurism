@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "扎龙自然保护区",
+    "lat": 47.214,
+    "lng": 124.276,
+    "type": "scenic",
+    "category": "景区",
+    "city": "齐齐哈尔"
+  },
+  "buildings": [],
+  "facilities": []
+}

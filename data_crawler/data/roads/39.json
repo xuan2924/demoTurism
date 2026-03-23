@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "茶卡盐湖",
+    "lat": 36.719,
+    "lng": 99.081,
+    "type": "scenic",
+    "category": "景区",
+    "city": "海西州"
+  },
+  "edges": [],
+  "node_count": 0
+}

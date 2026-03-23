@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "福建土楼",
+    "lat": 24.706,
+    "lng": 117.017,
+    "type": "scenic",
+    "category": "景区",
+    "city": "漳州"
+  },
+  "edges": [],
+  "node_count": 0
+}

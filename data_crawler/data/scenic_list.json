@@ -1,0 +1,1898 @@
+[
+  {
+    "name": "故宫博物院",
+    "lat": 39.9163,
+    "lng": 116.3972,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  {
+    "name": "颐和园",
+    "lat": 39.9999,
+    "lng": 116.2755,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  {
+    "name": "长城八达岭",
+    "lat": 40.3598,
+    "lng": 116.0204,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  {
+    "name": "天坛公园",
+    "lat": 39.8822,
+    "lng": 116.4066,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  {
+    "name": "圆明园",
+    "lat": 40.0087,
+    "lng": 116.2982,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  {
+    "name": "恭王府",
+    "lat": 39.9375,
+    "lng": 116.3867,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北京"
+  },
+  {
+    "name": "西湖",
+    "lat": 30.259,
+    "lng": 120.1388,
+    "type": "scenic",
+    "category": "景区",
+    "city": "杭州"
+  },
+  {
+    "name": "千岛湖",
+    "lat": 29.6048,
+    "lng": 118.9578,
+    "type": "scenic",
+    "category": "景区",
+    "city": "杭州"
+  },
+  {
+    "name": "灵隐寺",
+    "lat": 30.2395,
+    "lng": 120.1,
+    "type": "scenic",
+    "category": "景区",
+    "city": "杭州"
+  },
+  {
+    "name": "九寨沟",
+    "lat": 33.26,
+    "lng": 103.92,
+    "type": "scenic",
+    "category": "景区",
+    "city": "阿坝"
+  },
+  {
+    "name": "黄龙风景区",
+    "lat": 32.754,
+    "lng": 103.8268,
+    "type": "scenic",
+    "category": "景区",
+    "city": "阿坝"
+  },
+  {
+    "name": "张家界国家森林公园",
+    "lat": 29.3249,
+    "lng": 110.4343,
+    "type": "scenic",
+    "category": "景区",
+    "city": "张家界"
+  },
+  {
+    "name": "天门山",
+    "lat": 29.05,
+    "lng": 110.4793,
+    "type": "scenic",
+    "category": "景区",
+    "city": "张家界"
+  },
+  {
+    "name": "黄山",
+    "lat": 30.1375,
+    "lng": 118.1694,
+    "type": "scenic",
+    "category": "景区",
+    "city": "黄山"
+  },
+  {
+    "name": "泰山",
+    "lat": 36.2541,
+    "lng": 117.101,
+    "type": "scenic",
+    "category": "景区",
+    "city": "泰安"
+  },
+  {
+    "name": "峨眉山",
+    "lat": 29.55,
+    "lng": 103.3322,
+    "type": "scenic",
+    "category": "景区",
+    "city": "乐山"
+  },
+  {
+    "name": "乐山大佛",
+    "lat": 29.5445,
+    "lng": 103.7735,
+    "type": "scenic",
+    "category": "景区",
+    "city": "乐山"
+  },
+  {
+    "name": "武夷山",
+    "lat": 27.755,
+    "lng": 118.0356,
+    "type": "scenic",
+    "category": "景区",
+    "city": "南平"
+  },
+  {
+    "name": "丽江古城",
+    "lat": 26.8725,
+    "lng": 100.227,
+    "type": "scenic",
+    "category": "景区",
+    "city": "丽江"
+  },
+  {
+    "name": "玉龙雪山",
+    "lat": 27.106,
+    "lng": 100.187,
+    "type": "scenic",
+    "category": "景区",
+    "city": "丽江"
+  },
+  {
+    "name": "布达拉宫",
+    "lat": 29.6554,
+    "lng": 91.1175,
+    "type": "scenic",
+    "category": "景区",
+    "city": "拉萨"
+  },
+  {
+    "name": "鼓浪屿",
+    "lat": 24.448,
+    "lng": 118.066,
+    "type": "scenic",
+    "category": "景区",
+    "city": "厦门"
+  },
+  {
+    "name": "外滩",
+    "lat": 31.24,
+    "lng": 121.49,
+    "type": "scenic",
+    "category": "景区",
+    "city": "上海"
+  },
+  {
+    "name": "东方明珠",
+    "lat": 31.2397,
+    "lng": 121.4998,
+    "type": "scenic",
+    "category": "景区",
+    "city": "上海"
+  },
+  {
+    "name": "豫园",
+    "lat": 31.227,
+    "lng": 121.492,
+    "type": "scenic",
+    "category": "景区",
+    "city": "上海"
+  },
+  {
+    "name": "兵马俑",
+    "lat": 34.3848,
+    "lng": 109.2785,
+    "type": "scenic",
+    "category": "景区",
+    "city": "西安"
+  },
+  {
+    "name": "华清宫",
+    "lat": 34.3688,
+    "lng": 109.215,
+    "type": "scenic",
+    "category": "景区",
+    "city": "西安"
+  },
+  {
+    "name": "大雁塔",
+    "lat": 34.2189,
+    "lng": 108.9645,
+    "type": "scenic",
+    "category": "景区",
+    "city": "西安"
+  },
+  {
+    "name": "华山",
+    "lat": 34.4748,
+    "lng": 110.089,
+    "type": "scenic",
+    "category": "景区",
+    "city": "渭南"
+  },
+  {
+    "name": "黄果树瀑布",
+    "lat": 25.9917,
+    "lng": 105.6667,
+    "type": "scenic",
+    "category": "景区",
+    "city": "安顺"
+  },
+  {
+    "name": "龙门石窟",
+    "lat": 34.5574,
+    "lng": 112.473,
+    "type": "scenic",
+    "category": "景区",
+    "city": "洛阳"
+  },
+  {
+    "name": "少林寺",
+    "lat": 34.5079,
+    "lng": 112.9373,
+    "type": "scenic",
+    "category": "景区",
+    "city": "郑州"
+  },
+  {
+    "name": "云冈石窟",
+    "lat": 40.1116,
+    "lng": 113.1327,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大同"
+  },
+  {
+    "name": "五台山",
+    "lat": 39.078,
+    "lng": 113.593,
+    "type": "scenic",
+    "category": "景区",
+    "city": "忻州"
+  },
+  {
+    "name": "平遥古城",
+    "lat": 37.1995,
+    "lng": 112.176,
+    "type": "scenic",
+    "category": "景区",
+    "city": "晋中"
+  },
+  {
+    "name": "莫高窟",
+    "lat": 40.0359,
+    "lng": 94.8097,
+    "type": "scenic",
+    "category": "景区",
+    "city": "敦煌"
+  },
+  {
+    "name": "鸣沙山月牙泉",
+    "lat": 40.082,
+    "lng": 94.6718,
+    "type": "scenic",
+    "category": "景区",
+    "city": "敦煌"
+  },
+  {
+    "name": "嘉峪关",
+    "lat": 39.801,
+    "lng": 98.226,
+    "type": "scenic",
+    "category": "景区",
+    "city": "嘉峪关"
+  },
+  {
+    "name": "青海湖",
+    "lat": 36.883,
+    "lng": 100.142,
+    "type": "scenic",
+    "category": "景区",
+    "city": "海南州"
+  },
+  {
+    "name": "茶卡盐湖",
+    "lat": 36.719,
+    "lng": 99.081,
+    "type": "scenic",
+    "category": "景区",
+    "city": "海西州"
+  },
+  {
+    "name": "天山天池",
+    "lat": 43.887,
+    "lng": 88.124,
+    "type": "scenic",
+    "category": "景区",
+    "city": "昌吉"
+  },
+  {
+    "name": "喀纳斯湖",
+    "lat": 48.726,
+    "lng": 87.013,
+    "type": "scenic",
+    "category": "景区",
+    "city": "阿勒泰"
+  },
+  {
+    "name": "桂林漓江",
+    "lat": 25.2744,
+    "lng": 110.2904,
+    "type": "scenic",
+    "category": "景区",
+    "city": "桂林"
+  },
+  {
+    "name": "阳朔西街",
+    "lat": 24.7736,
+    "lng": 110.488,
+    "type": "scenic",
+    "category": "景区",
+    "city": "桂林"
+  },
+  {
+    "name": "龙脊梯田",
+    "lat": 25.793,
+    "lng": 110.106,
+    "type": "scenic",
+    "category": "景区",
+    "city": "桂林"
+  },
+  {
+    "name": "三亚南山",
+    "lat": 18.293,
+    "lng": 109.197,
+    "type": "scenic",
+    "category": "景区",
+    "city": "三亚"
+  },
+  {
+    "name": "蜈支洲岛",
+    "lat": 18.313,
+    "lng": 109.763,
+    "type": "scenic",
+    "category": "景区",
+    "city": "三亚"
+  },
+  {
+    "name": "天涯海角",
+    "lat": 18.2395,
+    "lng": 109.203,
+    "type": "scenic",
+    "category": "景区",
+    "city": "三亚"
+  },
+  {
+    "name": "亚龙湾",
+    "lat": 18.191,
+    "lng": 109.638,
+    "type": "scenic",
+    "category": "景区",
+    "city": "三亚"
+  },
+  {
+    "name": "武当山",
+    "lat": 32.4003,
+    "lng": 111.0044,
+    "type": "scenic",
+    "category": "景区",
+    "city": "十堰"
+  },
+  {
+    "name": "三峡大坝",
+    "lat": 30.8234,
+    "lng": 111.0035,
+    "type": "scenic",
+    "category": "景区",
+    "city": "宜昌"
+  },
+  {
+    "name": "神农架",
+    "lat": 31.744,
+    "lng": 110.676,
+    "type": "scenic",
+    "category": "景区",
+    "city": "神农架"
+  },
+  {
+    "name": "黄鹤楼",
+    "lat": 30.5455,
+    "lng": 114.305,
+    "type": "scenic",
+    "category": "景区",
+    "city": "武汉"
+  },
+  {
+    "name": "庐山",
+    "lat": 29.5616,
+    "lng": 115.987,
+    "type": "scenic",
+    "category": "景区",
+    "city": "九江"
+  },
+  {
+    "name": "婺源",
+    "lat": 29.2479,
+    "lng": 117.8614,
+    "type": "scenic",
+    "category": "景区",
+    "city": "上饶"
+  },
+  {
+    "name": "三清山",
+    "lat": 28.9153,
+    "lng": 118.064,
+    "type": "scenic",
+    "category": "景区",
+    "city": "上饶"
+  },
+  {
+    "name": "井冈山",
+    "lat": 26.5774,
+    "lng": 114.1638,
+    "type": "scenic",
+    "category": "景区",
+    "city": "吉安"
+  },
+  {
+    "name": "普陀山",
+    "lat": 30.0079,
+    "lng": 122.385,
+    "type": "scenic",
+    "category": "景区",
+    "city": "舟山"
+  },
+  {
+    "name": "乌镇",
+    "lat": 30.748,
+    "lng": 120.486,
+    "type": "scenic",
+    "category": "景区",
+    "city": "嘉兴"
+  },
+  {
+    "name": "西塘古镇",
+    "lat": 30.947,
+    "lng": 120.892,
+    "type": "scenic",
+    "category": "景区",
+    "city": "嘉兴"
+  },
+  {
+    "name": "周庄古镇",
+    "lat": 31.111,
+    "lng": 120.846,
+    "type": "scenic",
+    "category": "景区",
+    "city": "苏州"
+  },
+  {
+    "name": "拙政园",
+    "lat": 31.3248,
+    "lng": 120.6298,
+    "type": "scenic",
+    "category": "景区",
+    "city": "苏州"
+  },
+  {
+    "name": "虎丘",
+    "lat": 31.328,
+    "lng": 120.572,
+    "type": "scenic",
+    "category": "景区",
+    "city": "苏州"
+  },
+  {
+    "name": "瘦西湖",
+    "lat": 32.413,
+    "lng": 119.413,
+    "type": "scenic",
+    "category": "景区",
+    "city": "扬州"
+  },
+  {
+    "name": "中山陵",
+    "lat": 32.0573,
+    "lng": 118.8575,
+    "type": "scenic",
+    "category": "景区",
+    "city": "南京"
+  },
+  {
+    "name": "夫子庙",
+    "lat": 32.0215,
+    "lng": 118.7877,
+    "type": "scenic",
+    "category": "景区",
+    "city": "南京"
+  },
+  {
+    "name": "鼋头渚",
+    "lat": 31.519,
+    "lng": 120.215,
+    "type": "scenic",
+    "category": "景区",
+    "city": "无锡"
+  },
+  {
+    "name": "崂山",
+    "lat": 36.163,
+    "lng": 120.621,
+    "type": "scenic",
+    "category": "景区",
+    "city": "青岛"
+  },
+  {
+    "name": "栈桥",
+    "lat": 36.0592,
+    "lng": 120.3144,
+    "type": "scenic",
+    "category": "景区",
+    "city": "青岛"
+  },
+  {
+    "name": "趵突泉",
+    "lat": 36.6567,
+    "lng": 116.9862,
+    "type": "scenic",
+    "category": "景区",
+    "city": "济南"
+  },
+  {
+    "name": "大明湖",
+    "lat": 36.6771,
+    "lng": 117.022,
+    "type": "scenic",
+    "category": "景区",
+    "city": "济南"
+  },
+  {
+    "name": "长白山",
+    "lat": 42.0028,
+    "lng": 128.0542,
+    "type": "scenic",
+    "category": "景区",
+    "city": "延边"
+  },
+  {
+    "name": "沈阳故宫",
+    "lat": 41.7954,
+    "lng": 123.454,
+    "type": "scenic",
+    "category": "景区",
+    "city": "沈阳"
+  },
+  {
+    "name": "太阳岛",
+    "lat": 45.771,
+    "lng": 126.573,
+    "type": "scenic",
+    "category": "景区",
+    "city": "哈尔滨"
+  },
+  {
+    "name": "五大连池",
+    "lat": 48.754,
+    "lng": 126.111,
+    "type": "scenic",
+    "category": "景区",
+    "city": "黑河"
+  },
+  {
+    "name": "呼伦贝尔草原",
+    "lat": 49.211,
+    "lng": 119.766,
+    "type": "scenic",
+    "category": "景区",
+    "city": "呼伦贝尔"
+  },
+  {
+    "name": "成吉思汗陵",
+    "lat": 39.565,
+    "lng": 109.861,
+    "type": "scenic",
+    "category": "景区",
+    "city": "鄂尔多斯"
+  },
+  {
+    "name": "稻城亚丁",
+    "lat": 28.436,
+    "lng": 100.298,
+    "type": "scenic",
+    "category": "景区",
+    "city": "甘孜"
+  },
+  {
+    "name": "都江堰",
+    "lat": 31.005,
+    "lng": 103.612,
+    "type": "scenic",
+    "category": "景区",
+    "city": "成都"
+  },
+  {
+    "name": "青城山",
+    "lat": 30.898,
+    "lng": 103.573,
+    "type": "scenic",
+    "category": "景区",
+    "city": "成都"
+  },
+  {
+    "name": "武侯祠",
+    "lat": 30.6459,
+    "lng": 104.0479,
+    "type": "scenic",
+    "category": "景区",
+    "city": "成都"
+  },
+  {
+    "name": "宽窄巷子",
+    "lat": 30.671,
+    "lng": 104.056,
+    "type": "scenic",
+    "category": "景区",
+    "city": "成都"
+  },
+  {
+    "name": "大理古城",
+    "lat": 25.605,
+    "lng": 100.158,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大理"
+  },
+  {
+    "name": "洱海",
+    "lat": 25.798,
+    "lng": 100.186,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大理"
+  },
+  {
+    "name": "石林",
+    "lat": 24.792,
+    "lng": 103.325,
+    "type": "scenic",
+    "category": "景区",
+    "city": "昆明"
+  },
+  {
+    "name": "滇池",
+    "lat": 24.831,
+    "lng": 102.66,
+    "type": "scenic",
+    "category": "景区",
+    "city": "昆明"
+  },
+  {
+    "name": "西双版纳热带植物园",
+    "lat": 21.923,
+    "lng": 101.252,
+    "type": "scenic",
+    "category": "景区",
+    "city": "西双版纳"
+  },
+  {
+    "name": "香格里拉普达措",
+    "lat": 27.84,
+    "lng": 99.708,
+    "type": "scenic",
+    "category": "景区",
+    "city": "迪庆"
+  },
+  {
+    "name": "腾冲热海",
+    "lat": 24.968,
+    "lng": 98.464,
+    "type": "scenic",
+    "category": "景区",
+    "city": "保山"
+  },
+  {
+    "name": "凤凰古城",
+    "lat": 27.9482,
+    "lng": 109.5997,
+    "type": "scenic",
+    "category": "景区",
+    "city": "湘西"
+  },
+  {
+    "name": "韶山",
+    "lat": 27.915,
+    "lng": 112.492,
+    "type": "scenic",
+    "category": "景区",
+    "city": "湘潭"
+  },
+  {
+    "name": "岳阳楼",
+    "lat": 29.371,
+    "lng": 113.11,
+    "type": "scenic",
+    "category": "景区",
+    "city": "岳阳"
+  },
+  {
+    "name": "南岳衡山",
+    "lat": 27.254,
+    "lng": 112.706,
+    "type": "scenic",
+    "category": "景区",
+    "city": "衡阳"
+  },
+  {
+    "name": "橘子洲",
+    "lat": 28.185,
+    "lng": 112.961,
+    "type": "scenic",
+    "category": "景区",
+    "city": "长沙"
+  },
+  {
+    "name": "广州塔",
+    "lat": 23.1067,
+    "lng": 113.3244,
+    "type": "scenic",
+    "category": "景区",
+    "city": "广州"
+  },
+  {
+    "name": "白云山",
+    "lat": 23.1866,
+    "lng": 113.2976,
+    "type": "scenic",
+    "category": "景区",
+    "city": "广州"
+  },
+  {
+    "name": "丹霞山",
+    "lat": 25.0108,
+    "lng": 113.7376,
+    "type": "scenic",
+    "category": "景区",
+    "city": "韶关"
+  },
+  {
+    "name": "开平碉楼",
+    "lat": 22.3658,
+    "lng": 112.5884,
+    "type": "scenic",
+    "category": "景区",
+    "city": "江门"
+  },
+  {
+    "name": "深圳世界之窗",
+    "lat": 22.5347,
+    "lng": 113.9739,
+    "type": "scenic",
+    "category": "景区",
+    "city": "深圳"
+  },
+  {
+    "name": "武陵源",
+    "lat": 29.3477,
+    "lng": 110.5505,
+    "type": "scenic",
+    "category": "景区",
+    "city": "张家界"
+  },
+  {
+    "name": "大足石刻",
+    "lat": 29.707,
+    "lng": 105.717,
+    "type": "scenic",
+    "category": "景区",
+    "city": "重庆"
+  },
+  {
+    "name": "洪崖洞",
+    "lat": 29.5637,
+    "lng": 106.579,
+    "type": "scenic",
+    "category": "景区",
+    "city": "重庆"
+  },
+  {
+    "name": "武隆天生三桥",
+    "lat": 29.331,
+    "lng": 107.753,
+    "type": "scenic",
+    "category": "景区",
+    "city": "重庆"
+  },
+  {
+    "name": "福建土楼",
+    "lat": 24.706,
+    "lng": 117.017,
+    "type": "scenic",
+    "category": "景区",
+    "city": "漳州"
+  },
+  {
+    "name": "太姥山",
+    "lat": 27.168,
+    "lng": 120.174,
+    "type": "scenic",
+    "category": "景区",
+    "city": "宁德"
+  },
+  {
+    "name": "泉州开元寺",
+    "lat": 24.9085,
+    "lng": 118.587,
+    "type": "scenic",
+    "category": "景区",
+    "city": "泉州"
+  },
+  {
+    "name": "东湖风景区",
+    "lat": 30.556,
+    "lng": 114.384,
+    "type": "scenic",
+    "category": "景区",
+    "city": "武汉"
+  },
+  {
+    "name": "恩施大峡谷",
+    "lat": 30.458,
+    "lng": 109.252,
+    "type": "scenic",
+    "category": "景区",
+    "city": "恩施"
+  },
+  {
+    "name": "张掖丹霞",
+    "lat": 38.918,
+    "lng": 100.068,
+    "type": "scenic",
+    "category": "景区",
+    "city": "张掖"
+  },
+  {
+    "name": "麦积山石窟",
+    "lat": 34.352,
+    "lng": 106.001,
+    "type": "scenic",
+    "category": "景区",
+    "city": "天水"
+  },
+  {
+    "name": "崆峒山",
+    "lat": 35.542,
+    "lng": 106.531,
+    "type": "scenic",
+    "category": "景区",
+    "city": "平凉"
+  },
+  {
+    "name": "塔尔寺",
+    "lat": 36.483,
+    "lng": 101.569,
+    "type": "scenic",
+    "category": "景区",
+    "city": "西宁"
+  },
+  {
+    "name": "沙坡头",
+    "lat": 37.431,
+    "lng": 104.938,
+    "type": "scenic",
+    "category": "景区",
+    "city": "中卫"
+  },
+  {
+    "name": "沙湖",
+    "lat": 38.821,
+    "lng": 106.323,
+    "type": "scenic",
+    "category": "景区",
+    "city": "石嘴山"
+  },
+  {
+    "name": "承德避暑山庄",
+    "lat": 40.9865,
+    "lng": 117.9375,
+    "type": "scenic",
+    "category": "景区",
+    "city": "承德"
+  },
+  {
+    "name": "北戴河",
+    "lat": 39.8283,
+    "lng": 119.488,
+    "type": "scenic",
+    "category": "景区",
+    "city": "秦皇岛"
+  },
+  {
+    "name": "山海关",
+    "lat": 40.0126,
+    "lng": 119.7538,
+    "type": "scenic",
+    "category": "景区",
+    "city": "秦皇岛"
+  },
+  {
+    "name": "正定古城",
+    "lat": 38.146,
+    "lng": 114.568,
+    "type": "scenic",
+    "category": "景区",
+    "city": "石家庄"
+  },
+  {
+    "name": "白洋淀",
+    "lat": 38.933,
+    "lng": 115.936,
+    "type": "scenic",
+    "category": "景区",
+    "city": "保定"
+  },
+  {
+    "name": "壶口瀑布",
+    "lat": 36.1475,
+    "lng": 110.4504,
+    "type": "scenic",
+    "category": "景区",
+    "city": "延安"
+  },
+  {
+    "name": "法门寺",
+    "lat": 34.4435,
+    "lng": 107.902,
+    "type": "scenic",
+    "category": "景区",
+    "city": "宝鸡"
+  },
+  {
+    "name": "雁荡山",
+    "lat": 28.378,
+    "lng": 121.072,
+    "type": "scenic",
+    "category": "景区",
+    "city": "温州"
+  },
+  {
+    "name": "南浔古镇",
+    "lat": 30.857,
+    "lng": 120.415,
+    "type": "scenic",
+    "category": "景区",
+    "city": "湖州"
+  },
+  {
+    "name": "横店影视城",
+    "lat": 29.164,
+    "lng": 120.299,
+    "type": "scenic",
+    "category": "景区",
+    "city": "金华"
+  },
+  {
+    "name": "天柱山",
+    "lat": 30.7332,
+    "lng": 116.43,
+    "type": "scenic",
+    "category": "景区",
+    "city": "安庆"
+  },
+  {
+    "name": "九华山",
+    "lat": 30.475,
+    "lng": 117.807,
+    "type": "scenic",
+    "category": "景区",
+    "city": "池州"
+  },
+  {
+    "name": "西递宏村",
+    "lat": 29.904,
+    "lng": 117.982,
+    "type": "scenic",
+    "category": "景区",
+    "city": "黄山"
+  },
+  {
+    "name": "德天瀑布",
+    "lat": 22.855,
+    "lng": 107.065,
+    "type": "scenic",
+    "category": "景区",
+    "city": "崇左"
+  },
+  {
+    "name": "涠洲岛",
+    "lat": 21.047,
+    "lng": 109.11,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北海"
+  },
+  {
+    "name": "银滩",
+    "lat": 21.421,
+    "lng": 109.157,
+    "type": "scenic",
+    "category": "景区",
+    "city": "北海"
+  },
+  {
+    "name": "荔波小七孔",
+    "lat": 25.249,
+    "lng": 107.67,
+    "type": "scenic",
+    "category": "景区",
+    "city": "黔南"
+  },
+  {
+    "name": "镇远古镇",
+    "lat": 27.047,
+    "lng": 108.429,
+    "type": "scenic",
+    "category": "景区",
+    "city": "黔东南"
+  },
+  {
+    "name": "西江千户苗寨",
+    "lat": 26.495,
+    "lng": 108.316,
+    "type": "scenic",
+    "category": "景区",
+    "city": "黔东南"
+  },
+  {
+    "name": "梵净山",
+    "lat": 27.906,
+    "lng": 108.683,
+    "type": "scenic",
+    "category": "景区",
+    "city": "铜仁"
+  },
+  {
+    "name": "纳木错",
+    "lat": 30.757,
+    "lng": 90.596,
+    "type": "scenic",
+    "category": "景区",
+    "city": "那曲"
+  },
+  {
+    "name": "雅鲁藏布大峡谷",
+    "lat": 29.834,
+    "lng": 94.902,
+    "type": "scenic",
+    "category": "景区",
+    "city": "林芝"
+  },
+  {
+    "name": "鲁朗林海",
+    "lat": 29.756,
+    "lng": 94.623,
+    "type": "scenic",
+    "category": "景区",
+    "city": "林芝"
+  },
+  {
+    "name": "额济纳胡杨林",
+    "lat": 41.954,
+    "lng": 101.066,
+    "type": "scenic",
+    "category": "景区",
+    "city": "阿拉善"
+  },
+  {
+    "name": "响沙湾",
+    "lat": 40.053,
+    "lng": 109.994,
+    "type": "scenic",
+    "category": "景区",
+    "city": "鄂尔多斯"
+  },
+  {
+    "name": "老虎滩海洋公园",
+    "lat": 38.863,
+    "lng": 121.673,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大连"
+  },
+  {
+    "name": "金石滩",
+    "lat": 39.097,
+    "lng": 121.974,
+    "type": "scenic",
+    "category": "景区",
+    "city": "大连"
+  },
+  {
+    "name": "长影世纪城",
+    "lat": 43.786,
+    "lng": 125.433,
+    "type": "scenic",
+    "category": "景区",
+    "city": "长春"
+  },
+  {
+    "name": "伪满皇宫",
+    "lat": 43.884,
+    "lng": 125.368,
+    "type": "scenic",
+    "category": "景区",
+    "city": "长春"
+  },
+  {
+    "name": "镜泊湖",
+    "lat": 43.875,
+    "lng": 128.983,
+    "type": "scenic",
+    "category": "景区",
+    "city": "牡丹江"
+  },
+  {
+    "name": "扎龙自然保护区",
+    "lat": 47.214,
+    "lng": 124.276,
+    "type": "scenic",
+    "category": "景区",
+    "city": "齐齐哈尔"
+  },
+  {
+    "name": "北京大学",
+    "lat": 39.9929,
+    "lng": 116.3106,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "清华大学",
+    "lat": 40.0024,
+    "lng": 116.3266,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "浙江大学",
+    "lat": 30.3085,
+    "lng": 120.0864,
+    "type": "scenic",
+    "category": "校园",
+    "city": "杭州"
+  },
+  {
+    "name": "复旦大学",
+    "lat": 31.2984,
+    "lng": 121.5049,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "上海交通大学",
+    "lat": 31.0295,
+    "lng": 121.4375,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "南京大学",
+    "lat": 32.0553,
+    "lng": 118.7785,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "武汉大学",
+    "lat": 30.54,
+    "lng": 114.3622,
+    "type": "scenic",
+    "category": "校园",
+    "city": "武汉"
+  },
+  {
+    "name": "中山大学",
+    "lat": 23.0964,
+    "lng": 113.297,
+    "type": "scenic",
+    "category": "校园",
+    "city": "广州"
+  },
+  {
+    "name": "华中科技大学",
+    "lat": 30.513,
+    "lng": 114.413,
+    "type": "scenic",
+    "category": "校园",
+    "city": "武汉"
+  },
+  {
+    "name": "四川大学",
+    "lat": 30.63,
+    "lng": 104.083,
+    "type": "scenic",
+    "category": "校园",
+    "city": "成都"
+  },
+  {
+    "name": "哈尔滨工业大学",
+    "lat": 45.749,
+    "lng": 126.678,
+    "type": "scenic",
+    "category": "校园",
+    "city": "哈尔滨"
+  },
+  {
+    "name": "西安交通大学",
+    "lat": 34.2567,
+    "lng": 108.991,
+    "type": "scenic",
+    "category": "校园",
+    "city": "西安"
+  },
+  {
+    "name": "同济大学",
+    "lat": 31.2835,
+    "lng": 121.5016,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "北京航空航天大学",
+    "lat": 39.978,
+    "lng": 116.347,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "北京理工大学",
+    "lat": 39.9652,
+    "lng": 116.31,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "天津大学",
+    "lat": 39.108,
+    "lng": 117.166,
+    "type": "scenic",
+    "category": "校园",
+    "city": "天津"
+  },
+  {
+    "name": "南开大学",
+    "lat": 39.1005,
+    "lng": 117.164,
+    "type": "scenic",
+    "category": "校园",
+    "city": "天津"
+  },
+  {
+    "name": "中国科学技术大学",
+    "lat": 31.843,
+    "lng": 117.2654,
+    "type": "scenic",
+    "category": "校园",
+    "city": "合肥"
+  },
+  {
+    "name": "山东大学",
+    "lat": 36.671,
+    "lng": 117.059,
+    "type": "scenic",
+    "category": "校园",
+    "city": "济南"
+  },
+  {
+    "name": "中南大学",
+    "lat": 28.1463,
+    "lng": 112.932,
+    "type": "scenic",
+    "category": "校园",
+    "city": "长沙"
+  },
+  {
+    "name": "厦门大学",
+    "lat": 24.438,
+    "lng": 118.1,
+    "type": "scenic",
+    "category": "校园",
+    "city": "厦门"
+  },
+  {
+    "name": "吉林大学",
+    "lat": 43.882,
+    "lng": 125.33,
+    "type": "scenic",
+    "category": "校园",
+    "city": "长春"
+  },
+  {
+    "name": "大连理工大学",
+    "lat": 38.876,
+    "lng": 121.549,
+    "type": "scenic",
+    "category": "校园",
+    "city": "大连"
+  },
+  {
+    "name": "东南大学",
+    "lat": 32.055,
+    "lng": 118.787,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "华南理工大学",
+    "lat": 23.142,
+    "lng": 113.289,
+    "type": "scenic",
+    "category": "校园",
+    "city": "广州"
+  },
+  {
+    "name": "电子科技大学",
+    "lat": 30.7556,
+    "lng": 103.929,
+    "type": "scenic",
+    "category": "校园",
+    "city": "成都"
+  },
+  {
+    "name": "重庆大学",
+    "lat": 29.5647,
+    "lng": 106.472,
+    "type": "scenic",
+    "category": "校园",
+    "city": "重庆"
+  },
+  {
+    "name": "兰州大学",
+    "lat": 36.048,
+    "lng": 103.859,
+    "type": "scenic",
+    "category": "校园",
+    "city": "兰州"
+  },
+  {
+    "name": "西北工业大学",
+    "lat": 34.246,
+    "lng": 108.91,
+    "type": "scenic",
+    "category": "校园",
+    "city": "西安"
+  },
+  {
+    "name": "湖南大学",
+    "lat": 28.185,
+    "lng": 112.946,
+    "type": "scenic",
+    "category": "校园",
+    "city": "长沙"
+  },
+  {
+    "name": "华东师范大学",
+    "lat": 31.2325,
+    "lng": 121.4146,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "中国农业大学",
+    "lat": 40.017,
+    "lng": 116.282,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "中国海洋大学",
+    "lat": 36.065,
+    "lng": 120.328,
+    "type": "scenic",
+    "category": "校园",
+    "city": "青岛"
+  },
+  {
+    "name": "国防科技大学",
+    "lat": 28.226,
+    "lng": 112.994,
+    "type": "scenic",
+    "category": "校园",
+    "city": "长沙"
+  },
+  {
+    "name": "东北大学",
+    "lat": 41.834,
+    "lng": 123.425,
+    "type": "scenic",
+    "category": "校园",
+    "city": "沈阳"
+  },
+  {
+    "name": "中央民族大学",
+    "lat": 39.951,
+    "lng": 116.319,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "西北农林科技大学",
+    "lat": 34.261,
+    "lng": 108.072,
+    "type": "scenic",
+    "category": "校园",
+    "city": "咸阳"
+  },
+  {
+    "name": "北京师范大学",
+    "lat": 39.963,
+    "lng": 116.362,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "中国人民大学",
+    "lat": 39.97,
+    "lng": 116.318,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "上海财经大学",
+    "lat": 31.264,
+    "lng": 121.499,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "中国政法大学",
+    "lat": 40.224,
+    "lng": 116.402,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "北京外国语大学",
+    "lat": 39.949,
+    "lng": 116.303,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "对外经济贸易大学",
+    "lat": 39.984,
+    "lng": 116.434,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "华东理工大学",
+    "lat": 31.188,
+    "lng": 121.425,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "南京航空航天大学",
+    "lat": 32.019,
+    "lng": 118.822,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "南京理工大学",
+    "lat": 32.027,
+    "lng": 118.854,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "苏州大学",
+    "lat": 31.305,
+    "lng": 120.629,
+    "type": "scenic",
+    "category": "校园",
+    "city": "苏州"
+  },
+  {
+    "name": "河海大学",
+    "lat": 32.06,
+    "lng": 118.784,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "江南大学",
+    "lat": 31.497,
+    "lng": 120.287,
+    "type": "scenic",
+    "category": "校园",
+    "city": "无锡"
+  },
+  {
+    "name": "中国矿业大学",
+    "lat": 34.217,
+    "lng": 117.144,
+    "type": "scenic",
+    "category": "校园",
+    "city": "徐州"
+  },
+  {
+    "name": "南京师范大学",
+    "lat": 32.107,
+    "lng": 118.912,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "南京农业大学",
+    "lat": 32.086,
+    "lng": 118.843,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  {
+    "name": "合肥工业大学",
+    "lat": 31.831,
+    "lng": 117.212,
+    "type": "scenic",
+    "category": "校园",
+    "city": "合肥"
+  },
+  {
+    "name": "郑州大学",
+    "lat": 34.793,
+    "lng": 113.563,
+    "type": "scenic",
+    "category": "校园",
+    "city": "郑州"
+  },
+  {
+    "name": "华中师范大学",
+    "lat": 30.523,
+    "lng": 114.36,
+    "type": "scenic",
+    "category": "校园",
+    "city": "武汉"
+  },
+  {
+    "name": "武汉理工大学",
+    "lat": 30.518,
+    "lng": 114.359,
+    "type": "scenic",
+    "category": "校园",
+    "city": "武汉"
+  },
+  {
+    "name": "中南财经政法大学",
+    "lat": 30.476,
+    "lng": 114.395,
+    "type": "scenic",
+    "category": "校园",
+    "city": "武汉"
+  },
+  {
+    "name": "西南交通大学",
+    "lat": 30.771,
+    "lng": 103.931,
+    "type": "scenic",
+    "category": "校园",
+    "city": "成都"
+  },
+  {
+    "name": "西南大学",
+    "lat": 29.818,
+    "lng": 106.426,
+    "type": "scenic",
+    "category": "校园",
+    "city": "重庆"
+  },
+  {
+    "name": "暨南大学",
+    "lat": 23.131,
+    "lng": 113.347,
+    "type": "scenic",
+    "category": "校园",
+    "city": "广州"
+  },
+  {
+    "name": "华南师范大学",
+    "lat": 23.137,
+    "lng": 113.352,
+    "type": "scenic",
+    "category": "校园",
+    "city": "广州"
+  },
+  {
+    "name": "广西大学",
+    "lat": 22.837,
+    "lng": 108.288,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南宁"
+  },
+  {
+    "name": "云南大学",
+    "lat": 25.06,
+    "lng": 102.702,
+    "type": "scenic",
+    "category": "校园",
+    "city": "昆明"
+  },
+  {
+    "name": "贵州大学",
+    "lat": 26.629,
+    "lng": 106.673,
+    "type": "scenic",
+    "category": "校园",
+    "city": "贵阳"
+  },
+  {
+    "name": "西藏大学",
+    "lat": 29.654,
+    "lng": 91.171,
+    "type": "scenic",
+    "category": "校园",
+    "city": "拉萨"
+  },
+  {
+    "name": "新疆大学",
+    "lat": 43.788,
+    "lng": 87.624,
+    "type": "scenic",
+    "category": "校园",
+    "city": "乌鲁木齐"
+  },
+  {
+    "name": "内蒙古大学",
+    "lat": 40.834,
+    "lng": 111.753,
+    "type": "scenic",
+    "category": "校园",
+    "city": "呼和浩特"
+  },
+  {
+    "name": "宁夏大学",
+    "lat": 38.496,
+    "lng": 106.252,
+    "type": "scenic",
+    "category": "校园",
+    "city": "银川"
+  },
+  {
+    "name": "海南大学",
+    "lat": 20.06,
+    "lng": 110.329,
+    "type": "scenic",
+    "category": "校园",
+    "city": "海口"
+  },
+  {
+    "name": "石河子大学",
+    "lat": 44.307,
+    "lng": 86.042,
+    "type": "scenic",
+    "category": "校园",
+    "city": "石河子"
+  },
+  {
+    "name": "太原理工大学",
+    "lat": 37.867,
+    "lng": 112.528,
+    "type": "scenic",
+    "category": "校园",
+    "city": "太原"
+  },
+  {
+    "name": "北京邮电大学",
+    "lat": 39.964,
+    "lng": 116.356,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "北京交通大学",
+    "lat": 39.953,
+    "lng": 116.338,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "北京科技大学",
+    "lat": 39.996,
+    "lng": 116.361,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "北京化工大学",
+    "lat": 39.944,
+    "lng": 116.305,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "中国地质大学(武汉)",
+    "lat": 30.519,
+    "lng": 114.397,
+    "type": "scenic",
+    "category": "校园",
+    "city": "武汉"
+  },
+  {
+    "name": "中国石油大学(华东)",
+    "lat": 36.006,
+    "lng": 120.068,
+    "type": "scenic",
+    "category": "校园",
+    "city": "青岛"
+  },
+  {
+    "name": "福州大学",
+    "lat": 26.062,
+    "lng": 119.198,
+    "type": "scenic",
+    "category": "校园",
+    "city": "福州"
+  },
+  {
+    "name": "长安大学",
+    "lat": 34.236,
+    "lng": 108.932,
+    "type": "scenic",
+    "category": "校园",
+    "city": "西安"
+  },
+  {
+    "name": "西安电子科技大学",
+    "lat": 34.231,
+    "lng": 108.917,
+    "type": "scenic",
+    "category": "校园",
+    "city": "西安"
+  },
+  {
+    "name": "南昌大学",
+    "lat": 28.69,
+    "lng": 115.83,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南昌"
+  },
+  {
+    "name": "上海大学",
+    "lat": 31.322,
+    "lng": 121.397,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "延边大学",
+    "lat": 42.907,
+    "lng": 129.502,
+    "type": "scenic",
+    "category": "校园",
+    "city": "延吉"
+  },
+  {
+    "name": "青海大学",
+    "lat": 36.723,
+    "lng": 101.75,
+    "type": "scenic",
+    "category": "校园",
+    "city": "西宁"
+  },
+  {
+    "name": "北京中医药大学",
+    "lat": 39.971,
+    "lng": 116.423,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "北京林业大学",
+    "lat": 40.002,
+    "lng": 116.354,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "中国传媒大学",
+    "lat": 39.931,
+    "lng": 116.564,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "中央财经大学",
+    "lat": 39.957,
+    "lng": 116.343,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "华北电力大学",
+    "lat": 40.207,
+    "lng": 116.268,
+    "type": "scenic",
+    "category": "校园",
+    "city": "北京"
+  },
+  {
+    "name": "东华大学",
+    "lat": 31.21,
+    "lng": 121.402,
+    "type": "scenic",
+    "category": "校园",
+    "city": "上海"
+  },
+  {
+    "name": "河北工业大学",
+    "lat": 39.131,
+    "lng": 117.156,
+    "type": "scenic",
+    "category": "校园",
+    "city": "天津"
+  },
+  {
+    "name": "安徽大学",
+    "lat": 31.831,
+    "lng": 117.261,
+    "type": "scenic",
+    "category": "校园",
+    "city": "合肥"
+  }
+]

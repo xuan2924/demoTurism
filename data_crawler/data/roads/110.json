@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "崆峒山",
+    "lat": 35.542,
+    "lng": 106.531,
+    "type": "scenic",
+    "category": "景区",
+    "city": "平凉"
+  },
+  "edges": [],
+  "node_count": 0
+}

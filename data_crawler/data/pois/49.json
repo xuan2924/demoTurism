@@ -1,0 +1,35 @@
+{
+  "scenic": {
+    "name": "武当山",
+    "lat": 32.4003,
+    "lng": 111.0044,
+    "type": "scenic",
+    "category": "景区",
+    "city": "十堰"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFF652XK",
+      "name": "武当山风景区二天门",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "武当旅游经济开发特区永乐路14号武当山风景区内(西南角)",
+      "lat": 32.400473,
+      "lng": 111.008275,
+      "distance": 364.0
+    },
+    {
+      "amap_id": "B0FFG6QAH7",
+      "name": "武当山风景区三天门",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "永乐路14号金顶景区",
+      "lat": 32.400235,
+      "lng": 111.008452,
+      "distance": 380.0
+    }
+  ],
+  "facilities": []
+}

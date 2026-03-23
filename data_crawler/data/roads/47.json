@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "天涯海角",
+    "lat": 18.2395,
+    "lng": 109.203,
+    "type": "scenic",
+    "category": "景区",
+    "city": "三亚"
+  },
+  "edges": [],
+  "node_count": 0
+}

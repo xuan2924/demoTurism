@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "沙湖",
+    "lat": 38.821,
+    "lng": 106.323,
+    "type": "scenic",
+    "category": "景区",
+    "city": "石嘴山"
+  },
+  "buildings": [],
+  "facilities": []
+}

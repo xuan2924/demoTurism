@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "鼋头渚",
+    "lat": 31.519,
+    "lng": 120.215,
+    "type": "scenic",
+    "category": "景区",
+    "city": "无锡"
+  },
+  "buildings": [],
+  "facilities": []
+}

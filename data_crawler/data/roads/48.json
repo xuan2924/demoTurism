@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "亚龙湾",
+    "lat": 18.191,
+    "lng": 109.638,
+    "type": "scenic",
+    "category": "景区",
+    "city": "三亚"
+  },
+  "edges": [],
+  "node_count": 0
+}

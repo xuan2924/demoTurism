@@ -304,20 +304,19 @@ def navigate_indoors(
     building_id: int
 ) -> Optional[Dict]:
     """
-    室内导航：基于parent_id的楼层间路径
+    室内导航：同一景区（scenic）内的点位路径
     
     参数：
         db: 数据库会话
         start_place_id: 起点ID
         end_place_id: 终点ID
-        building_id: 所在建筑ID
+        building_id: 景区ID（scenic_area.id）
     
     返回：
         导航信息或None
     """
-    # 获取建筑内的所有地点
     places_in_building = db.query(Place).filter(
-        Place.parent_id == building_id
+        Place.scenic_id == building_id
     ).all()
     
     if not places_in_building:
@@ -334,9 +333,6 @@ def navigate_indoors(
     
     if not start or not end:
         return None
-    
-    # 简化的室内导航：通过电梯（parent_id相同意味着同一建筑）
-    # 实际应用中可以使用专门的室内地图数据
     
     return {
         "building_id": building_id,

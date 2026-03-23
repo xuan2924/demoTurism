@@ -5,12 +5,12 @@
 本次实现已完成以下核心功能：
 
 ### ✅ 第1阶段：数据填充脚本（Task 1）
-- **文件**: `backend/seed_db.py`
+- **文件**: `backend/init_db.py`
 - **功能**:
   - ✓ 生成15个测试用户
-  - ✓ 生成220个地点节点（2个主景区、50栋建筑、110个设施、58个交叉口）
-  - ✓ 生成≥220条边，包含多工具支持（walk/bike/cart）
-  - ✓ 实现多楼层/电梯模型（基于parent_id）
+  - ✓ 生成237个景区/校园（scenic_area表）+ 40449个内部地点（place表）
+  - ✓ 生成≥158580条边，包含多工具支持（walk/bike/cart）
+  - ✓ 实现景区内导航模型（基于scenic_id）
   - ✓ 为每个景区生成15个美食和20篇日记
 
 ### ✅ 第2阶段：核心算法实现（Task 2）
@@ -54,10 +54,9 @@
 - ✓ `HeatRanking`: 热度与相关性综合排序
 - **算法**: BM25改进的TF-IDF
 
-#### 6. **室内导航** (via parent_id)
-- ✓ 同一parent_id的地点间有"电梯"连接
-- ✓ 跨楼层路径搜索
-- ✓ 多楼层建筑模型支持
+#### 6. **室内导航** (via scenic_id)
+- ✓ 同一scenic_id的地点间路径搜索
+- ✓ 景区内地点导航支持
 
 ### ✅ 第3阶段：接口联调修改（Task 3）
 
@@ -95,22 +94,18 @@ pip install -r requirements.txt
 ```bash
 # 先运行Alembic迁移(如果有)或直接创建表
 # 然后填充测试数据
-python seed_db.py
+python init_db.py
 ```
 
 **输出示例**:
 ```
-============================================================
-开始填充数据库...
-============================================================
-✓ 生成了 15 个用户
-✓ 生成了 220 个地点
-✓ 生成了 440 条边
-✓ 生成了 40 篇日记
-✓ 生成了 30 个美食条目
-============================================================
-✓ 数据填充完成！
-============================================================
+创建示例用户
+创建示例景区
+创建示例内部地点
+创建道路连接
+创建美食数据
+创建示例日记
+示例数据创建完成！
 ```
 
 ### 3. 启动后端服务
@@ -178,11 +173,12 @@ GET /api/v1/nearby/foods?latitude=30.25&longitude=120.15&radius_meters=1000
 本实现基于的ORM模型（`models/tables.py`）:
 
 ```
-User (id, username, password_hash, email, interests, created_at)
-Place (id, name, type, category, lat, lng, parent_id, heat, rating, tags)
-Edge (id, from_id, to_id, distance, ideal_speed, congestion, road_type)
-Diary (id, user_id, place_id, title, content, compressed_data, compress_map, views, rating)
-Food (id, name, place_id, cuisine, price_range, rating, rating_count, description)
+User        (id, username, password_hash, email, interests, created_at)
+ScenicArea  (id, name, category, city, lat, lng, description, heat, rating, rating_count, tags)
+Place       (id, name, type, category, lat, lng, scenic_id→scenic_area.id, heat, rating, tags)
+Edge        (id, from_id→place.id, to_id→place.id, distance, ideal_speed, congestion, road_type)
+Diary       (id, user_id→user.id, scenic_id→scenic_area.id, title, content, compressed_data, compress_map, views, rating)
+Food        (id, name, scenic_id→scenic_area.id, cuisine, price_range, rating, rating_count, description)
 ```
 
 ---
@@ -205,8 +201,8 @@ Food (id, name, place_id, cuisine, price_range, rating, rating_count, descriptio
 - 拥挤度动态调整
 
 ### 4. **室内导航**
-- parent_id建筑关系
-- 楼层间"电梯"连接
+- scenic_id景区关系
+- 景区内地点路径搜索
 - 多维导航支持
 
 ---
@@ -217,9 +213,10 @@ Food (id, name, place_id, cuisine, price_range, rating, rating_count, descriptio
 ```bash
 python -c "
 from models.database import SessionLocal
-from models.tables import Place, Edge, Diary, Food
+from models.tables import ScenicArea, Place, Edge, Diary, Food
 
 db = SessionLocal()
+print(f'ScenicAreas: {db.query(ScenicArea).count()}')
 print(f'Places: {db.query(Place).count()}')
 print(f'Edges: {db.query(Edge).count()}')
 print(f'Diaries: {db.query(Diary).count()}')

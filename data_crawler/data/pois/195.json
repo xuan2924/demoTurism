@@ -1,0 +1,344 @@
+{
+  "scenic": {
+    "name": "南京师范大学",
+    "lat": 32.107,
+    "lng": 118.912,
+    "type": "scenic",
+    "category": "校园",
+    "city": "南京"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0KU6M3EIT",
+      "name": "起霞坡",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "师院路仙林宾馆",
+      "lat": 32.106489,
+      "lng": 118.911449,
+      "distance": 77.0
+    },
+    {
+      "amap_id": "B00190D2H2",
+      "name": "南京师范大学仙林校区",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "文苑路1号",
+      "lat": 32.106853,
+      "lng": 118.910278,
+      "distance": 163.0
+    },
+    {
+      "amap_id": "B0FFFO3QEV",
+      "name": "南京师范大学仙林校区植物苑",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;植物园|科教文化服务;科教文化场所;科教文化场所",
+      "typecode": "110103|140000",
+      "address": "文苑路1号",
+      "lat": 32.106102,
+      "lng": 118.910624,
+      "distance": 163.0
+    },
+    {
+      "amap_id": "B0FFF2WJ1Q",
+      "name": "南京师范大学仙林校区东苑",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;宿舍",
+      "typecode": "120303",
+      "address": "三江路与敏行路交叉口西北120米",
+      "lat": 32.105704,
+      "lng": 118.914321,
+      "distance": 262.0
+    },
+    {
+      "amap_id": "B001914CII",
+      "name": "南京师大仙林校区逐日塔",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "文苑路1号",
+      "lat": 32.104785,
+      "lng": 118.910594,
+      "distance": 279.0
+    },
+    {
+      "amap_id": "B0K2XR7TB8",
+      "name": "德风园书房",
+      "group": "building",
+      "amap_type": "科教文化服务;图书馆;图书馆",
+      "typecode": "140500",
+      "address": "南京师范大学4号门三江路与师院路交叉口",
+      "lat": 32.108965,
+      "lng": 118.914085,
+      "distance": 294.0
+    },
+    {
+      "amap_id": "B00190Z01Q",
+      "name": "南京师范大学仙林校区美术学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.105053,
+      "lng": 118.914596,
+      "distance": 326.0
+    },
+    {
+      "amap_id": "B0FFFO3IBA",
+      "name": "南京师范大学仙林校区研究生院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.104852,
+      "lng": 118.914542,
+      "distance": 338.0
+    },
+    {
+      "amap_id": "B0FFFO3JXF",
+      "name": "高觉敷",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "敏行路与两江路交叉口西南140米",
+      "lat": 32.103814,
+      "lng": 118.912375,
+      "distance": 356.0
+    },
+    {
+      "amap_id": "B0FFGPQLR3",
+      "name": "南京师范大学仙林校区美术馆",
+      "group": "building",
+      "amap_type": "科教文化服务;美术馆;美术馆",
+      "typecode": "140400",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.10391,
+      "lng": 118.913235,
+      "distance": 363.0
+    },
+    {
+      "amap_id": "B0FFG4JC76",
+      "name": "瑞士仙娜摄影学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "笃学路与两江路交叉口西100米",
+      "lat": 32.103694,
+      "lng": 118.912926,
+      "distance": 378.0
+    },
+    {
+      "amap_id": "B0FFH7LVN4",
+      "name": "南京师范大学美术学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "南京仙林大学城文苑路1号",
+      "lat": 32.103625,
+      "lng": 118.912825,
+      "distance": 383.0
+    },
+    {
+      "amap_id": "B001913EMM",
+      "name": "南京师范大学仙林校区敬文图书馆",
+      "group": "building",
+      "amap_type": "科教文化服务;图书馆;图书馆",
+      "typecode": "140500",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.103538,
+      "lng": 118.911098,
+      "distance": 394.0
+    },
+    {
+      "amap_id": "B0FFFO3JXC",
+      "name": "敬文林",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "文苑路1号",
+      "lat": 32.10336,
+      "lng": 118.912613,
+      "distance": 409.0
+    },
+    {
+      "amap_id": "B0FFFO4106",
+      "name": "欣伯林",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "文苑路1号(南京师范大学仙林校区)",
+      "lat": 32.110203,
+      "lng": 118.914818,
+      "distance": 444.0
+    },
+    {
+      "amap_id": "B0FFKMDVKU",
+      "name": "南京师范大学仙林校区化学与材料科学学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.103427,
+      "lng": 118.909638,
+      "distance": 455.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFGYHFTA",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "师院路与三江路交叉口西北160米",
+      "lat": 32.106563,
+      "lng": 118.910756,
+      "distance": 126.0
+    },
+    {
+      "amap_id": "B0J6P514ZY",
+      "name": "南京师范大学仙林校区东区学生食堂",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.106085,
+      "lng": 118.913025,
+      "distance": 140.0
+    },
+    {
+      "amap_id": "B0LKM56HEQ",
+      "name": "益禾堂(南师大仙林店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;休闲餐饮场所;休闲餐饮场所",
+      "typecode": "050400",
+      "address": "南师大仙林校区东苑食堂2层",
+      "lat": 32.105964,
+      "lng": 118.91297,
+      "distance": 147.0
+    },
+    {
+      "amap_id": "B0LGZDTLVV",
+      "name": "张亮麻辣烫(南京师范大学店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;特色/地方风味餐厅",
+      "typecode": "050118",
+      "address": "仙林大学城文苑路1号南京师范大学东苑第一餐厅档口",
+      "lat": 32.105979,
+      "lng": 118.913074,
+      "distance": 152.0
+    },
+    {
+      "amap_id": "B0LRR7L1XX",
+      "name": "吉祥馄饨(南京仙林师范大学店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;特色/地方风味餐厅",
+      "typecode": "050118",
+      "address": "文苑路1号师范大学西北苑1层食堂",
+      "lat": 32.105839,
+      "lng": 118.912957,
+      "distance": 157.0
+    },
+    {
+      "amap_id": "B0LK6CKB1O",
+      "name": "和善园(南京师范大学第九食堂店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;快餐厅;快餐厅",
+      "typecode": "050300",
+      "address": "南京师范大学仙林校区第九食堂",
+      "lat": 32.105963,
+      "lng": 118.913147,
+      "distance": 158.0
+    },
+    {
+      "amap_id": "B0FFI6UU8E",
+      "name": "菜鸟驿站(南京师范大学仙林校区店)",
+      "group": "facility",
+      "amap_type": "生活服务;物流速递;物流速递",
+      "typecode": "070500",
+      "address": "南京师范大学仙林校区植物园东北门东250米",
+      "lat": 32.105852,
+      "lng": 118.913135,
+      "distance": 166.0
+    },
+    {
+      "amap_id": "B0FFFO3IBG",
+      "name": "南京师范大学仙林校区排球场",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;运动场所",
+      "typecode": "080100",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.104743,
+      "lng": 118.914001,
+      "distance": 314.0
+    },
+    {
+      "amap_id": "B0J1FB0YQX",
+      "name": "南京师范大学2号门美团外卖柜",
+      "group": "facility",
+      "amap_type": "生活服务;生活服务场所;生活服务场所",
+      "typecode": "070000",
+      "address": "敏行路与文澜路交叉口西北20米",
+      "lat": 32.104825,
+      "lng": 118.915075,
+      "distance": 377.0
+    },
+    {
+      "amap_id": "B0FFF2WJ0Q",
+      "name": "南京师范大学仙林校区东区球场",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;篮球场馆",
+      "typecode": "080104",
+      "address": "文苑路1号南京师范大学仙林校区",
+      "lat": 32.104173,
+      "lng": 118.914229,
+      "distance": 378.0
+    },
+    {
+      "amap_id": "B0J6MAEEZ2",
+      "name": "南京警察学院仙林校区泅渡池",
+      "group": "facility",
+      "amap_type": "体育休闲服务;体育休闲服务场所;体育休闲服务场所",
+      "typecode": "080000",
+      "address": "仙林大学城文澜路28号南京警察学院(仙林校区)",
+      "lat": 32.107562,
+      "lng": 118.916111,
+      "distance": 392.0
+    },
+    {
+      "amap_id": "B0L2CSHB2J",
+      "name": "南京师范大学仙林校区东区篮球场",
+      "group": "facility",
+      "amap_type": "体育休闲服务;运动场馆;篮球场馆",
+      "typecode": "080104",
+      "address": "文苑路1号",
+      "lat": 32.104103,
+      "lng": 118.914625,
+      "distance": 406.0
+    },
+    {
+      "amap_id": "B0FFH7M83Y",
+      "name": "应急避难场所(敏行路)",
+      "group": "facility",
+      "amap_type": "公共设施;紧急避难场所;紧急避难场所",
+      "typecode": "200400",
+      "address": "敏行路与笃学路交叉口北100米",
+      "lat": 32.10347,
+      "lng": 118.909918,
+      "distance": 439.0
+    },
+    {
+      "amap_id": "B0LRRAK17M",
+      "name": "山烟映春·南京菜(仙林南财店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "南京财经大学仙林校区仙西苑17号",
+      "lat": 32.104553,
+      "lng": 118.916108,
+      "distance": 473.0
+    }
+  ]
+}

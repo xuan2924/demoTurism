@@ -1,0 +1,289 @@
+{
+  "scenic": {
+    "name": "青海大学",
+    "lat": 36.723,
+    "lng": 101.75,
+    "type": "scenic",
+    "category": "校园",
+    "city": "西宁"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0HAVZ89T2",
+      "name": "青海大学园艺创新基地",
+      "group": "building",
+      "amap_type": "商务住宅;产业园区;产业园区",
+      "typecode": "120100",
+      "address": "宁大路253号",
+      "lat": 36.722645,
+      "lng": 101.750987,
+      "distance": 96.0
+    },
+    {
+      "amap_id": "B0FFFF2LVP",
+      "name": "青海大学-圣汇楼",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;学校",
+      "typecode": "141200",
+      "address": "宁大路251号青海大学",
+      "lat": 36.723625,
+      "lng": 101.748625,
+      "distance": 141.0
+    },
+    {
+      "amap_id": "B0JB25Z6FL",
+      "name": "青海大学医学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "宁大路251号青海大学",
+      "lat": 36.723625,
+      "lng": 101.748375,
+      "distance": 160.0
+    },
+    {
+      "amap_id": "B0FFKHK7Y4",
+      "name": "青海大学基础医学部",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "锦绣路与前程路交叉口南380米",
+      "lat": 36.723626,
+      "lng": 101.748223,
+      "distance": 173.0
+    },
+    {
+      "amap_id": "B0L2KCGF86",
+      "name": "青海大学28号研究生公寓",
+      "group": "building",
+      "amap_type": "商务住宅;商务住宅相关;商务住宅相关",
+      "typecode": "120000",
+      "address": "青海大学路与高教路交叉口西260米",
+      "lat": 36.723189,
+      "lng": 101.75229,
+      "distance": 205.0
+    },
+    {
+      "amap_id": "B0JB250FYV",
+      "name": "青海大学农林科学院生物技术研究所",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "宁大路251号青海大学",
+      "lat": 36.724351,
+      "lng": 101.752244,
+      "distance": 250.0
+    },
+    {
+      "amap_id": "B0L2X9YL6Q",
+      "name": "青海省农林科学院植物保护研究所",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "高教路与青海大学路交叉口西北280米",
+      "lat": 36.724324,
+      "lng": 101.75248,
+      "distance": 265.0
+    },
+    {
+      "amap_id": "B03CB0ZYMQ",
+      "name": "青海大学计算机技术与应用学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "大学路青海大学",
+      "lat": 36.725354,
+      "lng": 101.749381,
+      "distance": 267.0
+    },
+    {
+      "amap_id": "B03CB0ZJRC",
+      "name": "青海大学文化广场",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园广场",
+      "typecode": "110100",
+      "address": "宁大路251号(青海大学内)",
+      "lat": 36.725501,
+      "lng": 101.750636,
+      "distance": 284.0
+    },
+    {
+      "amap_id": "B0L275KAOI",
+      "name": "农业农村部植物新品种测试(西宁)分中心",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "高教路与青海大学路交叉口西北220米",
+      "lat": 36.723935,
+      "lng": 101.752987,
+      "distance": 286.0
+    },
+    {
+      "amap_id": "B03CB06PWF",
+      "name": "青海大学农林科学院(青海大学路)",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "廿里铺镇宁大路253号青海大学",
+      "lat": 36.724452,
+      "lng": 101.753193,
+      "distance": 327.0
+    },
+    {
+      "amap_id": "B03CB0ZCCN",
+      "name": "青海大学科技馆",
+      "group": "building",
+      "amap_type": "科教文化服务;科技馆;科技馆",
+      "typecode": "140600",
+      "address": "宁大路251号青海大学",
+      "lat": 36.726538,
+      "lng": 101.750697,
+      "distance": 398.0
+    },
+    {
+      "amap_id": "B03CB10CTP",
+      "name": "青海大学财经学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "锦绣路青海大学",
+      "lat": 36.726425,
+      "lng": 101.748125,
+      "distance": 416.0
+    },
+    {
+      "amap_id": "B03CB0ZMBU",
+      "name": "青海大学高原建筑材料实验室",
+      "group": "building",
+      "amap_type": "科教文化服务;科研机构;科研机构",
+      "typecode": "141300",
+      "address": "宁大路251青海大学",
+      "lat": 36.726303,
+      "lng": 101.752193,
+      "distance": 416.0
+    },
+    {
+      "amap_id": "B03CB107H2",
+      "name": "青海大学机械工程学院",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "宁大路251号青海大学",
+      "lat": 36.723675,
+      "lng": 101.744975,
+      "distance": 454.0
+    },
+    {
+      "amap_id": "B0FFLJUPJT",
+      "name": "青海大学-基础力学实验教学中心",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "青海大学路青海大学",
+      "lat": 36.724612,
+      "lng": 101.745097,
+      "distance": 472.0
+    },
+    {
+      "amap_id": "B03CB107H1",
+      "name": "青海大学-基础工业训练中心",
+      "group": "building",
+      "amap_type": "科教文化服务;学校;高等院校",
+      "typecode": "141201",
+      "address": "青海大学路与海湖大道交叉口东340米",
+      "lat": 36.722909,
+      "lng": 101.74448,
+      "distance": 492.0
+    },
+    {
+      "amap_id": "B0KRKLAMFK",
+      "name": "青海大学-党员活动公园",
+      "group": "building",
+      "amap_type": "风景名胜;公园广场;公园",
+      "typecode": "110101",
+      "address": "锦绣路与前程路交叉口东220米",
+      "lat": 36.727254,
+      "lng": 101.751643,
+      "distance": 495.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0KBOUG499",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "青海大学路与规划路交叉口东460米",
+      "lat": 36.722625,
+      "lng": 101.749365,
+      "distance": 70.0
+    },
+    {
+      "amap_id": "B0FFJJ71NL",
+      "name": "怪兽充电(熙园生态园)",
+      "group": "facility",
+      "amap_type": "生活服务;共享设备;充电宝",
+      "typecode": "072101",
+      "address": "宁大路243号(青海大学向西100米)",
+      "lat": 36.722164,
+      "lng": 101.747406,
+      "distance": 249.0
+    },
+    {
+      "amap_id": "B03CB0ZBRN",
+      "name": "熙园生态园",
+      "group": "facility",
+      "amap_type": "体育休闲服务;休闲场所;休闲场所",
+      "typecode": "080500",
+      "address": "宁大路243号(青海大学向西100米)",
+      "lat": 36.720247,
+      "lng": 101.74658,
+      "distance": 432.0
+    },
+    {
+      "amap_id": "B03CB065MK",
+      "name": "青海大学园丁餐厅",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "宁大路251号青海大学",
+      "lat": 36.727245,
+      "lng": 101.75101,
+      "distance": 481.0
+    },
+    {
+      "amap_id": "B0K1HLV2X7",
+      "name": "岔口超市",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "青海大学路与高教路交叉口东南40米",
+      "lat": 36.722609,
+      "lng": 101.755459,
+      "distance": 489.0
+    },
+    {
+      "amap_id": "B0LD2NICHP",
+      "name": "新绿洲医药连锁(青海大学路店)",
+      "group": "facility",
+      "amap_type": "医疗保健服务;医药保健销售店;药房",
+      "typecode": "090601",
+      "address": "青海大学路与高教路交叉口东20米",
+      "lat": 36.722828,
+      "lng": 101.755492,
+      "distance": 490.0
+    },
+    {
+      "amap_id": "B0FFHV5GV4",
+      "name": "公共厕所(暂停营业)",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "青海大学路与高教路交叉口东南20米",
+      "lat": 36.72279,
+      "lng": 101.755278,
+      "distance": 471.0
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 
 - [ ] Python 3.8+ 已安装
 - [ ] `requirements.txt` 已安装: `pip install -r requirements.txt`
-- [ ] SQLite可用（默认）
+- [ ] MySQL 8.0.45 已安装并运行
 - [ ] VS Code或其他IDE已打开项目
 
 ---
@@ -17,17 +17,18 @@
 
 ```bash
 cd backend
-python seed_db.py
+python init_db.py
 ```
 
 **期望输出**:
 ```
-✓ 生成了 15 个用户
-✓ 生成了 220 个地点
-✓ 生成了 440 条边
-✓ 生成了 40 篇日记
-✓ 生成了 30 项美食
-数据库初始化完成！位置: tourism.db
+创建示例用户
+创建示例景区
+创建示例内部地点
+创建道路连接
+创建美食数据
+创建示例日记
+示例数据创建完成！
 ```
 
 ### Step 2️⃣: 验证系统（1分钟）
@@ -148,7 +149,7 @@ API层 (/api/v1/...)  [places, route, diary, food, nearby]
     ↓
 算法层 (/algorithms/...)  [heap, dijkstra, tsp_dp, huffman, search]
     ↓
-数据库 (tourism.db)
+数据库 (MySQL 8.0.45)
 ```
 
 ---
@@ -165,11 +166,10 @@ pip install -r requirements.txt
 ### Q2: 数据库已存在，想重新初始化
 
 ```bash
-# 删除旧数据库
-del tourism.db
-
-# 重新生成
-python seed_db.py
+# 清空数据库后重新执行（示例数据）
+python init_db.py
+# 或重新导入完整数据
+cd ../data_crawler && python 04_import_to_db.py
 ```
 
 ### Q3: 访问 http://localhost:8000 没有响应
@@ -206,8 +206,9 @@ pip install jieba
 | 类型 | 数量 | 说明 |
 |-----|-----|------|
 | 用户 | 15 | 具有兴趣标签和密码哈希 |
-| 地点 | 220 | 支持parent_id的多层建筑模型 |
-| 道路 | 440+ | 支持walk/bike/cart三种工具 |
+| 景区 | 237 | scenic_area表，景区/校园 |
+| 内部地点 | 40449 | place表，scenic_id关联景区 |
+| 道路 | 158580 | 支持walk/bike/cart三种工具 |
 | 日记 | 40 | 内容已Huffman压缩 |
 | 美食 | 30 | 含菜系/价格/评分 |
 
@@ -217,13 +218,13 @@ pip install jieba
 
 | 功能 | 实现 | 状态 |
 |-----|------|------|
-| 数据填充 | seed_db.py | ✅ 220地点 + 440边 |
+| 数据填充 | init_db.py / 04_import_to_db.py | ✅ 237景区 + 40449地点 + 158580边 |
 | 推荐系统 | Top-K堆 | ✅ O(n log k) |
 | 路线规划 | Dijkstra | ✅ 3种策略 |
 | 多点游览 | TSP | ✅ DP + 贪心自适应 |
 | 日记压缩 | Huffman | ✅ 压缩率30-40% |
 | 全文搜索 | 倒排索引 | ✅ TF-IDF评分 |
-| 室内导航 | parent_id | ✅ 多层建筑支持 |
+| 室内导航 | scenic_id | ✅ 景区内地点导航 |
 | 地理查询 | Euclidean距离 | ✅ 附近查询 |
 
 ---
@@ -248,12 +249,14 @@ IMPLEMENTATION_GUIDE.md  (详细实现 + 性能分析)
 ## 📞 运行日志示例
 
 ```
-$ python seed_db.py
-✓ 生成了 15 个用户
-✓ 生成了 220 个地点
-✓ 生成了 440 条边
-✓ 生成了 40 篇日记
-✓ 生成了 30 项美食
+$ python init_db.py
+创建示例用户
+创建示例景区
+创建示例内部地点
+创建道路连接
+创建美食数据
+创建示例日记
+示例数据创建完成！
 
 $ python verify.py
 ✓ 验证通过: models.tables

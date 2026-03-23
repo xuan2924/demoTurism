@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "东湖风景区",
+    "lat": 30.556,
+    "lng": 114.384,
+    "type": "scenic",
+    "category": "景区",
+    "city": "武汉"
+  },
+  "buildings": [],
+  "facilities": []
+}

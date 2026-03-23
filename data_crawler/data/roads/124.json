@@ -1,0 +1,12 @@
+{
+  "scenic": {
+    "name": "天柱山",
+    "lat": 30.7332,
+    "lng": 116.43,
+    "type": "scenic",
+    "category": "景区",
+    "city": "安庆"
+  },
+  "edges": [],
+  "node_count": 0
+}

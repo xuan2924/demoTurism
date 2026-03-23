@@ -1,0 +1,377 @@
+{
+  "scenic": {
+    "name": "庐山",
+    "lat": 29.5616,
+    "lng": 115.987,
+    "type": "scenic",
+    "category": "景区",
+    "city": "九江"
+  },
+  "buildings": [
+    {
+      "amap_id": "B0FFFAG5MK",
+      "name": "紫玉阁别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "汉口峡路40号",
+      "lat": 29.563029,
+      "lng": 115.988325,
+      "distance": 204.0
+    },
+    {
+      "amap_id": "B0JRTS30IU",
+      "name": "庐山上中路45号别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "脂红路210号",
+      "lat": 29.562066,
+      "lng": 115.983563,
+      "distance": 336.0
+    },
+    {
+      "amap_id": "B0FFFFRE20",
+      "name": "雅庐别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "庐山市风景区中九路8号(近庐山牯岭街)",
+      "lat": 29.560964,
+      "lng": 115.983178,
+      "distance": 376.0
+    },
+    {
+      "amap_id": "B0H3VC8HUP",
+      "name": "庐山贺龙别墅",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "庐山风景区脂红路172号",
+      "lat": 29.565163,
+      "lng": 115.985684,
+      "distance": 416.0
+    },
+    {
+      "amap_id": "B0FFFAM4VP",
+      "name": "庐山山水别墅度假村",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅|住宿服务;宾馆酒店;宾馆酒店",
+      "typecode": "120301|100100",
+      "address": "脂红路181号",
+      "lat": 29.564856,
+      "lng": 115.98487,
+      "distance": 417.0
+    },
+    {
+      "amap_id": "B031802CS7",
+      "name": "绿悦别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;住宅区",
+      "typecode": "120300",
+      "address": "牯岭街中二路23号",
+      "lat": 29.562394,
+      "lng": 115.98265,
+      "distance": 430.0
+    },
+    {
+      "amap_id": "B03180TJ2R",
+      "name": "庐山林伯渠别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "牯岭镇新建村路178号",
+      "lat": 29.563864,
+      "lng": 115.983337,
+      "distance": 435.0
+    },
+    {
+      "amap_id": "B0MBFS4NET",
+      "name": "文莱伊曼别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;住宅区",
+      "typecode": "120300",
+      "address": "中路与上中路交叉口西南100米",
+      "lat": 29.562134,
+      "lng": 115.982515,
+      "distance": 438.0
+    },
+    {
+      "amap_id": "B03180T3JJ",
+      "name": "荷兰风车别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "中路27号",
+      "lat": 29.56173,
+      "lng": 115.982384,
+      "distance": 447.0
+    },
+    {
+      "amap_id": "B0LDL9TWMY",
+      "name": "美庐别墅",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "庐山风景名胜区河东路180号",
+      "lat": 29.564296,
+      "lng": 115.983534,
+      "distance": 450.0
+    },
+    {
+      "amap_id": "B0FFKXA4TA",
+      "name": "庐山步麓别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "风景名胜区中路27号荷兰风车别墅",
+      "lat": 29.561828,
+      "lng": 115.982317,
+      "distance": 454.0
+    },
+    {
+      "amap_id": "B0FFF61QN1",
+      "name": "庐山竹居别墅整套(中路分店)",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "中三路7号",
+      "lat": 29.561496,
+      "lng": 115.982278,
+      "distance": 457.0
+    },
+    {
+      "amap_id": "B0L2O1WVWO",
+      "name": "庐山风景区鸿庐别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;住宅区",
+      "typecode": "120300",
+      "address": "脂红路与河东路交叉口东460米",
+      "lat": 29.564893,
+      "lng": 115.989831,
+      "distance": 457.0
+    },
+    {
+      "amap_id": "B031803UAU",
+      "name": "宋美龄别墅",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;风景名胜",
+      "typecode": "110200",
+      "address": "庐山风景名胜区脂红路210号",
+      "lat": 29.564418,
+      "lng": 115.983509,
+      "distance": 461.0
+    },
+    {
+      "amap_id": "B0IA3HYIK1",
+      "name": "老别墅的故事",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "牯岭镇庐山市庐山景区内东谷中三路和中四路交叉口",
+      "lat": 29.560872,
+      "lng": 115.982292,
+      "distance": 463.0
+    },
+    {
+      "amap_id": "B0FFFP1W3G",
+      "name": "282号传教士别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "中路与中三路交叉口东南60米",
+      "lat": 29.561026,
+      "lng": 115.98208,
+      "distance": 480.0
+    },
+    {
+      "amap_id": "B0FFKR055M",
+      "name": "庐山牯岭街景别墅",
+      "group": "building",
+      "amap_type": "商务住宅;商务住宅相关;商务住宅相关",
+      "typecode": "120000",
+      "address": "柏树路70号",
+      "lat": 29.565249,
+      "lng": 115.989833,
+      "distance": 490.0
+    },
+    {
+      "amap_id": "B0FFFOTLFD",
+      "name": "283号耶稣升天教堂",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜;教堂",
+      "typecode": "110206",
+      "address": "中三路老别墅的故事内",
+      "lat": 29.561194,
+      "lng": 115.981913,
+      "distance": 494.0
+    },
+    {
+      "amap_id": "B0FFG1QDS3",
+      "name": "美玲桥",
+      "group": "building",
+      "amap_type": "风景名胜;风景名胜相关;旅游景点",
+      "typecode": "110000",
+      "address": "牯岭镇河西路48号庐山国家级旅游风景名胜区内(北侧)",
+      "lat": 29.564918,
+      "lng": 115.983566,
+      "distance": 496.0
+    },
+    {
+      "amap_id": "B0LDT57Q3P",
+      "name": "叶庐别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅",
+      "typecode": "120301",
+      "address": "中二路7号",
+      "lat": 29.562749,
+      "lng": 115.982032,
+      "distance": 497.0
+    },
+    {
+      "amap_id": "B0L14O253E",
+      "name": "罗马假日别墅",
+      "group": "building",
+      "amap_type": "商务住宅;住宅区;别墅|商务住宅;住宅区;住宅小区",
+      "typecode": "120301|120302",
+      "address": "环湖路与环山路交叉口东80米",
+      "lat": 29.562414,
+      "lng": 115.981928,
+      "distance": 499.0
+    }
+  ],
+  "facilities": [
+    {
+      "amap_id": "B0FFM6DOLN",
+      "name": "公共厕所",
+      "group": "facility",
+      "amap_type": "公共设施;公共厕所;公共厕所",
+      "typecode": "200300",
+      "address": "香山路481号",
+      "lat": 29.564323,
+      "lng": 115.984735,
+      "distance": 374.0
+    },
+    {
+      "amap_id": "B031803IU2",
+      "name": "江西省庐山疗养院",
+      "group": "facility",
+      "amap_type": "体育休闲服务;度假疗养场所;疗养院",
+      "typecode": "080402",
+      "address": "牯岭镇庐山河东路253号",
+      "lat": 29.562701,
+      "lng": 115.982758,
+      "distance": 428.0
+    },
+    {
+      "amap_id": "B0FFI9OLC6",
+      "name": "东谷名人别墅度假村",
+      "group": "facility",
+      "amap_type": "体育休闲服务;度假疗养场所;度假村|住宿服务;住宿服务相关;住宿服务相关",
+      "typecode": "080401|100000",
+      "address": "中路与河东路交叉口南40米",
+      "lat": 29.563425,
+      "lng": 115.983075,
+      "distance": 430.0
+    },
+    {
+      "amap_id": "B0LUCSUG7W",
+      "name": "别墅村宾馆(庐山风景名胜区牯岭街店)·云集楼餐厅",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "庐山风景名胜区脂红路19号",
+      "lat": 29.564966,
+      "lng": 115.984788,
+      "distance": 431.0
+    },
+    {
+      "amap_id": "B0FFJGDAIK",
+      "name": "两江楼",
+      "group": "facility",
+      "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+      "typecode": "050000",
+      "address": "庐山风景名胜区庐山柏树路10号(孤溪埂76号)",
+      "lat": 29.563387,
+      "lng": 115.983007,
+      "distance": 434.0
+    },
+    {
+      "amap_id": "B0FFFR8VL0",
+      "name": "江西省庐山疗养院二疗区",
+      "group": "facility",
+      "amap_type": "体育休闲服务;度假疗养场所;疗养院",
+      "typecode": "080402",
+      "address": "庐山风景区庐山中路4号(近老别墅的故事)",
+      "lat": 29.562578,
+      "lng": 115.982564,
+      "distance": 443.0
+    },
+    {
+      "amap_id": "B0L0T4A2WS",
+      "name": "江小鹤茶饮(美庐店)",
+      "group": "facility",
+      "amap_type": "餐饮服务;冷饮店;冷饮店",
+      "typecode": "050700",
+      "address": "河西路与河东路交叉口东80米",
+      "lat": 29.564266,
+      "lng": 115.983598,
+      "distance": 443.0
+    },
+    {
+      "amap_id": "B0LAX94MLQ",
+      "name": "茶三姐商店",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "中路与河东路交叉口东南20米",
+      "lat": 29.563685,
+      "lng": 115.983096,
+      "distance": 443.0
+    },
+    {
+      "amap_id": "B0FFKH0206",
+      "name": "东谷副食商店",
+      "group": "facility",
+      "amap_type": "购物服务;便民商店/便利店;便民商店/便利店",
+      "typecode": "060200",
+      "address": "庐山中路8号",
+      "lat": 29.561869,
+      "lng": 115.982339,
+      "distance": 452.0
+    },
+    {
+      "amap_id": "B0KRDMMB9O",
+      "name": "庐山汉服体验馆",
+      "group": "facility",
+      "amap_type": "购物服务;服装鞋帽皮具店;服装鞋帽皮具店",
+      "typecode": "061100",
+      "address": "河西路与河东路交叉口东60米",
+      "lat": 29.564275,
+      "lng": 115.983425,
+      "distance": 456.0
+    },
+    {
+      "amap_id": "B0KU4CXRK1",
+      "name": "庐山好礼",
+      "group": "facility",
+      "amap_type": "购物服务;专卖店;专营店",
+      "typecode": "061200",
+      "address": "庐山市江西省庐山风景区河东路7号",
+      "lat": 29.56443,
+      "lng": 115.9835,
+      "distance": 462.0
+    },
+    {
+      "amap_id": "B0G03SF6IP",
+      "name": "玥桐音乐餐厅",
+      "group": "facility",
+      "amap_type": "餐饮服务;中餐厅;中餐厅",
+      "typecode": "050100",
+      "address": "牯岭镇河西路48号庐山国家级旅游风景名胜区内(北侧)",
+      "lat": 29.561936,
+      "lng": 115.982004,
+      "distance": 485.0
+    }
+  ]
+}

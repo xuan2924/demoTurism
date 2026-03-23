@@ -86,11 +86,24 @@ class MinHeap:
             idx = parent_idx
             parent_idx = (idx - 1) // 2
     
-    def __len__(self) -> int:
-        return self.size
-    
-    def __bool__(self) -> bool:
-        return len(self.heap) > 0
+    def _sift_down(self, idx: int) -> None:
+        """向下调整堆（用于删除后的调整）"""
+        n = len(self.heap)
+        while True:
+            left = 2 * idx + 1
+            right = 2 * idx + 2
+            smallest = idx
+            
+            if left < n and self.heap[left][0] < self.heap[smallest][0]:
+                smallest = left
+            if right < n and self.heap[right][0] < self.heap[smallest][0]:
+                smallest = right
+            
+            if smallest == idx:
+                break
+                
+            self.heap[idx], self.heap[smallest] = self.heap[smallest], self.heap[idx]
+            idx = smallest
 
 def top_k_recommend(items: List[Any], k: int, score_fn) -> List[Any]:
     """Top-K推荐算法，使用容量为K的小顶堆"""

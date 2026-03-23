@@ -1,15 +1,15 @@
 <template>
-  <div class="food-list-page">
-    <div class="page-header">
-      <div class="header-content">
-        <h1>美食推荐</h1>
-        <p>发现当地美食，品味地道风味</p>
+  <div class="food-list-page editorial-container">
+    <header class="editorial-section">
+      <div class="text-center">
+        <h1 class="editorial-headline">美食推荐</h1>
+        <p class="editorial-subtitle">发现当地美食，品味地道风味</p>
       </div>
-    </div>
+    </header>
 
-    <div class="food-content">
+    <main class="editorial-section">
       <!-- 搜索和筛选 -->
-      <div class="food-filters">
+      <section class="editorial-card food-filters">
         <div class="search-bar">
           <el-input
             v-model="searchQuery"
@@ -23,11 +23,12 @@
           </el-input>
         </div>
 
-        <div class="filter-options">
+        <div class="filter-options flex flex-wrap gap-3 items-center">
           <el-select
             v-model="selectedCuisine"
             placeholder="菜系"
             @change="loadFoods"
+            class="w-36"
           >
             <el-option label="全部菜系" value="" />
             <el-option
@@ -42,6 +43,7 @@
             v-model="sortBy"
             placeholder="排序方式"
             @change="loadFoods"
+            class="w-36"
           >
             <el-option label="综合推荐" value="recommend" />
             <el-option label="评分最高" value="rating" />
@@ -53,6 +55,7 @@
             v-model="priceRange"
             placeholder="价格区间"
             @change="loadFoods"
+            class="w-36"
           >
             <el-option label="不限" value="" />
             <el-option label="经济实惠" value="low" />
@@ -60,77 +63,75 @@
             <el-option label="高档餐饮" value="high" />
           </el-select>
 
-          <el-button @click="showLocationFilter = !showLocationFilter">
+          <button class="btn btn--outline" @click="showLocationFilter = !showLocationFilter">
             <el-icon><Location /></el-icon>
             位置筛选
-          </el-button>
+          </button>
         </div>
 
         <!-- 位置筛选 -->
-        <div v-if="showLocationFilter" class="location-filters">
-          <el-row :gutter="16">
-            <el-col :span="8">
-              <el-select
-                v-model="filterPlace"
-                placeholder="选择景区"
-                clearable
-                @change="loadFoods"
-              >
-                <el-option
-                  v-for="place in places"
-                  :key="place.id"
-                  :label="place.name"
-                  :value="place.id"
-                />
-              </el-select>
-            </el-col>
-            <el-col :span="8">
-              <el-input-number
-                v-model="distanceRadius"
-                :min="500"
-                :max="10000"
-                :step="500"
-                placeholder="搜索半径(米)"
-                @change="loadFoods"
+        <div v-if="showLocationFilter" class="location-filters pt-4 border-t border-border-light mt-4">
+          <div class="grid grid-cols-3 gap-4">
+            <el-select
+              v-model="filterPlace"
+              placeholder="选择景区"
+              clearable
+              @change="loadFoods"
+            >
+              <el-option
+                v-for="place in places"
+                :key="place.id"
+                :label="place.name"
+                :value="place.id"
               />
-            </el-col>
-            <el-col :span="8">
-              <el-button @click="getCurrentLocation">
-                <el-icon><Location /></el-icon>
-                使用当前位置
-              </el-button>
-            </el-col>
-          </el-row>
+            </el-select>
+            
+            <el-input-number
+              v-model="distanceRadius"
+              :min="500"
+              :max="10000"
+              :step="500"
+              placeholder="搜索半径(米)"
+              @change="loadFoods"
+            />
+            
+            <button class="btn btn--outline" @click="getCurrentLocation">
+              <el-icon><Location /></el-icon>
+              使用当前位置
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <!-- 美食分类标签 -->
-      <div class="food-categories">
-        <div class="category-title">热门分类</div>
-        <div class="category-tags">
-          <el-tag
+      <section class="editorial-card food-categories">
+        <h2 class="text-lg font-medium mb-3 text-text-primary">热门分类</h2>
+        <div class="flex flex-wrap gap-2">
+          <button
             v-for="category in foodCategories"
             :key="category"
-            :class="{ active: selectedCategory === category }"
+            :class="[
+              'px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border',
+              selectedCategory === category
+                ? 'bg-accent-sage text-white border-accent-sage'
+                : 'bg-editorial-card text-text-secondary border-border-light hover:border-accent-sage hover:text-accent-sage'
+            ]"
             @click="selectCategory(category)"
           >
             {{ category }}
-          </el-tag>
+          </button>
         </div>
-      </div>
+      </section>
 
       <!-- 美食列表 -->
-      <div class="food-list" v-loading="loading">
-        <el-row :gutter="20">
-          <el-col
+      <section class="food-list" v-loading="loading">
+        <div class="editorial-grid editorial-grid--4">
+          <article
             v-for="food in foods"
             :key="food.id"
-            :xs="24"
-            :sm="12"
-            :md="8"
-            :lg="6"
+            class="editorial-card food-card cursor-pointer transition-all duration-200 hover:shadow-editorial-hover hover:-translate-y-1"
+            @click="viewFoodDetail(food)"
           >
-            <div class="food-card" @click="viewFoodDetail(food)">
               <div class="food-image">
                 <img
                   :src="food.image_url || '/placeholder-food.jpg'"
@@ -143,76 +144,75 @@
                 </div>
                 
                 <!-- 收藏按钮 -->
-                <div class="food-favorite" @click.stop="toggleFavorite(food)">
-                  <el-icon :class="{ 'is-favorite': food.is_favorite }">
+                <button 
+                  class="food-favorite bg-white/90 rounded-full w-8 h-8 flex items-center justify-center transition-all duration-200 hover:bg-white hover:scale-110"
+                  @click.stop="toggleFavorite(food)"
+                >
+                  <el-icon :class="{ 'text-yellow-500': food.is_favorite, 'text-text-tertiary': !food.is_favorite }" class="text-base">
                     <Star />
                   </el-icon>
-                </div>
+                </button>
               </div>
 
-              <div class="food-info">
-                <h3 class="food-name">{{ food.name }}</h3>
-                <p class="food-restaurant">{{ food.restaurant }}</p>
+              <div class="food-info p-6">
+                <h3 class="food-name text-lg font-semibold text-text-primary mb-1 leading-tight">{{ food.name }}</h3>
+                <p class="food-restaurant text-text-secondary mb-2">{{ food.restaurant }}</p>
                 
-                <div class="food-meta">
-                  <span class="cuisine-tag">{{ food.cuisine }}</span>
-                  <span class="price-tag">¥{{ food.price_range }}</span>
+                <div class="food-meta flex justify-between items-center mb-2">
+                  <span class="cuisine-tag bg-blue-50 text-blue-600 px-2 py-1 rounded text-xs">{{ food.cuisine }}</span>
+                  <span class="price-tag text-red-500 font-semibold text-sm">¥{{ food.price_range }}</span>
                 </div>
 
-                <div class="food-tags" v-if="food.tags?.length">
-                  <el-tag
+                <div class="food-tags mb-3" v-if="food.tags?.length">
+                  <span
                     v-for="tag in food.tags.slice(0, 2)"
                     :key="tag"
-                    size="small"
-                    type="info"
+                    class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded mr-1 mb-1"
                   >
                     {{ tag }}
-                  </el-tag>
+                  </span>
                 </div>
 
-                <div class="food-stats">
-                  <div class="stat-item">
-                    <el-icon><View /></el-icon>
+                <div class="food-stats flex gap-3 mb-3">
+                  <div class="stat-item flex items-center gap-1 text-xs text-text-tertiary">
+                    <el-icon class="text-sm"><View /></el-icon>
                     <span>{{ formatNumber(food.views) }}</span>
                   </div>
-                  <div class="stat-item">
-                    <el-icon><LikeIcon /></el-icon>
+                  <div class="stat-item flex items-center gap-1 text-xs text-text-tertiary">
+                    <el-icon class="text-sm"><LikeIcon /></el-icon>
                     <span>{{ food.like_count || 0 }}</span>
                   </div>
-                  <div class="stat-item" v-if="food.distance">
-                    <el-icon><Location /></el-icon>
+                  <div class="stat-item flex items-center gap-1 text-xs text-text-tertiary" v-if="food.distance">
+                    <el-icon class="text-sm"><Location /></el-icon>
                     <span>{{ formatDistance(food.distance) }}</span>
                   </div>
                 </div>
 
-                <div class="food-actions">
-                  <el-button size="small" @click.stop="navigateToFood(food)">
+                <div class="food-stats flex gap-2">
+                  <button class="btn btn--outline text-xs flex-1" @click.stop="navigateToFood(food)">
                     <el-icon><Guide /></el-icon>
                     导航
-                  </el-button>
-                  <el-button size="small" @click.stop="callRestaurant(food)">
+                  </button>
+                  <button class="btn btn--outline text-xs flex-1" @click.stop="callRestaurant(food)">
                     <el-icon><Phone /></el-icon>
                     电话
-                  </el-button>
+                  </button>
                 </div>
               </div>
-            </div>
-          </el-col>
-        </el-row>
+            </article>
+        </div>
 
         <!-- 空状态 -->
-        <el-empty
-          v-if="!loading && (!foods || foods.length === 0)"
-          description="暂无美食推荐"
-        >
-          <el-button type="primary" @click="resetFilters">
+        <div v-if="!loading && (!foods || foods.length === 0)" class="text-center py-12">
+          <div class="text-text-tertiary mb-4">暂无美食推荐</div>
+          <button class="btn btn--primary" @click="resetFilters">
             重置筛选条件
-          </el-button>
-        </el-empty>
-      </div>
+          </button>
+        </div>
+      </section>
 
       <!-- 分页 -->
-      <div class="pagination-wrapper" v-if="total > 0">
+      <div class="pagination-wrapper flex justify-center mt-8" v-if="total > 0">
         <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
@@ -223,7 +223,7 @@
           @current-change="handleCurrentChange"
         />
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -475,279 +475,73 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .food-list-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+  @apply bg-editorial-primary min-h-screen;
 }
 
-.page-header {
-  text-align: center;
-  margin-bottom: 32px;
+.food-filters {
+  @apply mb-6;
 
-  .header-content {
-    h1 {
-      margin: 0 0 8px 0;
-      font-size: 32px;
-      color: #303133;
-    }
+  .search-bar {
+    @apply mb-4;
 
-    p {
-      margin: 0;
-      color: #606266;
-      font-size: 16px;
+    .el-input {
+      @apply max-w-md;
     }
   }
 }
 
-.food-content {
-  .food-filters {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.food-categories {
+  @apply mb-6;
+}
 
-    .search-bar {
-      margin-bottom: 16px;
+.food-list {
+  .food-card {
+    @apply overflow-hidden;
 
-      .el-input {
-        max-width: 400px;
-      }
-    }
+    .food-image {
+      @apply relative h-44 overflow-hidden;
 
-    .filter-options {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-
-      .el-select {
-        width: 150px;
-      }
-    }
-
-    .location-filters {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid #f0f0f0;
-    }
-  }
-
-  .food-categories {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-    .category-title {
-      font-size: 16px;
-      font-weight: 500;
-      margin-bottom: 12px;
-      color: #303133;
-    }
-
-    .category-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-
-      .el-tag {
-        cursor: pointer;
-        transition: all 0.3s;
+      img {
+        @apply w-full h-full object-cover transition-transform duration-300;
 
         &:hover {
-          transform: translateY(-2px);
-        }
-
-        &.active {
-          background: #409EFF;
-          border-color: #409EFF;
-          color: white;
+          @apply scale-105;
         }
       }
-    }
-  }
 
-  .food-list {
-    .food-card {
-      background: white;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      margin-bottom: 20px;
-      cursor: pointer;
-      transition: all 0.3s;
-
-      &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      .food-rating {
+        @apply absolute top-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs flex items-center gap-1;
       }
 
-      .food-image {
-        position: relative;
-        height: 180px;
-        overflow: hidden;
-
-        img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition: transform 0.3s;
-
-          &:hover {
-            transform: scale(1.05);
-          }
-        }
-
-        .food-rating {
-          position: absolute;
-          top: 8px;
-          left: 8px;
-          background: rgba(0, 0, 0, 0.7);
-          color: white;
-          padding: 4px 8px;
-          border-radius: 4px;
-          font-size: 12px;
-          display: flex;
-          align-items: center;
-          gap: 4px;
-        }
-
-        .food-favorite {
-          position: absolute;
-          top: 8px;
-          right: 8px;
-          background: rgba(255, 255, 255, 0.9);
-          border-radius: 50%;
-          width: 32px;
-          height: 32px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.3s;
-
-          &:hover {
-            background: white;
-            transform: scale(1.1);
-          }
-
+      .food-favorite {
+        &:hover {
           .el-icon {
-            font-size: 16px;
-            color: #909399;
-            transition: color 0.3s;
-
-            &.is-favorite {
-              color: #F7BA2A;
-            }
-          }
-        }
-      }
-
-      .food-info {
-        padding: 16px;
-
-        .food-name {
-          margin: 0 0 4px 0;
-          font-size: 16px;
-          font-weight: 600;
-          color: #303133;
-          line-height: 1.4;
-        }
-
-        .food-restaurant {
-          margin: 0 0 8px 0;
-          font-size: 14px;
-          color: #606266;
-        }
-
-        .food-meta {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 8px;
-
-          .cuisine-tag {
-            background: #f0f9ff;
-            color: #1890ff;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 12px;
-          }
-
-          .price-tag {
-            color: #ff4d4f;
-            font-weight: 600;
-            font-size: 14px;
+            @apply text-accent-sage;
           }
         }
 
-        .food-tags {
-          margin-bottom: 12px;
-
-          .el-tag {
-            margin-right: 4px;
-            margin-bottom: 4px;
-          }
-        }
-
-        .food-stats {
-          display: flex;
-          gap: 12px;
-          margin-bottom: 12px;
-
-          .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 12px;
-            color: #909399;
-
-            .el-icon {
-              font-size: 14px;
-            }
-          }
-        }
-
-        .food-actions {
-          display: flex;
-          gap: 8px;
-
-          .el-button {
-            flex: 1;
-            font-size: 12px;
-          }
+        .el-icon.is-favorite {
+          @apply text-yellow-500;
         }
       }
     }
   }
+}
 
-  .pagination-wrapper {
-    display: flex;
-    justify-content: center;
-    margin-top: 32px;
-  }
+.pagination-wrapper {
+  @apply flex justify-center mt-8;
 }
 
 // 响应式设计
 @media (max-width: 768px) {
-  .food-list-page {
-    padding: 16px;
-  }
-
-  .page-header .header-content h1 {
-    font-size: 24px;
+  .food-list .food-card .food-image {
+    @apply h-48;
   }
 
   .filter-options {
     .el-select {
-      width: 100%;
+      @apply w-full;
     }
-  }
-
-  .food-card .food-image {
-    height: 200px;
   }
 }
 </style>

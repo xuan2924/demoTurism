@@ -173,7 +173,7 @@ class FoodResponse(FoodBase):
 class RoutePlanRequest(BaseModel):
     start_node: int
     end_nodes: List[int]
-    strategy: str = Field(..., pattern="^(distance|time|multimodal)$")
+    strategy: str = Field(..., pattern="^(distance|time|multimodal|auto)$")
     vehicle: str = Field(default="walk", pattern="^(walk|bike|cart)$")
     return_to_start: bool = False
 

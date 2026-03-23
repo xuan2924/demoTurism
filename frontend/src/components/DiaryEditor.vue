@@ -138,7 +138,7 @@
           v-for="tag in diaryForm.tags"
           :key="tag"
           closable
-          @close="removeTag(tag"
+          @close="removeTag(tag)"
           class="tag-item"
         >
           {{ tag }}

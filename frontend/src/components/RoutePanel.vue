@@ -138,7 +138,7 @@
                   </el-descriptions-item>
                   <el-descriptions-item label="道路类型">
                     <el-tag :color="getRouteColor(segment.road_type)">
-                      getVehicleText(segment.road_type)
+                      {{ getVehicleText(segment.road_type) }}
                     </el-tag>
                   </el-descriptions-item>
                   <el-descriptions-item label="拥挤度">

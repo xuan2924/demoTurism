@@ -71,7 +71,7 @@ cp .env.example .env
 # 编辑 .env 文件配置数据库连接
 
 # 初始化数据库
-python init_db.py
+python seed_db.py
 ```
 
 3. **数据初始化**

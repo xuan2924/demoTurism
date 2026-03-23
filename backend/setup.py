@@ -103,10 +103,10 @@ def main():
     if setup_database():
         # 创建环境变量文件
         create_env_file()
-        
+        #
         print("\n🎉 设置完成！")
         print("\n下一步:")
-        print("1. 运行 'python init_db.py' 创建示例数据")
+        print("1. 运行 'python seed_db.py' 创建示例数据")
         print("2. 运行 'python main.py' 启动服务")
         print("3. 访问 http://localhost:8000/docs 查看API文档")
         

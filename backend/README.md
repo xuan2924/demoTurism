@@ -108,11 +108,13 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 ### 景点模块
 
-- `GET /api/v1/places` - 获取景点列表
-- `GET /api/v1/places/{id}` - 获取景点详情
-- `GET /api/v1/places/search` - 搜索景点
-- `GET /api/v1/places/recommend` - 景点推荐
-- `GET /api/v1/places/nearby` - 附近景点
+- `GET /api/v1/places` - 获取内部地点列表
+- `GET /api/v1/places/{id}` - 获取地点详情
+- `GET /api/v1/places/search` - 搜索景区/地点
+- `GET /api/v1/places/recommend` - 景区推荐（查 scenic_area）
+- `GET /api/v1/places/trending` - 热门景区
+- `GET /api/v1/places/scenic/{scenic_id}/children` - 景区内所有地点
+- `GET /api/v1/places/nearby` - 附近地点
 
 ### 路线规划模块
 
@@ -176,7 +178,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 |------|------------|----------|
 | 最短路径 | O((V+E)×log V) | V≈300, E≈1800 |
 | TSP规划 | O(m²×2^m) | m≤15 |
-| Top-K推荐 | O(n×log k) | n≤200, k=10 |
+| Top-K推荐 | O(n×log k) | n≤237景区, k=10 |
 | 全文搜索 | O(q×log N) | N=日记总数 |
 | 附近查询 | O((V+E)×log V) | 半径剪枝 |
 

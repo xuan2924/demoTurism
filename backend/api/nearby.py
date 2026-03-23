@@ -2,16 +2,20 @@
 附近查询API - 基于位置的搜索
 """
 
-from fastapi import APIRouter, HTTPException, status, Query, Depends
-from typing import Optional
-from sqlalchemy.orm import Session
-from schemas.dto import APIResponse
-from models.database import get_db
-from services import nearby as nearby_service
 import logging
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
+
+from algorithms.dijkstra import find_nearby_nodes
+from core.graph_loader import get_graph
+from models.database import get_db
+from models.tables import Place, ScenicArea
+from schemas.dto import APIResponse
+from services import nearby as nearby_service
 
 logger = logging.getLogger(__name__)
-
 router = APIRouter(prefix="/nearby", tags=["nearby facilities"])
 
 @router.get("/places", response_model=APIResponse)
@@ -182,50 +186,6 @@ async def get_places_by_area(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="获取失败"
         )
-    try:
-        graph = get_graph()
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="图数据未初始化"
-        )
-    
-    if not graph.node_exists(node_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="节点不存在"
-        )
-    
-    # 使用Dijkstra算法查找附近节点
-    nearby_nodes = find_nearby_nodes(graph, node_id, radius_m, "distance")
-    
-    # 限制返回数量
-    nearby_nodes = nearby_nodes[:limit]
-    
-    # 获取节点信息
-    node_ids = [node_id for node_id, _ in nearby_nodes]
-    places = db.query(Place).filter(Place.id.in_(node_ids)).all()
-    
-    # 过滤分类
-    if category:
-        places = [place for place in places if place.category == category]
-    
-    # 构建响应数据
-    result = []
-    place_dict = {place.id: place for place in places}
-    
-    for node_id, distance in nearby_nodes:
-        if node_id in place_dict:
-            place = place_dict[node_id]
-            place_data = PlaceResponse.from_orm(place).dict()
-            place_data["distance"] = distance
-            
-            # 计算步行时间（假设步行速度1.4m/s）
-            place_data["walking_time"] = distance / 1.4
-            
-            result.append(place_data)
-    
-    return APIResponse(data=result)
 
 @router.get("/scenic", response_model=APIResponse)
 async def get_nearby_scenic_spots(
@@ -249,35 +209,39 @@ async def get_nearby_scenic_spots(
             detail="节点不存在"
         )
     
-    # 使用Dijkstra算法查找附近节点
     nearby_nodes = find_nearby_nodes(graph, node_id, radius_m, "distance")
-    
-    # 限制返回数量
-    nearby_nodes = nearby_nodes[:limit]
-    
-    # 获取景点信息
-    node_ids = [node_id for node_id, _ in nearby_nodes]
-    places = db.query(Place).filter(
-        Place.id.in_(node_ids),
-        Place.type == "scenic"
-    ).all()
-    
-    # 构建响应数据
-    result = []
-    place_dict = {place.id: place for place in places}
-    
-    for node_id, distance in nearby_nodes:
-        if node_id in place_dict:
-            place = place_dict[node_id]
-            place_data = PlaceResponse.from_orm(place).dict()
-            place_data["distance"] = distance
-            place_data["walking_time"] = distance / 1.4
-            result.append(place_data)
-    
-    # 按热度排序
-    result.sort(key=lambda x: x["heat"], reverse=True)
-    
-    return APIResponse(data=result)
+    nearby_nodes = nearby_nodes[: max(limit * 10, 20)]
+
+    node_ids = [nid for nid, _ in nearby_nodes]
+    places = db.query(Place).filter(Place.id.in_(node_ids)).all()
+    place_map = {place.id: place for place in places}
+
+    scenic_distance = {}
+    for nid, distance in nearby_nodes:
+        place = place_map.get(nid)
+        if place and place.scenic_id is not None:
+            scenic_distance[place.scenic_id] = min(distance, scenic_distance.get(place.scenic_id, distance))
+
+    scenics = db.query(ScenicArea).filter(ScenicArea.id.in_(list(scenic_distance.keys()))).all()
+    result = [
+        {
+            "id": scenic.id,
+            "name": scenic.name,
+            "category": scenic.category,
+            "city": scenic.city,
+            "lat": scenic.lat,
+            "lng": scenic.lng,
+            "heat": scenic.heat,
+            "rating": scenic.rating,
+            "rating_count": scenic.rating_count,
+            "tags": scenic.tags,
+            "distance": scenic_distance[scenic.id],
+            "walking_time": scenic_distance[scenic.id] / 1.4,
+        }
+        for scenic in scenics
+    ]
+    result.sort(key=lambda x: (-x["heat"], x["distance"]))
+    return APIResponse(data=result[:limit])
 
 @router.get("/facilities/types", response_model=APIResponse)
 async def get_facility_types(db: Session = Depends(get_db)):
@@ -314,31 +278,36 @@ async def get_nearby_emergency_facilities(
     # 应急设施分类
     emergency_categories = ["医院", "药店", "警察局", "消防站", "急救中心"]
     
-    # 使用Dijkstra算法查找附近节点
     nearby_nodes = find_nearby_nodes(graph, node_id, radius_m, "distance")
-    
-    # 获取应急设施信息
     node_ids = [node_id for node_id, _ in nearby_nodes]
     places = db.query(Place).filter(
         Place.id.in_(node_ids),
         Place.category.in_(emergency_categories)
     ).all()
     
-    # 构建响应数据
     result = []
     place_dict = {place.id: place for place in places}
     
     for node_id, distance in nearby_nodes:
         if node_id in place_dict:
             place = place_dict[node_id]
-            place_data = PlaceResponse.from_orm(place).dict()
-            place_data["distance"] = distance
-            place_data["walking_time"] = distance / 1.4
-            result.append(place_data)
-    
-    # 按距离排序
+            result.append({
+                "id": place.id,
+                "name": place.name,
+                "type": place.type,
+                "category": place.category,
+                "lat": place.lat,
+                "lng": place.lng,
+                "heat": place.heat,
+                "rating": place.rating,
+                "rating_count": place.rating_count,
+                "tags": place.tags,
+                "scenic_id": place.scenic_id,
+                "distance": distance,
+                "walking_time": distance / 1.4,
+            })
+
     result.sort(key=lambda x: x["distance"])
-    
     return APIResponse(data=result)
 
 @router.get("/services", response_model=APIResponse)
@@ -369,29 +338,34 @@ async def get_nearby_services(
     if service_type:
         service_categories = [service_type]
     
-    # 使用Dijkstra算法查找附近节点
     nearby_nodes = find_nearby_nodes(graph, node_id, radius_m, "distance")
-    
-    # 获取服务设施信息
     node_ids = [node_id for node_id, _ in nearby_nodes]
     places = db.query(Place).filter(
         Place.id.in_(node_ids),
         Place.category.in_(service_categories)
     ).all()
     
-    # 构建响应数据
     result = []
     place_dict = {place.id: place for place in places}
     
     for node_id, distance in nearby_nodes:
         if node_id in place_dict:
             place = place_dict[node_id]
-            place_data = PlaceResponse.from_orm(place).dict()
-            place_data["distance"] = distance
-            place_data["walking_time"] = distance / 1.4
-            result.append(place_data)
-    
-    # 按距离排序
+            result.append({
+                "id": place.id,
+                "name": place.name,
+                "type": place.type,
+                "category": place.category,
+                "lat": place.lat,
+                "lng": place.lng,
+                "heat": place.heat,
+                "rating": place.rating,
+                "rating_count": place.rating_count,
+                "tags": place.tags,
+                "scenic_id": place.scenic_id,
+                "distance": distance,
+                "walking_time": distance / 1.4,
+            })
+
     result.sort(key=lambda x: x["distance"])
-    
     return APIResponse(data=result)

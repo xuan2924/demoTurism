@@ -9,7 +9,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from sqlalchemy.orm import Session
 from models.database import engine, get_db
-from models.tables import Place, Edge, Food, User, Diary
+from models.tables import Place, Edge, Food, User, Diary, ScenicArea
 from core.auth import get_password_hash
 import json
 from datetime import datetime
@@ -46,72 +46,84 @@ def create_sample_data():
         db.commit()
         print("创建示例用户")
         
-        # 创建示例景点
-        places = [
-            # 主要景点
-            Place(
+        # 创建示例景区
+        scenics = [
+            ScenicArea(
                 name="故宫博物院",
-                type="scenic",
                 category="历史文化",
+                city="北京",
                 lat=39.9163,
                 lng=116.3972,
                 heat=1000,
                 rating=4.8,
                 rating_count=5000,
-                tags=["历史", "文化", "建筑", "世界遗产"]
+                tags=["历史", "文化", "建筑", "世界遗产"],
+                description="中国明清两代皇宫，世界最大古代宫殿建筑群"
             ),
-            Place(
+            ScenicArea(
                 name="天安门广场",
-                type="scenic",
                 category="历史文化",
+                city="北京",
                 lat=39.9055,
                 lng=116.3976,
                 heat=950,
                 rating=4.7,
                 rating_count=4500,
-                tags=["历史", "文化", "广场"]
+                tags=["历史", "文化", "广场"],
+                description="世界上最大的城市广场之一"
             ),
-            Place(
+            ScenicArea(
                 name="颐和园",
-                type="scenic",
                 category="园林景观",
+                city="北京",
                 lat=39.9999,
                 lng=116.2750,
                 heat=850,
                 rating=4.6,
                 rating_count=3000,
-                tags=["园林", "历史", "自然", "皇家园林"]
+                tags=["园林", "历史", "自然", "皇家园林"],
+                description="清代皇家园林，世界文化遗产"
             ),
-            Place(
+            ScenicArea(
                 name="长城",
-                type="scenic",
                 category="历史文化",
+                city="北京",
                 lat=40.4319,
                 lng=116.5704,
                 heat=900,
                 rating=4.9,
                 rating_count=6000,
-                tags=["历史", "建筑", "世界遗产", "军事"]
+                tags=["历史", "建筑", "世界遗产", "军事"],
+                description="世界七大奇迹之一，中国古代军事防御工程"
             ),
-            Place(
+            ScenicArea(
                 name="天坛公园",
-                type="scenic",
                 category="历史文化",
+                city="北京",
                 lat=39.8822,
                 lng=116.4066,
                 heat=750,
                 rating=4.5,
                 rating_count=2500,
-                tags=["历史", "建筑", "宗教", "皇家"]
+                tags=["历史", "建筑", "宗教", "皇家"],
+                description="明清两代皇帝祭天的场所，世界文化遗产"
             ),
-            
-            # 设施
+        ]
+
+        for scenic in scenics:
+            db.add(scenic)
+        db.commit()
+        print("创建示例景区")
+
+        # 创建示例内部地点（关联故宫，scenic_id=1）
+        places = [
             Place(
                 name="故宫东门售票处",
                 type="facility",
                 category="售票处",
                 lat=39.9163,
                 lng=116.3982,
+                scenic_id=1,
                 heat=100,
                 rating=4.0,
                 rating_count=500,
@@ -123,6 +135,7 @@ def create_sample_data():
                 category="停车场",
                 lat=39.9143,
                 lng=116.3952,
+                scenic_id=1,
                 heat=200,
                 rating=3.8,
                 rating_count=300,
@@ -134,19 +147,19 @@ def create_sample_data():
                 category="服务中心",
                 lat=39.9173,
                 lng=116.3962,
+                scenic_id=1,
                 heat=150,
                 rating=4.2,
                 rating_count=400,
                 tags=["咨询", "服务", "休息"]
             ),
-            
-            # 餐厅
             Place(
                 name="全聚德烤鸭店",
                 type="building",
                 category="餐厅",
                 lat=39.9042,
                 lng=116.4074,
+                scenic_id=1,
                 heat=600,
                 rating=4.4,
                 rating_count=2000,
@@ -158,41 +171,27 @@ def create_sample_data():
                 category="餐厅",
                 lat=39.9082,
                 lng=116.3974,
+                scenic_id=1,
                 heat=500,
                 rating=4.6,
                 rating_count=1500,
                 tags=["火锅", "川菜", "服务"]
-            )
+            ),
         ]
-        
+
         for place in places:
             db.add(place)
         db.commit()
-        print("创建示例景点")
+        print("创建示例内部地点")
         
-        # 创建道路连接
+        # 创建道路连接（内部地点 place.id=1~5）
         edges = [
-            # 故宫周边
-            Edge(from_id=1, to_id=6, distance=50, ideal_speed=1.2, congestion=0.8, road_type="walk"),
-            Edge(from_id=1, to_id=7, distance=200, ideal_speed=2.0, congestion=0.7, road_type="walk"),
-            Edge(from_id=1, to_id=8, distance=80, ideal_speed=1.2, congestion=0.6, road_type="walk"),
-            Edge(from_id=2, to_id=1, distance=800, ideal_speed=1.4, congestion=0.9, road_type="walk"),
-            Edge(from_id=2, to_id=9, distance=500, ideal_speed=1.4, congestion=0.8, road_type="walk"),
-            Edge(from_id=2, to_id=10, distance=600, ideal_speed=1.4, congestion=0.7, road_type="walk"),
-            
-            # 主要景点间连接
-            Edge(from_id=1, to_id=3, distance=15000, ideal_speed=5.0, congestion=0.6, road_type="cart"),
-            Edge(from_id=1, to_id=4, distance=70000, ideal_speed=8.0, congestion=0.5, road_type="cart"),
-            Edge(from_id=1, to_id=5, distance=8000, ideal_speed=5.0, congestion=0.7, road_type="cart"),
-            Edge(from_id=2, to_id=5, distance=6000, ideal_speed=5.0, congestion=0.8, road_type="cart"),
-            Edge(from_id=3, to_id=5, distance=12000, ideal_speed=5.0, congestion=0.6, road_type="cart"),
-            
-            # 餐厅连接
-            Edge(from_id=9, to_id=10, distance=300, ideal_speed=1.4, congestion=0.8, road_type="walk"),
-            
-            # 内部连接
-            Edge(from_id=6, to_id=7, distance=150, ideal_speed=1.2, congestion=0.5, road_type="walk"),
-            Edge(from_id=7, to_id=8, distance=180, ideal_speed=1.2, congestion=0.6, road_type="walk"),
+            Edge(from_id=1, to_id=2, distance=50, ideal_speed=1.2, congestion=0.8, road_type="walk"),
+            Edge(from_id=1, to_id=3, distance=200, ideal_speed=1.2, congestion=0.7, road_type="walk"),
+            Edge(from_id=2, to_id=3, distance=80, ideal_speed=1.2, congestion=0.6, road_type="walk"),
+            Edge(from_id=3, to_id=4, distance=150, ideal_speed=1.2, congestion=0.5, road_type="walk"),
+            Edge(from_id=4, to_id=5, distance=300, ideal_speed=1.4, congestion=0.8, road_type="walk"),
+            Edge(from_id=1, to_id=5, distance=600, ideal_speed=1.4, congestion=0.7, road_type="walk"),
         ]
         
         for edge in edges:
@@ -200,11 +199,11 @@ def create_sample_data():
         db.commit()
         print("创建道路连接")
         
-        # 创建美食数据
+        # 创建美食数据（关联故宫景区，scenic_id=1）
         foods = [
             Food(
                 name="北京烤鸭",
-                place_id=9,
+                scenic_id=1,
                 cuisine="北京菜",
                 price_range="$$$",
                 rating=4.8,
@@ -214,7 +213,7 @@ def create_sample_data():
             ),
             Food(
                 name="涮羊肉",
-                place_id=9,
+                scenic_id=1,
                 cuisine="北京菜",
                 price_range="$$",
                 rating=4.5,
@@ -224,7 +223,7 @@ def create_sample_data():
             ),
             Food(
                 name="麻辣火锅",
-                place_id=10,
+                scenic_id=2,
                 cuisine="川菜",
                 price_range="$$",
                 rating=4.7,
@@ -234,14 +233,14 @@ def create_sample_data():
             ),
             Food(
                 name="番茄锅",
-                place_id=10,
+                scenic_id=2,
                 cuisine="火锅",
                 price_range="$$",
                 rating=4.4,
                 rating_count=600,
                 description="酸甜可口的番茄锅底，适合不吃辣的朋友",
                 tags=["火锅", "番茄", "清淡"]
-            )
+            ),
         ]
         
         for food in foods:
@@ -253,7 +252,7 @@ def create_sample_data():
         diaries = [
             Diary(
                 user_id=2,  # traveler1
-                place_id=1,  # 故宫
+                scenic_id=1,  # 故宫景区
                 title="故宫一日游 - 穿越历史的震撼",
                 content="""
                 今天终于来到了梦寐以求的故宫！站在太和殿前，被这座宏伟的建筑深深震撼。
@@ -273,7 +272,7 @@ def create_sample_data():
             ),
             Diary(
                 user_id=3,  # foodie
-                place_id=9,  # 全聚德
+                scenic_id=1,  # 故宫景区
                 title="全聚德烤鸭初体验 - 不虚此行",
                 content="""
                 作为一名美食爱好者，来北京怎能错过正宗的全聚德烤鸭？
@@ -293,7 +292,7 @@ def create_sample_data():
             ),
             Diary(
                 user_id=2,  # traveler1
-                place_id=3,  # 颐和园
+                scenic_id=3,  # 颐和园景区
                 title="颐和园 - 皇家园林的宁静之美",
                 content="""
                 颐和园真的是北京最美的园林之一！虽然占地面积很大，但是每一处都值得细细品味。

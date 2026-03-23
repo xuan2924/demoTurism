@@ -149,7 +149,7 @@ demoTurism/
 │   ├── 01_crawl_pois.py    # 爬取POI数据
 │   ├── 02_crawl_roads.py   # 爬取道路数据
 │   ├── 04_import_to_db.py  # 导入数据到数据库
-│   ├── schema.sql          # 数据库建表脚本
+│   ├── schema.sql          # 数据库建表脚本（含scenic_area + place双表）
 │   └── data/               # 爬取的原始数据
 └── README.md
 ```
@@ -223,10 +223,12 @@ demoTurism/
 - `GET /api/v1/auth/me` - 获取用户信息
 
 ### 景点模块
-- `GET /api/v1/places` - 获取景点列表
-- `GET /api/v1/places/search` - 搜索景点
-- `GET /api/v1/places/popular` - 热门景点
-- `GET /api/v1/places/{id}` - 景点详情
+- `GET /api/v1/places` - 获取内部地点列表
+- `GET /api/v1/places/search` - 搜索景区/地点
+- `GET /api/v1/places/popular` - 热门景区
+- `GET /api/v1/places/recommend` - 个性化景区推荐
+- `GET /api/v1/places/scenic/{id}/children` - 景区内地点
+- `GET /api/v1/places/{id}` - 地点详情
 
 ### 路线规划
 - `POST /api/v1/route/plan` - 路线规划

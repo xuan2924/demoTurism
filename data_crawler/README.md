@@ -91,7 +91,7 @@ python 04_import_to_db.py     # 导入数据库（需数据库已建表）
 }
 ```
 
-**data/final/places.json** — 所有 place 记录（含 `parent_scenic_idx` 用于关联 parent_id）
+**data/final/places.json** — 所有 place 记录（含 `parent_scenic_idx` 用于关联 scenic_id）
 
 **data/final/edges.json** — 所有边记录（含双向，使用 `from_idx`/`to_idx` 引用 places 数组下标）
 

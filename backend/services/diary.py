@@ -47,7 +47,6 @@ def create_diary(
     title: str,
     content: str,
     scenic_id: Optional[int] = None,
-    media_urls: Optional[List[str]] = None,
 ) -> Dict:
     compressed_data, encoding_table = compress_to_bytes(content)
     diary = Diary(
@@ -57,7 +56,6 @@ def create_diary(
         content=content,
         compressed_data=compressed_data.hex(),
         compress_map=encoding_table,
-        media_urls=media_urls or [],
         created_at=datetime.now(),
     )
     db.add(diary)
@@ -99,7 +97,6 @@ def get_diary(db: Session, diary_id: int) -> Optional[Dict]:
         "views": diary.views,
         "rating": diary.rating,
         "rating_count": getattr(diary, "rating_count", 0),
-        "media_urls": diary.media_urls or [],
         "created_at": diary.created_at.isoformat(),
         "updated_at": diary.updated_at.isoformat() if diary.updated_at else None,
     }
@@ -111,7 +108,6 @@ def update_diary(
     title: Optional[str] = None,
     content: Optional[str] = None,
     scenic_id: Optional[int] = None,
-    media_urls: Optional[List[str]] = None,
 ) -> Optional[Dict]:
     diary = db.query(Diary).filter(Diary.id == diary_id).first()
     if not diary:
@@ -126,8 +122,6 @@ def update_diary(
         diary.compress_map = encoding_table
     if scenic_id is not None:
         diary.scenic_id = scenic_id
-    if media_urls is not None:
-        diary.media_urls = media_urls
     diary.updated_at = datetime.now()
     add_to_search_index(diary)
     db.commit()

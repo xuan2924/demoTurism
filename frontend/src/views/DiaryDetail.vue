@@ -71,18 +71,6 @@
         <main class="diary-body">
           <div class="diary-content" v-html="diary.content"></div>
 
-          <!-- 媒体内容 -->
-          <div v-if="diary.media_urls?.length" class="diary-media">
-            <el-image
-              v-for="(url, index) in diary.media_urls"
-              :key="index"
-              :src="url"
-              :preview-src-list="diary.media_urls"
-              fit="cover"
-              class="media-image"
-            />
-          </div>
-
           <!-- 关联地点 -->
           <div v-if="diary.place" class="diary-place">
             <h3>
@@ -588,20 +576,6 @@ onMounted(() => {
     :deep(h1, h2, h3, h4, h5, h6) {
       margin: 24px 0 16px 0;
       color: #303133;
-    }
-  }
-
-  .diary-media {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-
-    .media-image {
-      width: 100%;
-      height: 200px;
-      border-radius: 8px;
-      cursor: pointer;
     }
   }
 

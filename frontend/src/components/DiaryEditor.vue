@@ -65,9 +65,6 @@
               <el-button size="small" @click="insertImage">
                 <el-icon><Picture /></el-icon>
               </el-button>
-              <el-button size="small" @click="insertEmoji">
-                <el-icon><More /></el-icon>
-              </el-button>
             </el-button-group>
           </div>
 
@@ -93,42 +90,6 @@
             <span class="last-save" v-else-if="lastSaveTime">
               上次保存: {{ formatTime(lastSaveTime) }}
             </span>
-          </div>
-        </div>
-      </el-form-item>
-
-      <el-form-item label="图片">
-        <div class="image-upload">
-          <el-upload
-            ref="uploadRef"
-            :action="uploadUrl"
-            :headers="uploadHeaders"
-            :on-success="handleUploadSuccess"
-            :on-error="handleUploadError"
-            :before-upload="beforeUpload"
-            multiple
-            list-type="picture-card"
-          >
-            <el-icon><Plus /></el-icon>
-          </el-upload>
-
-          <!-- 已上传的图片列表 -->
-          <div v-if="diaryForm.media_urls.length > 0" class="uploaded-images">
-            <div
-              v-for="(url, index) in diaryForm.media_urls"
-              :key="index"
-              class="uploaded-image"
-            >
-              <img :src="url" :alt="`图片 ${index + 1}`" />
-              <div class="image-actions">
-                <el-button size="small" circle @click="previewImage(url)">
-                  <el-icon><View /></el-icon>
-                </el-button>
-                <el-button size="small" circle type="danger" @click="removeImage(index)">
-                  <el-icon><Delete /></el-icon>
-                </el-button>
-              </div>
-            </div>
           </div>
         </div>
       </el-form-item>
@@ -181,11 +142,6 @@
       </el-form-item>
     </el-form>
 
-    <!-- 图片预览对话框 -->
-    <el-dialog v-model="previewVisible" title="图片预览" width="80%">
-      <img :src="previewImageUrl" style="width: 100%;" />
-    </el-dialog>
-
     <!-- 预览对话框 -->
     <el-dialog v-model="previewDiaryVisible" title="日记预览" width="80%">
       <div class="diary-preview">
@@ -195,14 +151,6 @@
           <span>{{ formatDateTime(new Date()) }}</span>
         </div>
         <div class="diary-content-preview" v-html="diaryForm.content"></div>
-        <div v-if="diaryForm.media_urls.length > 0" class="diary-images">
-          <img
-            v-for="(url, index) in diaryForm.media_urls"
-            :key="index"
-            :src="url"
-            :alt="`图片 ${index + 1}`"
-          />
-        </div>
       </div>
     </el-dialog>
   </div>
@@ -215,7 +163,7 @@ import { diaryApi } from '@/api/diary'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Bold, Italic, Underline, Heading, List, OrderedList,
-  Link, Picture, More, Plus, View, Delete, Loading
+  Link, Picture, Loading
 } from '@element-plus/icons-vue'
 
 const props = defineProps({
@@ -242,7 +190,6 @@ const diaryForm = ref({
   title: '',
   content: '',
   place_id: null,
-  media_urls: [],
   tags: []
 })
 
@@ -261,15 +208,12 @@ const rules = {
 // 组件状态
 const formRef = ref()
 const editorRef = ref()
-const uploadRef = ref()
 const inputRef = ref()
 const saving = ref(false)
 const draftSaving = ref(false)
 const autoSaving = ref(false)
 const lastSaveTime = ref(null)
-const previewVisible = ref(false)
 const previewDiaryVisible = ref(false)
-const previewImageUrl = ref('')
 
 // 标签输入
 const inputVisible = ref(false)
@@ -286,16 +230,6 @@ const wordCount = computed(() => {
 })
 
 const maxWords = ref(10000)
-
-const uploadUrl = computed(() => {
-  return '/api/v1/diary/upload'
-})
-
-const uploadHeaders = computed(() => {
-  return {
-    Authorization: `Bearer ${userStore.token}`
-  }
-})
 
 // 自动保存定时器
 let autoSaveTimer = null
@@ -338,16 +272,7 @@ const insertLink = () => {
 }
 
 const insertImage = () => {
-  uploadRef.value.$el.querySelector('input').click()
-}
-
-const insertEmoji = () => {
-  // 简单的emoji选择器
-  const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🌟', '🏞️', '🗺️']
-  const emoji = prompt(`选择emoji: ${emojis.join(' ')}`)
-  if (emoji && emojis.includes(emoji)) {
-    document.execCommand('insertText', false, emoji)
-  }
+  // 如需图片请直接粘贴到富文本内容中
   editorRef.value.focus()
 }
 
@@ -355,43 +280,6 @@ const handlePaste = (e) => {
   e.preventDefault()
   const text = e.clipboardData.getData('text/plain')
   document.execCommand('insertText', false, text)
-}
-
-const beforeUpload = (file) => {
-  const isImage = file.type.startsWith('image/')
-  const isLt5M = file.size / 1024 / 1024 < 5
-
-  if (!isImage) {
-    ElMessage.error('只能上传图片文件!')
-    return false
-  }
-  if (!isLt5M) {
-    ElMessage.error('图片大小不能超过 5MB!')
-    return false
-  }
-  return true
-}
-
-const handleUploadSuccess = (response) => {
-  if (response.code === 200) {
-    diaryForm.value.media_urls.push(response.data.url)
-    ElMessage.success('图片上传成功')
-  } else {
-    ElMessage.error(response.msg || '图片上传失败')
-  }
-}
-
-const handleUploadError = () => {
-  ElMessage.error('图片上传失败')
-}
-
-const previewImage = (url) => {
-  previewImageUrl.value = url
-  previewVisible.value = true
-}
-
-const removeImage = (index) => {
-  diaryForm.value.media_urls.splice(index, 1)
 }
 
 const showInput = () => {

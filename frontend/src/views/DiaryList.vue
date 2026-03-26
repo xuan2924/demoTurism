@@ -108,13 +108,7 @@
           @click="viewDiary(diary)"
         >
           <div class="diary-cover">
-            <img
-              v-if="diary.media_urls?.[0]"
-              :src="diary.media_urls[0]"
-              :alt="diary.title"
-              @error="handleImageError"
-            />
-            <div v-else class="no-cover">
+            <div class="no-cover">
               <el-icon><Document /></el-icon>
             </div>
             
@@ -311,11 +305,6 @@ const toggleFavorite = async (diary) => {
   } catch (error) {
     ElMessage.error('操作失败')
   }
-}
-
-const handleImageError = (e) => {
-  e.target.style.display = 'none'
-  e.target.nextElementSibling.style.display = 'flex'
 }
 
 const formatDate = (dateString) => {

@@ -118,8 +118,6 @@ CREATE TABLE IF NOT EXISTS diary (
     rating          DOUBLE       NOT NULL DEFAULT 0.0,
     rating_count    INT          NOT NULL DEFAULT 0,
 
-    media_urls      JSON         NOT NULL DEFAULT ('[]'),
-
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 

@@ -5,7 +5,14 @@
 
 import sys
 import os
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+_backend_dir = os.path.dirname(os.path.abspath(__file__))
+_project_root = os.path.dirname(_backend_dir)
+# Make imports stable regardless of current working directory:
+# - keep backend-local imports like `from models...`
+# - allow sibling top-level packages like `data_crawler...`
+for _p in (_backend_dir, _project_root):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from sqlalchemy.orm import Session
 from models.database import engine, get_db
@@ -13,11 +20,12 @@ from models.tables import Place, Edge, Food, User, Diary, ScenicArea
 from core.auth import get_password_hash
 import json
 from datetime import datetime
+from data_crawler.final_import_to_db import import_scenic_area
 
 def create_sample_data():
     """创建示例数据"""
     db = next(get_db())
-    
+
     try:
         # 创建示例用户
         users = [
@@ -25,180 +33,31 @@ def create_sample_data():
                 username="admin",
                 email="admin@tourism.com",
                 password_hash=get_password_hash("admin123"),
-                interests=["历史", "自然", "美食"]
+                interests=["热门推荐", "人文历史"],
             ),
             User(
                 username="traveler1",
                 email="traveler1@example.com",
                 password_hash=get_password_hash("password123"),
-                interests=["摄影", "文化", "建筑"]
+                interests=["拍照打卡", "亲子友好", "生活便利", "体育活动"],
             ),
             User(
                 username="foodie",
                 email="foodie@example.com",
                 password_hash=get_password_hash("food123"),
-                interests=["美食", "购物", "夜生活"]
-            )
+                interests=["校园风光", "学术氛围", "拍照打卡"],
+            ),
         ]
-        
+
         for user in users:
             db.add(user)
         db.commit()
         print("创建示例用户")
-        
-        # 创建示例景区
-        scenics = [
-            ScenicArea(
-                name="故宫博物院",
-                category="历史文化",
-                city="北京",
-                lat=39.9163,
-                lng=116.3972,
-                heat=1000,
-                rating=4.8,
-                rating_count=5000,
-                tags=["历史", "文化", "建筑", "世界遗产"],
-                description="中国明清两代皇宫，世界最大古代宫殿建筑群"
-            ),
-            ScenicArea(
-                name="天安门广场",
-                category="历史文化",
-                city="北京",
-                lat=39.9055,
-                lng=116.3976,
-                heat=950,
-                rating=4.7,
-                rating_count=4500,
-                tags=["历史", "文化", "广场"],
-                description="世界上最大的城市广场之一"
-            ),
-            ScenicArea(
-                name="颐和园",
-                category="园林景观",
-                city="北京",
-                lat=39.9999,
-                lng=116.2750,
-                heat=850,
-                rating=4.6,
-                rating_count=3000,
-                tags=["园林", "历史", "自然", "皇家园林"],
-                description="清代皇家园林，世界文化遗产"
-            ),
-            ScenicArea(
-                name="长城",
-                category="历史文化",
-                city="北京",
-                lat=40.4319,
-                lng=116.5704,
-                heat=900,
-                rating=4.9,
-                rating_count=6000,
-                tags=["历史", "建筑", "世界遗产", "军事"],
-                description="世界七大奇迹之一，中国古代军事防御工程"
-            ),
-            ScenicArea(
-                name="天坛公园",
-                category="历史文化",
-                city="北京",
-                lat=39.8822,
-                lng=116.4066,
-                heat=750,
-                rating=4.5,
-                rating_count=2500,
-                tags=["历史", "建筑", "宗教", "皇家"],
-                description="明清两代皇帝祭天的场所，世界文化遗产"
-            ),
-        ]
 
-        for scenic in scenics:
-            db.add(scenic)
-        db.commit()
-        print("创建示例景区")
+        print("开始导入景区数据...")
+        import_scenic_area()
+        print("景区数据导入完成")
 
-        # 创建示例内部地点（关联故宫，scenic_id=1）
-        places = [
-            Place(
-                name="故宫东门售票处",
-                type="facility",
-                category="售票处",
-                lat=39.9163,
-                lng=116.3982,
-                scenic_id=1,
-                heat=100,
-                rating=4.0,
-                rating_count=500,
-                tags=["售票", "服务"]
-            ),
-            Place(
-                name="故宫停车场",
-                type="facility",
-                category="停车场",
-                lat=39.9143,
-                lng=116.3952,
-                scenic_id=1,
-                heat=200,
-                rating=3.8,
-                rating_count=300,
-                tags=["停车", "交通"]
-            ),
-            Place(
-                name="游客服务中心",
-                type="facility",
-                category="服务中心",
-                lat=39.9173,
-                lng=116.3962,
-                scenic_id=1,
-                heat=150,
-                rating=4.2,
-                rating_count=400,
-                tags=["咨询", "服务", "休息"]
-            ),
-            Place(
-                name="全聚德烤鸭店",
-                type="building",
-                category="餐厅",
-                lat=39.9042,
-                lng=116.4074,
-                scenic_id=1,
-                heat=600,
-                rating=4.4,
-                rating_count=2000,
-                tags=["烤鸭", "北京菜", "老字号"]
-            ),
-            Place(
-                name="海底捞火锅",
-                type="building",
-                category="餐厅",
-                lat=39.9082,
-                lng=116.3974,
-                scenic_id=1,
-                heat=500,
-                rating=4.6,
-                rating_count=1500,
-                tags=["火锅", "川菜", "服务"]
-            ),
-        ]
-
-        for place in places:
-            db.add(place)
-        db.commit()
-        print("创建示例内部地点")
-        
-        # 创建道路连接（内部地点 place.id=1~5）
-        edges = [
-            Edge(from_id=1, to_id=2, distance=50, ideal_speed=1.2, congestion=0.8, road_type="walk"),
-            Edge(from_id=1, to_id=3, distance=200, ideal_speed=1.2, congestion=0.7, road_type="walk"),
-            Edge(from_id=2, to_id=3, distance=80, ideal_speed=1.2, congestion=0.6, road_type="walk"),
-            Edge(from_id=3, to_id=4, distance=150, ideal_speed=1.2, congestion=0.5, road_type="walk"),
-            Edge(from_id=4, to_id=5, distance=300, ideal_speed=1.4, congestion=0.8, road_type="walk"),
-            Edge(from_id=1, to_id=5, distance=600, ideal_speed=1.4, congestion=0.7, road_type="walk"),
-        ]
-        
-        for edge in edges:
-            db.add(edge)
-        db.commit()
-        print("创建道路连接")
-        
         # 创建美食数据（关联故宫景区，scenic_id=1）
         foods = [
             Food(
@@ -242,12 +101,12 @@ def create_sample_data():
                 tags=["火锅", "番茄", "清淡"]
             ),
         ]
-        
+
         for food in foods:
             db.add(food)
         db.commit()
         print("创建美食数据")
-        
+
         # 创建示例日记
         diaries = [
             Diary(
@@ -267,8 +126,7 @@ def create_sample_data():
                 带上相机，这里的每一个角落都是绝美的风景！
                 """,
                 views=156,
-                rating=4.6,
-                media_urls=["https://example.com/photo1.jpg", "https://example.com/photo2.jpg"]
+                rating=4.6
             ),
             Diary(
                 user_id=3,  # foodie
@@ -287,8 +145,7 @@ def create_sample_data():
                 价格虽然不便宜，但是绝对物有所值。强烈推荐给来北京的朋友们！
                 """,
                 views=89,
-                rating=4.8,
-                media_urls=["https://example.com/duck1.jpg", "https://example.com/duck2.jpg"]
+                rating=4.8
             ),
             Diary(
                 user_id=2,  # traveler1
@@ -307,22 +164,21 @@ def create_sample_data():
                 春天来的时候，园里的花开得特别美，是拍照的好时节。
                 """,
                 views=124,
-                rating=4.5,
-                media_urls=["https://example.com/summer1.jpg"]
+                rating=4.5
             )
         ]
-        
+
         for diary in diaries:
             db.add(diary)
         db.commit()
         print("创建示例日记")
-        
+
         print("\n示例数据创建完成！")
         print("\n用户账号：")
         print("- admin / admin123")
         print("- traveler1 / password123") 
         print("- foodie / food123")
-        
+
     except Exception as e:
         print(f"创建示例数据失败: {e}")
         db.rollback()

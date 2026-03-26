@@ -145,12 +145,7 @@
             @click="viewDiaryDetail(diary)"
           >
             <div class="diary-cover">
-              <img
-                v-if="diary.media_urls?.[0]"
-                :src="diary.media_urls[0]"
-                :alt="diary.title"
-              />
-              <div v-else class="no-cover">
+              <div class="no-cover">
                 <el-icon><Document /></el-icon>
               </div>
             </div>

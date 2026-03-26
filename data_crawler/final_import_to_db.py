@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import random
+import hashlib
 import sys
 
 from sqlalchemy import create_engine, text
@@ -24,10 +25,52 @@ sys.path.insert(0, BACKEND_DIR)
 ROAD_SPEED = {"walk": 1.4, "bike": 4.0, "cart": 2.5}
 BATCH_SIZE = 1000
 
+SCENIC_TAG_POOL = ["热门推荐", "休闲放松", "拍照打卡", "亲子友好", "交通便利"]
+SCHOOL_TAG_POOL = ["校园风光", "学术氛围", "人文历史", "生活便利", "体育活动"]
+
 
 def load_json(name):
     with open(os.path.join(FINAL_DIR, name), "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _stable_int(s: str) -> int:
+    return int.from_bytes(hashlib.md5(s.encode("utf-8")).digest()[:4], "big")
+
+
+def fake_metrics(key: str, *, is_scenic: bool) -> tuple[int, float, int]:
+    r = random.Random(_stable_int(key))
+    if is_scenic:
+        heat = r.randint(2000, 200000)
+        rating_count = r.randint(200, 50000)
+        rating = round(r.uniform(3.6, 4.9), 1)
+    else:
+        heat = r.randint(50, 30000)
+        rating_count = r.randint(10, 20000)
+        rating = round(r.uniform(3.2, 4.8), 1)
+    return heat, rating, rating_count
+
+
+def fake_tags(key: str, pool: list[str]) -> list[str]:
+    r = random.Random(_stable_int(f"tags::{key}"))
+    k = r.randint(2, 3) if len(pool) >= 3 else min(2, len(pool))
+    if k <= 0:
+        return []
+    return r.sample(pool, k=k)
+
+
+def fake_edge_fields(
+    *,
+    from_id: int,
+    to_id: int,
+    road_type: str,
+    distance: float,
+) -> tuple[float, float]:
+    r = random.Random(_stable_int(f"edge::{from_id}->{to_id}::{road_type}::{distance}"))
+    base_speed = ROAD_SPEED.get(road_type, 1.4)
+    ideal_speed = round(base_speed * r.uniform(0.9, 1.1), 2)
+    congestion = round(r.uniform(0.6, 1.0), 2)
+    return ideal_speed, congestion
 
 
 def get_engine():
@@ -51,7 +94,7 @@ def _chunks(items, size):
         yield items[i : i + size]
 
 
-def main():
+def import_scenic_area():
     places_data = load_json("places.json")
     edges_data = load_json("edges.json")
 
@@ -78,11 +121,20 @@ def main():
 
         for idx in scenic_indices:
             p = places_data[idx]
+            heat, rating, rating_count = fake_metrics(
+                f"scenic::{p.get('name','')}::{p.get('city','')}::{p.get('lat')}::{p.get('lng')}",
+                is_scenic=True,
+            )
+            is_school = str(p.get("category", "")).strip() == "学校"
+            scenic_tags = fake_tags(
+                f"scenic::{p.get('name','')}::{p.get('city','')}",
+                SCHOOL_TAG_POOL if is_school else SCENIC_TAG_POOL,
+            )
             db.execute(
                 text(
                     """
                     INSERT INTO scenic_area (name, category, city, lat, lng, heat, rating, rating_count, tags, description)
-                    VALUES (:name, :category, :city, :lat, :lng, :heat, :rating, 0, :tags, :description)
+                    VALUES (:name, :category, :city, :lat, :lng, :heat, :rating, :rating_count, :tags, :description)
                     """
                 ),
                 {
@@ -91,9 +143,10 @@ def main():
                     "city": p.get("city"),
                     "lat": p["lat"],
                     "lng": p["lng"],
-                    "heat": 0,
-                    "rating": 0,
-                    "tags": json.dumps(p.get("tags", []), ensure_ascii=False),
+                    "heat": heat,
+                    "rating": rating,
+                    "rating_count": rating_count,
+                    "tags": json.dumps(scenic_tags, ensure_ascii=False),
                     "description": f"{p['name']}简介",
                 },
             )
@@ -107,6 +160,10 @@ def main():
         child_rows = []
         for idx in child_indices:
             p = places_data[idx]
+            heat, rating, rating_count = fake_metrics(
+                f"place::{p.get('name','')}::{p.get('type','')}::{p.get('category','')}::{p.get('lat')}::{p.get('lng')}::{p.get('parent_scenic_idx')}",
+                is_scenic=False,
+            )
             child_rows.append(
                 {
                     "name": p["name"],
@@ -115,8 +172,9 @@ def main():
                     "lat": p["lat"],
                     "lng": p["lng"],
                     "scenic_id": scenic_idx_to_id[p["parent_scenic_idx"]],
-                    "heat": 0,
-                    "rating": 0,
+                    "heat": heat,
+                    "rating": rating,
+                    "rating_count": rating_count,
                     "tags": json.dumps(p.get("tags", []), ensure_ascii=False),
                     "description": "",
                 }
@@ -125,7 +183,7 @@ def main():
         insert_place_sql = text(
             """
             INSERT INTO place (name, type, category, lat, lng, scenic_id, heat, rating, rating_count, tags, description)
-            VALUES (:name, :type, :category, :lat, :lng, :scenic_id, :heat, :rating, 0, :tags, :description)
+            VALUES (:name, :type, :category, :lat, :lng, :scenic_id, :heat, :rating, :rating_count, :tags, :description)
             """
         )
         inserted = 0
@@ -161,13 +219,19 @@ def main():
                 continue
             seen.add(key)
             road_type = edge.get("road_type", "walk")
+            ideal_speed, congestion = fake_edge_fields(
+                from_id=from_db,
+                to_id=to_db,
+                road_type=road_type,
+                distance=edge["distance"],
+            )
             edge_rows.append(
                 {
                     "from_id": from_db,
                     "to_id": to_db,
                     "distance": edge["distance"],
-                    "ideal_speed": ROAD_SPEED.get(road_type, 1.4),
-                    "congestion": round(random.uniform(0.7, 1.0), 2),
+                    "ideal_speed": ideal_speed,
+                    "congestion": congestion,
                     "road_type": road_type,
                 }
             )
@@ -208,4 +272,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import_scenic_area()

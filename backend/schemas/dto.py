@@ -116,7 +116,6 @@ class DiaryBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
     scenic_id: Optional[int] = None
-    media_urls: Optional[List[str]] = []
 
 class DiaryCreate(DiaryBase):
     pass
@@ -125,7 +124,6 @@ class DiaryUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     content: Optional[str] = Field(None, min_length=1)
     scenic_id: Optional[int] = None
-    media_urls: Optional[List[str]] = None
 
 class DiaryResponse(DiaryBase):
     id: int

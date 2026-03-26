@@ -40,7 +40,6 @@ async def create_diary(
         title=diary_data.title,
         content=diary_data.content,
         scenic_id=diary_data.scenic_id,
-        media_urls=diary_data.media_urls,
     )
     return APIResponse(code=201, msg="日记创建成功", data=result)
 
@@ -75,7 +74,6 @@ async def update_diary(
         title=diary_data.title,
         content=diary_data.content,
         scenic_id=diary_data.scenic_id,
-        media_urls=diary_data.media_urls,
     )
     return APIResponse(code=200, msg="日记更新成功", data=result)
 

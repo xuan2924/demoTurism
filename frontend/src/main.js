@@ -4,7 +4,8 @@ import router from './router'
 import App from './App.vue'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
-import './styles/main.css'
+import './styles/tailwind.css'
+import './styles/main.scss'
 
 const app = createApp(App)
 

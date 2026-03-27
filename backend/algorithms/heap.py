@@ -75,9 +75,7 @@ class MinHeap:
         Returns:
             排序好的元组列表
         """
-        result = sorted(self.heap, key=lambda x: x[0])
-        if desc:
-            result.reverse()
+        result = sorted(self.heap, key=lambda x: x[0], reverse=desc)
         return result
     
     def _sift_up(self, idx: int) -> None:
@@ -89,50 +87,23 @@ class MinHeap:
             parent_idx = (idx - 1) // 2
     
     def _sift_down(self, idx: int) -> None:
-        """向下调整堆（用于弹出后的调整）"""
+        """向下调整堆（用于删除后的调整）"""
+        n = len(self.heap)
         while True:
+            left = 2 * idx + 1
+            right = 2 * idx + 2
             smallest = idx
-            left_child = 2 * idx + 1
-            right_child = 2 * idx + 2
             
-            if left_child < len(self.heap) and self.heap[left_child][0] < self.heap[smallest][0]:
-                smallest = left_child
-            
-            if right_child < len(self.heap) and self.heap[right_child][0] < self.heap[smallest][0]:
-                smallest = right_child
+            if left < n and self.heap[left][0] < self.heap[smallest][0]:
+                smallest = left
+            if right < n and self.heap[right][0] < self.heap[smallest][0]:
+                smallest = right
             
             if smallest == idx:
                 break
-            
+                
             self.heap[idx], self.heap[smallest] = self.heap[smallest], self.heap[idx]
             idx = smallest
-    
-    def _sift_down(self, idx: int) -> None:
-        """向下调整堆"""
-        left_child = 2 * idx + 1
-        right_child = 2 * idx + 2
-        smallest = idx
-        
-        if left_child < len(self.heap) and self.heap[left_child][0] < self.heap[smallest][0]:
-            smallest = left_child
-        
-        if right_child < len(self.heap) and self.heap[right_child][0] < self.heap[smallest][0]:
-            smallest = right_child
-        
-        if smallest != idx:
-            self.heap[idx], self.heap[smallest] = self.heap[smallest], self.heap[idx]
-            self._sift_down(smallest)
-    
-    def to_sorted_list(self, desc: bool = False) -> List[Tuple[float, Any]]:
-        """转换为排序列表"""
-        sorted_list = sorted(self.heap, key=lambda x: x[0], reverse=desc)
-        return sorted_list
-    
-    def __len__(self) -> int:
-        return self.size
-    
-    def __bool__(self) -> bool:
-        return len(self.heap) > 0
 
 def top_k_recommend(items: List[Any], k: int, score_fn) -> List[Any]:
     """Top-K推荐算法，使用容量为K的小顶堆"""

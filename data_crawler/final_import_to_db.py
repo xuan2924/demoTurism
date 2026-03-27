@@ -13,7 +13,13 @@ import sys
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
-from config import FINAL_DIR
+try:
+    from config import FINAL_DIR
+except ImportError:
+    # Fallback if config.py fails due to missing API keys
+    import os
+    from pathlib import Path
+    FINAL_DIR = str(Path(__file__).parent / "data" / "final")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger(__name__)
@@ -84,7 +90,7 @@ def get_engine():
                     db_url = line.split("=", 1)[1].strip().strip('"').strip("'")
                     break
     if not db_url:
-        db_url = "mysql+pymysql://root:password@localhost:3306/tourism_db"
+        db_url = "mysql+pymysql://root:123456@localhost:3306/tourism_db"
     log.info("DATABASE_URL: %s", db_url[:40] + "...")
     return create_engine(db_url)
 

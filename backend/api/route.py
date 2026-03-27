@@ -187,10 +187,14 @@ def _create_segments(graph: Graph, path: List[int], vehicle: str) -> List[RouteS
         
         # 获取边信息
         target_edge = None
-        for edge in graph.get_edges():
-            if (edge.from_id == from_node and edge.to_id == to_node) or \
-               (edge.from_id == to_node and edge.to_id == from_node):
-                target_edge = edge
+        edges = graph.get_all_edges()
+        for from_id, edge_list in edges.items():
+            for edge in edge_list:
+                if (from_id == from_node and edge.to == to_node) or \
+                   (from_id == to_node and edge.to == from_node):
+                    target_edge = edge
+                    break
+            if target_edge:
                 break
         
         if target_edge:

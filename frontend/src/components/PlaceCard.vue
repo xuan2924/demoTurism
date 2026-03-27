@@ -1,115 +1,119 @@
 <template>
-  <div class="place-card" @click="handleClick">
-    <div class="place-image">
+  <div class="place-card group" @click="handleClick">
+    <!-- 图片直接展示，无容器感 -->
+    <div class="place-image relative aspect-[4/5] overflow-hidden rounded-sm">
       <img 
         v-if="place.image_url" 
         :src="place.image_url" 
         :alt="place.name"
+        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         @error="handleImageError"
       />
-      <div v-else class="placeholder-image">
-        <el-icon><Picture /></el-icon>
+      <div v-else class="placeholder-image absolute inset-0 bg-gray-100 flex items-center justify-center">
+        <el-icon class="text-gray-400 text-4xl"><Picture /></el-icon>
       </div>
       
-      <!-- 景点类型标签 -->
-      <el-tag 
-        :type="getTypeTagType(place.type)" 
-        size="small" 
-        class="place-type-tag"
-      >
-        {{ getTypeText(place.type) }}
-      </el-tag>
+      <!-- 邮票样式的类型标签 -->
+      <div class="absolute top-2 left-2">
+        <span 
+          class="px-2 py-0.5 border border-gray-300 text-xs text-gray-500"
+        >
+          {{ getTypeText(place.type) }}
+        </span>
+      </div>
+      
+      <!-- Hover时显示的操作按钮 -->
+      <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-2 group-hover:translate-y-0">
+        <button 
+          class="p-1.5 bg-white/80 backdrop-blur-sm border border-gray-200 rounded text-gray-600 hover:text-accent-sage hover:border-accent-sage transition-colors" 
+          @click.stop="toggleFavorite"
+        >
+          <el-icon :size="14" :class="{ 'text-yellow-500': isFavorite }">
+            <Star />
+          </el-icon>
+        </button>
+        <button 
+          class="p-1.5 bg-white/80 backdrop-blur-sm border border-gray-200 rounded text-gray-600 hover:text-accent-sage hover:border-accent-sage transition-colors" 
+          @click.stop="sharePlace"
+        >
+          <el-icon :size="14"><Share /></el-icon>
+        </button>
+      </div>
     </div>
 
-    <div class="place-content">
-      <div class="place-header">
-        <h4 class="place-title">{{ place.name }}</h4>
-        <div class="place-actions">
-          <el-button 
-            size="small" 
-            text 
-            @click.stop="toggleFavorite"
-          >
-            <el-icon :class="{ 'is-favorite': isFavorite }">
-              <Star />
-            </el-icon>
-          </el-button>
-          <el-button 
-            size="small" 
-            text 
-            @click.stop="sharePlace"
-          >
-            <el-icon><Share /></el-icon>
-          </el-button>
+    <!-- 内容区域紧贴图片 -->
+    <div class="place-content mt-3">
+      <div class="flex justify-between items-start mb-2">
+        <h4 class="place-title text-lg font-semibold text-text-primary leading-tight flex-1 mr-2">{{ place.name }}</h4>
+      </div>
+
+      <div class="place-category mb-2">
+        <span class="px-2 py-0.5 border border-gray-300 text-xs text-gray-500">{{ place.category }}</span>
+      </div>
+
+      <div class="place-rating flex items-center gap-2 mb-3">
+        <div class="flex items-center">
+          <el-rate 
+            v-model="displayRating" 
+            disabled 
+            show-score 
+            text-color="#ff9900"
+            score-template="{value}"
+            size="small"
+          />
         </div>
+        <span class="text-xs text-text-tertiary">({{ place.rating_count || 0 }})</span>
       </div>
 
-      <div class="place-category">
-        <el-tag size="small" type="info">{{ place.category }}</el-tag>
+      <div class="place-description mb-3">
+        <p v-if="place.description" class="text-text-secondary leading-relaxed line-clamp-2 text-sm">{{ place.description }}</p>
+        <p v-else class="text-text-tertiary italic text-sm">暂无描述</p>
       </div>
 
-      <div class="place-rating">
-        <el-rate 
-          v-model="displayRating" 
-          disabled 
-          show-score 
-          text-color="#ff9900"
-          score-template="{value}"
-          size="small"
-        />
-        <span class="rating-count">({{ place.rating_count || 0 }})</span>
-      </div>
-
-      <div class="place-description">
-        <p v-if="place.description">{{ place.description }}</p>
-        <p v-else class="no-description">暂无描述</p>
-      </div>
-
-      <div class="place-tags" v-if="place.tags && place.tags.length > 0">
-        <el-tag 
+      <div class="place-tags mb-3" v-if="place.tags && place.tags.length > 0">
+        <span 
           v-for="tag in place.tags.slice(0, 3)" 
           :key="tag"
-          size="small"
-          class="place-tag"
+          class="inline-block px-2 py-0.5 border border-gray-300 text-xs text-gray-500 mr-1 mb-1"
         >
           {{ tag }}
-        </el-tag>
-        <span v-if="place.tags.length > 3" class="more-tags">
+        </span>
+        <span v-if="place.tags.length > 3" class="text-xs text-text-tertiary">
           +{{ place.tags.length - 3 }}
         </span>
       </div>
 
-      <div class="place-stats">
-        <div class="stat-item">
-          <el-icon><View /></el-icon>
+      <div class="place-stats flex gap-4 mb-3">
+        <div class="stat-item flex items-center gap-1 text-xs text-text-tertiary">
+          <el-icon class="text-sm"><View /></el-icon>
           <span>{{ formatNumber(place.heat || 0) }}</span>
         </div>
-        <div class="stat-item" v-if="place.distance">
-          <el-icon><Location /></el-icon>
+        <div class="stat-item flex items-center gap-1 text-xs text-text-tertiary" v-if="place.distance">
+          <el-icon class="text-sm"><Location /></el-icon>
           <span>{{ formatDistance(place.distance) }}</span>
         </div>
       </div>
 
-      <div class="place-footer">
-        <el-button 
-          size="small" 
-          type="primary" 
+      <!-- Hover时显示的底部操作按钮 -->
+      <div class="place-footer flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-2 group-hover:translate-y-0">
+        <button 
+          class="flex-1 px-3 py-1.5 text-xs border border-gray-300 text-gray-600 hover:border-accent-sage hover:text-accent-sage transition-colors" 
           @click.stop="selectAsStart"
         >
           设为起点
-        </el-button>
-        <el-button 
-          size="small" 
+        </button>
+        <button 
+          class="flex-1 px-3 py-1.5 text-xs border border-gray-300 text-gray-600 hover:border-accent-sage hover:text-accent-sage transition-colors" 
           @click.stop="selectAsEnd"
         >
           设为终点
-        </el-button>
-        <el-button 
-          size="small" 
+        </button>
+        <button 
+          class="flex-1 px-3 py-1.5 text-xs bg-accent-sage text-white hover:bg-accent-sage/90 transition-colors" 
           @click.stop="viewDetails"
         >
           详情
-        </el-button>
+        </button>
       </div>
     </div>
   </div>
@@ -226,188 +230,68 @@ const formatDistance = (distance) => {
 </script>
 
 <style lang="scss" scoped>
+// 直接在这里定义需要的变量，避免路径问题
+:root {
+  --bg-editorial-primary: #F9F7F2;
+  --bg-editorial-card: #FFFFFF;
+  --text-primary: #222222;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --accent-sage: #8E9775;
+  --border-light: #E0E0E0;
+}
+
+// 移除所有容器样式，图片直接展示
 .place-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  overflow: hidden;
-  background: white;
-  transition: all 0.3s ease;
-  cursor: pointer;
-
-  &:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transform: translateY(-2px);
-  }
-
+  /* 无背景色、无阴影、无圆角容器 */
+  /* 图片直接展示，内容紧贴 */
+  
   .place-image {
-    position: relative;
-    height: 200px;
-    overflow: hidden;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
     .placeholder-image {
-      width: 100%;
-      height: 100%;
-      background: #f5f7fa;
-      display: none;
+      position: absolute;
+      inset: 0;
+      background-color: rgb(243 244 246);
+      display: flex;
       align-items: center;
       justify-content: center;
-      color: #c0c4cc;
-      font-size: 48px;
-    }
-
-    .place-type-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-    }
-
-    &:hover img {
-      transform: scale(1.05);
     }
   }
 
   .place-content {
-    padding: 16px;
-  }
-
-  .place-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 8px;
-
-    .place-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: #303133;
-      line-height: 1.4;
-      flex: 1;
-      margin-right: 8px;
-    }
-
-    .place-actions {
-      display: flex;
-      gap: 4px;
-
-      .el-icon {
-        font-size: 16px;
-        color: #909399;
-        transition: color 0.3s ease;
-
-        &:hover {
-          color: #409EFF;
-        }
-
-        &.is-favorite {
-          color: #F7BA2A;
-        }
-      }
-    }
-  }
-
-  .place-category {
-    margin-bottom: 8px;
-  }
-
-  .place-rating {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-
-    .rating-count {
-      font-size: 12px;
-      color: #909399;
-    }
-  }
-
-  .place-description {
-    margin-bottom: 12px;
-
-    p {
-      margin: 0;
-      color: #606266;
-      font-size: 14px;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .no-description {
-      color: #c0c4cc;
-      font-style: italic;
-    }
-  }
-
-  .place-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 12px;
-
-    .place-tag {
-      font-size: 11px;
-    }
-
-    .more-tags {
-      font-size: 12px;
-      color: #909399;
-      align-self: center;
-    }
-  }
-
-  .place-stats {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 12px;
-
-    .stat-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      color: #909399;
-
-      .el-icon {
-        font-size: 14px;
-      }
-    }
-  }
-
-  .place-footer {
-    display: flex;
-    gap: 8px;
-    justify-content: space-between;
-
-    .el-button {
-      flex: 1;
-      font-size: 12px;
-    }
+    /* 移除padding，内容紧贴图片 */
   }
 }
 
-// 紧凑模式
+// 特色卡片样式（第一个卡片）
+.place-card.featured {
+  .place-image {
+    border-radius: 0.5rem;
+  }
+  
+  .place-title {
+    font-size: 1.25rem;
+  }
+  
+  .place-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// 紧凑模式的覆盖
 .place-card.compact {
   .place-image {
-    height: 120px;
+    height: 7.5rem; /* 120px = 7.5rem (16px base) */
   }
 
   .place-content {
-    padding: 12px;
+    padding: 1rem;
   }
 
   .place-title {
-    font-size: 14px;
+    font-size: 0.875rem; /* 14px = 0.875rem (16px base) */
   }
 
   .place-description {
@@ -415,9 +299,9 @@ const formatDistance = (distance) => {
   }
 
   .place-footer {
-    .el-button {
-      font-size: 11px;
-      padding: 4px 8px;
+    .btn {
+      font-size: 0.75rem; /* 12px = 0.75rem (16px base) */
+      padding: 0.5rem; /* 8px = 0.5rem (16px base) */
     }
   }
 }

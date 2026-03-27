@@ -1,10 +1,12 @@
-@import './variables.scss';
+@use './variables.scss' as *;
+@use './editorial-base.scss' as *;
 
-// 全局样式
+// Legacy Global Styles (for compatibility)
 .page-container {
   height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: $bg-primary;
 }
 
 .main-content {
@@ -15,10 +17,10 @@
 
 .sidebar {
   width: $sidebar-width;
-  background: #fff;
-  border-right: 1px solid #e4e7ed;
+  background: $bg-card;
+  border-right: 1px solid $border-light;
   overflow-y: auto;
-  padding: $spacing-md;
+  padding: $spacing-lg;
 }
 
 .map-container {
@@ -34,61 +36,66 @@
 
 .route-info {
   position: absolute;
-  top: $spacing-md;
-  right: $spacing-md;
+  top: $spacing-lg;
+  right: $spacing-lg;
   background: rgba(255, 255, 255, 0.95);
-  border-radius: $border-radius-base;
-  padding: $spacing-md;
-  box-shadow: $box-shadow-base;
+  border-radius: $border-radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
   max-width: 300px;
   z-index: 1000;
+  border: 1px solid $border-light;
 }
 
-// 卡片样式
+// 更新卡片样式为 Editorial 风格
 .place-card {
-  border: 1px solid #e4e7ed;
-  border-radius: $border-radius-base;
-  padding: $spacing-md;
-  margin-bottom: $spacing-sm;
+  border: 1px solid $border-light;
+  border-radius: $border-radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  background: $bg-card;
+  box-shadow: $shadow-card;
 
   &:hover {
-    box-shadow: $box-shadow-light;
-    transform: translateY(-2px);
+    box-shadow: $shadow-hover;
+    transform: translateY(-1px);
   }
 
   .place-title {
-    font-size: $font-size-large;
-    font-weight: bold;
-    margin-bottom: $spacing-xs;
-    color: #303133;
+    font-size: $font-size-xl;
+    font-weight: 600;
+    margin-bottom: $spacing-sm;
+    color: $text-primary;
   }
 
   .place-category {
-    font-size: $font-size-small;
-    color: #909399;
-    margin-bottom: $spacing-xs;
+    font-size: $font-size-sm;
+    color: $text-tertiary;
+    margin-bottom: $spacing-sm;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
   .place-rating {
     display: flex;
     align-items: center;
-    gap: $spacing-xs;
-    margin-bottom: $spacing-xs;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-sm;
   }
 
   .place-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: $spacing-xs;
+    gap: $spacing-sm;
   }
 }
 
-// 日记相关样式
+// 更新日记样式为 Editorial 风格
 .diary-item {
-  border-bottom: 1px solid #f0f0f0;
-  padding: $spacing-md 0;
+  border-bottom: 1px solid $border-light;
+  padding: $spacing-lg 0;
 
   &:last-child {
     border-bottom: none;
@@ -98,29 +105,31 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: $spacing-sm;
+    margin-bottom: $spacing-md;
 
     .diary-title {
-      font-size: $font-size-large;
-      font-weight: bold;
-      color: #303133;
+      font-size: $font-size-xl;
+      font-weight: 600;
+      color: $text-primary;
     }
 
     .diary-meta {
-      font-size: $font-size-small;
-      color: #909399;
+      font-size: $font-size-sm;
+      color: $text-tertiary;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
   }
 
   .diary-content {
-    color: #606266;
-    line-height: 1.6;
-    margin-bottom: $spacing-sm;
+    color: $text-secondary;
+    line-height: $line-height-relaxed;
+    margin-bottom: $spacing-md;
   }
 
   .diary-actions {
     display: flex;
-    gap: $spacing-md;
+    gap: $spacing-lg;
     align-items: center;
   }
 }
@@ -141,75 +150,59 @@
 
   .route-info {
     position: fixed;
-    bottom: $spacing-md;
-    right: $spacing-md;
+    bottom: $spacing-lg;
+    right: $spacing-lg;
     top: auto;
-    max-width: calc(100vw - #{$spacing-lg});
+    max-width: calc(100vw - #{$spacing-xl});
   }
 }
 
-// 工具类
-.text-center {
-  text-align: center;
+// Editorial 工具类
+.text-editorial-primary {
+  color: $text-primary;
 }
 
-.text-left {
-  text-align: left;
+.text-editorial-secondary {
+  color: $text-secondary;
 }
 
-.text-right {
-  text-align: right;
+.text-editorial-tertiary {
+  color: $text-tertiary;
 }
 
-.flex {
-  display: flex;
+.bg-editorial-primary {
+  background-color: $bg-primary;
 }
 
-.flex-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.bg-editorial-card {
+  background-color: $bg-card;
 }
 
-.flex-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.border-editorial {
+  border-color: $border-light;
 }
 
-.flex-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.full-height {
-  height: 100%;
-}
-
-.full-width {
-  width: 100%;
-}
-
-.mb-sm {
-  margin-bottom: $spacing-sm;
-}
-
-.mb-md {
+// Editorial spacing utilities
+.mb-editorial-sm {
   margin-bottom: $spacing-md;
 }
 
-.mb-lg {
+.mb-editorial-md {
   margin-bottom: $spacing-lg;
 }
 
-.mt-sm {
-  margin-top: $spacing-sm;
+.mb-editorial-lg {
+  margin-bottom: $spacing-xl;
 }
 
-.mt-md {
+.mt-editorial-sm {
   margin-top: $spacing-md;
 }
 
-.mt-lg {
+.mt-editorial-md {
   margin-top: $spacing-lg;
+}
+
+.mt-editorial-lg {
+  margin-top: $spacing-xl;
 }

@@ -11,10 +11,10 @@
 
 | 需求 | 推荐文档 | 耗时 | 描述 |
 |-----|---------|------|------|
-| ⚡ 立即启动系统 | [QUICKSTART.md](backend/QUICKSTART.md) | 5分钟 | 3步启动 + 功能测试 |
-| 🎯 了解项目完成度 | [DELIVERY_CHECKLIST.md](DELIVERY_CHECKLIST.md) | 10分钟 | 全面的交付清单 |
+| ⚡ 立即启动系统 | [QUICKSTART.md](../backend/QUICKSTART.md) | 5分钟 | 3步启动 + 功能测试 |
+| 🎯 了解项目完成度 | [DELIVERY_CHECKLIST.md](../DELIVERY_CHECKLIST.md) | 10分钟 | 全面的交付清单 |
 | 🏗️ 理解系统架构 | [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) | 20分钟 | 详细设计 + 算法说明 |
-| 🔧 深入实现细节 | [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) | 30分钟 | API示例 + 性能分析 |
+| 🔧 深入实现细节 | [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) | 30分钟 | API示例 + 性能分析 |
 | 📋 查看产品需求 | [旅游系统项目技术文档.md](旅游系统项目技术文档.md) | 40分钟 | 完整技术规范 |
 
 ---
@@ -23,7 +23,7 @@
 
 ### 🏃 新手必读 (新用户从这里开始)
 
-#### 1. [QUICKSTART.md](backend/QUICKSTART.md) ⚡
+#### 1. [QUICKSTART.md](../backend/QUICKSTART.md) ⚡
 **快速启动指南** - 5分钟上手
 
 ```
@@ -45,7 +45,7 @@
 
 ### 🎯 项目概览 (想了解全貌)
 
-#### 2. [DELIVERY_CHECKLIST.md](DELIVERY_CHECKLIST.md) ✅
+#### 2. [DELIVERY_CHECKLIST.md](../DELIVERY_CHECKLIST.md) ✅
 **项目交付清单** - 10分钟掌握完成度
 
 ```
@@ -104,7 +104,7 @@
 
 ### 🔧 实现细节 (API开发者)
 
-#### 4. [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) 📖
+#### 4. [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) 📖
 **详细实现指南** - 30分钟参考开发
 
 ```
@@ -283,21 +283,21 @@ frontend/                             ← 前端项目 (Vue3)
 ## 🎓 学习路径推荐
 
 ### 🟢 初级开发者 (想快速上手)
-1. 阅读: [QUICKSTART.md](backend/QUICKSTART.md) (5分钟)
+1. 阅读: [QUICKSTART.md](../backend/QUICKSTART.md) (5分钟)
 2. 运行: `python seed_db.py` + `python main.py`
 3. 测试: 在 Swagger UI 中测试各API
-4. 参考: [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md)
+4. 参考: [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md)
 
 ### 🟡 中级开发者 (想加新功能)
 1. 阅读: [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) (架构概览)
 2. 查看: `backend/services/` 中对应服务的实现
-3. 参考: [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) 中的API格式
+3. 参考: [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) 中的API格式
 4. 新增: 在 `services/` 中添加业务逻辑，在 `api/` 中添加路由
 
 ### 🔴 高级开发者 (想深入优化)
 1. 阅读: 源代码注释和性能分析
 2. 分析: `algorithms/` 中每个算法的复杂度
-3. 优化: 根据 [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md#性能优化) 的建议改进
+3. 优化: 根据 [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md#性能优化) 的建议改进
 4. 扩展: 集成Redis缓存、WebSocket实时更新等
 
 ---
@@ -306,13 +306,13 @@ frontend/                             ← 前端项目 (Vue3)
 
 | 问题 | 答案位置 |
 |-----|--------|
-| 如何立即启动? | [QUICKSTART.md](backend/QUICKSTART.md) § 3步启动 |
-| 系统有什么功能? | [DELIVERY_CHECKLIST.md](DELIVERY_CHECKLIST.md) § Task列表 |
-| API有哪些端点? | [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) § API示例 |
+| 如何立即启动? | [QUICKSTART.md](../backend/QUICKSTART.md) § 3步启动 |
+| 系统有什么功能? | [DELIVERY_CHECKLIST.md](../DELIVERY_CHECKLIST.md) § Task列表 |
+| API有哪些端点? | [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) § API示例 |
 | 算法如何工作? | [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) § 算法详解 |
-| 性能指标是多少? | [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) § 性能表 |
-| 如何修改配置? | [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) § 故障排除 |
-| 如何新增功能? | [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) § 开发建议 |
+| 性能指标是多少? | [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) § 性能表 |
+| 如何修改配置? | [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) § 故障排除 |
+| 如何新增功能? | [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) § 开发建议 |
 
 ---
 
@@ -331,8 +331,8 @@ frontend/                             ← 前端项目 (Vue3)
 ## ✨ 特色亮点
 
 🏆 **最受欢迎的文档**
-- [QUICKSTART.md](backend/QUICKSTART.md) - 新手5分钟上手
-- [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) - 开发者参考宝典
+- [QUICKSTART.md](../backend/QUICKSTART.md) - 新手5分钟上手
+- [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) - 开发者参考宝典
 
 🏆 **最详细的文档**
 - [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) - 1000+行架构设计
@@ -348,13 +348,13 @@ frontend/                             ← 前端项目 (Vue3)
 ### 选择你的角色👇
 
 #### 👨‍💻 我是开发者，想快速上手
-👉 去读 [QUICKSTART.md](backend/QUICKSTART.md) (5分钟)
+👉 去读 [QUICKSTART.md](../backend/QUICKSTART.md) (5分钟)
 
 #### 👨‍💼 我是PM/架构师，想了解全貌  
-👉 去读 [DELIVERY_CHECKLIST.md](DELIVERY_CHECKLIST.md) (10分钟)
+👉 去读 [DELIVERY_CHECKLIST.md](../DELIVERY_CHECKLIST.md) (10分钟)
 
 #### 🔧 我要维护和修改代码
-👉 去读 [IMPLEMENTATION_GUIDE.md](backend/IMPLEMENTATION_GUIDE.md) (30分钟)
+👉 去读 [IMPLEMENTATION_GUIDE.md](../backend/IMPLEMENTATION_GUIDE.md) (30分钟)
 
 #### 📚 我想深入学习系统设计  
 👉 去读 [COMPLETION_SUMMARY.md](COMPLETION_SUMMARY.md) (20分钟)

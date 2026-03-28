@@ -123,7 +123,7 @@
               <el-icon>
                 <View/>
               </el-icon>
-              <span>{{ formatNumber(diary.views) }}</span>
+              <span>{{ formatNumber(diary.views || 0) }}</span>
             </div>
             <div class="stat-item">
               <el-icon>
@@ -501,6 +501,9 @@ const formatDate = (dateString) => {
 }
 
 const formatNumber = (num) => {
+  if (num === undefined || num === null) {
+    return '0'
+  }
   if (num >= 10000) {
     return `${(num / 10000).toFixed(1)}w`
   } else if (num >= 1000) {

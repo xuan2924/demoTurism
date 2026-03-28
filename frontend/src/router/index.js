@@ -21,6 +21,12 @@ const routes = [
     meta: { title: '日记广场 - 个性化旅游系统' }
   },
   {
+    path: '/diary/create',
+    name: 'DiaryCreate',
+    component: () => import('@/views/DiaryCreate.vue'),
+    meta: { title: '创建日记 - 个性化旅游系统', requiresAuth: true }
+  },
+  {
     path: '/diary/:id',
     name: 'DiaryDetail',
     component: () => import('@/views/DiaryDetail.vue'),

@@ -322,6 +322,12 @@ const searchPlaces = async () => {
       limit: 50
     })
     places.value = response.data?.items || []
+    
+    console.log('搜索结果:', {
+      query: searchQuery.value,
+      count: places.value.length,
+      items: places.value.map(p => ({ name: p.name, type: p.type || 'unknown' }))
+    })
   } catch (error) {
     console.error('搜索景点失败:', error)
     places.value = []
@@ -517,8 +523,22 @@ let searchDebounceTimer = null
 // 初始化数据
 const initData = async () => {
   try {
-    const response = await placesApi.getList({ limit: 100 })
-    places.value = response.data?.items || []
+    // 优先获取景区数据，因为这是用户主要查看的
+    const scenicResponse = await placesApi.getScenicList({ limit: 100 })
+    const scenicPlaces = scenicResponse.data?.items || []
+    
+    // 也获取内部地点数据
+    const placeResponse = await placesApi.getList({ limit: 100 })
+    const internalPlaces = placeResponse.data?.items || []
+    
+    // 合并数据，景区优先显示
+    places.value = [...scenicPlaces, ...internalPlaces]
+    
+    console.log('加载景点数据:', {
+      scenic: scenicPlaces.length,
+      internal: internalPlaces.length,
+      total: places.value.length
+    })
   } catch (error) {
     console.error('加载景点数据失败:', error)
     places.value = []

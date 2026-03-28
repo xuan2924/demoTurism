@@ -121,7 +121,7 @@ const createPlaceMarker = (place) => {
   const icon = L.divIcon({
     className: 'custom-marker',
     html: `
-      <div class="marker-icon ${place.type}">
+      <div class="marker-icon ${place.type || 'place'}">
         <i class="marker-icon-symbol"></i>
         <span class="marker-label">${place.name}</span>
       </div>
@@ -137,8 +137,9 @@ const createPlaceMarker = (place) => {
   const popupContent = `
     <div class="place-popup">
       <h4>${place.name}</h4>
-      <p class="place-category">${place.category}</p>
+      <p class="place-category">${place.category} ${place.type ? `(${place.type})` : ''}</p>
       <p class="place-rating">评分: ${place.rating || '暂无'}</p>
+      ${place.city ? `<p class="place-city">城市: ${place.city}</p>` : ''}
       <button onclick="window.selectPlace(${place.id})">选择此地点</button>
     </div>
   `
@@ -382,6 +383,10 @@ onUnmounted(() => {
     
     &.junction {
       background: #909399;
+    }
+    
+    &.place {
+      background: #F56C6C;
     }
   }
   

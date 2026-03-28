@@ -73,20 +73,18 @@ def convert_coordinates_to_wgs84(source_crs='gcj02'):
     conn = engine.connect()
     
     try:
-        # 获取所有需要转换的坐标
+        # 转换景区坐标
+        print(f"开始转换景区坐标...")
         result = conn.execute(text("""
             SELECT id, name, lat, lng 
             FROM scenic_area 
             WHERE lat IS NOT NULL AND lng IS NOT NULL
         """))
-        rows = result.fetchall()
-        
-        print(f"\n=== 开始转换坐标系 ({source_crs.upper()} -> WGS84) ===")
-        print(f"需要转换的景点数量: {len(rows)}")
+        scenic_rows = result.fetchall()
         
         converted_count = 0
         
-        for row in rows:
+        for row in scenic_rows:
             place_id, name, lat, lng = row
             
             if source_crs == 'gcj02':
@@ -97,7 +95,7 @@ def convert_coordinates_to_wgs84(source_crs='gcj02'):
                 print(f"不支持的坐标系: {source_crs}")
                 return
             
-            # 更新数据库
+            # 更新景区坐标
             conn.execute(text("""
                 UPDATE scenic_area 
                 SET lat = :new_lat, lng = :new_lng 
@@ -111,10 +109,54 @@ def convert_coordinates_to_wgs84(source_crs='gcj02'):
             converted_count += 1
             
             if converted_count % 10 == 0:
-                print(f"已转换 {converted_count}/{len(rows)} 个景点")
+                print(f"已转换景区 {converted_count}/{len(scenic_rows)} 个")
         
         conn.commit()
-        print(f"转换完成! 共转换 {converted_count} 个景点")
+        print(f"景区坐标转换完成! 共转换 {converted_count} 个景区")
+        
+        # 转换Place表坐标
+        print(f"开始转换Place表坐标...")
+        result = conn.execute(text("""
+            SELECT id, name, lat, lng 
+            FROM place 
+            WHERE lat IS NOT NULL AND lng IS NOT NULL
+        """))
+        place_rows = result.fetchall()
+        
+        place_converted_count = 0
+        
+        for row in place_rows:
+            place_id, name, lat, lng = row
+            
+            if source_crs == 'gcj02':
+                new_lat, new_lng = CoordinateConverter.gcj02_to_wgs84(lat, lng)
+            elif source_crs == 'bd09':
+                new_lat, new_lng = CoordinateConverter.bd09_to_wgs84(lat, lng)
+            else:
+                print(f"不支持的坐标系: {source_crs}")
+                return
+            
+            # 更新Place表坐标
+            conn.execute(text("""
+                UPDATE place 
+                SET lat = :new_lat, lng = :new_lng 
+                WHERE id = :place_id
+            """), {
+                'new_lat': new_lat,
+                'new_lng': new_lng,
+                'place_id': place_id
+            })
+            
+            place_converted_count += 1
+            
+            if place_converted_count % 50 == 0:
+                print(f"已转换Place表 {place_converted_count}/{len(place_rows)} 个")
+        
+        conn.commit()
+        print(f"Place表坐标转换完成! 共转换 {place_converted_count} 个地点")
+        
+        total_converted = converted_count + place_converted_count
+        print(f"坐标转换完成! 总共转换 {total_converted} 个地点")
         
     except Exception as e:
         conn.rollback()
@@ -128,19 +170,34 @@ def backup_coordinates():
     conn = engine.connect()
     
     try:
+        # 备份景区坐标
         result = conn.execute(text("""
             SELECT id, name, lat, lng 
             FROM scenic_area 
             WHERE lat IS NOT NULL AND lng IS NOT NULL
         """))
-        rows = result.fetchall()
+        scenic_rows = result.fetchall()
         
-        with open('coordinate_backup.csv', 'w', encoding='utf-8') as f:
-            f.write('id,name,lat,lng\n')
-            for row in rows:
-                f.write(f"{row[0]},{row[1]},{row[2]},{row[3]}\n")
+        # 备份Place表坐标
+        result = conn.execute(text("""
+            SELECT id, name, lat, lng 
+            FROM place 
+            WHERE lat IS NOT NULL AND lng IS NOT NULL
+        """))
+        place_rows = result.fetchall()
         
-        print(f"已备份 {len(rows)} 个景点坐标到 coordinate_backup.csv")
+        with open('scenic_coordinate_backup.csv', 'w', encoding='utf-8') as f:
+            f.write('id,name,lat,lng,type\n')
+            for row in scenic_rows:
+                f.write(f"{row[0]},{row[1]},{row[2]},{row[3]},scenic\n")
+        
+        with open('place_coordinate_backup.csv', 'w', encoding='utf-8') as f:
+            f.write('id,name,lat,lng,type\n')
+            for row in place_rows:
+                f.write(f"{row[0]},{row[1]},{row[2]},{row[3]},place\n")
+        
+        print(f"已备份 {len(scenic_rows)} 个景区坐标到 scenic_coordinate_backup.csv")
+        print(f"已备份 {len(place_rows)} 个地点坐标到 place_coordinate_backup.csv")
         
     finally:
         conn.close()

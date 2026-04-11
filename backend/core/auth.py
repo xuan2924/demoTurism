@@ -1,21 +1,30 @@
 from datetime import datetime, timedelta
 from typing import Optional, Union
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 from models.tables import User
 from schemas.dto import UserCreate, UserResponse
 from core.config import settings
+import bcrypt
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# 这里的代码是为了修复 passlib 在 Python 3.13 + bcrypt 4.x 环境下的 bug
+if not hasattr(bcrypt, "__about__"):
+    bcrypt.__about__ = type('about', (object,), {'__version__': bcrypt.__version__})
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """验证密码"""
-    return pwd_context.verify(plain_password, hashed_password)
+    # 直接使用 bcrypt 验证，与 get_password_hash 保持一致
+    safe_password = plain_password[:72].encode('utf-8')
+    safe_hashed = hashed_password.encode('utf-8')
+    return bcrypt.checkpw(safe_password, safe_hashed)
 
 def get_password_hash(password: str) -> str:
     """生成密码哈希"""
-    return pwd_context.hash(password)
+    # 直接使用 bcrypt，绕过 passlib 的长度验证问题
+    safe_password = password[:72].encode('utf-8')
+    salt = bcrypt.gensalt(rounds=12)
+    hashed = bcrypt.hashpw(safe_password, salt)
+    return hashed.decode('utf-8')
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     """创建JWT访问令牌"""

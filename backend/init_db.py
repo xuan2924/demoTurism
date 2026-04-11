@@ -97,8 +97,49 @@ def create_sample_data():
     db = next(get_db())
 
     try:
-        # 幂等初始化示例用户，并拿到稳定的用户名->ID 映射。
-        user_id_by_username = ensure_seed_users(db)
+        # 创建示例用户
+        users = [
+            User(
+                username="admin",
+                email="admin@tourism.com",
+                password_hash=get_password_hash("admin123"),
+                interests=["热门推荐", "人文历史"],
+            ),
+            User(
+                username="traveler1",
+                email="traveler1@example.com",
+                password_hash=get_password_hash("password123"),
+                interests=["拍照打卡", "亲子友好", "生活便利", "体育活动"],
+            ),
+            User(
+                username="foodie",
+                email="foodie@example.com",
+                password_hash=get_password_hash("food123"),
+                interests=["校园风光", "学术氛围", "拍照打卡"],
+            ),
+        ]
+
+        # 检查用户是否已存在
+        existing_users = []
+        for user_data in users:
+            existing_user = db.query(User).filter(
+                (User.username == user_data.username) | 
+                (User.email == user_data.email)
+            ).first()
+            if existing_user:
+                print(f"用户 {user_data.username} ({user_data.email}) 已存在，跳过创建")
+                existing_users.append(user_data)
+        
+        # 只创建不存在的用户
+        new_users = [user for user in users if user not in existing_users]
+        
+        for user in new_users:
+            db.add(user)
+        if new_users:
+            db.commit()
+            print(f"创建 {len(new_users)} 个新用户")
+        else:
+            print("所有用户都已存在")
 
         print("开始导入景区数据...")
         import_scenic_area()

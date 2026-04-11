@@ -10,9 +10,9 @@
         />
       </el-form-item>
 
-      <el-form-item label="关联地点" prop="place_id">
+      <el-form-item label="关联地点" prop="scenic_id">
         <el-select
-          v-model="diaryForm.place_id"
+          v-model="diaryForm.scenic_id"
           placeholder="选择关联地点"
           filterable
           clearable
@@ -31,66 +31,48 @@
           <!-- 编辑器工具栏 -->
           <div class="editor-toolbar">
             <el-button-group>
-              <el-button size="small" @click="formatText('bold')">
-                <el-icon><Bold /></el-icon>
+              <el-button size="small" @click="editor.chain().focus().toggleBold().run()" title="粗体">
+                <el-icon><Edit /></el-icon>
               </el-button>
-              <el-button size="small" @click="formatText('italic')">
-                <el-icon><Italic /></el-icon>
+              <el-button size="small" @click="editor.chain().focus().toggleItalic().run()" title="斜体">
+                <el-icon><View /></el-icon>
               </el-button>
-              <el-button size="small" @click="formatText('underline')">
-                <el-icon><Underline /></el-icon>
-              </el-button>
-            </el-button-group>
-
-            <el-divider direction="vertical" />
-
-            <el-button-group>
-              <el-button size="small" @click="insertHeading">
-                <el-icon><Heading /></el-icon>
-              </el-button>
-              <el-button size="small" @click="insertList('ul')">
-                <el-icon><List /></el-icon>
-              </el-button>
-              <el-button size="small" @click="insertList('ol')">
-                <el-icon><OrderedList /></el-icon>
+              <el-button size="small" @click="editor.chain().focus().toggleStrike().run()" title="删除线">
+                <el-icon><Hide /></el-icon>
               </el-button>
             </el-button-group>
 
             <el-divider direction="vertical" />
 
             <el-button-group>
-              <el-button size="small" @click="insertLink">
-                <el-icon><Link /></el-icon>
+              <el-button size="small" @click="editor.chain().focus().setParagraph().run()" title="段落">
+                <el-icon><Plus /></el-icon>
               </el-button>
-              <el-button size="small" @click="insertImage">
+              <el-button size="small" @click="editor.chain().focus().toggleBulletList().run()" title="无序列表">
+                <el-icon><Delete /></el-icon>
+              </el-button>
+              <el-button size="small" @click="editor.chain().focus().toggleOrderedList().run()" title="有序列表">
+                <el-icon><Check /></el-icon>
+              </el-button>
+              <el-button size="small" @click="editor.chain().focus().toggleBlockquote().run()" title="引用">
+                <el-icon><ChatDotRound /></el-icon>
+              </el-button>
+              <el-button size="small" @click="editor.chain().focus().toggleCodeBlock().run()" title="代码">
+                <el-icon><DocumentCopy /></el-icon>
+              </el-button>
+            </el-button-group>
+
+            <el-divider direction="vertical" />
+
+            <el-button-group>
+              <el-button size="small" @click="insertImage" title="图片">
                 <el-icon><Picture /></el-icon>
               </el-button>
             </el-button-group>
           </div>
 
           <!-- 编辑器内容区 -->
-          <div
-            ref="editorRef"
-            class="editor-content"
-            contenteditable="true"
-            @input="onContentInput"
-            @paste="handlePaste"
-            placeholder="开始记录你的旅行故事..."
-          ></div>
-
-          <!-- 字数统计 -->
-          <div class="editor-footer">
-            <span class="word-count">
-              字数: {{ wordCount }} / {{ maxWords }}
-            </span>
-            <span class="auto-save" v-if="autoSaving">
-              <el-icon><Loading /></el-icon>
-              自动保存中...
-            </span>
-            <span class="last-save" v-else-if="lastSaveTime">
-              上次保存: {{ formatTime(lastSaveTime) }}
-            </span>
-          </div>
+          <EditorContent :editor="editor" class="editor-content" />
         </div>
       </el-form-item>
 
@@ -99,7 +81,7 @@
           v-for="tag in diaryForm.tags"
           :key="tag"
           closable
-          @close="removeTag(tag"
+          @close="removeTag(tag)"
           class="tag-item"
         >
           {{ tag }}
@@ -153,6 +135,42 @@
         <div class="diary-content-preview" v-html="diaryForm.content"></div>
       </div>
     </el-dialog>
+
+    <!-- 图片上传对话框 -->
+    <el-dialog v-model="showImageUpload" title="上传图片" width="500px">
+      <el-upload
+        class="image-uploader"
+        drag
+        :auto-upload="false"
+        :show-file-list="false"
+        :on-change="handleImageUpload"
+        :before-upload="beforeImageUpload"
+        accept="image/*"
+      >
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">
+          将图片拖到此处，或<em>点击上传</em>
+        </div>
+        <template #tip>
+          <div class="el-upload__tip">
+            支持 jpg/png/gif 格式，文件大小不超过 5MB
+          </div>
+        </template>
+      </el-upload>
+      
+      <div v-if="uploadedImages.length > 0" class="uploaded-images">
+        <h4>已上传的图片：</h4>
+        <div class="image-list">
+          <div v-for="(image, index) in uploadedImages" :key="index" class="image-item">
+            <img :src="image.url" :alt="image.name" />
+            <div class="image-actions">
+              <el-button size="small" @click="insertImageFromList(image)">插入</el-button>
+              <el-button size="small" type="danger" @click="removeImage(index)">删除</el-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -162,9 +180,12 @@ import { useUserStore } from '@/stores/user'
 import { diaryApi } from '@/api/diary'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Bold, Italic, Underline, Heading, List, OrderedList,
-  Link, Picture, Loading
+  Edit, View, Hide, Picture, Plus, Delete, Check, ChatDotRound, DocumentCopy, UploadFilled
 } from '@element-plus/icons-vue'
+import { EditorContent } from '@tiptap/vue-3'
+import { useEditor } from '@tiptap/vue-3'
+import StarterKit from '@tiptap/starter-kit'
+import Image from '@tiptap/extension-image'
 
 const props = defineProps({
   initialData: {
@@ -189,7 +210,7 @@ const userStore = useUserStore()
 const diaryForm = ref({
   title: '',
   content: '',
-  place_id: null,
+  scenic_id: null,
   tags: []
 })
 
@@ -214,6 +235,26 @@ const draftSaving = ref(false)
 const autoSaving = ref(false)
 const lastSaveTime = ref(null)
 const previewDiaryVisible = ref(false)
+const showImageUpload = ref(false)
+const uploadedImages = ref([])
+
+// TipTap编辑器初始化
+const editor = useEditor({
+  content: '',
+  extensions: [
+    StarterKit,
+    Image.configure({
+      HTMLAttributes: {
+        class: 'editor-image',
+        style: 'max-width: 100%; height: auto;'
+      }
+    })
+  ],
+  onUpdate: ({ editor }) => {
+    diaryForm.value.content = editor.getHTML()
+    startAutoSave()
+  }
+})
 
 // 标签输入
 const inputVisible = ref(false)
@@ -221,65 +262,93 @@ const inputValue = ref('')
 
 // 计算属性
 const selectedPlace = computed(() => {
-  return props.places.find(p => p.id === diaryForm.value.place_id)
+  return props.places.find(p => p.id === diaryForm.value.scenic_id)
 })
 
 const wordCount = computed(() => {
-  const text = diaryForm.value.content.replace(/<[^>]*>/g, '')
+  const text = (diaryForm.value.content || '').replace(/<[^>]*>/g, '')
   return text.length
 })
-
-const maxWords = ref(10000)
 
 // 自动保存定时器
 let autoSaveTimer = null
 
+
 // 方法
 const onContentInput = () => {
-  diaryForm.value.content = editorRef.value.innerHTML
+  diaryForm.value.content = editorRef.value.innerText || editorRef.value.textContent || ''
   startAutoSave()
 }
 
-const formatText = (command) => {
-  document.execCommand(command, false, null)
-  editorRef.value.focus()
-}
-
-const insertHeading = () => {
+const insertMarkdown = (prefix, suffix = '') => {
   const selection = window.getSelection()
+  if (selection.rangeCount === 0) return
+  
   const range = selection.getRangeAt(0)
-  const heading = document.createElement('h3')
-  heading.textContent = '标题文本'
-  range.insertNode(heading)
-  range.selectNodeContents(heading)
+  const selectedText = range.toString() || '文本'
+  const newText = prefix + selectedText + suffix
+  
+  const textNode = document.createTextNode(newText)
+  range.deleteContents()
+  range.insertNode(textNode)
+  
+  // 设置光标位置到插入文本的末尾
+  const newRange = document.createRange()
+  newRange.setStart(textNode, newText.length)
+  newRange.collapse(true)
   selection.removeAllRanges()
-  selection.addRange(range)
+  selection.addRange(newRange)
+  
   editorRef.value.focus()
-}
-
-const insertList = (type) => {
-  const command = type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList'
-  document.execCommand(command, false, null)
-  editorRef.value.focus()
-}
-
-const insertLink = () => {
-  const url = prompt('请输入链接地址:')
-  if (url) {
-    document.execCommand('createLink', false, url)
-  }
-  editorRef.value.focus()
+  onContentInput()
 }
 
 const insertImage = () => {
-  // 如需图片请直接粘贴到富文本内容中
-  editorRef.value.focus()
+  if (!editor.value) {
+    ElMessage.error('编辑器未初始化');
+    return;
+  }
+  const url = prompt('请输入图片 URL');
+  if (url) {
+    editor.value.chain().focus().setImage({ src: url }).run();
+  }
 }
 
-const handlePaste = (e) => {
-  e.preventDefault()
-  const text = e.clipboardData.getData('text/plain')
-  document.execCommand('insertText', false, text)
+const handleImageUpload = (file) => {
+  // 这里可以实现图片上传逻辑
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    const imageUrl = e.target.result
+    const alt = file.name || '图片'
+    insertMarkdown(`![${alt}](${imageUrl})`, '')
+    uploadedImages.value.push({ url: imageUrl, name: file.name })
+  }
+  reader.readAsDataURL(file)
+  return false // 阻止默认上传行为
+}
+
+const beforeImageUpload = (file) => {
+  const isImage = file.type.startsWith('image/')
+  const isLt5M = file.size / 1024 / 1024 < 5
+
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件!')
+    return false
+  }
+  if (!isLt5M) {
+    ElMessage.error('图片大小不能超过 5MB!')
+    return false
+  }
+  return true
+}
+
+const insertImageFromList = (image) => {
+  insertMarkdown(`![${image.name}](${image.url})`, '')
+  showImageUpload.value = false
+}
+
+const removeImage = (index) => {
+  uploadedImages.value.splice(index, 1)
 }
 
 const showInput = () => {
@@ -389,11 +458,6 @@ const cancelEdit = async () => {
   }
 }
 
-const formatTime = (timestamp) => {
-  const date = new Date(timestamp)
-  return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`
-}
-
 const formatDateTime = (date) => {
   return date.toLocaleString('zh-CN')
 }
@@ -401,10 +465,20 @@ const formatDateTime = (date) => {
 // 初始化
 const initEditor = () => {
   if (props.initialData) {
-    diaryForm.value = { ...props.initialData }
+    diaryForm.value = { 
+      ...props.initialData,
+      scenic_id: props.initialData.scenic_id || props.initialData.place_id || null
+    }
     nextTick(() => {
-      if (editorRef.value) {
-        editorRef.value.innerHTML = diaryForm.value.content || ''
+      if (editor.value && diaryForm.value.content) {
+        editor.value.commands.setContent(diaryForm.value.content)
+      }
+    })
+  } else {
+    // 确保新编辑器有空的初始状态
+    nextTick(() => {
+      if (editor.value) {
+        editor.value.commands.clearContent()
       }
     })
   }
@@ -418,8 +492,8 @@ const loadDraft = () => {
       const draftData = JSON.parse(draft)
       diaryForm.value = { ...draftData }
       nextTick(() => {
-        if (editorRef.value) {
-          editorRef.value.innerHTML = diaryForm.value.content || ''
+        if (editor.value && diaryForm.value.content) {
+          editor.value.commands.setContent(diaryForm.value.content)
         }
       })
     } catch (error) {
@@ -441,6 +515,10 @@ onMounted(() => {
 onUnmounted(() => {
   if (autoSaveTimer) {
     clearTimeout(autoSaveTimer)
+  }
+  // 销毁TipTap编辑器
+  if (editor.value) {
+    editor.value.destroy()
   }
 })
 </script>
@@ -466,22 +544,242 @@ onUnmounted(() => {
     flex-wrap: wrap;
   }
 
+  .editor-content-wrapper {
+    display: flex;
+    min-height: 400px;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    overflow: hidden;
+    
+    &.preview-mode {
+      border-right: 1px solid #dcdfe6;
+    }
+  }
+  
+  .editor-pane {
+    transition: width 0.3s ease;
+  }
+  
+  .preview-pane {
+    border-left: 1px solid #dcdfe6;
+    background: #fafafa;
+    overflow-y: auto;
+    
+    .preview-content {
+      padding: 16px;
+      line-height: 1.6;
+      color: #303133;
+      
+      h1, h2, h3, h4, h5, h6 {
+        margin: 16px 0 8px 0;
+        color: #303133;
+        font-weight: 600;
+      }
+      
+      h1 { font-size: 24px; }
+      h2 { font-size: 20px; }
+      h3 { font-size: 18px; }
+      
+      p {
+        margin: 8px 0;
+        &:first-child { margin-top: 0; }
+        &:last-child { margin-bottom: 0; }
+      }
+      
+      ul, ol {
+        margin: 8px 0;
+        padding-left: 20px;
+        
+        li {
+          margin: 4px 0;
+        }
+      }
+      
+      blockquote {
+        margin: 8px 0;
+        padding: 8px 16px;
+        border-left: 4px solid #409eff;
+        background: #f5f7fa;
+        color: #606266;
+      }
+      
+      code {
+        background: #f5f7fa;
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        font-size: 12px;
+        color: #e74c3c;
+      }
+      
+      pre {
+        margin: 8px 0;
+        padding: 12px;
+        background: #f8f8f8;
+        border-radius: 4px;
+        overflow-x: auto;
+        
+        code {
+          background: none;
+          padding: 0;
+          color: #303133;
+        }
+      }
+      
+      a {
+        color: #409eff;
+        text-decoration: none;
+        
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+      
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 4px;
+        margin: 8px 0;
+      }
+      
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0;
+        
+        th, td {
+          border: 1px solid #dcdfe6;
+          padding: 8px 12px;
+          text-align: left;
+        }
+        
+        th {
+          background: #f5f7fa;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
   .editor-content {
-    min-height: 300px;
+    min-height: 400px;
     padding: 16px;
     outline: none;
     font-size: 14px;
     line-height: 1.6;
     color: #303133;
-
-    &:empty:before {
-      content: attr(placeholder);
-      color: #c0c4cc;
-      pointer-events: none;
-    }
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    transition: border-color 0.3s ease;
 
     &:focus {
       border-color: #409eff;
+      background: #fafbff;
+    }
+
+    &:hover {
+      border-color: #c0c4cc;
+    }
+
+    // TipTap编辑器样式
+    :deep(.ProseMirror) {
+      min-height: 400px;
+      padding: 16px;
+      outline: none;
+
+      &:focus {
+        outline: none;
+      }
+
+      p {
+        margin: 8px 0;
+        &:first-child { margin-top: 0; }
+        &:last-child { margin-bottom: 0; }
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        margin: 16px 0 8px 0;
+        font-weight: 600;
+        color: #303133;
+      }
+
+      h1 { font-size: 24px; }
+      h2 { font-size: 20px; }
+      h3 { font-size: 18px; }
+
+      ul, ol {
+        margin: 8px 0;
+        padding-left: 20px;
+
+        li {
+          margin: 4px 0;
+        }
+      }
+
+      blockquote {
+        margin: 8px 0;
+        padding: 8px 16px;
+        border-left: 4px solid #409eff;
+        background: #f5f7fa;
+        color: #606266;
+      }
+
+      code {
+        background: #f5f7fa;
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        font-size: 12px;
+        color: #e74c3c;
+      }
+
+      pre {
+        margin: 8px 0;
+        padding: 12px;
+        background: #f8f8f8;
+        border-radius: 4px;
+        overflow-x: auto;
+
+        code {
+          background: none;
+          padding: 0;
+          color: #303133;
+        }
+      }
+
+      a {
+        color: #409eff;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 4px;
+        margin: 8px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0;
+
+        th, td {
+          border: 1px solid #dcdfe6;
+          padding: 8px 12px;
+          text-align: left;
+        }
+
+        th {
+          background: #f5f7fa;
+          font-weight: 600;
+        }
+      }
     }
   }
 
@@ -494,6 +792,14 @@ onUnmounted(() => {
     align-items: center;
     font-size: 12px;
     color: #909399;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .word-count,
+    .char-count,
+    .line-count {
+      margin-right: 16px;
+    }
 
     .auto-save {
       color: #409eff;
@@ -535,6 +841,64 @@ onUnmounted(() => {
 
       &:hover .image-actions {
         display: flex;
+      }
+    }
+  }
+
+  .image-uploader {
+    width: 100%;
+    
+    :deep(.el-upload) {
+      width: 100%;
+    }
+    
+    :deep(.el-upload-dragger) {
+      width: 100%;
+    }
+  }
+  
+  .uploaded-images {
+    margin-top: 20px;
+    
+    h4 {
+      margin-bottom: 12px;
+      color: #303133;
+    }
+    
+    .image-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      
+      .image-item {
+        position: relative;
+        width: 120px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        overflow: hidden;
+        
+        img {
+          width: 100%;
+          height: 80px;
+          object-fit: cover;
+        }
+        
+        .image-actions {
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: rgba(0, 0, 0, 0.7);
+          display: flex;
+          justify-content: center;
+          gap: 4px;
+          padding: 4px;
+          
+          .el-button {
+            padding: 2px 8px;
+            font-size: 12px;
+          }
+        }
       }
     }
   }

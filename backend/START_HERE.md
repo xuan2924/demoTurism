@@ -18,7 +18,7 @@ python setup.py
 
 ```bash
 # 创建示例数据
-python init_db.py
+python seed_db.py
 ```
 
 ## 4. 启动服务
@@ -95,7 +95,8 @@ python main.py
 backend/
 ├── main.py              # 应用入口
 ├── setup.py             # 环境设置
-├── init_db.py           # 数据初始化
+├── seed_db.py           # 数据填充
+├── verify.py            # 系统验证
 ├── core/                # 核心模块
 ├── api/                 # API路由
 ├── algorithms/          # 算法实现

@@ -4,7 +4,9 @@
       <!-- 返回按钮 -->
       <div class="back-nav">
         <el-button @click="goBack">
-          <el-icon><ArrowLeft /></el-icon>
+          <el-icon>
+            <ArrowLeft/>
+          </el-icon>
           返回
         </el-button>
       </div>
@@ -13,7 +15,7 @@
         <!-- 日记头部 -->
         <header class="diary-header">
           <h1 class="diary-title">{{ diary.title }}</h1>
-          
+
           <div class="diary-meta">
             <div class="author-info">
               <el-avatar :size="40" :src="diary.author?.avatar">
@@ -27,26 +29,30 @@
 
             <div class="diary-actions">
               <el-button
-                v-if="isAuthor"
-                type="primary"
-                @click="editDiary"
+                  v-if="isAuthor"
+                  type="primary"
+                  @click="editDiary"
               >
-                <el-icon><Edit /></el-icon>
+                <el-icon>
+                  <Edit/>
+                </el-icon>
                 编辑
               </el-button>
-              
+
               <el-dropdown @command="handleMoreAction">
                 <el-button>
-                  <el-icon><More /></el-icon>
+                  <el-icon>
+                    <More/>
+                  </el-icon>
                 </el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item command="share">分享</el-dropdown-item>
                     <el-dropdown-item command="report">举报</el-dropdown-item>
                     <el-dropdown-item
-                      v-if="isAuthor"
-                      command="delete"
-                      divided
+                        v-if="isAuthor"
+                        command="delete"
+                        divided
                     >
                       删除
                     </el-dropdown-item>
@@ -58,9 +64,9 @@
 
           <div class="diary-tags" v-if="diary.tags?.length">
             <el-tag
-              v-for="tag in diary.tags"
-              :key="tag"
-              @click="searchByTag(tag)"
+                v-for="tag in diary.tags"
+                :key="tag"
+                @click="searchByTag(tag)"
             >
               {{ tag }}
             </el-tag>
@@ -71,25 +77,38 @@
         <main class="diary-body">
           <div class="diary-content" v-html="diary.content"></div>
 
+          <!-- 媒体内容 -->
+          <div v-if="diary.media_urls?.length" class="diary-media">
+            <el-image
+                v-for="(url, index) in diary.media_urls"
+                :key="index"
+                :src="url"
+                :preview-src-list="diary.media_urls"
+                fit="cover"
+                class="media-image"
+            />
+          </div>
           <!-- 关联地点 -->
           <div v-if="diary.place" class="diary-place">
             <h3>
-              <el-icon><Location /></el-icon>
+              <el-icon>
+                <Location/>
+              </el-icon>
               关联地点
             </h3>
             <div class="place-card" @click="viewPlace">
               <img
-                :src="diary.place.image_url || '/placeholder-place.jpg'"
-                :alt="diary.place.name"
+                  :src="diary.place.image_url || '/placeholder-place.jpg'"
+                  :alt="diary.place.name"
               />
               <div class="place-info">
                 <h4>{{ diary.place.name }}</h4>
                 <p>{{ diary.place.category }}</p>
                 <div class="place-rating">
                   <el-rate
-                    v-model="diary.place.rating"
-                    disabled
-                    size="small"
+                      v-model="diary.place.rating"
+                      disabled
+                      size="small"
                   />
                 </div>
               </div>
@@ -101,38 +120,50 @@
         <section class="diary-interaction">
           <div class="interaction-stats">
             <div class="stat-item">
-              <el-icon><View /></el-icon>
-              <span>{{ formatNumber(diary.views) }}</span>
+              <el-icon>
+                <View/>
+              </el-icon>
+              <span>{{ formatNumber(diary.views || 0) }}</span>
             </div>
             <div class="stat-item">
-              <el-icon><LikeIcon /></el-icon>
+              <el-icon>
+                <LikeIcon/>
+              </el-icon>
               <span>{{ diary.like_count || 0 }}</span>
             </div>
             <div class="stat-item">
-              <el-icon><ChatDotRound /></el-icon>
+              <el-icon>
+                <ChatDotRound/>
+              </el-icon>
               <span>{{ diary.comment_count || 0 }}</span>
             </div>
           </div>
 
           <div class="interaction-actions">
             <el-button
-              :type="diary.is_liked ? 'primary' : 'default'"
-              @click="toggleLike"
+                :type="diary.is_liked ? 'primary' : 'default'"
+                @click="toggleLike"
             >
-              <el-icon><LikeIcon /></el-icon>
+              <el-icon>
+                <LikeIcon/>
+              </el-icon>
               {{ diary.is_liked ? '已点赞' : '点赞' }}
             </el-button>
 
             <el-button
-              :type="diary.is_favorite ? 'warning' : 'default'"
-              @click="toggleFavorite"
+                :type="diary.is_favorite ? 'warning' : 'default'"
+                @click="toggleFavorite"
             >
-              <el-icon><Star /></el-icon>
+              <el-icon>
+                <Star/>
+              </el-icon>
               {{ diary.is_favorite ? '已收藏' : '收藏' }}
             </el-button>
 
             <el-button @click="shareDiary">
-              <el-icon><Share /></el-icon>
+              <el-icon>
+                <Share/>
+              </el-icon>
               分享
             </el-button>
           </div>
@@ -143,9 +174,9 @@
           <h3>为这篇日记评分</h3>
           <div class="rating-section">
             <el-rate
-              v-model="userRating"
-              :colors="['#F7BA2A', '#F7BA2A', '#F7BA2A']"
-              @change="submitRating"
+                v-model="userRating"
+                :colors="['#F7BA2A', '#F7BA2A', '#F7BA2A']"
+                @change="submitRating"
             />
             <span class="rating-text">{{ getRatingText(userRating) }}</span>
           </div>
@@ -158,17 +189,17 @@
           <!-- 发表评论 -->
           <div class="comment-form" v-if="isLoggedIn">
             <el-input
-              v-model="commentContent"
-              type="textarea"
-              :rows="3"
-              placeholder="写下你的评论..."
-              maxlength="500"
-              show-word-limit
+                v-model="commentContent"
+                type="textarea"
+                :rows="3"
+                placeholder="写下你的评论..."
+                maxlength="500"
+                show-word-limit
             />
             <el-button
-              type="primary"
-              :loading="commentLoading"
-              @click="submitComment"
+                type="primary"
+                :loading="commentLoading"
+                @click="submitComment"
             >
               发表评论
             </el-button>
@@ -182,9 +213,9 @@
           <!-- 评论列表 -->
           <div class="comment-list" v-if="comments.length > 0">
             <div
-              v-for="comment in comments"
-              :key="comment.id"
-              class="comment-item"
+                v-for="comment in comments"
+                :key="comment.id"
+                class="comment-item"
             >
               <el-avatar :size="32" :src="comment.author?.avatar">
                 {{ comment.author?.username?.charAt(0) }}
@@ -197,18 +228,20 @@
                 <p class="comment-text">{{ comment.content }}</p>
                 <div class="comment-actions">
                   <el-button
-                    size="small"
-                    text
-                    @click="replyComment(comment)"
+                      size="small"
+                      text
+                      @click="replyComment(comment)"
                   >
                     回复
                   </el-button>
                   <el-button
-                    size="small"
-                    text
-                    @click="likeComment(comment)"
+                      size="small"
+                      text
+                      @click="likeComment(comment)"
                   >
-                    <el-icon><LikeIcon /></el-icon>
+                    <el-icon>
+                      <LikeIcon/>
+                    </el-icon>
                     {{ comment.like_count || 0 }}
                   </el-button>
                 </div>
@@ -217,9 +250,9 @@
           </div>
 
           <el-empty
-            v-else-if="!loading"
-            description="暂无评论"
-            :image-size="100"
+              v-else-if="!loading"
+              description="暂无评论"
+              :image-size="100"
           />
         </section>
       </div>
@@ -228,15 +261,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/user'
+import {ref, computed, onMounted} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
+import {useUserStore} from '@/stores/user'
 import {
   ArrowLeft, Edit, More, Location, View, Star as LikeIcon,
   ChatDotRound, Star, Share
 } from '@element-plus/icons-vue'
-import { diaryApi } from '@/api/diary'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import {diaryApi} from '@/api/diary'
+import {ElMessage, ElMessageBox} from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
@@ -266,7 +299,7 @@ const loadDiaryDetail = async () => {
     loading.value = true
     const response = await diaryApi.getDetail(route.params.id)
     diary.value = response.data
-    
+
     // 加载评论
     await loadComments()
   } catch (error) {
@@ -322,13 +355,13 @@ const reportDiary = () => {
 const deleteDiary = async () => {
   try {
     await ElMessageBox.confirm(
-      '确定要删除这篇日记吗？删除后无法恢复。',
-      '确认删除',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
+        '确定要删除这篇日记吗？删除后无法恢复。',
+        '确认删除',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
     )
 
     await diaryApi.delete(diary.value.id)
@@ -345,7 +378,7 @@ const deleteDiary = async () => {
 const searchByTag = (tag) => {
   router.push({
     path: '/diary',
-    query: { q: tag }
+    query: {q: tag}
   })
 }
 
@@ -468,6 +501,9 @@ const formatDate = (dateString) => {
 }
 
 const formatNumber = (num) => {
+  if (num === undefined || num === null) {
+    return '0'
+  }
   if (num >= 10000) {
     return `${(num / 10000).toFixed(1)}w`
   } else if (num >= 1000) {

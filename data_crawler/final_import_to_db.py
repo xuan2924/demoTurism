@@ -14,6 +14,17 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from .config import FINAL_DIR
+# 添加坐标转换支持
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'backend'))
+from utils.coordinate_converter import CoordinateConverter
+
+try:
+    from config import FINAL_DIR
+except ImportError:
+    # Fallback if config.py fails due to missing API keys
+    import os
+    from pathlib import Path
+    FINAL_DIR = str(Path(__file__).parent / "data" / "final")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger(__name__)
@@ -84,9 +95,29 @@ def get_engine():
                     db_url = line.split("=", 1)[1].strip().strip('"').strip("'")
                     break
     if not db_url:
-        db_url = "mysql+pymysql://root:password@localhost:3306/tourism_db"
+        db_url = "mysql+pymysql://root:123456@localhost:3306/tourism_db"
     log.info("DATABASE_URL: %s", db_url[:40] + "...")
     return create_engine(db_url)
+
+
+def convert_coordinates_if_needed(lat, lng):
+    """如果坐标是GCJ-02，转换为WGS84"""
+    try:
+        # 检测是否为GCJ-02坐标（通过偏移量简单判断）
+        wgs84_lat, wgs84_lng = CoordinateConverter.gcj02_to_wgs84(lat, lng)
+        lat_offset = abs(lat - wgs84_lat)
+        lng_offset = abs(lng - wgs84_lng)
+        
+        # 如果偏移量较大，说明是GCJ-02坐标，需要转换
+        if lat_offset > 0.001 or lng_offset > 0.001:
+            log.debug(f"转换坐标: {lat}, {lng} -> {wgs84_lat}, {wgs84_lng}")
+            return wgs84_lat, wgs84_lng
+        else:
+            # 如果偏移量很小，可能已经是WGS84坐标
+            return lat, lng
+    except Exception as e:
+        log.warning(f"坐标转换失败: {e}, 使用原始坐标")
+        return lat, lng
 
 
 def _chunks(items, size):
@@ -121,8 +152,13 @@ def import_scenic_area():
 
         for idx in scenic_indices:
             p = places_data[idx]
+            
+            # 转换坐标从GCJ-02到WGS84
+            original_lat, original_lng = p["lat"], p["lng"]
+            converted_lat, converted_lng = convert_coordinates_if_needed(original_lat, original_lng)
+            
             heat, rating, rating_count = fake_metrics(
-                f"scenic::{p.get('name','')}::{p.get('city','')}::{p.get('lat')}::{p.get('lng')}",
+                f"scenic::{p.get('name','')}::{p.get('city','')}::{converted_lat}::{converted_lng}",
                 is_scenic=True,
             )
             is_school = str(p.get("category", "")).strip() == "学校"
@@ -141,8 +177,8 @@ def import_scenic_area():
                     "name": p["name"],
                     "category": p["category"],
                     "city": p.get("city"),
-                    "lat": p["lat"],
-                    "lng": p["lng"],
+                    "lat": converted_lat,  # 使用转换后的坐标
+                    "lng": converted_lng,  # 使用转换后的坐标
                     "heat": heat,
                     "rating": rating,
                     "rating_count": rating_count,
@@ -160,8 +196,13 @@ def import_scenic_area():
         child_rows = []
         for idx in child_indices:
             p = places_data[idx]
+            
+            # 转换坐标从GCJ-02到WGS84
+            original_lat, original_lng = p["lat"], p["lng"]
+            converted_lat, converted_lng = convert_coordinates_if_needed(original_lat, original_lng)
+            
             heat, rating, rating_count = fake_metrics(
-                f"place::{p.get('name','')}::{p.get('type','')}::{p.get('category','')}::{p.get('lat')}::{p.get('lng')}::{p.get('parent_scenic_idx')}",
+                f"place::{p.get('name','')}::{p.get('type','')}::{p.get('category','')}::{converted_lat}::{converted_lng}::{p.get('parent_scenic_idx')}",
                 is_scenic=False,
             )
             child_rows.append(
@@ -169,8 +210,8 @@ def import_scenic_area():
                     "name": p["name"],
                     "type": p["type"],
                     "category": p["category"],
-                    "lat": p["lat"],
-                    "lng": p["lng"],
+                    "lat": converted_lat,  # 使用转换后的坐标
+                    "lng": converted_lng,  # 使用转换后的坐标
                     "scenic_id": scenic_idx_to_id[p["parent_scenic_idx"]],
                     "heat": heat,
                     "rating": rating,
@@ -261,6 +302,7 @@ def import_scenic_area():
         log.info("  建筑物: %d", building_n)
         log.info("  设施: %d (类别: %d 种)", facility_n, cat_n)
         log.info("  边: %d", edge_n)
+        log.info("  所有坐标已从GCJ-02转换为WGS84")
         log.info("=" * 50)
 
     except Exception as exc:

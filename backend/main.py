@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import logging
 from sqlalchemy.orm import Session
+from sqlalchemy import text
 
 from core.config import settings
 from models.database import engine, get_db
@@ -134,12 +135,12 @@ async def health_check():
     try:
         # 检查数据库连接
         db = next(get_db())
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))
         db.close()
         
         # 检查图数据
-        from core.graph_loader import get_graph
-        graph = get_graph()
+        from core.graph_loader import get_global_graph
+        graph = get_global_graph()
         node_count = graph.get_node_count()
         edge_count = graph.get_edge_count()
         

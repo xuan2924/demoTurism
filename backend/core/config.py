@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "个性化旅游系统"
     
     # CORS
-    BACKEND_CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:8080"]
+    BACKEND_CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:3001", "http://localhost:8080"]
     
     # Pagination
     DEFAULT_PAGE_SIZE: int = 20

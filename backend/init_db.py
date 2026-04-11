@@ -15,15 +15,85 @@ for _p in (_backend_dir, _project_root):
         sys.path.insert(0, _p)
 
 from sqlalchemy.orm import Session
+from sqlalchemy import create_engine, text
 from models.database import engine, get_db
 from models.tables import Place, Edge, Food, User, Diary, ScenicArea
-from core.auth import get_password_hash
+from core.auth import get_password_hash, verify_password
 import json
+import random
 from datetime import datetime
 from data_crawler.final_import_to_db import import_scenic_area
 
+
+SEED_USERS = [
+    {
+        "username": "admin",
+        "email": "admin@tourism.com",
+        "password": "admin123",
+        "interests": ["热门推荐", "人文历史"],
+    },
+    {
+        "username": "traveler1",
+        "email": "traveler1@example.com",
+        "password": "password123",
+        "interests": ["拍照打卡", "亲子友好", "生活便利", "体育活动"],
+    },
+    {
+        "username": "foodie",
+        "email": "foodie@example.com",
+        "password": "food123",
+        "interests": ["校园风光", "学术氛围", "拍照打卡"],
+    },
+    {
+        "username": "hello",
+        "email": "hello@example.com",
+        "password": "hello123",
+        "interests": ["人文历史", "亲子友好", "拍照打卡"],
+    },
+]
+
+
+def ensure_seed_users(db):
+    """幂等创建示例用户，重复执行时复用并同步基础信息。"""
+    created = 0
+    updated = 0
+    user_id_by_username = {}
+
+    for spec in SEED_USERS:
+        user = db.query(User).filter(User.username == spec["username"]).first()
+        if user is None:
+            user = User(
+                username=spec["username"],
+                email=spec["email"],
+                password_hash=get_password_hash(spec["password"]),
+                interests=spec["interests"],
+            )
+            db.add(user)
+            db.flush()
+            created += 1
+        else:
+            changed = False
+            if user.email != spec["email"]:
+                user.email = spec["email"]
+                changed = True
+            if user.interests != spec["interests"]:
+                user.interests = spec["interests"]
+                changed = True
+            if not verify_password(spec["password"], user.password_hash):
+                user.password_hash = get_password_hash(spec["password"])
+                changed = True
+            if changed:
+                updated += 1
+
+        user_id_by_username[spec["username"]] = user.id
+
+    db.commit()
+    print(f"示例用户初始化完成（新增 {created}，更新 {updated}）")
+    return user_id_by_username
+
 def create_sample_data():
     """创建示例数据"""
+    random.seed(0)  # 设置随机种子为0
     db = next(get_db())
 
     try:
@@ -74,6 +144,24 @@ def create_sample_data():
         print("开始导入景区数据...")
         import_scenic_area()
         print("景区数据导入完成")
+
+        # 随机初始化 scenic_area 的 heat, rating, rating_count
+        scenic_areas = db.query(ScenicArea).all()
+        for area in scenic_areas:
+            area.heat = random.randint(0, 1000)
+            area.rating = round(random.uniform(0.0, 5.0), 1)
+            area.rating_count = random.randint(0, 100)
+        db.commit()
+        print("随机初始化景区数据完成")
+
+        # 随机初始化 place 的 heat, rating, rating_count
+        places = db.query(Place).all()
+        for place in places:
+            place.heat = random.randint(0, 1000)
+            place.rating = round(random.uniform(0.0, 5.0), 1)
+            place.rating_count = random.randint(0, 100)
+        db.commit()
+        print("随机初始化地点数据完成")
 
         # 创建美食数据（关联故宫景区，scenic_id=1）
         foods = [
@@ -182,10 +270,403 @@ def create_sample_data():
                 """,
                 views=124,
                 rating=4.5
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=5,
+                title="晨游古寺，心很静",
+                content="""
+                今天一早就进了景区，空气特别清新。
+                沿着石阶慢慢走，听到钟声后整个人都安静下来。
+                建筑保存得很好，细节很有历史感，适合慢慢看。
+                """,
+                views=212,
+                rating=4.3
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=8,
+                title="湖边步道很适合散心",
+                content="""
+                下午在湖边走了一圈，风不大，体感非常舒服。
+                步道两侧绿化很好，随手拍都很出片。
+                如果时间够，建议绕湖完整走一圈，体验更好。
+                """,
+                views=305,
+                rating=4.4
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=12,
+                title="夜景灯光真的惊喜",
+                content="""
+                原本只是路过，结果被夜景灯光吸引住了。
+                水面倒影和古建筑搭配起来很有氛围感。
+                晚上人不算多，拍照体验比白天更轻松。
+                """,
+                views=178,
+                rating=4.6
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=16,
+                title="亲子路线安排刚刚好",
+                content="""
+                带小朋友来玩，路线不累，配套设施也比较全。
+                中途有休息区和小吃点，整体节奏很好掌控。
+                孩子最喜欢互动展区，停留了很久。
+                """,
+                views=267,
+                rating=4.5
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=21,
+                title="老街慢逛半天不腻",
+                content="""
+                这条老街比想象中更有味道，店铺风格很统一。
+                有不少本地小吃，价格也比较友好。
+                建议避开正午，傍晚时分氛围最好。
+                """,
+                views=194,
+                rating=4.2
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=27,
+                title="博物馆内容很扎实",
+                content="""
+                展陈逻辑清晰，从起源到发展讲得很完整。
+                讲解员非常专业，很多细节都讲得生动。
+                喜欢历史文化的朋友应该会很满足。
+                """,
+                views=356,
+                rating=4.7
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=33,
+                title="山道有点累但很值",
+                content="""
+                上山路段坡度不小，建议穿防滑鞋。
+                到观景台后视野开阔，远处层次感很强。
+                休息后再下山会轻松很多，整体体验很棒。
+                """,
+                views=143,
+                rating=4.4
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=39,
+                title="雨天来反而更有感觉",
+                content="""
+                今天小雨，石板路和青瓦都显得更有质感。
+                游客比平时少，拍照更容易取景。
+                记得带伞和防水鞋，体验会更从容。
+                """,
+                views=121,
+                rating=4.1
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=44,
+                title="美食集市太好逛了",
+                content="""
+                景区外的美食集市选择很多，几乎没有踩雷。
+                本地特色小吃都能尝到，分量也实在。
+                建议空着肚子来，一次吃个过瘾。
+                """,
+                views=402,
+                rating=4.8
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=52,
+                title="清晨拍照黄金时段",
+                content="""
+                早上七点入园，光线柔和、人也少。
+                主景点几乎不用排队，出片效率很高。
+                喜欢拍照的话一定要早起，真的值得。
+                """,
+                views=233,
+                rating=4.6
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=61,
+                title="文化演出很有诚意",
+                content="""
+                临时买票看了演出，舞台效果比预期好很多。
+                编排紧凑，地方文化元素融入得自然。
+                全程节奏在线，看完很有记忆点。
+                """,
+                views=289,
+                rating=4.7
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=68,
+                title="古桥和河道非常出片",
+                content="""
+                这片区域建筑和水系保留得很好。
+                站在古桥中段拍两岸，构图非常舒服。
+                傍晚蓝调时刻最美，建议多留一会儿。
+                """,
+                views=198,
+                rating=4.5
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=74,
+                title="一步一景，适合慢游",
+                content="""
+                不需要赶行程，边走边看反而更有收获。
+                每个小院落都有不同主题，细节很耐看。
+                喜欢安静旅行的人会很喜欢这里。
+                """,
+                views=165,
+                rating=4.3
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=81,
+                title="观景平台风景绝了",
+                content="""
+                坐缆车上去后步行十分钟到平台。
+                远山、湖面和城市天际线同框，非常震撼。
+                风比较大，建议带件外套防风。
+                """,
+                views=344,
+                rating=4.8
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=89,
+                title="小众景点意外惊艳",
+                content="""
+                朋友推荐来的，人不多但维护得很好。
+                展示内容不花哨，反而更有真实感。
+                如果不喜欢拥挤，这里是不错选择。
+                """,
+                views=137,
+                rating=4.2
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=97,
+                title="沿江骑行体验很棒",
+                content="""
+                租了自行车沿江骑行，路况整体平稳。
+                补给点分布合理，不用担心中途断水。
+                傍晚逆风稍大，建议提前规划返程时间。
+                """,
+                views=276,
+                rating=4.4
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=104,
+                title="花海区域太治愈了",
+                content="""
+                一进园区就闻到花香，色彩层次特别丰富。
+                拍人像很出效果，背景干净又明亮。
+                工作日人少，体验明显更舒服。
+                """,
+                views=318,
+                rating=4.7
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=112,
+                title="旧城墙段落保留完整",
+                content="""
+                这一段城墙可以近距离看到砖石纹理。
+                旁边有简要介绍牌，阅读门槛不高。
+                历史感很强，适合慢慢走慢慢看。
+                """,
+                views=159,
+                rating=4.3
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=119,
+                title="本地导览值得一听",
+                content="""
+                报了一个一小时导览，信息密度很高。
+                讲解会结合真实故事，听起来不枯燥。
+                对第一次来的人特别友好，推荐体验。
+                """,
+                views=241,
+                rating=4.6
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=127,
+                title="石窟细节令人震撼",
+                content="""
+                现场看比图片震撼太多，雕刻层次丰富。
+                灯光控制得好，细节也能看得很清楚。
+                建议跟着推荐路线走，不容易遗漏重点。
+                """,
+                views=387,
+                rating=4.9
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=135,
+                title="滨水公园适合发呆",
+                content="""
+                今天主要就是放空，沿着水边坐了很久。
+                草坪维护不错，很多人带野餐垫来休息。
+                不赶景点的话，这里会让人很放松。
+                """,
+                views=173,
+                rating=4.2
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=143,
+                title="古镇夜游氛围拉满",
+                content="""
+                晚上灯笼点亮后整条街都很有感觉。
+                小桥流水和木质建筑在夜色里特别温柔。
+                走走停停两个小时，完全不会觉得无聊。
+                """,
+                views=329,
+                rating=4.8
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=151,
+                title="登塔看城景很开阔",
+                content="""
+                塔内楼梯不算陡，体力一般也能接受。
+                到顶层后视角很广，城市肌理一览无余。
+                天气晴朗时来，观景效果会更好。
+                """,
+                views=221,
+                rating=4.5
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=160,
+                title="主题展策展在线",
+                content="""
+                整体动线设计合理，信息阅读很顺畅。
+                互动装置不多但质量高，体验感不错。
+                周边文创也有亮点，值得逛一圈。
+                """,
+                views=186,
+                rating=4.4
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=169,
+                title="徒步线路难度友好",
+                content="""
+                全程大概两小时，坡度变化比较平缓。
+                路标清晰，岔路口都有提示，不易迷路。
+                中段有观景点，休息拍照都很方便。
+                """,
+                views=258,
+                rating=4.3
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=177,
+                title="老码头故事感很强",
+                content="""
+                沿着木栈道走，能感受到旧时商贸气息。
+                一些老建筑改造成展馆，利用得很巧妙。
+                整体不商业化过度，体验比较舒适。
+                """,
+                views=147,
+                rating=4.1
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=186,
+                title="亲水平台夕阳太美",
+                content="""
+                赶在日落前到达，天空颜色变化非常丰富。
+                水面反光很好看，随手拍都很有氛围。
+                建议提前占个好位置，夕阳时间很短。
+                """,
+                views=312,
+                rating=4.7
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=195,
+                title="古村落生活气息浓",
+                content="""
+                村里仍有居民生活，不是纯展示型景区。
+                街巷干净整洁，老屋修缮也比较克制。
+                走在里面会有种慢下来的感觉。
+                """,
+                views=168,
+                rating=4.4
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=204,
+                title="湿地观鸟超出预期",
+                content="""
+                观景台位置安排合理，视野比较开阔。
+                志愿者会提醒观鸟礼仪，体验很专业。
+                带长焦会更好拍，不带也能看得尽兴。
+                """,
+                views=283,
+                rating=4.6
+            ),
+            Diary(
+                user_id=3,
+                scenic_id=214,
+                title="旧厂区改造很有设计感",
+                content="""
+                保留了原有工业结构，又加入现代展陈。
+                空间开阔，光影变化非常有层次。
+                适合看展也适合拍照，一地两用。
+                """,
+                views=239,
+                rating=4.5
+            ),
+            Diary(
+                user_id=1,
+                scenic_id=223,
+                title="周末短途放松首选",
+                content="""
+                从市区过来交通方便，不需要复杂规划。
+                景点分布集中，一天内能轻松逛完。
+                整体节奏轻松，适合周末临时起意出行。
+                """,
+                views=201,
+                rating=4.3
+            ),
+            Diary(
+                user_id=2,
+                scenic_id=231,
+                title="压轴一站，完美收官",
+                content="""
+                把这站放在行程最后，体验感非常完整。
+                风景、文化和餐饮都比较均衡，没有短板。
+                整体服务在线，是会想二刷的地方。
+                """,
+                views=364,
+                rating=4.8
             )
         ]
 
+        legacy_user_id_map = {
+            1: user_id_by_username["admin"],
+            2: user_id_by_username["traveler1"],
+            3: user_id_by_username["foodie"],
+        }
         for diary in diaries:
+            diary.user_id = legacy_user_id_map.get(diary.user_id, diary.user_id)
+            # Some existing DB schemas define updated_at as NOT NULL without default.
+            if diary.updated_at is None:
+                diary.updated_at = datetime.now()
             db.add(diary)
         db.commit()
         print("创建示例日记")
@@ -195,6 +676,7 @@ def create_sample_data():
         print("- admin / admin123")
         print("- traveler1 / password123") 
         print("- foodie / food123")
+        print("- hello / hello123")
 
     except Exception as e:
         print(f"创建示例数据失败: {e}")

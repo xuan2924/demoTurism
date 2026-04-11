@@ -21,6 +21,16 @@ export const placesApi = {
     return http.get('/places', { params })
   },
 
+  // 获取景区列表
+  getScenicList: (params) => {
+    return http.get('/places/scenic', { params })
+  },
+
+  // 获取所有地点（景区+内部地点）
+  getAllPlaces: (params) => {
+    return http.get('/places/all', { params })
+  },
+
   // 获取景点分类
   getCategories: () => {
     return http.get('/places/categories')

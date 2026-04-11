@@ -341,6 +341,147 @@ async def get_nearby_places(
         )
 
 
+@router.get("/scenic", response_model=APIResponse)
+async def get_scenic_areas(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    category: Optional[str] = Query(None),
+    city: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+):
+    """获取景区列表（分页）"""
+    try:
+        query = db.query(ScenicArea)
+
+        if category:
+            query = query.filter(ScenicArea.category == category)
+        if city:
+            query = query.filter(ScenicArea.city == city)
+
+        total = query.count()
+
+        offset = (page - 1) * page_size
+        scenic_areas = query.offset(offset).limit(page_size).all()
+
+        scenic_responses = [
+            {
+                "id": s.id,
+                "name": s.name,
+                "type": "scenic",
+                "category": s.category,
+                "city": s.city,
+                "lat": s.lat,
+                "lng": s.lng,
+                "heat": s.heat,
+                "rating": s.rating,
+                "rating_count": s.rating_count,
+                "tags": s.tags,
+                "description": s.description,
+            }
+            for s in scenic_areas
+        ]
+
+        return APIResponse(
+            code=200,
+            msg="获取景区列表成功",
+            data={
+                "items": scenic_responses,
+                "total": total,
+                "page": page,
+                "page_size": page_size,
+            },
+        )
+    except Exception as e:
+        logger.error(f"获取景区列表失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取景区列表失败",
+        )
+
+
+@router.get("/all", response_model=APIResponse)
+async def get_all_places(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+    category: Optional[str] = Query(None),
+    city: Optional[str] = Query(None),
+    place_type: Optional[str] = Query(None, alias="type", pattern="^(building|facility|scenic)$"),
+    db: Session = Depends(get_db),
+):
+    """获取所有地点（景区+内部地点）"""
+    try:
+        all_items = []
+        
+        # 获取景区数据
+        scenic_query = db.query(ScenicArea)
+        if category and category != "building" and category != "facility":
+            scenic_query = scenic_query.filter(ScenicArea.category == category)
+        if city:
+            scenic_query = scenic_query.filter(ScenicArea.city == city)
+        
+        scenic_areas = scenic_query.all()
+        for s in scenic_areas:
+            all_items.append({
+                "id": s.id,
+                "name": s.name,
+                "type": "scenic",
+                "category": s.category,
+                "city": s.city,
+                "lat": s.lat,
+                "lng": s.lng,
+                "heat": s.heat,
+                "rating": s.rating,
+                "rating_count": s.rating_count,
+                "tags": s.tags,
+                "description": s.description,
+            })
+        
+        # 获取内部地点数据
+        place_query = db.query(Place)
+        if category:
+            place_query = place_query.filter(Place.category == category)
+        if place_type:
+            place_query = place_query.filter(Place.type == place_type)
+        
+        places = place_query.all()
+        for p in places:
+            all_items.append({
+                "id": p.id,
+                "name": p.name,
+                "type": p.type,
+                "category": p.category,
+                "lat": p.lat,
+                "lng": p.lng,
+                "heat": p.heat,
+                "rating": p.rating,
+                "rating_count": p.rating_count,
+                "tags": p.tags,
+                "description": p.description,
+            })
+
+        # 分页处理
+        total = len(all_items)
+        offset = (page - 1) * page_size
+        page_items = all_items[offset : offset + page_size]
+
+        return APIResponse(
+            code=200,
+            msg="获取所有地点成功",
+            data={
+                "items": page_items,
+                "total": total,
+                "page": page,
+                "page_size": page_size,
+            },
+        )
+    except Exception as e:
+        logger.error(f"获取所有地点失败: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="获取所有地点失败",
+        )
+
+
 @router.get("/", response_model=APIResponse)
 async def get_places(
     page: int = Query(1, ge=1),

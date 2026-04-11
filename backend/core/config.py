@@ -1,5 +1,10 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings
 from typing import Optional
+
+
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+_ENV_FILE = _BACKEND_DIR / ".env"
 
 class Settings(BaseSettings):
     # Database
@@ -25,6 +30,8 @@ class Settings(BaseSettings):
     MAX_PAGE_SIZE: int = 100
     
     class Config:
-        env_file = ".env"
+        # Always resolve env from backend/.env so script entry points are stable.
+        env_file = str(_ENV_FILE)
+        env_file_encoding = "utf-8"
 
 settings = Settings()

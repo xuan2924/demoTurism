@@ -13,6 +13,7 @@ import sys
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
+from .config import FINAL_DIR
 # 添加坐标转换支持
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'backend'))
 from utils.coordinate_converter import CoordinateConverter

@@ -5,6 +5,7 @@
 
 import sys
 import os
+from typing import TypedDict, List
 _backend_dir = os.path.dirname(os.path.abspath(__file__))
 _project_root = os.path.dirname(_backend_dir)
 # Make imports stable regardless of current working directory:
@@ -19,13 +20,20 @@ from sqlalchemy import create_engine, text
 from models.database import engine, get_db
 from models.tables import Place, Edge, Food, User, Diary, ScenicArea
 from core.auth import get_password_hash, verify_password
-import json
 import random
 from datetime import datetime
 from data_crawler.final_import_to_db import import_scenic_area
 
 
-SEED_USERS = [
+class UserSpec(TypedDict):
+    """用户规格定义"""
+    username: str
+    email: str
+    password: str
+    interests: List[str]
+
+
+SEED_USERS: List[UserSpec] = [
     {
         "username": "admin",
         "email": "admin@tourism.com",
@@ -53,39 +61,44 @@ SEED_USERS = [
 ]
 
 
-def ensure_seed_users(db):
+def ensure_seed_users(db) -> dict:
     """幂等创建示例用户，重复执行时复用并同步基础信息。"""
     created = 0
     updated = 0
-    user_id_by_username = {}
+    user_id_by_username: dict = {}
 
     for spec in SEED_USERS:
-        user = db.query(User).filter(User.username == spec["username"]).first()
+        username: str = spec["username"]
+        email: str = spec["email"]
+        password: str = spec["password"]
+        interests: List[str] = spec["interests"]
+        
+        user = db.query(User).filter(User.username == username).first()
         if user is None:
             user = User(
-                username=spec["username"],
-                email=spec["email"],
-                password_hash=get_password_hash(spec["password"]),
-                interests=spec["interests"],
+                username=username,
+                email=email,
+                password_hash=get_password_hash(password),
+                interests=interests,
             )
             db.add(user)
             db.flush()
             created += 1
         else:
             changed = False
-            if user.email != spec["email"]:
-                user.email = spec["email"]
+            if user.email != email:
+                user.email = email
                 changed = True
-            if user.interests != spec["interests"]:
-                user.interests = spec["interests"]
+            if user.interests != interests:
+                user.interests = interests
                 changed = True
-            if not verify_password(spec["password"], user.password_hash):
-                user.password_hash = get_password_hash(spec["password"])
+            if not verify_password(password, user.password_hash):
+                user.password_hash = get_password_hash(password)
                 changed = True
             if changed:
                 updated += 1
 
-        user_id_by_username[spec["username"]] = user.id
+        user_id_by_username[username] = user.id
 
     db.commit()
     print(f"示例用户初始化完成（新增 {created}，更新 {updated}）")
@@ -94,9 +107,17 @@ def ensure_seed_users(db):
 def create_sample_data():
     """创建示例数据"""
     random.seed(0)  # 设置随机种子为0
-    db = next(get_db())
+    db = None
 
     try:
+        # 首先导入景区数据（这会创建自己的数据库连接）
+        print("开始导入景区数据...")
+        import_scenic_area()
+        print("景区数据导入完成")
+
+        # 导入完成后，再获取一个新的数据库连接来处理其他数据
+        db = next(get_db())
+
         # 创建示例用户
         users = [
             User(
@@ -141,27 +162,15 @@ def create_sample_data():
         else:
             print("所有用户都已存在")
 
-        print("开始导入景区数据...")
-        import_scenic_area()
-        print("景区数据导入完成")
+        # 获取用户ID映射，用于日记的user_id分配
+        admin_user = db.query(User).filter(User.username == "admin").first()
+        traveler1_user = db.query(User).filter(User.username == "traveler1").first()
+        foodie_user = db.query(User).filter(User.username == "foodie").first()
 
-        # 随机初始化 scenic_area 的 heat, rating, rating_count
-        scenic_areas = db.query(ScenicArea).all()
-        for area in scenic_areas:
-            area.heat = random.randint(0, 1000)
-            area.rating = round(random.uniform(0.0, 5.0), 1)
-            area.rating_count = random.randint(0, 100)
-        db.commit()
-        print("随机初始化景区数据完成")
 
-        # 随机初始化 place 的 heat, rating, rating_count
-        places = db.query(Place).all()
-        for place in places:
-            place.heat = random.randint(0, 1000)
-            place.rating = round(random.uniform(0.0, 5.0), 1)
-            place.rating_count = random.randint(0, 100)
-        db.commit()
-        print("随机初始化地点数据完成")
+        # 注意：景区数据和地点数据的 heat, rating, rating_count
+        # 已由 import_scenic_area() 函数通过 fake_metrics 生成
+        print("景区和地点数据的评分信息已由导入脚本初始化")
 
         # 创建美食数据（关联故宫景区，scenic_id=1）
         foods = [
@@ -212,10 +221,10 @@ def create_sample_data():
         db.commit()
         print("创建美食数据")
 
-        # 创建示例日记
+        # 创建示例日记（使用正确的用户ID映射）
         diaries = [
             Diary(
-                user_id=2,  # traveler1
+                user_id=traveler1_user.id,  # traveler1
                 scenic_id=1,  # 故宫景区
                 title="故宫一日游 - 穿越历史的震撼",
                 content="""
@@ -234,7 +243,7 @@ def create_sample_data():
                 rating=4.6
             ),
             Diary(
-                user_id=3,  # foodie
+                user_id=foodie_user.id,  # foodie
                 scenic_id=1,  # 故宫景区
                 title="全聚德烤鸭初体验 - 不虚此行",
                 content="""
@@ -253,7 +262,7 @@ def create_sample_data():
                 rating=4.8
             ),
             Diary(
-                user_id=2,  # traveler1
+                user_id=traveler1_user.id,  # traveler1
                 scenic_id=3,  # 颐和园景区
                 title="颐和园 - 皇家园林的宁静之美",
                 content="""
@@ -657,13 +666,17 @@ def create_sample_data():
             )
         ]
 
-        legacy_user_id_map = {
-            1: user_id_by_username["admin"],
-            2: user_id_by_username["traveler1"],
-            3: user_id_by_username["foodie"],
+        # 创建用户ID映射，用于修复日记中的user_id
+        user_id_map = {
+            1: admin_user.id if admin_user else None,
+            2: traveler1_user.id if traveler1_user else None,
+            3: foodie_user.id if foodie_user else None,
         }
+        
         for diary in diaries:
-            diary.user_id = legacy_user_id_map.get(diary.user_id, diary.user_id)
+            # 使用映射表替换user_id
+            if diary.user_id in user_id_map and user_id_map[diary.user_id]:
+                diary.user_id = user_id_map[diary.user_id]
             # Some existing DB schemas define updated_at as NOT NULL without default.
             if diary.updated_at is None:
                 diary.updated_at = datetime.now()
@@ -680,9 +693,11 @@ def create_sample_data():
 
     except Exception as e:
         print(f"创建示例数据失败: {e}")
-        db.rollback()
+        if db:
+            db.rollback()
     finally:
-        db.close()
+        if db:
+            db.close()
 
 if __name__ == "__main__":
     print("开始创建示例数据...")

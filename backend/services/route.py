@@ -11,6 +11,22 @@ from algorithms.graph import Graph, Node as GraphNode, Edge as GraphEdge
 from core.graph_loader import get_global_graph
 import math
 
+def _expand_waypoints_to_full_path(
+    graph: Graph,
+    waypoints: List[int],
+    strategy: str = "distance",
+    vehicle: str = "walk"
+) -> List[int]:
+    """将路点列表展开为包含所有中间节点的完整路径"""
+    if len(waypoints) <= 1:
+        return waypoints
+    full_path = [waypoints[0]]
+    for i in range(len(waypoints) - 1):
+        leg_path, _ = find_shortest_path(graph, waypoints[i], waypoints[i + 1], strategy, vehicle)
+        if leg_path and len(leg_path) > 1:
+            full_path.extend(leg_path[1:])
+    return full_path
+
 def plan_route(
     db: Session,
     start_node: int,
@@ -122,33 +138,45 @@ def _plan_multi_target_route(
     return_to_start: bool = False
 ) -> Dict:
     """规划多目标路线（TSP）"""
-    # 合并起点和目标点
-    all_nodes = [start_node] + end_nodes
-    
-    # 使用TSP求解
-    path, total_cost = tsp_dp(
+    # 使用TSP求解最优访问顺序
+    tsp_path, _ = tsp_dp(
         graph, start_node, end_nodes,
         return_to_start=return_to_start,
         strategy=strategy
     )
     
-    if not path:
+    if not tsp_path:
         return {"error": "无法规划路线"}
     
+    # 从TSP结果中提取有序路点（兼容DP仅返回路点和贪心返回完整路径两种情况）
+    key_nodes_set = set([start_node] + end_nodes)
+    ordered_waypoints = []
+    seen = set()
+    for node in tsp_path:
+        if node in key_nodes_set and node not in seen:
+            ordered_waypoints.append(node)
+            seen.add(node)
+    
+    if not ordered_waypoints:
+        ordered_waypoints = tsp_path
+
+    # 逐段用Dijkstra展开为完整路径
+    full_path = _expand_waypoints_to_full_path(graph, ordered_waypoints, strategy, vehicle)
+    
     # 构建路由段
-    segments = _build_route_segments(db, graph, path, vehicle)
+    segments = _build_route_segments(db, graph, full_path, vehicle)
     
     # 计算总距离和时间
     total_distance = _calculate_total_distance(segments)
     total_time = _calculate_total_time(segments, vehicle)
     
     return {
-        "waypoints": path,
+        "waypoints": ordered_waypoints,
         "segments": segments,
         "total_distance": total_distance,
         "total_time": total_time,
         "estimated_duration": _format_duration(total_time),
-        "strategy": "tsp"  # 标记使用了TSP优化
+        "strategy": "tsp"
     }
 
 def _build_route_segments(
@@ -198,8 +226,12 @@ def _build_route_segments(
         segment = {
             "from": from_node,
             "from_name": from_place.name if from_place else f"Node {from_node}",
+            "from_lat": from_place.lat if from_place else None,
+            "from_lng": from_place.lng if from_place else None,
             "to": to_node,
             "to_name": to_place.name if to_place else f"Node {to_node}",
+            "to_lat": to_place.lat if to_place else None,
+            "to_lng": to_place.lng if to_place else None,
             "distance": edge.distance,
             "time": time_cost,
             "vehicle": vehicle,

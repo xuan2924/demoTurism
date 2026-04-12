@@ -188,19 +188,21 @@ const drawRoute = (route) => {
   route.segments.forEach(segment => {
     const color = colorMap[segment.road_type] || '#2E75B6'
     
-    // 根据节点ID获取坐标
-    const fromPlace = props.places.find(p => p.id === segment.from)
-    const toPlace = props.places.find(p => p.id === segment.to)
-    
-    if (!fromPlace || !toPlace) {
+    // 直接使用segment中携带的坐标
+    const fromLat = segment.from_lat
+    const fromLng = segment.from_lng
+    const toLat = segment.to_lat
+    const toLng = segment.to_lng
+
+    if (fromLat == null || fromLng == null || toLat == null || toLng == null) {
       console.warn('找不到地点坐标:', { from: segment.from, to: segment.to })
       return
     }
     
     // 创建路线坐标
     const latlngs = [
-      [fromPlace.lat, fromPlace.lng],
-      [toPlace.lat, toPlace.lng]
+      [fromLat, fromLng],
+      [toLat, toLng]
     ]
 
     // 绘制路线
@@ -215,13 +217,13 @@ const drawRoute = (route) => {
 
     // 添加路线方向箭头（简化版本，不依赖polylineDecorator）
     const midPoint = [
-      (fromPlace.lat + toPlace.lat) / 2,
-      (fromPlace.lng + toPlace.lng) / 2
+      (fromLat + toLat) / 2,
+      (fromLng + toLng) / 2
     ]
     
     const arrowMarker = L.divIcon({
       className: 'route-arrow',
-      html: `<div style="color: ${color}; font-size: 16px; transform: rotate(${getArrowAngle(fromPlace, toPlace)}deg);">➤</div>`,
+      html: `<div style="color: ${color}; font-size: 16px; transform: rotate(${getArrowAngle(fromLng, fromLat, toLng, toLat)}deg);">➤</div>`,
       iconSize: [16, 16],
       iconAnchor: [8, 8]
     })
@@ -246,11 +248,11 @@ const drawRoute = (route) => {
 }
 
 // 计算箭头角度
-const getArrowAngle = (from, to) => {
-  const dx = to.lng - from.lng
-  const dy = to.lat - from.lat
+const getArrowAngle = (fromLng, fromLat, toLng, toLat) => {
+  const dx = toLng - fromLng
+  const dy = toLat - fromLat
   const angle = Math.atan2(dy, dx) * 180 / Math.PI
-  return angle - 90 // 调整角度使箭头指向正确方向
+  return angle - 90
 }
 
 // 清除路线

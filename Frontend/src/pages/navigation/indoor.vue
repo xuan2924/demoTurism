@@ -2,23 +2,17 @@
   <view class="page">
     <view class="map-area">
       <view class="map-texture"></view>
-      <view class="status-bar">
-        <text class="status-time">9:41</text>
-        <view class="status-icons">
-          <view class="signal"><view></view><view></view><view></view><view></view></view>
-          <view class="wifi"></view>
-          <view class="battery"></view>
-        </view>
-      </view>
 
       <view class="scene-switch">
-        <view class="scene-item"><text class="scene-text">室外</text></view>
+        <view class="scene-item" @click="goOutdoor"><text class="scene-text">室外</text></view>
         <view class="scene-item active"><text class="scene-text active-text">室内</text></view>
       </view>
-      <view class="avatar"></view>
+      <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
       <view class="floor-nav">
-        <view class="floor-item active"><text class="floor-text active-text">F3</text><view class="floor-line"></view></view>
-        <view class="floor-item" v-for="item in floors" :key="item"><text class="floor-text">{{ item }}</text><view class="floor-line" v-if="item !== 'B1'"></view></view>
+        <view class="floor-item" :class="{ active: floor === currentFloor }" v-for="(floor, idx) in allFloors" :key="floor">
+          <text class="floor-text" :class="{ 'active-text': floor === currentFloor }">{{ floor }}</text>
+          <view class="floor-line" v-if="idx !== allFloors.length - 1"></view>
+        </view>
       </view>
       <view class="radar-btn"><text class="radar-icon">⌖</text></view>
     </view>
@@ -30,66 +24,118 @@
             <view class="route-line"></view>
             <view class="route-point start"></view>
             <view class="route-point end"></view>
-            <view class="route-row" v-for="point in points" :key="point"><text class="route-name">{{ point }}</text></view>
+            <view class="route-row" v-for="(point, i) in points" :key="i">
+              <text class="route-name">{{ point.name }}</text>
+              <text class="route-close" v-if="point.closable" @click="removePoint(i)">×</text>
+            </view>
             <text class="route-swap">⇅</text>
           </view>
-          <view class="route-add">
-            <view class="add-icon">+</view>
+          <view class="route-add" @click="addPoint">
+            <view class="add-icon"><image class="add-icon-svg" src="/static/icons/plus.svg" mode="aspectFit" /></view>
             <text class="add-text">途经点</text>
           </view>
         </view>
 
-        <view class="path-list">
+        <scroll-view scroll-y class="path-list">
           <view class="path-row" v-for="item in pathList" :key="item.idx" :class="{ first: item.idx === 1 }">
             <view class="idx">{{ item.idx }}</view>
             <view class="path-main">
               <text class="path-name">{{ item.name }}</text>
-              <text class="path-sub">{{ item.meta }}</text>
             </view>
-            <view class="result-box" v-if="item.idx === 1">
-              <text class="result-distance">3层</text>
-              <text class="result-time">6min</text>
+            <view class="path-switch" v-if="item.switchText">
+              <text class="switch-text">{{ item.switchText }}</text>
             </view>
           </view>
-        </view>
-
-        <view class="switch-list">
-          <view class="switch-btn" v-for="item in floorSwitches" :key="item"><text class="switch-text">{{ item }}</text></view>
-        </view>
+        </scroll-view>
       </view>
 
-      <view class="input-bar">
+      <view class="input-bar input-bar-bottom">
         <text class="ask-text">你可以在这里询问AI路线</text>
-        <view class="ask-actions"><view class="round-btn">⌕</view><view class="round-btn">➤</view></view>
+        <view class="ask-actions">
+          <view class="round-btn"><image class="round-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
+          <view class="round-btn"><image class="round-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
+        </view>
       </view>
     </view>
 
     <view class="tabbar">
       <view class="tabbar-bg"></view>
-      <view class="tab-item"><text class="tab-icon">⌂</text><text class="tab-text">首页</text></view>
-      <view class="tab-item active"><view class="tab-selected"></view><text class="tab-icon active-text">⌖</text><text class="tab-text active-text">导航</text></view>
-      <view class="tab-item"><text class="tab-icon">◌</text><text class="tab-text">我的行程</text></view>
-      <view class="tab-item"><text class="tab-icon">▤</text><text class="tab-text">日记广场</text></view>
+      <view class="tab-item">
+        <image class="tab-icon" src="/static/icons/home.svg" mode="aspectFit" />
+        <text class="tab-text">首页</text>
+      </view>
+      <view class="tab-item active">
+        <image class="tab-icon" src="/static/icons/nav-active.svg" mode="aspectFit" />
+        <text class="tab-text active-text">导航</text>
+      </view>
+      <view class="tab-item">
+        <image class="tab-icon" src="/static/icons/trip.svg" mode="aspectFit" />
+        <text class="tab-text">我的行程</text>
+      </view>
+      <view class="tab-item">
+        <image class="tab-icon" src="/static/icons/diary.svg" mode="aspectFit" />
+        <text class="tab-text">日记广场</text>
+      </view>
     </view>
-    <view class="home-indicator"></view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+import { onBackPress } from '@dcloudio/uni-app'
+
+interface RoutePoint {
+  name: string
+  closable: boolean
+}
+
 interface PathItem {
   idx: number
   name: string
-  meta: string
+  switchText?: string
 }
 
-const floors = ['F2', 'F1', 'B1']
-const points = ['我的位置', '忽略这部分空白', 'S301教室']
+const MAX_WAYPOINTS = 5
+
+const allFloors = ['F3', 'F2', 'F1', 'B1']
+const currentFloor = 'F3'
+const points = ref<RoutePoint[]>([
+  { name: '我的位置', closable: false },
+  { name: 'S301教室', closable: false },
+])
 const pathList: PathItem[] = [
-  { idx: 1, name: '我的位置——F1楼梯口', meta: '1层  2min' },
-  { idx: 2, name: 'F1楼梯口——F3楼梯口', meta: '2层  3min' },
-  { idx: 3, name: 'F3楼梯口——S301教室', meta: '80m  1min' },
+  { idx: 1, name: '我的位置——F1楼梯口', switchText: '切换到F1地图' },
+  { idx: 2, name: 'F1楼梯口——F3楼梯口' },
+  { idx: 3, name: 'F3楼梯口——S301教室', switchText: '切换到F3地图' },
 ]
-const floorSwitches = ['切换到F1地图', '切换到F3地图']
+
+function addPoint() {
+  const waypointCount = points.value.length - 2
+  if (waypointCount >= MAX_WAYPOINTS) return
+  points.value.splice(points.value.length - 1, 0, { name: '新途经点', closable: true })
+}
+
+function removePoint(index: number) {
+  if (!points.value[index]?.closable) return
+  points.value.splice(index, 1)
+}
+
+function goOutdoor() {
+  const pages = getCurrentPages()
+  if (pages.length > 1) {
+    uni.navigateBack({ delta: 1 })
+  } else {
+    uni.switchTab({ url: '/pages/navigation/outdoor' })
+  }
+}
+
+onBackPress(() => {
+  if (getCurrentPages().length <= 1) {
+    uni.switchTab({ url: '/pages/navigation/outdoor' })
+    return true
+  }
+  return false
+})
 </script>
 
 <style scoped>
@@ -121,79 +167,13 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
     #e1e8d9;
 }
 
-.status-bar {
-  position: relative;
-  z-index: 2;
-  padding: calc(var(--status-bar-height) + 8rpx) 44rpx 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.status-time {
-  font-size: 48rpx;
-  font-weight: 600;
-  color: #000;
-  line-height: 1;
-}
-
-.status-icons {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.signal {
-  display: flex;
-  align-items: flex-end;
-  gap: 3rpx;
-}
-
-.signal view {
-  width: 4rpx;
-  background: #000;
-  border-radius: 2rpx;
-}
-
-.signal view:nth-child(1) { height: 8rpx; }
-.signal view:nth-child(2) { height: 12rpx; }
-.signal view:nth-child(3) { height: 16rpx; }
-.signal view:nth-child(4) { height: 20rpx; }
-
-.wifi {
-  width: 22rpx;
-  height: 16rpx;
-  border: 3rpx solid #000;
-  border-bottom: 0;
-  border-top-left-radius: 18rpx;
-  border-top-right-radius: 18rpx;
-}
-
-.battery {
-  position: relative;
-  width: 44rpx;
-  height: 22rpx;
-  border: 3rpx solid #000;
-  border-radius: 8rpx;
-}
-
-.battery::after {
-  content: '';
-  position: absolute;
-  right: -6rpx;
-  top: 6rpx;
-  width: 4rpx;
-  height: 10rpx;
-  border-radius: 2rpx;
-  background: #000;
-}
-
 .scene-switch {
   position: absolute;
-  top: 158rpx;
-  left: 294rpx;
-  width: 216rpx;
-  height: 56rpx;
+  top: calc(var(--status-bar-height) + 80rpx);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 202rpx;
+  height: 52rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.65);
   box-shadow: 0 14rpx 36rpx rgba(0, 0, 0, 0.12);
@@ -205,8 +185,8 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 }
 
 .scene-item {
-  width: 100rpx;
-  height: 50rpx;
+  width: 93rpx;
+  height: 47rpx;
   border-radius: 999rpx;
   display: flex;
   align-items: center;
@@ -230,8 +210,8 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 
 .avatar {
   position: absolute;
-  top: 144rpx;
-  right: 20rpx;
+  top: calc(var(--status-bar-height) + 70rpx);
+  right: 45rpx;
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
@@ -243,40 +223,51 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 
 .floor-nav {
   position: absolute;
-  top: 330rpx;
-  right: 36rpx;
-  width: 66rpx;
-  border-radius: 12rpx;
-  background: rgba(255, 255, 255, 0.9);
+  top: 50%;
+  right: 53rpx;
+  transform: translateY(-50%);
+  width: 64rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.12);
   z-index: 2;
-  overflow: hidden;
-  padding: 8rpx 0;
+  padding: 6rpx 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
 }
 
 .floor-item {
-  width: 48rpx;
-  min-height: 42rpx;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.floor-item.active {
-  border-radius: 16rpx;
-  background: #d9ecfb;
+.floor-item .floor-text {
+  width: 100%;
+  height: 44rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  line-height: 1;
+  color: #8a8a8a;
+  box-sizing: border-box;
 }
 
-.floor-text {
-  font-size: 24rpx;
-  line-height: 34rpx;
-  color: #999;
+.floor-item.active .floor-text {
+  background: #d9ecfb;
+  color: #0088ff;
+  font-weight: 600;
 }
 
 .floor-line {
-  width: 40rpx;
+  width: 32rpx;
   height: 2rpx;
-  background: #cfcfcf;
+  background: #d9d9d9;
+  margin: 4rpx 0;
 }
 
 .radar-btn {
@@ -303,7 +294,7 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 .content-area {
   flex: 1;
   min-height: 0;
-  padding: 20rpx 41rpx 188rpx;
+  padding: 20rpx 45rpx calc(170rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 20rpx;
@@ -312,39 +303,39 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 }
 
 .panel-group {
-  width: 668rpx;
+  width: 100%;
   border-radius: 37rpx;
   background: #f5f5f5;
   box-shadow: 0 0 18rpx rgba(0, 0, 0, 0.25);
   padding: 18rpx 20rpx 24rpx;
   box-sizing: border-box;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .route-card {
-  height: 186rpx;
   display: flex;
   justify-content: space-between;
+  align-items: stretch;
   margin-bottom: 22rpx;
 }
 
 .route-box {
   width: 486rpx;
-  height: 186rpx;
   border-radius: 30rpx;
   background: #e5e3e3;
   position: relative;
-  padding: 12rpx 54rpx 12rpx 34rpx;
+  padding: 18rpx 110rpx 18rpx 34rpx;
   box-sizing: border-box;
 }
 
 .route-line {
   position: absolute;
   left: 22rpx;
-  top: 30rpx;
-  height: 120rpx;
+  top: 46rpx;
+  bottom: 46rpx;
   border-left: 2rpx solid #c1c1c1;
 }
 
@@ -356,18 +347,19 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
   border-radius: 50%;
 }
 
-.route-point.start { top: 14rpx; background: #54cb77; }
-.route-point.end { bottom: 14rpx; background: #ff5b63; }
+.route-point.start { top: 40rpx; background: #54cb77; }
+.route-point.end { bottom: 40rpx; background: #ff5b63; }
 
 .route-row {
-  height: 52rpx;
+  height: 56rpx;
   display: flex;
   align-items: center;
 }
 
 .route-name {
-  max-width: 390rpx;
-  font-size: 36rpx;
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
   line-height: 1;
   color: #333;
   overflow: hidden;
@@ -377,10 +369,12 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 
 .route-swap {
   position: absolute;
-  right: 24rpx;
-  top: 74rpx;
+  right: 28rpx;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 38rpx;
   color: #666;
+  line-height: 1;
 }
 
 .route-add {
@@ -393,15 +387,19 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 }
 
 .add-icon {
-  width: 42rpx;
-  height: 42rpx;
+  width: 48rpx;
+  height: 48rpx;
   border-radius: 50%;
-  border: 6rpx solid #333;
+  border: 3rpx solid #333;
   box-sizing: border-box;
-  font-size: 36rpx;
-  color: #333;
-  line-height: 30rpx;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-icon-svg {
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .add-text {
@@ -411,22 +409,20 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 }
 
 .path-list {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .path-row {
-  min-height: 66rpx;
+  min-height: 56rpx;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12rpx;
-  position: relative;
+  margin-top: 36rpx;
 }
 
-.path-row.first {
-  padding-right: 176rpx;
+.path-row:first-child {
+  margin-top: 0;
 }
 
 .idx {
@@ -441,7 +437,6 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
   align-items: center;
   justify-content: center;
   flex: 0 0 34rpx;
-  margin-top: 4rpx;
 }
 
 .path-main {
@@ -449,60 +444,20 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
   flex: 1;
 }
 
-.path-name,
-.path-sub {
+.path-name {
   display: block;
+  font-size: 29rpx;
+  line-height: 36rpx;
+  color: #000;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.path-name {
-  font-size: 29rpx;
-  line-height: 36rpx;
-  color: #000;
-}
-
-.path-sub {
-  margin-top: 4rpx;
-  font-size: 28rpx;
-  line-height: 34rpx;
-  color: #727272;
-}
-
-.result-box {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 150rpx;
-  height: 120rpx;
-  border-radius: 15rpx;
-  background: #cce6fa;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-}
-
-.result-distance,
-.result-time {
-  font-size: 30rpx;
-  color: #0088ff;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.switch-list {
-  display: flex;
-  justify-content: flex-end;
-  gap: 18rpx;
-  margin-top: 14rpx;
-}
-
-.switch-btn {
-  width: 172rpx;
+.path-switch {
+  flex: 0 0 auto;
   height: 38rpx;
+  padding: 0 16rpx;
   border-radius: 18rpx;
   border: 2rpx solid #d7d7d7;
   background: #f2f2f2;
@@ -519,12 +474,12 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
 }
 
 .input-bar {
-  width: 668rpx;
+  width: 100%;
   height: 90rpx;
   border-radius: 28rpx;
   background: #fff;
   box-shadow: 0 0 32rpx rgba(0, 0, 0, 0.22);
-  padding: 0 22rpx;
+  padding: 0 32rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -532,98 +487,101 @@ const floorSwitches = ['切换到F1地图', '切换到F3地图']
   box-sizing: border-box;
 }
 
+.input-bar-bottom {
+  margin-top: auto;
+}
+
 .ask-text {
-  font-size: 32rpx;
+  font-size: 30rpx;
   color: #727272;
   line-height: 1;
 }
 
 .ask-actions {
   display: flex;
-  gap: 12rpx;
+  align-items: center;
+  gap: 20rpx;
 }
 
 .round-btn {
-  width: 52rpx;
-  height: 52rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   border: 2rpx solid #c0c0c0;
-  background: #f3f3f3;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3e3e3e;
-  font-size: 30rpx;
+}
+
+.round-svg {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .tabbar {
   position: fixed;
-  left: 47rpx;
-  bottom: calc(54rpx + env(safe-area-inset-bottom));
-  width: 657rpx;
-  height: 93rpx;
-  border-radius: 58rpx;
+  left: 45rpx;
+  right: 45rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  height: 100rpx;
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   align-items: center;
-  padding: 0 6rpx;
-  box-sizing: border-box;
   z-index: 10;
 }
 
 .tabbar-bg {
   position: absolute;
   inset: 0;
-  border-radius: 58rpx;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 15rpx 75rpx rgba(0, 0, 0, 0.12);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20rpx);
+  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
 }
 
 .tab-item {
-  width: 172rpx;
-  height: 93rpx;
   position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 100rpx;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  z-index: 1;
+  gap: 4rpx;
 }
 
-.tab-selected {
+.tab-item.active::before {
+  content: '';
   position: absolute;
-  inset: 0 -4rpx;
+  left: 8rpx;
+  right: 8rpx;
+  top: 6rpx;
+  bottom: 6rpx;
   border-radius: 999rpx;
   background: #e5f3ff;
 }
 
-.tab-icon,
+.tab-icon {
+  position: relative;
+  z-index: 1;
+  width: 44rpx;
+  height: 44rpx;
+}
+
 .tab-text {
   position: relative;
   z-index: 1;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
   color: #8a8a8a;
+  white-space: nowrap;
 }
 
-.tab-icon {
-  font-size: 34rpx;
-  line-height: 1;
+.tab-text.active-text {
+  color: #0088ff;
 }
 
-.tab-text {
-  margin-top: 4rpx;
-  font-size: 22rpx;
-  line-height: 1;
-  font-weight: 600;
-}
-
-.home-indicator {
-  position: fixed;
-  left: 241rpx;
-  width: 269rpx;
-  height: 9rpx;
-  border-radius: 10rpx;
-  bottom: calc(16rpx + env(safe-area-inset-bottom));
-  background: #b4b4b7;
-  z-index: 9;
-}
 </style>

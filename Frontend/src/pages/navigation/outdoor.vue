@@ -2,20 +2,12 @@
   <view class="page">
     <view class="map-area">
       <view class="map-texture"></view>
-      <view class="status-bar">
-        <text class="status-time">9:41</text>
-        <view class="status-icons">
-          <view class="signal"><view></view><view></view><view></view><view></view></view>
-          <view class="wifi"></view>
-          <view class="battery"></view>
-        </view>
-      </view>
 
       <view class="scene-switch">
         <view class="scene-item active"><text class="scene-text active-text">室外</text></view>
         <view class="scene-item" @click="goPage('/pages/navigation/indoor')"><text class="scene-text">室内</text></view>
       </view>
-      <view class="avatar"></view>
+      <view class="avatar" @click="goPage('/pages/profile/index')"></view>
       <view class="radar-btn"><text class="radar-icon">⌖</text></view>
     </view>
 
@@ -26,14 +18,14 @@
             <view class="route-line"></view>
             <view class="route-point start"></view>
             <view class="route-point end"></view>
-            <view class="route-row" v-for="point in points" :key="point.name">
+            <view class="route-row" v-for="(point, i) in points" :key="i">
               <text class="route-name">{{ point.name }}</text>
-              <text class="route-close" v-if="point.closable">×</text>
+              <text class="route-close" v-if="point.closable" @click="removePoint(i)">×</text>
             </view>
             <text class="route-swap">⇅</text>
           </view>
-          <view class="route-add">
-            <view class="add-icon">+</view>
+          <view class="route-add" @click="addPoint">
+            <view class="add-icon"><image class="add-icon-svg" src="/static/icons/plus.svg" mode="aspectFit" /></view>
             <text class="add-text">途经点</text>
           </view>
         </view>
@@ -44,39 +36,57 @@
           <view class="strategy-item"><text class="strategy-text">交通工具</text></view>
         </view>
 
-        <view class="path-list">
-          <view class="path-row" v-for="item in pathList" :key="item.idx" :class="{ first: item.idx === 1 }">
-            <view class="idx">{{ item.idx }}</view>
-            <view class="path-main">
-              <text class="path-name">{{ item.name }}</text>
-              <text class="path-sub">{{ item.meta }}</text>
-            </view>
-            <view class="result-box" v-if="item.idx === 1">
-              <text class="result-distance">60km</text>
-              <text class="result-time">3h 39min</text>
-            </view>
+        <view class="path-section">
+          <view class="result-box">
+            <text class="result-distance">60km</text>
+            <text class="result-time">3h 39min</text>
           </view>
+          <scroll-view scroll-y class="path-list">
+            <view class="path-row" v-for="item in pathList" :key="item.idx" :class="{ first: item.idx === 1 }">
+              <view class="idx">{{ item.idx }}</view>
+              <view class="path-main">
+                <text class="path-name">{{ item.name }}</text>
+                <text class="path-sub">{{ item.meta }}</text>
+              </view>
+            </view>
+          </scroll-view>
         </view>
       </view>
 
-      <view class="input-bar">
+      <view class="input-bar input-bar-bottom">
         <text class="ask-text">你可以在这里询问AI路线</text>
-        <view class="ask-actions"><view class="round-btn">⌕</view><view class="round-btn">➤</view></view>
+        <view class="ask-actions">
+          <view class="round-btn"><image class="round-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
+          <view class="round-btn"><image class="round-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
+        </view>
       </view>
     </view>
 
     <view class="tabbar">
       <view class="tabbar-bg"></view>
-      <view class="tab-item" @click="goTab('/pages/index/index')"><text class="tab-icon">⌂</text><text class="tab-text">首页</text></view>
-      <view class="tab-item active" @click="goTab('/pages/navigation/outdoor')"><view class="tab-selected"></view><text class="tab-icon active-text">⌖</text><text class="tab-text active-text">导航</text></view>
-      <view class="tab-item" @click="goTab('/pages/trip/index')"><text class="tab-icon">◌</text><text class="tab-text">我的行程</text></view>
-      <view class="tab-item" @click="goTab('/pages/diary/index')"><text class="tab-icon">▤</text><text class="tab-text">日记广场</text></view>
+      <view class="tab-item" @click="goTab('/pages/index/index')">
+        <image class="tab-icon" src="/static/icons/home.svg" mode="aspectFit" />
+        <text class="tab-text">首页</text>
+      </view>
+      <view class="tab-item active" @click="goTab('/pages/navigation/outdoor')">
+        <image class="tab-icon" src="/static/icons/nav-active.svg" mode="aspectFit" />
+        <text class="tab-text active-text">导航</text>
+      </view>
+      <view class="tab-item" @click="goTab('/pages/trip/index')">
+        <image class="tab-icon" src="/static/icons/trip.svg" mode="aspectFit" />
+        <text class="tab-text">我的行程</text>
+      </view>
+      <view class="tab-item" @click="goTab('/pages/diary/index')">
+        <image class="tab-icon" src="/static/icons/diary.svg" mode="aspectFit" />
+        <text class="tab-text">日记广场</text>
+      </view>
     </view>
-    <view class="home-indicator"></view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
 interface RoutePoint {
   name: string
   closable: boolean
@@ -88,12 +98,14 @@ interface PathItem {
   meta: string
 }
 
-const points: RoutePoint[] = [
+const MAX_WAYPOINTS = 5
+
+const points = ref<RoutePoint[]>([
   { name: '我的位置', closable: false },
   { name: '北京航空航天大学', closable: true },
   { name: '北京大学', closable: true },
   { name: '北京邮电大学', closable: false },
-]
+])
 
 const pathList: PathItem[] = [
   { idx: 1, name: '我的位置——北京航空航天大学', meta: '20km  1h13min' },
@@ -107,6 +119,17 @@ function goTab(url: string) {
 
 function goPage(url: string) {
   uni.navigateTo({ url })
+}
+
+function addPoint() {
+  const waypointCount = points.value.length - 2
+  if (waypointCount >= MAX_WAYPOINTS) return
+  points.value.splice(points.value.length - 1, 0, { name: '新途经点', closable: true })
+}
+
+function removePoint(index: number) {
+  if (!points.value[index]?.closable) return
+  points.value.splice(index, 1)
 }
 </script>
 
@@ -139,77 +162,11 @@ function goPage(url: string) {
     #e1e8d9;
 }
 
-.status-bar {
-  position: relative;
-  z-index: 2;
-  padding: calc(var(--status-bar-height) + 8rpx) 44rpx 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.status-time {
-  font-size: 48rpx;
-  font-weight: 600;
-  color: #000;
-  line-height: 1;
-}
-
-.status-icons {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.signal {
-  display: flex;
-  align-items: flex-end;
-  gap: 3rpx;
-}
-
-.signal view {
-  width: 4rpx;
-  background: #000;
-  border-radius: 2rpx;
-}
-
-.signal view:nth-child(1) { height: 8rpx; }
-.signal view:nth-child(2) { height: 12rpx; }
-.signal view:nth-child(3) { height: 16rpx; }
-.signal view:nth-child(4) { height: 20rpx; }
-
-.wifi {
-  width: 22rpx;
-  height: 16rpx;
-  border: 3rpx solid #000;
-  border-bottom: 0;
-  border-top-left-radius: 18rpx;
-  border-top-right-radius: 18rpx;
-}
-
-.battery {
-  position: relative;
-  width: 44rpx;
-  height: 22rpx;
-  border: 3rpx solid #000;
-  border-radius: 8rpx;
-}
-
-.battery::after {
-  content: '';
-  position: absolute;
-  right: -6rpx;
-  top: 6rpx;
-  width: 4rpx;
-  height: 10rpx;
-  border-radius: 2rpx;
-  background: #000;
-}
-
 .scene-switch {
   position: absolute;
-  top: 147rpx;
-  left: 274rpx;
+  top: calc(var(--status-bar-height) + 80rpx);
+  left: 50%;
+  transform: translateX(-50%);
   width: 202rpx;
   height: 52rpx;
   border-radius: 999rpx;
@@ -248,8 +205,8 @@ function goPage(url: string) {
 
 .avatar {
   position: absolute;
-  top: 134rpx;
-  right: 18rpx;
+  top: calc(var(--status-bar-height) + 70rpx);
+  right: 45rpx;
   width: 74rpx;
   height: 74rpx;
   border-radius: 50%;
@@ -283,7 +240,7 @@ function goPage(url: string) {
 .content-area {
   flex: 1;
   min-height: 0;
-  padding: 20rpx 41rpx 188rpx;
+  padding: 20rpx 45rpx calc(170rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 20rpx;
@@ -292,39 +249,39 @@ function goPage(url: string) {
 }
 
 .panel-group {
-  width: 668rpx;
+  width: 100%;
   border-radius: 37rpx;
   background: #f5f5f5;
   box-shadow: 0 0 18rpx rgba(0, 0, 0, 0.25);
   padding: 18rpx 20rpx 24rpx;
   box-sizing: border-box;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .route-card {
-  height: 186rpx;
   display: flex;
   justify-content: space-between;
+  align-items: stretch;
   margin-bottom: 18rpx;
 }
 
 .route-box {
   width: 486rpx;
-  height: 186rpx;
   border-radius: 30rpx;
   background: #e5e3e3;
   position: relative;
-  padding: 12rpx 54rpx 12rpx 34rpx;
+  padding: 18rpx 110rpx 18rpx 34rpx;
   box-sizing: border-box;
 }
 
 .route-line {
   position: absolute;
   left: 22rpx;
-  top: 30rpx;
-  height: 120rpx;
+  top: 46rpx;
+  bottom: 46rpx;
   border-left: 2rpx solid #c1c1c1;
 }
 
@@ -336,18 +293,19 @@ function goPage(url: string) {
   border-radius: 50%;
 }
 
-.route-point.start { top: 14rpx; background: #54cb77; }
-.route-point.end { bottom: 14rpx; background: #ff5b63; }
+.route-point.start { top: 40rpx; background: #54cb77; }
+.route-point.end { bottom: 40rpx; background: #ff5b63; }
 
 .route-row {
-  height: 40rpx;
+  height: 56rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .route-name {
-  max-width: 350rpx;
+  flex: 1;
+  min-width: 0;
   font-size: 27rpx;
   line-height: 34rpx;
   color: #333;
@@ -357,6 +315,7 @@ function goPage(url: string) {
 }
 
 .route-close {
+  margin-left: 12rpx;
   font-size: 30rpx;
   line-height: 1;
   color: #666;
@@ -364,10 +323,12 @@ function goPage(url: string) {
 
 .route-swap {
   position: absolute;
-  right: 24rpx;
-  top: 74rpx;
+  right: 28rpx;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 38rpx;
   color: #666;
+  line-height: 1;
 }
 
 .route-add {
@@ -380,15 +341,19 @@ function goPage(url: string) {
 }
 
 .add-icon {
-  width: 42rpx;
-  height: 42rpx;
+  width: 48rpx;
+  height: 48rpx;
   border-radius: 50%;
-  border: 6rpx solid #333;
+  border: 3rpx solid #333;
   box-sizing: border-box;
-  font-size: 36rpx;
-  color: #333;
-  line-height: 30rpx;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-icon-svg {
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .add-text {
@@ -405,30 +370,44 @@ function goPage(url: string) {
 }
 
 .strategy-item {
-  width: 203rpx;
-  height: 47rpx;
-  border-radius: 9rpx;
+  flex: 1;
+  height: 56rpx;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4rpx;
 }
 
-.strategy-item.active {
-  background: #e5f3ff;
+.strategy-item.active::after {
+  content: '';
+  width: 56rpx;
+  height: 3rpx;
+  border-radius: 2rpx;
+  background: #0088ff;
 }
 
 .strategy-text {
-  font-size: 31rpx;
+  font-size: 30rpx;
   font-weight: 600;
   color: #8a8a8a;
   line-height: 1;
 }
 
-.path-list {
+.strategy-item.active .strategy-text {
+  color: #0088ff;
+}
+
+.path-section {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 170rpx;
+  box-sizing: border-box;
+}
+
+.path-list {
+  height: 100%;
 }
 
 .path-row {
@@ -436,11 +415,11 @@ function goPage(url: string) {
   display: flex;
   align-items: flex-start;
   gap: 12rpx;
-  position: relative;
+  margin-top: 40rpx;
 }
 
-.path-row.first {
-  padding-right: 150rpx;
+.path-row:first-child {
+  margin-top: 0;
 }
 
 .idx {
@@ -463,11 +442,6 @@ function goPage(url: string) {
   flex: 1;
 }
 
-.path-row.first .path-main {
-  padding-right: 150rpx;
-  box-sizing: border-box;
-}
-
 .path-name,
 .path-sub {
   display: block;
@@ -484,7 +458,7 @@ function goPage(url: string) {
 }
 
 .path-sub {
-  margin-top: 4rpx;
+  margin-top: 10rpx;
   font-size: 28rpx;
   line-height: 34rpx;
   color: #727272;
@@ -492,7 +466,7 @@ function goPage(url: string) {
 
 .result-box {
   position: absolute;
-  right: 20rpx;
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
   width: 150rpx;
@@ -515,12 +489,12 @@ function goPage(url: string) {
 }
 
 .input-bar {
-  width: 668rpx;
+  width: 100%;
   height: 90rpx;
   border-radius: 28rpx;
   background: #fff;
   box-shadow: 0 0 32rpx rgba(0, 0, 0, 0.22);
-  padding: 0 22rpx;
+  padding: 0 32rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -528,99 +502,102 @@ function goPage(url: string) {
   box-sizing: border-box;
 }
 
+.input-bar-bottom {
+  margin-top: auto;
+}
+
 .ask-text {
-  font-size: 32rpx;
+  font-size: 30rpx;
   color: #727272;
   line-height: 1;
 }
 
 .ask-actions {
   display: flex;
-  gap: 12rpx;
+  align-items: center;
+  gap: 20rpx;
 }
 
 .round-btn {
-  width: 52rpx;
-  height: 52rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   border: 2rpx solid #c0c0c0;
-  background: #f3f3f3;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3e3e3e;
-  font-size: 30rpx;
+}
+
+.round-svg {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .tabbar {
   position: fixed;
-  left: 47rpx;
-  bottom: calc(54rpx + env(safe-area-inset-bottom));
-  width: 657rpx;
-  height: 93rpx;
-  border-radius: 58rpx;
+  left: 45rpx;
+  right: 45rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  height: 100rpx;
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   align-items: center;
-  padding: 0 6rpx;
-  box-sizing: border-box;
   z-index: 10;
 }
 
 .tabbar-bg {
   position: absolute;
   inset: 0;
-  border-radius: 58rpx;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 15rpx 75rpx rgba(0, 0, 0, 0.12);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20rpx);
+  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
 }
 
 .tab-item {
-  width: 172rpx;
-  height: 93rpx;
   position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 100rpx;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  z-index: 1;
+  gap: 4rpx;
   cursor: pointer;
 }
 
-.tab-selected {
+.tab-item.active::before {
+  content: '';
   position: absolute;
-  inset: 0 -4rpx;
+  left: 8rpx;
+  right: 8rpx;
+  top: 6rpx;
+  bottom: 6rpx;
   border-radius: 999rpx;
   background: #e5f3ff;
 }
 
-.tab-icon,
+.tab-icon {
+  position: relative;
+  z-index: 1;
+  width: 44rpx;
+  height: 44rpx;
+}
+
 .tab-text {
   position: relative;
   z-index: 1;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
   color: #8a8a8a;
+  white-space: nowrap;
 }
 
-.tab-icon {
-  font-size: 34rpx;
-  line-height: 1;
+.tab-text.active-text {
+  color: #0088ff;
 }
 
-.tab-text {
-  margin-top: 4rpx;
-  font-size: 22rpx;
-  line-height: 1;
-  font-weight: 600;
-}
-
-.home-indicator {
-  position: fixed;
-  left: 241rpx;
-  width: 269rpx;
-  height: 9rpx;
-  border-radius: 10rpx;
-  bottom: calc(16rpx + env(safe-area-inset-bottom));
-  background: #b4b4b7;
-  z-index: 9;
-}
 </style>

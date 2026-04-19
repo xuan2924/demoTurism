@@ -1,19 +1,6 @@
 <template>
   <view class="page">
     <scroll-view scroll-y class="content-scroll">
-      <view class="status-bar">
-        <text class="status-time">9:41</text>
-        <view class="status-right">
-          <view class="signal">
-            <view class="signal-bar short"></view>
-            <view class="signal-bar mid"></view>
-            <view class="signal-bar high"></view>
-          </view>
-          <view class="wifi"></view>
-          <view class="battery"></view>
-        </view>
-      </view>
-
       <view class="profile-header">
         <view class="avatar"></view>
         <view class="profile-info">
@@ -30,8 +17,10 @@
             <text class="tag-text">{{ item }}</text>
           </view>
         </view>
-        <view class="add-interest-btn">
-          <text class="add-interest-text">添加兴趣</text>
+        <view class="add-interest-row">
+          <view class="add-interest-btn">
+            <text class="add-interest-text">添加兴趣</text>
+          </view>
         </view>
       </view>
 
@@ -54,37 +43,41 @@
     </scroll-view>
 
     <view class="tabbar">
-      <view class="tabbar-bg">
-        <view class="tabbar-fill"></view>
-        <view class="tabbar-glass"></view>
-      </view>
+      <view class="tabbar-bg"></view>
       <view class="tab-item" v-for="tab in tabs" :key="tab.text">
-        <view class="tab-icon" :class="tab.iconClass"></view>
+        <image class="tab-icon" :src="tab.icon" mode="aspectFit" />
         <text class="tab-text">{{ tab.text }}</text>
       </view>
     </view>
 
-    <view class="home-indicator-wrap">
-      <view class="home-indicator"></view>
-    </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { onBackPress } from '@dcloudio/uni-app'
+
 interface TabItem {
   text: string
-  iconClass: string
+  icon: string
 }
+
+onBackPress(() => {
+  if (getCurrentPages().length <= 1) {
+    uni.switchTab({ url: '/pages/index/index' })
+    return true
+  }
+  return false
+})
 
 const interestTags = ['自然风景', '自然风景', '自然风景']
 const checkinTags = Array.from({ length: 12 }, () => '故宫博物院')
 const actionButtons = ['退出登录', '注销账号', '关于我们']
 
 const tabs: TabItem[] = [
-  { text: '首页', iconClass: 'home-icon' },
-  { text: '导航', iconClass: 'nav-icon' },
-  { text: '我的行程', iconClass: 'trip-icon' },
-  { text: '日记广场', iconClass: 'diary-icon' },
+  { text: '首页', icon: '/static/icons/home.svg' },
+  { text: '导航', icon: '/static/icons/nav.svg' },
+  { text: '我的行程', icon: '/static/icons/trip.svg' },
+  { text: '日记广场', icon: '/static/icons/diary.svg' },
 ]
 </script>
 
@@ -100,83 +93,11 @@ const tabs: TabItem[] = [
   height: 100%;
 }
 
-.status-bar {
-  padding: calc(var(--status-bar-height) + 10rpx) 45rpx 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.status-time {
-  font-family: SF Pro, PingFang SC, sans-serif;
-  font-size: 32rpx;
-  line-height: 42rpx;
-  font-weight: 600;
-  color: #000000;
-}
-
-.status-right {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.signal {
-  display: flex;
-  align-items: flex-end;
-  gap: 4rpx;
-}
-
-.signal-bar {
-  width: 4rpx;
-  border-radius: 8rpx;
-  background: #1d1d1f;
-}
-
-.signal-bar.short {
-  height: 10rpx;
-}
-
-.signal-bar.mid {
-  height: 14rpx;
-}
-
-.signal-bar.high {
-  height: 18rpx;
-}
-
-.wifi {
-  width: 20rpx;
-  height: 14rpx;
-  border: 3rpx solid #1d1d1f;
-  border-bottom: 0;
-  border-top-left-radius: 14rpx;
-  border-top-right-radius: 14rpx;
-}
-
-.battery {
-  position: relative;
-  width: 48rpx;
-  height: 22rpx;
-  border: 3rpx solid #1d1d1f;
-  border-radius: 8rpx;
-}
-
-.battery::after {
-  content: '';
-  position: absolute;
-  right: -6rpx;
-  top: 6rpx;
-  width: 4rpx;
-  height: 10rpx;
-  border-radius: 2rpx;
-  background: #1d1d1f;
-}
-
 .profile-header {
-  margin: 46rpx 52rpx 0;
+  margin: calc(var(--status-bar-height) + 110rpx) 41rpx 0;
   display: flex;
   align-items: center;
+  gap: 30rpx;
 }
 
 .avatar {
@@ -193,7 +114,6 @@ const tabs: TabItem[] = [
 }
 
 .profile-info {
-  margin-left: 45rpx;
   display: flex;
   flex-direction: column;
 }
@@ -206,32 +126,31 @@ const tabs: TabItem[] = [
 }
 
 .user-account {
-  margin-top: 22rpx;
-  font-size: 26rpx;
-  line-height: 37rpx;
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
   font-weight: 400;
   color: #746e6e;
 }
 
 .arrow-right {
   margin-left: auto;
-  width: 14rpx;
-  height: 14rpx;
+  width: 20rpx;
+  height: 20rpx;
   border-right: 4rpx solid #000000;
   border-bottom: 4rpx solid #000000;
   transform: rotate(-45deg);
 }
 
 .card {
-  width: 668rpx;
-  margin-left: 41rpx;
+  margin: 0 41rpx;
   border-radius: 28rpx;
   background: rgba(216, 242, 255, 0.5);
   box-sizing: border-box;
 }
 
 .interest-card {
-  margin-top: 45rpx;
+  margin-top: 70rpx;
   min-height: 256rpx;
   padding: 28rpx 30rpx 28rpx 30rpx;
 }
@@ -252,6 +171,8 @@ const tabs: TabItem[] = [
 
 .tag-chip {
   height: 56rpx;
+  min-width: 144rpx;
+  padding: 0 22rpx;
   border-radius: 37rpx;
   border: 2rpx solid #75beff;
   background: #ffffff;
@@ -261,10 +182,6 @@ const tabs: TabItem[] = [
   box-sizing: border-box;
 }
 
-.interest-row .tag-chip {
-  width: 144rpx;
-}
-
 .tag-text {
   font-size: 26rpx;
   line-height: 37rpx;
@@ -272,9 +189,13 @@ const tabs: TabItem[] = [
   color: #6c89a2;
 }
 
-.add-interest-btn {
+.add-interest-row {
   margin-top: 22rpx;
-  margin-left: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.add-interest-btn {
   width: 160rpx;
   height: 56rpx;
   border-radius: 37rpx;
@@ -299,28 +220,29 @@ const tabs: TabItem[] = [
 
 .checkin-grid {
   margin-top: 18rpx;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 18rpx 22rpx;
-  padding-left: 14rpx;
 }
 
 .checkin-chip {
-  width: 160rpx;
+  width: 100%;
+  min-width: 0;
+  padding: 0 8rpx;
 }
 
 .action-list {
-  margin: 37rpx 0 0 41rpx;
+  margin: 37rpx 41rpx 0;
   display: flex;
   flex-direction: column;
   gap: 22rpx;
 }
 
 .action-btn {
-  width: 668rpx;
+  width: 100%;
   height: 86rpx;
   border-radius: 37rpx;
-  background: #3d719e;
+  background: #5286a8;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -334,179 +256,54 @@ const tabs: TabItem[] = [
 }
 
 .content-bottom-space {
-  height: 260rpx;
+  height: calc(180rpx + env(safe-area-inset-bottom));
 }
 
 .tabbar {
   position: fixed;
-  left: 47rpx;
-  bottom: calc(54rpx + env(safe-area-inset-bottom));
-  width: 657rpx;
-  height: 93rpx;
+  left: 45rpx;
+  right: 45rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  height: 100rpx;
   z-index: 8;
   display: flex;
   align-items: center;
+  justify-content: space-around;
 }
 
 .tabbar-bg {
   position: absolute;
   inset: 0;
-}
-
-.tabbar-fill,
-.tabbar-glass {
-  position: absolute;
-  inset: 0;
-  border-radius: 552rpx;
-}
-
-.tabbar-fill {
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 15rpx 75rpx rgba(0, 0, 0, 0.12);
-}
-
-.tabbar-glass {
-  background: rgba(0, 0, 0, 0.004);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20rpx);
+  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
 }
 
 .tab-item {
   position: relative;
   z-index: 1;
-  width: 172rpx;
-  height: 93rpx;
+  flex: 1;
+  height: 100rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4rpx;
 }
 
 .tab-icon {
-  width: 45rpx;
-  height: 45rpx;
-  position: relative;
-}
-
-.home-icon::before {
-  content: '';
-  position: absolute;
-  left: 10rpx;
-  top: 6rpx;
-  width: 24rpx;
-  height: 22rpx;
-  border: 4rpx solid #8a8a8a;
-  border-top: 0;
-  border-radius: 4rpx;
-}
-
-.home-icon::after {
-  content: '';
-  position: absolute;
-  left: 8rpx;
-  top: 2rpx;
-  width: 28rpx;
-  height: 28rpx;
-  border-left: 4rpx solid #8a8a8a;
-  border-top: 4rpx solid #8a8a8a;
-  transform: rotate(45deg);
-}
-
-.nav-icon::before {
-  content: '';
-  position: absolute;
-  left: 17rpx;
-  top: 4rpx;
-  width: 11rpx;
-  height: 30rpx;
-  border: 4rpx solid #8a8a8a;
-  border-bottom: 0;
-  transform: rotate(12deg);
-}
-
-.nav-icon::after {
-  content: '';
-  position: absolute;
-  left: 18rpx;
-  top: 23rpx;
-  width: 0;
-  height: 0;
-  border-left: 7rpx solid transparent;
-  border-right: 7rpx solid transparent;
-  border-top: 12rpx solid #8a8a8a;
-}
-
-.trip-icon::before {
-  content: '';
-  position: absolute;
-  left: 6rpx;
-  top: 14rpx;
-  width: 30rpx;
-  height: 4rpx;
-  border-radius: 4rpx;
-  background: #8a8a8a;
-  transform: rotate(-16deg);
-}
-
-.trip-icon::after {
-  content: '';
-  position: absolute;
-  left: 16rpx;
-  top: 20rpx;
-  width: 14rpx;
-  height: 14rpx;
-  border: 4rpx solid #8a8a8a;
-  border-radius: 50%;
-}
-
-.diary-icon::before {
-  content: '';
-  position: absolute;
-  left: 9rpx;
-  top: 6rpx;
-  width: 25rpx;
-  height: 32rpx;
-  border: 4rpx solid #8a8a8a;
-  border-radius: 4rpx;
-}
-
-.diary-icon::after {
-  content: '';
-  position: absolute;
-  left: 6rpx;
-  top: 12rpx;
-  width: 4rpx;
-  height: 20rpx;
-  border-radius: 4rpx;
-  background: #8a8a8a;
-  box-shadow: 0 8rpx 0 #8a8a8a, 0 -8rpx 0 #8a8a8a;
+  width: 44rpx;
+  height: 44rpx;
 }
 
 .tab-text {
-  margin-top: 2rpx;
   font-family: SF Pro, PingFang SC, sans-serif;
-  font-size: 19rpx;
-  line-height: 22rpx;
-  font-weight: 600;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
   color: #8a8a8a;
+  white-space: nowrap;
 }
 
-.home-indicator-wrap {
-  position: fixed;
-  left: 1rpx;
-  bottom: 0;
-  width: 748rpx;
-  height: 63rpx;
-  z-index: 7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-}
-
-.home-indicator {
-  width: 269rpx;
-  height: 9rpx;
-  border-radius: 10rpx;
-  background: #b4b4b7;
-}
 </style>

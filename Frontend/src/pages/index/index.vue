@@ -1,18 +1,9 @@
 <template>
   <view class="page">
-    <view class="status-bar">
-      <text class="status-time">9:41</text>
-      <view class="status-right">
-        <view class="signal"><view></view><view></view><view></view><view></view></view>
-        <view class="wifi"></view>
-        <view class="battery"></view>
-      </view>
-    </view>
-
     <view class="top-area">
       <view class="menu-btn"><view></view><view></view><view></view></view>
       <view class="search-bar"><view class="search-icon"></view></view>
-      <view class="avatar"></view>
+      <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
     </view>
 
     <view class="welcome">
@@ -22,7 +13,7 @@
 
     <view class="quick-actions">
       <view class="action-chip" v-for="item in actions" :key="item.text">
-        <text class="chip-icon">{{ item.icon }}</text>
+        <image class="chip-icon" :src="item.icon" mode="aspectFit" />
         <text class="chip-text">{{ item.text }}</text>
       </view>
     </view>
@@ -38,7 +29,7 @@
         <view class="item-cover"></view>
       </view>
       <view class="more-row">
-        <text class="more-arrow">⌄</text>
+        <image class="more-arrow" src="/static/icons/chevron-down.svg" mode="aspectFit" />
         <text class="more-text">更多</text>
       </view>
     </view>
@@ -47,24 +38,35 @@
       <text class="ai-placeholder">问问万能的AI</text>
       <view class="ai-actions">
         <view class="left-actions">
-          <text class="action-symbol">＋</text>
-          <text class="action-symbol">☷</text>
+          <image class="action-svg" src="/static/icons/plus.svg" mode="aspectFit" />
+          <image class="action-svg" src="/static/icons/sliders.svg" mode="aspectFit" />
         </view>
         <view class="right-actions">
-          <view class="circle-btn"><text>⌕</text></view>
-          <view class="circle-btn"><text>➤</text></view>
+          <view class="circle-btn"><image class="circle-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
+          <view class="circle-btn"><image class="circle-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
         </view>
       </view>
     </view>
 
     <view class="tabbar">
       <view class="tabbar-bg"></view>
-      <view class="tab-item active"><view class="tab-icon home-icon active-icon"></view><text class="tab-text active">首页</text></view>
-      <view class="tab-item"><view class="tab-icon nav-icon"></view><text class="tab-text">导航</text></view>
-      <view class="tab-item"><view class="tab-icon trip-icon"></view><text class="tab-text">我的行程</text></view>
-      <view class="tab-item"><view class="tab-icon diary-icon"></view><text class="tab-text">日记广场</text></view>
+      <view class="tab-item active">
+        <image class="tab-icon" src="/static/icons/home-active.svg" mode="aspectFit" />
+        <text class="tab-text active">首页</text>
+      </view>
+      <view class="tab-item">
+        <image class="tab-icon" src="/static/icons/nav.svg" mode="aspectFit" />
+        <text class="tab-text">导航</text>
+      </view>
+      <view class="tab-item">
+        <image class="tab-icon" src="/static/icons/trip.svg" mode="aspectFit" />
+        <text class="tab-text">我的行程</text>
+      </view>
+      <view class="tab-item">
+        <image class="tab-icon" src="/static/icons/diary.svg" mode="aspectFit" />
+        <text class="tab-text">日记广场</text>
+      </view>
     </view>
-    <view class="home-indicator"></view>
   </view>
 </template>
 
@@ -76,9 +78,9 @@ interface HotItem {
 }
 
 const actions = [
-  { icon: '✎', text: '行程规划' },
-  { icon: '⌖', text: '实时导航' },
-  { icon: '▤', text: '日记广场' },
+  { icon: '/static/icons/chip-plan.svg', text: '行程规划' },
+  { icon: '/static/icons/chip-nav.svg', text: '实时导航' },
+  { icon: '/static/icons/chip-diary.svg', text: '日记广场' },
 ]
 
 const hotList: HotItem[] = [
@@ -92,83 +94,13 @@ const hotList: HotItem[] = [
 .page {
   min-height: 100vh;
   background: #e7edf1;
-  padding: calc(var(--status-bar-height) + 28rpx) 45rpx 190rpx;
+  padding: calc(var(--status-bar-height) + 28rpx) 45rpx calc(170rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-}
-
-.status-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.status-time {
-  font-size: 52rpx;
-  line-height: 1;
-  font-weight: 600;
-  color: #000;
-}
-
-.status-right {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.signal {
-  display: flex;
-  align-items: flex-end;
-  gap: 5rpx;
-}
-
-.signal view {
-  width: 8rpx;
-  border-radius: 8rpx;
-  background: #000;
-}
-
-.signal view:nth-child(1) { height: 20rpx; }
-.signal view:nth-child(2) { height: 28rpx; }
-.signal view:nth-child(3) { height: 38rpx; }
-.signal view:nth-child(4) { height: 48rpx; }
-
-.wifi {
-  width: 54rpx;
-  height: 36rpx;
-  border: 8rpx solid #000;
-  border-bottom: 0;
-  border-radius: 54rpx 54rpx 0 0;
-}
-
-.battery {
-  position: relative;
-  width: 76rpx;
-  height: 36rpx;
-  border: 5rpx solid #8c9296;
-  border-radius: 12rpx;
-}
-
-.battery::before {
-  content: '';
-  position: absolute;
-  inset: 5rpx;
-  border-radius: 6rpx;
-  background: #000;
-}
-
-.battery::after {
-  content: '';
-  position: absolute;
-  right: -10rpx;
-  top: 10rpx;
-  width: 6rpx;
-  height: 16rpx;
-  border-radius: 4rpx;
-  background: #8c9296;
+  flex-direction: column;
 }
 
 .top-area {
-  margin-top: 118rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -186,9 +118,9 @@ const hotList: HotItem[] = [
   background: rgba(235, 235, 235, 0.47);
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 9rpx;
-  padding: 0 22rpx;
+  gap: 8rpx;
   box-sizing: border-box;
 }
 
@@ -263,7 +195,7 @@ const hotList: HotItem[] = [
 .quick-actions {
   margin-top: 69rpx;
   display: flex;
-  justify-content: space-between;
+  gap: 20rpx;
 }
 
 .action-chip {
@@ -280,9 +212,8 @@ const hotList: HotItem[] = [
 }
 
 .chip-icon {
-  font-size: 30rpx;
-  color: #c69655;
-  line-height: 1;
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .chip-text {
@@ -293,7 +224,7 @@ const hotList: HotItem[] = [
 
 .hot-card {
   margin-top: 70rpx;
-  width: 660rpx;
+  width: 100%;
   border-radius: 37rpx;
   background: #d8f2ff;
   padding: 22rpx 37rpx 30rpx;
@@ -316,12 +247,13 @@ const hotList: HotItem[] = [
 }
 
 .rank {
-  width: 67rpx;
-  height: 67rpx;
-  border-radius: 13rpx;
-  background: #dcb49b;
-  font-size: 31rpx;
-  color: #8e2f00;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 12rpx;
+  background: #f3c8a8;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #b54a14;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -358,32 +290,34 @@ const hotList: HotItem[] = [
 .item-cover {
   width: 127rpx;
   height: 83rpx;
-  border-radius: 4rpx;
+  border-radius: 17rpx;
   background: linear-gradient(180deg, #8ab6db 0%, #6a8ea6 100%);
 }
 
 .more-row {
-  margin-top: 20rpx;
+  margin-top: 16rpx;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: 8rpx;
   color: #727272;
-}
-
-.more-arrow {
-  font-size: 50rpx;
   line-height: 1;
 }
 
+.more-arrow {
+  width: 22rpx;
+  height: 16rpx;
+}
+
 .more-text {
-  margin-left: 10rpx;
-  font-size: 28rpx;
+  font-size: 24rpx;
   line-height: 1;
 }
 
 .ai-card {
-  margin-top: 56rpx;
-  width: 660rpx;
+  margin-top: auto;
+  width: 100%;
   height: 203rpx;
   border-radius: 47rpx;
   background: #f5f5f5;
@@ -408,191 +342,94 @@ const hotList: HotItem[] = [
 .left-actions,
 .right-actions {
   display: flex;
-  gap: 20rpx;
+  align-items: center;
+  gap: 24rpx;
 }
 
-.action-symbol {
-  font-size: 52rpx;
-  line-height: 1;
-  color: #3e3e3e;
+.action-svg {
+  width: 44rpx;
+  height: 44rpx;
 }
 
 .circle-btn {
-  width: 52rpx;
-  height: 52rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   border: 2rpx solid #c0c0c0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3e3e3e;
   background: #fff;
+}
+
+.circle-svg {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .tabbar {
   position: fixed;
-  left: 47rpx;
-  bottom: calc(54rpx + env(safe-area-inset-bottom));
-  width: 657rpx;
-  height: 93rpx;
+  left: 45rpx;
+  right: 45rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  height: 100rpx;
   z-index: 8;
   display: flex;
   align-items: center;
+  justify-content: space-around;
 }
 
 .tabbar-bg {
   position: absolute;
   inset: 0;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 15rpx 75rpx rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20rpx);
+  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
 }
 
 .tab-item {
   position: relative;
   z-index: 1;
-  width: 172rpx;
-  height: 93rpx;
+  flex: 1;
+  height: 100rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4rpx;
 }
 
 .tab-item.active::before {
   content: '';
   position: absolute;
-  inset: 0 -4rpx;
+  left: 8rpx;
+  right: 8rpx;
+  top: 6rpx;
+  bottom: 6rpx;
   border-radius: 999rpx;
   background: #e5f3ff;
 }
 
 .tab-icon {
-  width: 45rpx;
-  height: 45rpx;
   position: relative;
   z-index: 1;
+  width: 44rpx;
+  height: 44rpx;
 }
 
-.home-icon::before {
-  content: '';
-  position: absolute;
-  left: 10rpx;
-  top: 6rpx;
-  width: 24rpx;
-  height: 22rpx;
-  border: 4rpx solid currentColor;
-  border-top: 0;
-  border-radius: 4rpx;
-}
-
-.home-icon::after {
-  content: '';
-  position: absolute;
-  left: 8rpx;
-  top: 2rpx;
-  width: 28rpx;
-  height: 28rpx;
-  border-left: 4rpx solid currentColor;
-  border-top: 4rpx solid currentColor;
-  transform: rotate(45deg);
-}
-
-.nav-icon::before {
-  content: '';
-  position: absolute;
-  left: 17rpx;
-  top: 4rpx;
-  width: 11rpx;
-  height: 30rpx;
-  border: 4rpx solid currentColor;
-  border-bottom: 0;
-  transform: rotate(12deg);
-}
-
-.nav-icon::after {
-  content: '';
-  position: absolute;
-  left: 18rpx;
-  top: 23rpx;
-  border-left: 7rpx solid transparent;
-  border-right: 7rpx solid transparent;
-  border-top: 12rpx solid currentColor;
-}
-
-.trip-icon::before {
-  content: '';
-  position: absolute;
-  left: 6rpx;
-  top: 14rpx;
-  width: 30rpx;
-  height: 4rpx;
-  border-radius: 4rpx;
-  background: currentColor;
-  transform: rotate(-16deg);
-}
-
-.trip-icon::after {
-  content: '';
-  position: absolute;
-  left: 16rpx;
-  top: 20rpx;
-  width: 14rpx;
-  height: 14rpx;
-  border: 4rpx solid currentColor;
-  border-radius: 50%;
-}
-
-.diary-icon::before {
-  content: '';
-  position: absolute;
-  left: 9rpx;
-  top: 6rpx;
-  width: 25rpx;
-  height: 32rpx;
-  border: 4rpx solid currentColor;
-  border-radius: 4rpx;
-}
-
-.diary-icon::after {
-  content: '';
-  position: absolute;
-  left: 6rpx;
-  top: 12rpx;
-  width: 4rpx;
-  height: 20rpx;
-  border-radius: 4rpx;
-  background: currentColor;
-  box-shadow: 0 8rpx 0 currentColor, 0 -8rpx 0 currentColor;
-}
-
-.tab-icon,
 .tab-text {
+  position: relative;
+  z-index: 1;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
   color: #8a8a8a;
+  white-space: nowrap;
 }
 
-.active-icon,
 .tab-text.active {
   color: #0088ff;
 }
 
-.tab-text {
-  position: relative;
-  z-index: 1;
-  margin-top: 2rpx;
-  font-size: 19rpx;
-  line-height: 22rpx;
-  font-weight: 600;
-}
-
-.home-indicator {
-  position: fixed;
-  left: 241rpx;
-  bottom: calc(16rpx + env(safe-area-inset-bottom));
-  width: 269rpx;
-  height: 9rpx;
-  border-radius: 10rpx;
-  background: #b4b4b7;
-  z-index: 7;
-}
 </style>

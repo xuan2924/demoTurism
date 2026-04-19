@@ -1,25 +1,13 @@
 <template>
   <view class="page">
     <scroll-view scroll-y class="content-scroll">
-      <view class="status-bar">
-        <text class="status-time">9:41</text>
-        <view class="status-icons">
-          <view class="signal">
-            <view class="signal-bar"></view>
-            <view class="signal-bar"></view>
-            <view class="signal-bar"></view>
-          </view>
-          <view class="wifi"></view>
-          <view class="battery"></view>
-        </view>
-      </view>
-
+      <view class="scroll-inner">
       <view class="top-row">
         <view class="add-btn">
           <view class="add-line vertical"></view>
           <view class="add-line horizontal"></view>
         </view>
-        <view class="avatar"></view>
+        <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
       </view>
 
       <view class="trip-list">
@@ -39,29 +27,23 @@
       <view class="ai-bar">
         <text class="ai-text">AI智能规划行程</text>
         <view class="ai-actions">
-          <view class="ai-btn">
-            <view class="mic-head"></view>
-            <view class="mic-stem"></view>
-          </view>
-          <view class="ai-btn">
-            <view class="send-icon"></view>
-          </view>
+          <view class="ai-btn"><image class="ai-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
+          <view class="ai-btn"><image class="ai-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
         </view>
       </view>
 
       <view class="bottom-space"></view>
+      </view>
     </scroll-view>
 
     <view class="tabbar">
       <view class="tabbar-bg"></view>
-      <view class="tab-item" v-for="tab in tabs" :key="tab.text">
-        <view class="tab-selected" v-if="tab.active"></view>
-        <text class="tab-icon">{{ tab.icon }}</text>
+      <view class="tab-item" :class="{ active: tab.active }" v-for="tab in tabs" :key="tab.text">
+        <image class="tab-icon" :src="tab.active ? tab.iconActive : tab.icon" mode="aspectFit" />
         <text class="tab-text" :class="{ active: tab.active }">{{ tab.text }}</text>
       </view>
     </view>
 
-    <view class="home-indicator"></view>
   </view>
 </template>
 
@@ -75,6 +57,7 @@ interface TripCard {
 interface TabItem {
   text: string
   icon: string
+  iconActive: string
   active: boolean
 }
 
@@ -85,10 +68,10 @@ const tripCards: TripCard[] = [
 ]
 
 const tabs: TabItem[] = [
-  { text: '首页', icon: '⌂', active: false },
-  { text: '导航', icon: '⌖', active: false },
-  { text: '我的行程', icon: '⚉', active: true },
-  { text: '日记广场', icon: '▥', active: false },
+  { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false },
+  { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false },
+  { text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: true },
+  { text: '日记广场', icon: '/static/icons/diary.svg', iconActive: '/static/icons/diary-active.svg', active: false },
 ]
 </script>
 
@@ -103,80 +86,15 @@ const tabs: TabItem[] = [
   height: 100%;
 }
 
-.status-bar {
-  padding: calc(var(--status-bar-height) + 10rpx) 45rpx 0;
+.scroll-inner {
+  min-height: 100vh;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.status-time {
-  font-size: 52rpx;
-  line-height: 1;
-  font-weight: 600;
-  color: #141414;
-}
-
-.status-icons {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.signal {
-  display: flex;
-  align-items: flex-end;
-  gap: 4rpx;
-}
-
-.signal-bar {
-  width: 4rpx;
-  border-radius: 999rpx;
-  background: #141414;
-}
-
-.signal-bar:nth-child(1) {
-  height: 11rpx;
-}
-
-.signal-bar:nth-child(2) {
-  height: 16rpx;
-}
-
-.signal-bar:nth-child(3) {
-  height: 21rpx;
-}
-
-.wifi {
-  width: 22rpx;
-  height: 16rpx;
-  border: 3rpx solid #141414;
-  border-top-left-radius: 18rpx;
-  border-top-right-radius: 18rpx;
-  border-bottom: 0;
-}
-
-.battery {
-  width: 43rpx;
-  height: 20rpx;
-  border: 3rpx solid #141414;
-  border-radius: 7rpx;
-  position: relative;
-}
-
-.battery::after {
-  content: '';
-  position: absolute;
-  right: -7rpx;
-  top: 5rpx;
-  width: 4rpx;
-  height: 9rpx;
-  border-radius: 2rpx;
-  background: #141414;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
 .top-row {
-  margin: 51rpx 45rpx 0;
+  margin: calc(var(--status-bar-height) + 51rpx) 45rpx 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -222,14 +140,14 @@ const tabs: TabItem[] = [
 }
 
 .trip-list {
-  margin: 31rpx 39rpx 0;
+  margin: 31rpx 41rpx 0;
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 22rpx;
 }
 
 .trip-card {
-  width: 668rpx;
+  width: 100%;
   height: 274rpx;
   border-radius: 28rpx;
   background: #d8f2ff;
@@ -247,23 +165,23 @@ const tabs: TabItem[] = [
 }
 
 .trip-meta {
-  margin: 44rpx 0 0 45rpx;
+  margin: 36rpx 0 0 45rpx;
   display: flex;
   align-items: center;
 }
 
 .trip-meta-line {
   width: 4rpx;
-  height: 86rpx;
+  height: 76rpx;
   background: #a1aeba;
   border-radius: 4rpx;
 }
 
 .trip-meta-texts {
-  margin-left: 22rpx;
+  margin-left: 16rpx;
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 8rpx;
 }
 
 .trip-meta-text {
@@ -288,14 +206,14 @@ const tabs: TabItem[] = [
 }
 
 .ai-bar {
-  width: 668rpx;
+  width: auto;
   height: 90rpx;
-  margin: 272rpx 41rpx 0;
+  margin: auto 45rpx 0;
   border-radius: 28rpx;
   background: #ffffff;
   box-shadow: 0 0 32rpx rgba(0, 0, 0, 0.25);
   box-sizing: border-box;
-  padding: 0 41rpx;
+  padding: 0 32rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -311,140 +229,92 @@ const tabs: TabItem[] = [
 .ai-actions {
   display: flex;
   align-items: center;
-  gap: 19rpx;
+  gap: 20rpx;
 }
 
 .ai-btn {
-  width: 52rpx;
-  height: 52rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   border: 2rpx solid #c0c0c0;
-  background: #f3f3f3;
-  position: relative;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.mic-head {
-  position: absolute;
-  left: 50%;
-  top: 12rpx;
-  width: 13rpx;
-  height: 18rpx;
-  border: 2rpx solid #3e3e3e;
-  border-radius: 8rpx;
-  transform: translateX(-50%);
-}
-
-.mic-stem {
-  position: absolute;
-  left: 50%;
-  bottom: 10rpx;
-  width: 2rpx;
-  height: 10rpx;
-  background: #3e3e3e;
-  transform: translateX(-50%);
-}
-
-.mic-stem::after {
-  content: '';
-  position: absolute;
-  left: -6rpx;
-  bottom: -2rpx;
-  width: 14rpx;
-  height: 2rpx;
-  background: #3e3e3e;
-}
-
-.send-icon {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  border-top: 9rpx solid transparent;
-  border-bottom: 9rpx solid transparent;
-  border-left: 18rpx solid #3e3e3e;
-  transform: translate(-42%, -50%) rotate(20deg);
+.ai-svg {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .bottom-space {
-  height: 220rpx;
+  height: calc(170rpx + env(safe-area-inset-bottom));
 }
 
 .tabbar {
   position: fixed;
-  left: 47rpx;
-  width: 657rpx;
-  height: 93rpx;
-  bottom: calc(54rpx + env(safe-area-inset-bottom));
-  border-radius: 58rpx;
+  left: 45rpx;
+  right: 45rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  height: 100rpx;
   display: flex;
   align-items: center;
-  padding: 0 4rpx;
-  box-sizing: border-box;
+  justify-content: space-around;
   z-index: 10;
 }
 
 .tabbar-bg {
   position: absolute;
   inset: 0;
-  border-radius: 58rpx;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 15rpx 75rpx rgba(0, 0, 0, 0.12);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20rpx);
+  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
 }
 
 .tab-item {
-  width: 172rpx;
-  height: 93rpx;
   position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 100rpx;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  z-index: 1;
+  gap: 4rpx;
 }
 
-.tab-selected {
+.tab-item.active::before {
+  content: '';
   position: absolute;
-  left: -4rpx;
-  top: 0;
-  width: 181rpx;
-  height: 93rpx;
-  border-radius: 100rpx;
+  left: 8rpx;
+  right: 8rpx;
+  top: 6rpx;
+  bottom: 6rpx;
+  border-radius: 999rpx;
   background: #e5f3ff;
 }
 
 .tab-icon {
-  font-size: 34rpx;
-  line-height: 1;
-  color: #8a8a8a;
+  position: relative;
+  z-index: 1;
+  width: 44rpx;
+  height: 44rpx;
 }
 
 .tab-text {
-  margin-top: 2rpx;
-  font-size: 19rpx;
-  line-height: 22rpx;
-  font-weight: 600;
+  position: relative;
+  z-index: 1;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
   color: #8a8a8a;
+  white-space: nowrap;
 }
 
-.tab-text.active,
-.tab-icon.active {
+.tab-text.active {
   color: #0088ff;
 }
 
-.tab-item:nth-child(4) .tab-icon {
-  color: #0088ff;
-}
-
-.home-indicator {
-  position: fixed;
-  left: 255rpx;
-  width: 269rpx;
-  height: 9rpx;
-  border-radius: 99rpx;
-  bottom: calc(10rpx + env(safe-area-inset-bottom));
-  background: #1a1a1a;
-  opacity: 0.6;
-  z-index: 9;
-}
 </style>

@@ -2,104 +2,75 @@
   <view class="page">
     <view class="map-area">
       <view class="map-texture"></view>
-
       <view class="status-bar">
         <text class="status-time">9:41</text>
         <view class="status-icons">
-          <view class="signal">
-            <view class="signal-bar"></view>
-            <view class="signal-bar"></view>
-            <view class="signal-bar"></view>
-            <view class="signal-bar"></view>
-          </view>
+          <view class="signal"><view></view><view></view><view></view><view></view></view>
           <view class="wifi"></view>
           <view class="battery"></view>
         </view>
       </view>
 
       <view class="scene-switch">
-        <view class="scene-item">
-          <text class="scene-text">室外</text>
-        </view>
-        <view class="scene-item active">
-          <text class="scene-text active-text">室内</text>
-        </view>
+        <view class="scene-item"><text class="scene-text">室外</text></view>
+        <view class="scene-item active"><text class="scene-text active-text">室内</text></view>
       </view>
-
       <view class="avatar"></view>
-
       <view class="floor-nav">
-        <view class="floor-item active">
-          <text class="floor-text active-text">F3</text>
-          <view class="floor-line"></view>
-        </view>
-        <view class="floor-item" v-for="item in floors" :key="item">
-          <text class="floor-text">{{ item }}</text>
-          <view class="floor-line" v-if="item !== 'B1'"></view>
-        </view>
+        <view class="floor-item active"><text class="floor-text active-text">F3</text><view class="floor-line"></view></view>
+        <view class="floor-item" v-for="item in floors" :key="item"><text class="floor-text">{{ item }}</text><view class="floor-line" v-if="item !== 'B1'"></view></view>
       </view>
-
-      <view class="radar-btn">
-        <text class="radar-icon">◎</text>
-      </view>
+      <view class="radar-btn"><text class="radar-icon">⌖</text></view>
     </view>
 
-    <view class="panel-group">
-      <view class="card route-card">
-        <view class="route-left">
+    <view class="content-area">
+      <view class="panel-group">
+        <view class="route-card">
           <view class="route-box">
             <view class="route-line"></view>
             <view class="route-point start"></view>
             <view class="route-point end"></view>
-            <view class="route-row" v-for="point in points" :key="point">
-              <text class="route-name">{{ point }}</text>
-            </view>
+            <view class="route-row" v-for="point in points" :key="point"><text class="route-name">{{ point }}</text></view>
             <text class="route-swap">⇅</text>
           </view>
+          <view class="route-add">
+            <view class="add-icon">+</view>
+            <text class="add-text">途经点</text>
+          </view>
         </view>
-        <view class="route-right">
-          <view class="add-icon">+</view>
-          <text class="add-text">途经点</text>
-        </view>
-      </view>
 
-      <view class="card strategy-card">
         <view class="path-list">
-          <view class="path-row" v-for="item in pathList" :key="item.idx">
+          <view class="path-row" v-for="item in pathList" :key="item.idx" :class="{ first: item.idx === 1 }">
             <view class="idx">{{ item.idx }}</view>
-            <text class="path-name">{{ item.name }}</text>
+            <view class="path-main">
+              <text class="path-name">{{ item.name }}</text>
+              <text class="path-sub">{{ item.meta }}</text>
+            </view>
+            <view class="result-box" v-if="item.idx === 1">
+              <text class="result-distance">3层</text>
+              <text class="result-time">6min</text>
+            </view>
           </view>
         </view>
 
         <view class="switch-list">
-          <view class="switch-btn" v-for="item in floorSwitches" :key="item">
-            <text class="switch-text">{{ item }}</text>
-          </view>
+          <view class="switch-btn" v-for="item in floorSwitches" :key="item"><text class="switch-text">{{ item }}</text></view>
         </view>
       </view>
 
-      <view class="card ask-card">
+      <view class="input-bar">
         <text class="ask-text">你可以在这里询问AI路线</text>
-        <view class="ask-actions">
-          <view class="round-btn">
-            <text>◉</text>
-          </view>
-          <view class="round-btn">
-            <text>➤</text>
-          </view>
-        </view>
+        <view class="ask-actions"><view class="round-btn">⌕</view><view class="round-btn">➤</view></view>
       </view>
     </view>
 
     <view class="tabbar">
       <view class="tabbar-bg"></view>
-      <view class="tab-item" v-for="tab in tabs" :key="tab.text">
-        <view class="tab-selected" v-if="tab.active"></view>
-        <text class="tab-icon">{{ tab.icon }}</text>
-        <text class="tab-text" :class="{ active: tab.active }">{{ tab.text }}</text>
-      </view>
+      <view class="tab-item"><text class="tab-icon">⌂</text><text class="tab-text">首页</text></view>
+      <view class="tab-item active"><view class="tab-selected"></view><text class="tab-icon active-text">⌖</text><text class="tab-text active-text">导航</text></view>
+      <view class="tab-item"><text class="tab-icon">◌</text><text class="tab-text">我的行程</text></view>
+      <view class="tab-item"><text class="tab-icon">▤</text><text class="tab-text">日记广场</text></view>
     </view>
-
     <view class="home-indicator"></view>
   </view>
 </template>
@@ -108,45 +79,33 @@
 interface PathItem {
   idx: number
   name: string
-}
-
-interface TabItem {
-  text: string
-  icon: string
-  active: boolean
+  meta: string
 }
 
 const floors = ['F2', 'F1', 'B1']
-
 const points = ['我的位置', '忽略这部分空白', 'S301教室']
-
 const pathList: PathItem[] = [
-  { idx: 1, name: '我的位置——F1楼梯口' },
-  { idx: 2, name: 'F1楼梯口——F3楼梯口' },
-  { idx: 3, name: 'F3楼梯口——S301教室' },
+  { idx: 1, name: '我的位置——F1楼梯口', meta: '1层  2min' },
+  { idx: 2, name: 'F1楼梯口——F3楼梯口', meta: '2层  3min' },
+  { idx: 3, name: 'F3楼梯口——S301教室', meta: '80m  1min' },
 ]
-
 const floorSwitches = ['切换到F1地图', '切换到F3地图']
-
-const tabs: TabItem[] = [
-  { text: '首页', icon: '⌂', active: false },
-  { text: '导航', icon: '⌖', active: true },
-  { text: '我的行程', icon: '⚉', active: false },
-  { text: '日记广场', icon: '▥', active: false },
-]
 </script>
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: #e7edf1;
   position: relative;
-  padding-bottom: calc(180rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
 }
 
 .map-area {
-  height: 804rpx;
+  height: 640rpx;
+  flex: 0 0 640rpx;
   position: relative;
   overflow: hidden;
   background: #d7ddce;
@@ -174,7 +133,7 @@ const tabs: TabItem[] = [
 .status-time {
   font-size: 48rpx;
   font-weight: 600;
-  color: #000000;
+  color: #000;
   line-height: 1;
 }
 
@@ -190,43 +149,32 @@ const tabs: TabItem[] = [
   gap: 3rpx;
 }
 
-.signal-bar {
+.signal view {
   width: 4rpx;
-  background: #000000;
+  background: #000;
   border-radius: 2rpx;
 }
 
-.signal-bar:nth-child(1) {
-  height: 8rpx;
-}
-
-.signal-bar:nth-child(2) {
-  height: 12rpx;
-}
-
-.signal-bar:nth-child(3) {
-  height: 16rpx;
-}
-
-.signal-bar:nth-child(4) {
-  height: 20rpx;
-}
+.signal view:nth-child(1) { height: 8rpx; }
+.signal view:nth-child(2) { height: 12rpx; }
+.signal view:nth-child(3) { height: 16rpx; }
+.signal view:nth-child(4) { height: 20rpx; }
 
 .wifi {
   width: 22rpx;
   height: 16rpx;
-  border: 3rpx solid #000000;
+  border: 3rpx solid #000;
+  border-bottom: 0;
   border-top-left-radius: 18rpx;
   border-top-right-radius: 18rpx;
-  border-bottom: 0;
 }
 
 .battery {
+  position: relative;
   width: 44rpx;
   height: 22rpx;
-  border: 3rpx solid #000000;
+  border: 3rpx solid #000;
   border-radius: 8rpx;
-  position: relative;
 }
 
 .battery::after {
@@ -237,7 +185,7 @@ const tabs: TabItem[] = [
   width: 4rpx;
   height: 10rpx;
   border-radius: 2rpx;
-  background: #000000;
+  background: #000;
 }
 
 .scene-switch {
@@ -246,12 +194,11 @@ const tabs: TabItem[] = [
   left: 294rpx;
   width: 216rpx;
   height: 56rpx;
-  border-radius: 296rpx;
+  border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.65);
   box-shadow: 0 14rpx 36rpx rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
-  justify-content: center;
   padding: 0 8rpx;
   box-sizing: border-box;
   z-index: 2;
@@ -260,7 +207,7 @@ const tabs: TabItem[] = [
 .scene-item {
   width: 100rpx;
   height: 50rpx;
-  border-radius: 100rpx;
+  border-radius: 999rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -296,18 +243,19 @@ const tabs: TabItem[] = [
 
 .floor-nav {
   position: absolute;
-  top: 384rpx;
+  top: 330rpx;
   right: 36rpx;
-  width: 48rpx;
-  height: 194rpx;
+  width: 66rpx;
   border-radius: 12rpx;
   background: rgba(255, 255, 255, 0.9);
   z-index: 2;
   overflow: hidden;
+  padding: 8rpx 0;
 }
 
 .floor-item {
-  width: 40rpx;
+  width: 48rpx;
+  min-height: 42rpx;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -315,38 +263,30 @@ const tabs: TabItem[] = [
 }
 
 .floor-item.active {
-  margin-top: 8rpx;
   border-radius: 16rpx;
   background: #d9ecfb;
 }
 
-.floor-item.active .floor-line {
-  background: transparent;
-}
-
 .floor-text {
-  margin-top: 4rpx;
-  font-size: 40rpx;
-  color: #999999;
-  transform: scale(0.5);
-  line-height: 1;
+  font-size: 24rpx;
+  line-height: 34rpx;
+  color: #999;
 }
 
 .floor-line {
   width: 40rpx;
   height: 2rpx;
-  margin-top: 4rpx;
   background: #cfcfcf;
 }
 
 .radar-btn {
   position: absolute;
   right: 32rpx;
-  top: 728rpx;
+  bottom: 18rpx;
   width: 56rpx;
   height: 56rpx;
   border-radius: 10rpx;
-  background: #ffffff;
+  background: #fff;
   box-shadow: 0 0 4rpx rgba(0, 0, 0, 0.25), inset 0 0 4rpx rgba(0, 0, 0, 0.25);
   display: flex;
   align-items: center;
@@ -356,51 +296,55 @@ const tabs: TabItem[] = [
 
 .radar-icon {
   font-size: 30rpx;
-  color: #333333;
+  color: #333;
   line-height: 1;
 }
 
-.panel-group {
-  margin: 24rpx 44rpx 0;
+.content-area {
+  flex: 1;
+  min-height: 0;
+  padding: 20rpx 41rpx 188rpx;
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 20rpx;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-.card {
-  width: 716rpx;
-  border-radius: 36rpx;
+.panel-group {
+  width: 668rpx;
+  border-radius: 37rpx;
   background: #f5f5f5;
   box-shadow: 0 0 18rpx rgba(0, 0, 0, 0.25);
+  padding: 18rpx 20rpx 24rpx;
   box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .route-card {
-  height: 252rpx;
-  padding: 16rpx 24rpx;
+  height: 186rpx;
   display: flex;
   justify-content: space-between;
-}
-
-.route-left {
-  width: 526rpx;
-  height: 220rpx;
-  border-radius: 30rpx;
-  background: #e5e3e3;
-  position: relative;
+  margin-bottom: 22rpx;
 }
 
 .route-box {
+  width: 486rpx;
+  height: 186rpx;
+  border-radius: 30rpx;
+  background: #e5e3e3;
   position: relative;
-  padding: 12rpx 24rpx 12rpx 34rpx;
+  padding: 12rpx 54rpx 12rpx 34rpx;
+  box-sizing: border-box;
 }
 
 .route-line {
   position: absolute;
   left: 22rpx;
   top: 30rpx;
-  width: 0;
-  height: 132rpx;
+  height: 120rpx;
   border-left: 2rpx solid #c1c1c1;
 }
 
@@ -412,38 +356,35 @@ const tabs: TabItem[] = [
   border-radius: 50%;
 }
 
-.route-point.start {
-  top: 14rpx;
-  background: #54cb77;
-}
-
-.route-point.end {
-  bottom: 14rpx;
-  background: #ff5b63;
-}
+.route-point.start { top: 14rpx; background: #54cb77; }
+.route-point.end { bottom: 14rpx; background: #ff5b63; }
 
 .route-row {
-  height: 64rpx;
+  height: 52rpx;
   display: flex;
   align-items: center;
 }
 
 .route-name {
-  font-size: 46rpx;
-  color: #333333;
+  max-width: 390rpx;
+  font-size: 36rpx;
   line-height: 1;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .route-swap {
   position: absolute;
-  right: 30rpx;
-  top: 82rpx;
-  font-size: 46rpx;
-  color: #666666;
+  right: 24rpx;
+  top: 74rpx;
+  font-size: 38rpx;
+  color: #666;
 }
 
-.route-right {
-  width: 74rpx;
+.route-add {
+  width: 110rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -455,67 +396,108 @@ const tabs: TabItem[] = [
   width: 42rpx;
   height: 42rpx;
   border-radius: 50%;
-  border: 6rpx solid #333333;
+  border: 6rpx solid #333;
   box-sizing: border-box;
   font-size: 36rpx;
-  color: #333333;
+  color: #333;
   line-height: 30rpx;
   text-align: center;
 }
 
 .add-text {
-  font-size: 30rpx;
-  color: #222222;
+  font-size: 25rpx;
   line-height: 1;
-}
-
-.strategy-card {
-  height: 354rpx;
-  padding: 40rpx;
-  display: flex;
-  justify-content: space-between;
+  color: #222;
 }
 
 .path-list {
-  width: 432rpx;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 14rpx;
 }
 
 .path-row {
+  min-height: 66rpx;
   display: flex;
   align-items: flex-start;
   gap: 12rpx;
+  position: relative;
+}
+
+.path-row.first {
+  padding-right: 176rpx;
 }
 
 .idx {
-  width: 28rpx;
-  height: 28rpx;
-  border-radius: 8rpx;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 9rpx;
   border: 2rpx solid #dfdfdf;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 600;
-  color: #111111;
+  color: #111;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 2rpx;
+  flex: 0 0 34rpx;
+  margin-top: 4rpx;
+}
+
+.path-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.path-name,
+.path-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .path-name {
-  font-size: 44rpx;
-  color: #333333;
+  font-size: 29rpx;
+  line-height: 36rpx;
+  color: #000;
+}
+
+.path-sub {
+  margin-top: 4rpx;
+  font-size: 28rpx;
+  line-height: 34rpx;
+  color: #727272;
+}
+
+.result-box {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 150rpx;
+  height: 120rpx;
+  border-radius: 15rpx;
+  background: #cce6fa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+.result-distance,
+.result-time {
+  font-size: 30rpx;
+  color: #0088ff;
+  font-weight: 600;
   line-height: 1;
 }
 
 .switch-list {
-  width: 172rpx;
-  height: 244rpx;
-  background: #000000;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 18rpx;
+  margin-top: 14rpx;
 }
 
 .switch-btn {
@@ -531,25 +513,29 @@ const tabs: TabItem[] = [
 }
 
 .switch-text {
-  font-size: 34rpx;
-  color: #a8a8a8;
-  transform: scale(0.5);
+  font-size: 18rpx;
   line-height: 1;
+  color: #a8a8a8;
 }
 
-.ask-card {
-  height: 96rpx;
+.input-bar {
+  width: 668rpx;
+  height: 90rpx;
+  border-radius: 28rpx;
+  background: #fff;
+  box-shadow: 0 0 32rpx rgba(0, 0, 0, 0.22);
   padding: 0 22rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: 0 0 90rpx;
+  box-sizing: border-box;
 }
 
 .ask-text {
-  font-size: 67rpx;
+  font-size: 32rpx;
   color: #727272;
-  transform: scale(0.5);
-  transform-origin: left center;
+  line-height: 1;
 }
 
 .ask-actions {
@@ -572,9 +558,9 @@ const tabs: TabItem[] = [
 
 .tabbar {
   position: fixed;
-  left: 41rpx;
-  right: 41rpx;
-  bottom: calc(20rpx + env(safe-area-inset-bottom));
+  left: 47rpx;
+  bottom: calc(54rpx + env(safe-area-inset-bottom));
+  width: 657rpx;
   height: 93rpx;
   border-radius: 58rpx;
   display: flex;
@@ -589,8 +575,8 @@ const tabs: TabItem[] = [
   position: absolute;
   inset: 0;
   border-radius: 58rpx;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 14rpx 36rpx rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 15rpx 75rpx rgba(0, 0, 0, 0.12);
 }
 
 .tab-item {
@@ -606,41 +592,38 @@ const tabs: TabItem[] = [
 
 .tab-selected {
   position: absolute;
-  width: 181rpx;
-  height: 93rpx;
-  left: -4rpx;
-  top: 0;
-  border-radius: 100rpx;
+  inset: 0 -4rpx;
+  border-radius: 999rpx;
   background: #e5f3ff;
+}
+
+.tab-icon,
+.tab-text {
+  position: relative;
+  z-index: 1;
+  color: #8a8a8a;
 }
 
 .tab-icon {
   font-size: 34rpx;
   line-height: 1;
-  color: #8a8a8a;
 }
 
 .tab-text {
   margin-top: 4rpx;
   font-size: 22rpx;
   line-height: 1;
-  color: #8a8a8a;
   font-weight: 600;
-}
-
-.tab-text.active {
-  color: #0088ff;
 }
 
 .home-indicator {
   position: fixed;
-  left: 254rpx;
-  width: 268rpx;
-  height: 10rpx;
-  border-radius: 99rpx;
-  bottom: calc(2rpx + env(safe-area-inset-bottom));
-  background: #1a1a1a;
-  opacity: 0.8;
+  left: 241rpx;
+  width: 269rpx;
+  height: 9rpx;
+  border-radius: 10rpx;
+  bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: #b4b4b7;
   z-index: 9;
 }
 </style>

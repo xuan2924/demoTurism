@@ -33,9 +33,7 @@ FAIL_LOG = BASE_DIR / "failed.log"
 
 OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    "https://overpass.openstreetmap.ru/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
 ]
 
 REQUEST_HEADERS = {"User-Agent": "trip-data-extractor/1.0 (OSM Overpass client)"}

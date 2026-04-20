@@ -71,7 +71,7 @@ const tabs: TabItem[] = [
   { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false },
   { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false },
   { text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: true },
-  { text: '日记广场', icon: '/static/icons/diary.svg', iconActive: '/static/icons/diary-active.svg', active: false },
+  { text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: false },
 ]
 </script>
 

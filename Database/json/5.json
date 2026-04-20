@@ -1,0 +1,88 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T13:36:02Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 1737870,
+      "members": [
+        {
+          "type": "node",
+          "ref": 1422005596,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 1422005500,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 1422005595,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 1422005527,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 1923578528,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 1923578527,
+          "role": "platform"
+        }
+      ],
+      "tags": {
+        "name": "颐和园",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1422005500,
+      "lat": 39.9969044,
+      "lon": 116.2788977
+    },
+    {
+      "type": "node",
+      "id": 1422005527,
+      "lat": 39.9971288,
+      "lon": 116.2794756
+    },
+    {
+      "type": "node",
+      "id": 1422005595,
+      "lat": 39.9969806,
+      "lon": 116.2788851
+    },
+    {
+      "type": "node",
+      "id": 1422005596,
+      "lat": 39.9970447,
+      "lon": 116.279489
+    },
+    {
+      "type": "node",
+      "id": 1923578527,
+      "lat": 39.9965405,
+      "lon": 116.2767395
+    },
+    {
+      "type": "node",
+      "id": 1923578528,
+      "lat": 39.996546,
+      "lon": 116.276826
+    }
+  ]
+}

@@ -77,7 +77,7 @@ const tabs: TabItem[] = [
   { text: '首页', icon: '/static/icons/home.svg' },
   { text: '导航', icon: '/static/icons/nav.svg' },
   { text: '我的行程', icon: '/static/icons/trip.svg' },
-  { text: '日记广场', icon: '/static/icons/diary.svg' },
+  { text: '发现', icon: '/static/icons/location.svg' },
 ]
 </script>
 

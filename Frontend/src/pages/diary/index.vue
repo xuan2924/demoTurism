@@ -5,15 +5,12 @@
         <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
 
         <view class="switch-row">
-          <text class="switch-text muted">关注</text>
+          <text class="switch-text muted">附近</text>
           <view class="switch-tab active">
-            <text class="switch-text active">发现</text>
+            <text class="switch-text active">日记</text>
             <view class="switch-line"></view>
           </view>
-          <view class="city-wrap">
-            <text class="switch-text muted">北京</text>
-            <view class="city-arrow"></view>
-          </view>
+          <text class="switch-text muted">美食</text>
         </view>
 
         <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
@@ -78,8 +75,8 @@
         <text class="tab-text">我的行程</text>
       </view>
       <view class="tab-item active">
-        <image class="tab-icon" src="/static/icons/diary-active.svg" mode="aspectFit" />
-        <text class="tab-text active">日记广场</text>
+        <image class="tab-icon" src="/static/icons/location-active.svg" mode="aspectFit" />
+        <text class="tab-text active">发现</text>
       </view>
     </view>
 

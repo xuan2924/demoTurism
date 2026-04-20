@@ -1,0 +1,88 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T13:37:05Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 279303636,
+      "nodes": [
+        8829328847,
+        8829328848,
+        10233497664,
+        8829328849,
+        10233497653,
+        10233497656,
+        8829328850,
+        12741379573,
+        8829328847
+      ],
+      "tags": {
+        "amenity": "university",
+        "internet_access": "yes",
+        "internet_access:fee": "no",
+        "loc_name": "北京邮电大学(海淀校区)",
+        "name": "北京邮电大学",
+        "name:en": "Beijing University of Posts and Telecommunications",
+        "name:zh": "北京邮电大学",
+        "short_name": "北邮",
+        "short_name:en": "BUPT",
+        "website": "https://www.bupt.edu.cn/",
+        "wikidata": "Q4881210",
+        "wikipedia": "en:Beijing University of Posts and Telecommunications"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8829328850,
+      "lat": 39.9568877,
+      "lon": 116.3492105
+    },
+    {
+      "type": "node",
+      "id": 10233497653,
+      "lat": 39.9568143,
+      "lon": 116.3518341
+    },
+    {
+      "type": "node",
+      "id": 10233497656,
+      "lat": 39.9568109,
+      "lon": 116.3493067
+    },
+    {
+      "type": "node",
+      "id": 12741379573,
+      "lat": 39.9569191,
+      "lon": 116.3492089
+    },
+    {
+      "type": "node",
+      "id": 8829328847,
+      "lat": 39.9635348,
+      "lon": 116.348867
+    },
+    {
+      "type": "node",
+      "id": 8829328849,
+      "lat": 39.9568086,
+      "lon": 116.3549128
+    },
+    {
+      "type": "node",
+      "id": 10233497664,
+      "lat": 39.9568616,
+      "lon": 116.3549669
+    },
+    {
+      "type": "node",
+      "id": 8829328848,
+      "lat": 39.9636959,
+      "lon": 116.3546855
+    }
+  ]
+}

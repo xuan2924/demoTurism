@@ -63,8 +63,8 @@
         <text class="tab-text">我的行程</text>
       </view>
       <view class="tab-item">
-        <image class="tab-icon" src="/static/icons/diary.svg" mode="aspectFit" />
-        <text class="tab-text">日记广场</text>
+        <image class="tab-icon" src="/static/icons/location.svg" mode="aspectFit" />
+        <text class="tab-text">发现</text>
       </view>
     </view>
   </view>
@@ -78,9 +78,9 @@ interface HotItem {
 }
 
 const actions = [
-  { icon: '/static/icons/chip-plan.svg', text: '行程规划' },
-  { icon: '/static/icons/chip-nav.svg', text: '实时导航' },
-  { icon: '/static/icons/chip-diary.svg', text: '日记广场' },
+  { icon: '/static/icons/chip-nearby.svg', text: '附近' },
+  { icon: '/static/icons/chip-diary.svg', text: '日记' },
+  { icon: '/static/icons/chip-food.svg', text: '美食' },
 ]
 
 const hotList: HotItem[] = [

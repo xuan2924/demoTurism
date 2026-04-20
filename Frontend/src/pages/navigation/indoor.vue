@@ -73,8 +73,8 @@
         <text class="tab-text">我的行程</text>
       </view>
       <view class="tab-item">
-        <image class="tab-icon" src="/static/icons/diary.svg" mode="aspectFit" />
-        <text class="tab-text">日记广场</text>
+        <image class="tab-icon" src="/static/icons/location.svg" mode="aspectFit" />
+        <text class="tab-text">发现</text>
       </view>
     </view>
   </view>

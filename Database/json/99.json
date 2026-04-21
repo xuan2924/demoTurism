@@ -1,0 +1,33 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:24:12Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 6994090421,
+      "lat": 36.1491744,
+      "lon": 113.8814618,
+      "tags": {
+        "highway": "motorway_junction",
+        "name": "太行大峡谷",
+        "ref": "158"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6994090454,
+      "lat": 36.1460857,
+      "lon": 113.8847719,
+      "tags": {
+        "highway": "motorway_junction",
+        "name": "太行大峡谷",
+        "ref": "158"
+      }
+    }
+  ]
+}

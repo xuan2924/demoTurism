@@ -1,0 +1,78 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:06:52Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 8308467,
+      "members": [
+        {
+          "type": "node",
+          "ref": 4064178141,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 5626334673,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 5626334672,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 5451167240,
+          "role": "station"
+        },
+        {
+          "type": "node",
+          "ref": 8067489060,
+          "role": "stop"
+        }
+      ],
+      "tags": {
+        "name": "宽窄巷子",
+        "name:en": "Kuanzhaixiangzi Alleys",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5626334672,
+      "lat": 30.66738,
+      "lon": 104.0487025
+    },
+    {
+      "type": "node",
+      "id": 4064178141,
+      "lat": 30.6677163,
+      "lon": 104.0479077
+    },
+    {
+      "type": "node",
+      "id": 5451167240,
+      "lat": 30.6677721,
+      "lon": 104.0479169
+    },
+    {
+      "type": "node",
+      "id": 5626334673,
+      "lat": 30.6681601,
+      "lon": 104.0471926
+    },
+    {
+      "type": "node",
+      "id": 8067489060,
+      "lat": 30.6678257,
+      "lon": 104.0478982
+    }
+  ]
+}

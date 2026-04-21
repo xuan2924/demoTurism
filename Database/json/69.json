@@ -1,0 +1,218 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:49:11Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 81641900,
+      "nodes": [
+        951511072,
+        5981008730,
+        5981008739,
+        11870489422,
+        5981008740,
+        5981008731,
+        951511078,
+        5981008732,
+        5981008741,
+        11870637926,
+        5981008742,
+        5981008733,
+        951511080,
+        5981008734,
+        5981008744,
+        11870489421,
+        5981008743,
+        5981008735,
+        951511081,
+        5981008736,
+        5981008738,
+        11870637925,
+        5981008737,
+        5981008729,
+        951511072
+      ],
+      "tags": {
+        "access": "yes",
+        "addr:city": "武汉市",
+        "addr:country": "CN",
+        "addr:district": "武昌区",
+        "addr:province": "湖北省",
+        "building": "tower",
+        "building:levels": "5",
+        "height": "51.4",
+        "historic": "building",
+        "inscription": "爽气西来，云雾扫开天地撼； 大江东去，波涛洗净古今愁。",
+        "int_name": "Yellow Crane Tower",
+        "name": "黄鹤楼",
+        "name:de": "Kranichpagode",
+        "name:en": "Yellow Crane Tower",
+        "name:es": "Torre de la Grulla Amarilla",
+        "name:fr": "Tour de la Grue jaune",
+        "name:it": "Pagoda della Gru Gialla",
+        "name:ja": "黄鶴楼",
+        "name:ja-Hira": "こうかくろう",
+        "name:ko": "황학루",
+        "name:vi": "Hoàng Hạc lâu",
+        "name:yue": "黃鶴樓",
+        "name:zh": "黄鹤楼",
+        "name:zh-Latn-pinyin": "Huáng Hè Lóu",
+        "roof:colour": "orange",
+        "start_date": "1985",
+        "tourism": "attraction",
+        "website": "http://www.cnhhl.com/",
+        "wikidata": "Q462372",
+        "wikipedia": "zh:黄鹤楼"
+      }
+    },
+    {
+      "type": "node",
+      "id": 951511072,
+      "lat": 30.547237,
+      "lon": 114.2969566
+    },
+    {
+      "type": "node",
+      "id": 951511078,
+      "lat": 30.5470065,
+      "lon": 114.2968568
+    },
+    {
+      "type": "node",
+      "id": 951511080,
+      "lat": 30.5469185,
+      "lon": 114.2971357
+    },
+    {
+      "type": "node",
+      "id": 951511081,
+      "lat": 30.547149,
+      "lon": 114.2972371
+    },
+    {
+      "type": "node",
+      "id": 5981008729,
+      "lat": 30.547224,
+      "lon": 114.2969968
+    },
+    {
+      "type": "node",
+      "id": 5981008730,
+      "lat": 30.547202,
+      "lon": 114.2969414
+    },
+    {
+      "type": "node",
+      "id": 5981008731,
+      "lat": 30.5470424,
+      "lon": 114.2968725
+    },
+    {
+      "type": "node",
+      "id": 5981008732,
+      "lat": 30.5469939,
+      "lon": 114.2968958
+    },
+    {
+      "type": "node",
+      "id": 5981008733,
+      "lat": 30.5469311,
+      "lon": 114.2970969
+    },
+    {
+      "type": "node",
+      "id": 5981008734,
+      "lat": 30.5469502,
+      "lon": 114.2971495
+    },
+    {
+      "type": "node",
+      "id": 5981008735,
+      "lat": 30.5471189,
+      "lon": 114.297224
+    },
+    {
+      "type": "node",
+      "id": 5981008736,
+      "lat": 30.5471604,
+      "lon": 114.2972017
+    },
+    {
+      "type": "node",
+      "id": 5981008737,
+      "lat": 30.5472564,
+      "lon": 114.2970109
+    },
+    {
+      "type": "node",
+      "id": 5981008738,
+      "lat": 30.5471906,
+      "lon": 114.2972149
+    },
+    {
+      "type": "node",
+      "id": 5981008739,
+      "lat": 30.5472137,
+      "lon": 114.2969052
+    },
+    {
+      "type": "node",
+      "id": 5981008740,
+      "lat": 30.5470542,
+      "lon": 114.2968358
+    },
+    {
+      "type": "node",
+      "id": 5981008741,
+      "lat": 30.5469636,
+      "lon": 114.2968827
+    },
+    {
+      "type": "node",
+      "id": 5981008742,
+      "lat": 30.5468989,
+      "lon": 114.2970829
+    },
+    {
+      "type": "node",
+      "id": 5981008743,
+      "lat": 30.5471078,
+      "lon": 114.2972584
+    },
+    {
+      "type": "node",
+      "id": 5981008744,
+      "lat": 30.5469387,
+      "lon": 114.2971848
+    },
+    {
+      "type": "node",
+      "id": 11870489421,
+      "lat": 30.5470233,
+      "lon": 114.2972216
+    },
+    {
+      "type": "node",
+      "id": 11870489422,
+      "lat": 30.547134,
+      "lon": 114.2968705
+    },
+    {
+      "type": "node",
+      "id": 11870637925,
+      "lat": 30.5472235,
+      "lon": 114.2971129
+    },
+    {
+      "type": "node",
+      "id": 11870637926,
+      "lat": 30.5469313,
+      "lon": 114.2969828
+    }
+  ]
+}

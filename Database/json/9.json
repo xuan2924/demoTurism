@@ -1,0 +1,157 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T18:04:28Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 3058767836,
+      "lat": 39.9359524,
+      "lon": 116.3900389,
+      "tags": {
+        "name": "什刹海",
+        "name:en": "Shichahai",
+        "name:zh": "什刹海",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3058767837,
+      "lat": 39.9359542,
+      "lon": 116.3900901,
+      "tags": {
+        "name": "什刹海",
+        "name:en": "Shichahai",
+        "name:zh": "什刹海",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5196349279,
+      "lat": 39.9336488,
+      "lon": 116.3878305,
+      "tags": {
+        "name": "什刹海",
+        "name:en": "Shichahai",
+        "place": "neighbourhood"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5305505993,
+      "lat": 39.9359528,
+      "lon": 116.3900647,
+      "tags": {
+        "name": "什刹海",
+        "name:en": "Shichahai",
+        "name:ru": "Шичахай",
+        "name:zh": "什刹海",
+        "public_transport": "station",
+        "railway": "station",
+        "station": "subway",
+        "subway": "yes",
+        "wikidata": "Q7496096"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8805687980,
+      "lat": 39.9368924,
+      "lon": 116.3896128,
+      "tags": {
+        "name": "什刹海",
+        "railway": "subway_entrance",
+        "ref": "A2"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8805687981,
+      "lat": 39.9364279,
+      "lon": 116.3896381,
+      "tags": {
+        "name": "什刹海",
+        "railway": "subway_entrance",
+        "ref": "A1"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 4010360,
+      "members": [
+        {
+          "type": "node",
+          "ref": 5305505993,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 3058767836,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 3058767837,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 8805687981,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8805687980,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "什刹海",
+        "name:en": "Shichahai",
+        "name:zh": "什刹海",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3058767836,
+      "lat": 39.9359524,
+      "lon": 116.3900389
+    },
+    {
+      "type": "node",
+      "id": 3058767837,
+      "lat": 39.9359542,
+      "lon": 116.3900901
+    },
+    {
+      "type": "node",
+      "id": 5305505993,
+      "lat": 39.9359528,
+      "lon": 116.3900647
+    },
+    {
+      "type": "node",
+      "id": 8805687980,
+      "lat": 39.9368924,
+      "lon": 116.3896128
+    },
+    {
+      "type": "node",
+      "id": 8805687981,
+      "lat": 39.9364279,
+      "lon": 116.3896381
+    }
+  ]
+}

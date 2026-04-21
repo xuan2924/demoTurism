@@ -356,11 +356,11 @@ def log_failure(scenic_id: str, name: str, reason: str) -> None:
         f.write(f"{scenic_id}\t{name}\t{reason}\n")
 
 
-def process_one(scenic_id: str, name: str) -> None:
+def process_one(scenic_id: str, name: str) -> bool:
     out_path = OUT_DIR / f"{scenic_id}.json"
     if out_path.exists():
         _log(f"[{scenic_id}] {name} already exists, skip")
-        return
+        return True
     _log(f"[{scenic_id}] {name} -> disambiguation query...")
     try:
         disamb = post_overpass(disambiguation_query(name), timeout=DISAMBIG_TIMEOUT + 60)
@@ -406,6 +406,7 @@ def process_one(scenic_id: str, name: str) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
     n_el = len(data.get("elements") or [])
     _log(f"[{scenic_id}] {name} OK -> {out_path.name} (elements={n_el})")
+    return False
 
 
 def load_pairs() -> list[tuple[str, str]]:
@@ -432,15 +433,17 @@ def main() -> None:
 
     _log(f"processing {len(pairs)} POIs, output dir: {OUT_DIR}")
     for sid, name in tqdm(pairs, desc="extract", unit="poi"):
+        skipped = False
         try:
-            process_one(sid, name)
+            skipped = bool(process_one(sid, name))
         except KeyboardInterrupt:
             _log("\nuser interrupted.")
             break
         except Exception as e:
             _log(f"[{sid}] {name} unexpected error: {e}")
             log_failure(sid, name, f"unexpected: {e}")
-        time.sleep(SLEEP_BETWEEN)
+        if not skipped:
+            time.sleep(SLEEP_BETWEEN)
 
 
 if __name__ == "__main__":

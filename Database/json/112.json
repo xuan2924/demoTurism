@@ -1,0 +1,38 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:27:18Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 7809638499,
+      "lat": 39.9985987,
+      "lon": 119.7619035,
+      "tags": {
+        "name": "山海关",
+        "name:en": "Shanhaiguan",
+        "name:ja": "山海関",
+        "name:ko": "산하이관",
+        "name:zh": "山海关",
+        "name:zh-Hans": "山海关",
+        "name:zh-Hant": "山海關",
+        "operator": "中国铁路",
+        "public_transport": "station",
+        "railway": "station",
+        "railway:position:exact:京哈": "315.508",
+        "railway:position:exact:沈山": "425.655",
+        "railway:position:exact:沈山B:下": "425.946",
+        "railway:position:exact:津山": "437.093",
+        "railway:ref": "10331",
+        "train": "yes",
+        "uic_ref": "3300012",
+        "wikidata": "Q5971624",
+        "wikipedia": "zh:山海关站"
+      }
+    }
+  ]
+}

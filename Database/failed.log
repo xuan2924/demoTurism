@@ -1,2 +1,0 @@
-5	颐和园	disambig_error: 全部 Overpass 镜像失败: HTTPSConnectionPool(host='overpass.kumi.systems', port=443): Read timed out. (read timeout=60)
-5	颐和园	unexpected: EOF when reading a line

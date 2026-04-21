@@ -1,0 +1,39 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:24:12Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 7356129,
+      "members": [
+        {
+          "type": "node",
+          "ref": 4519464453,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "heritage": "1",
+        "heritage:operator": "whc",
+        "name": "五台山",
+        "name:en": "Mount Wutai",
+        "name:fr": "Mont Wutai",
+        "ref:whc": "1279",
+        "site:type": "heritage",
+        "type": "site",
+        "whc:inscription_date": "2009"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4519464453,
+      "lat": 38.8689338,
+      "lon": 113.3872767
+    }
+  ]
+}

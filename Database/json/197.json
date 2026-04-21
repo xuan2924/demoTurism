@@ -1,0 +1,85 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:30:44Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 13540199,
+      "members": [
+        {
+          "type": "way",
+          "ref": 900800811,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 9330563876,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 6898397664,
+          "role": "stop"
+        }
+      ],
+      "tags": {
+        "name": "华东理工大学",
+        "name:en": "East China University of Science & Technology",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6898397664,
+      "lat": 31.1456519,
+      "lon": 121.4241403
+    },
+    {
+      "type": "node",
+      "id": 8367778632,
+      "lat": 31.1454051,
+      "lon": 121.4240831
+    },
+    {
+      "type": "node",
+      "id": 8367778633,
+      "lat": 31.1454453,
+      "lon": 121.4243945
+    },
+    {
+      "type": "node",
+      "id": 8367778634,
+      "lat": 31.1468262,
+      "lon": 121.4241511
+    },
+    {
+      "type": "node",
+      "id": 8367778635,
+      "lat": 31.146786,
+      "lon": 121.4238396
+    },
+    {
+      "type": "node",
+      "id": 9330563876,
+      "lat": 31.1465731,
+      "lon": 121.4240955
+    },
+    {
+      "type": "way",
+      "id": 900800811,
+      "nodes": [
+        8367778635,
+        8367778634,
+        8367778633,
+        8367778632,
+        8367778635
+      ]
+    }
+  ]
+}

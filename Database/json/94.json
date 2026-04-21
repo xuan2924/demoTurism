@@ -1,0 +1,59 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-03-23T23:16:50Z",
+    "timestamp_areas_base": "2026-03-23T23:16:50Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 542926626,
+      "nodes": [
+        5248768746,
+        11729669361,
+        5248768745,
+        5248768744,
+        2445940035,
+        5248768746
+      ],
+      "tags": {
+        "alt_name:en": "Mount Qingcheng",
+        "building": "train_station",
+        "name": "青城山",
+        "name:en": "Qingchengshan"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2445940035,
+      "lat": 30.8944046,
+      "lon": 103.6045184
+    },
+    {
+      "type": "node",
+      "id": 5248768744,
+      "lat": 30.8955186,
+      "lon": 103.6048992
+    },
+    {
+      "type": "node",
+      "id": 5248768745,
+      "lat": 30.8955963,
+      "lon": 103.6045906
+    },
+    {
+      "type": "node",
+      "id": 5248768746,
+      "lat": 30.8944823,
+      "lon": 103.6042097
+    },
+    {
+      "type": "node",
+      "id": 11729669361,
+      "lat": 30.8950393,
+      "lon": 103.6044002
+    }
+  ]
+}

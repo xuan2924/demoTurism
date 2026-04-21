@@ -1,0 +1,196 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:57:23Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 10192008,
+      "members": [
+        {
+          "type": "node",
+          "ref": 9164878211,
+          "role": "station"
+        },
+        {
+          "type": "node",
+          "ref": 8042405492,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 8042405493,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 8042375373,
+          "role": "entrance"
+        },
+        {
+          "type": "node",
+          "ref": 7985419485,
+          "role": "entrance"
+        },
+        {
+          "type": "node",
+          "ref": 6877645736,
+          "role": "entrance"
+        },
+        {
+          "type": "node",
+          "ref": 8042375376,
+          "role": "entrance"
+        },
+        {
+          "type": "way",
+          "ref": 778566009,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "夫子庙",
+        "name:en": "Fuzimiao",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6877645736,
+      "lat": 32.025737,
+      "lon": 118.7859839
+    },
+    {
+      "type": "node",
+      "id": 7266499799,
+      "lat": 32.0271455,
+      "lon": 118.7856974
+    },
+    {
+      "type": "node",
+      "id": 7266499800,
+      "lat": 32.0271028,
+      "lon": 118.7854236
+    },
+    {
+      "type": "node",
+      "id": 7266499801,
+      "lat": 32.0256014,
+      "lon": 118.7857496
+    },
+    {
+      "type": "node",
+      "id": 7266499802,
+      "lat": 32.0256678,
+      "lon": 118.7861749
+    },
+    {
+      "type": "node",
+      "id": 7266499803,
+      "lat": 32.0260872,
+      "lon": 118.7860838
+    },
+    {
+      "type": "node",
+      "id": 7985419485,
+      "lat": 32.0251254,
+      "lon": 118.7858586
+    },
+    {
+      "type": "node",
+      "id": 8001965398,
+      "lat": 32.0260636,
+      "lon": 118.7859326
+    },
+    {
+      "type": "node",
+      "id": 8042375373,
+      "lat": 32.0275478,
+      "lon": 118.7855837
+    },
+    {
+      "type": "node",
+      "id": 8042375375,
+      "lat": 32.0271205,
+      "lon": 118.7855371
+    },
+    {
+      "type": "node",
+      "id": 8042375376,
+      "lat": 32.0258594,
+      "lon": 118.7859127
+    },
+    {
+      "type": "node",
+      "id": 8042375379,
+      "lat": 32.0256139,
+      "lon": 118.78583
+    },
+    {
+      "type": "node",
+      "id": 8042405492,
+      "lat": 32.026261,
+      "lon": 118.7856414
+    },
+    {
+      "type": "node",
+      "id": 8042405493,
+      "lat": 32.026271,
+      "lon": 118.7858414
+    },
+    {
+      "type": "node",
+      "id": 8755732445,
+      "lat": 32.0260138,
+      "lon": 118.78566
+    },
+    {
+      "type": "node",
+      "id": 8755732446,
+      "lat": 32.0260858,
+      "lon": 118.7860841
+    },
+    {
+      "type": "node",
+      "id": 8755732447,
+      "lat": 32.027145,
+      "lon": 118.7856975
+    },
+    {
+      "type": "node",
+      "id": 9164878211,
+      "lat": 32.0262978,
+      "lon": 118.7857444
+    },
+    {
+      "type": "node",
+      "id": 9711158159,
+      "lat": 32.0257042,
+      "lon": 118.7857273
+    },
+    {
+      "type": "way",
+      "id": 778566009,
+      "nodes": [
+        7266499800,
+        8042375375,
+        7266499799,
+        8755732447,
+        8001965398,
+        7266499803,
+        8755732446,
+        7266499802,
+        8042375379,
+        7266499801,
+        9711158159,
+        8755732445,
+        7266499800
+      ]
+    }
+  ]
+}

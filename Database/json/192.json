@@ -1,0 +1,66 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:33:45Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 2699197,
+      "members": [
+        {
+          "type": "node",
+          "ref": 9698421999,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 9642417696,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 2108373011,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 2108372992,
+          "role": "platform"
+        }
+      ],
+      "tags": {
+        "name": "北京交通大学",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2108372992,
+      "lat": 39.945438,
+      "lon": 116.3372127
+    },
+    {
+      "type": "node",
+      "id": 2108373011,
+      "lat": 39.9453901,
+      "lon": 116.3371615
+    },
+    {
+      "type": "node",
+      "id": 9642417696,
+      "lat": 39.9443299,
+      "lon": 116.3368543
+    },
+    {
+      "type": "node",
+      "id": 9698421999,
+      "lat": 39.9452212,
+      "lon": 116.3369982
+    }
+  ]
+}

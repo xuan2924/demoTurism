@@ -1,0 +1,78 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:22:13Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 18095810,
+      "members": [
+        {
+          "type": "node",
+          "ref": 6898644307,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 9719685641,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 9719685644,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 13062977434,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 13062977611,
+          "role": "stop"
+        }
+      ],
+      "tags": {
+        "name": "太阳岛",
+        "name:en": "Sun Island",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6898644307,
+      "lat": 45.78259,
+      "lon": 126.5820809
+    },
+    {
+      "type": "node",
+      "id": 13062977434,
+      "lat": 45.7825405,
+      "lon": 126.5821251
+    },
+    {
+      "type": "node",
+      "id": 13062977611,
+      "lat": 45.7826395,
+      "lon": 126.5820367
+    },
+    {
+      "type": "node",
+      "id": 9719685641,
+      "lat": 45.7834529,
+      "lon": 126.5827951
+    },
+    {
+      "type": "node",
+      "id": 9719685644,
+      "lat": 45.7827236,
+      "lon": 126.5836753
+    }
+  ]
+}

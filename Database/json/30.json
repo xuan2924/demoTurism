@@ -1,0 +1,50 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:58:26Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 1306884352,
+      "nodes": [
+        12102900215,
+        12102900216,
+        12102900217,
+        12102900218,
+        12102900215
+      ],
+      "tags": {
+        "leisure": "park",
+        "name": "西湖"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12102900215,
+      "lat": 31.9604983,
+      "lon": 119.173312
+    },
+    {
+      "type": "node",
+      "id": 12102900216,
+      "lat": 31.9600824,
+      "lon": 119.1732943
+    },
+    {
+      "type": "node",
+      "id": 12102900217,
+      "lat": 31.9600824,
+      "lon": 119.1736589
+    },
+    {
+      "type": "node",
+      "id": 12102900218,
+      "lat": 31.9605013,
+      "lon": 119.1736624
+    }
+  ]
+}

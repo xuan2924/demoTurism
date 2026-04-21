@@ -1,0 +1,144 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:30:44Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 6819343,
+      "members": [
+        {
+          "type": "node",
+          "ref": 4571266996,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 4571266995,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 3100379230,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 3100374533,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 3100379229,
+          "role": ""
+        },
+        {
+          "type": "way",
+          "ref": 481982628,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 12303959813,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "上海大学",
+        "name:en": "Shanghai University",
+        "name:zh-Hant": "上海大學",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3100374533,
+      "lat": 31.3226774,
+      "lon": 121.3846486
+    },
+    {
+      "type": "node",
+      "id": 3100379229,
+      "lat": 31.3224711,
+      "lon": 121.3833461
+    },
+    {
+      "type": "node",
+      "id": 3100379230,
+      "lat": 31.3222573,
+      "lon": 121.3846947
+    },
+    {
+      "type": "node",
+      "id": 4571266995,
+      "lat": 31.3224712,
+      "lon": 121.3846558
+    },
+    {
+      "type": "node",
+      "id": 4571266996,
+      "lat": 31.3222307,
+      "lon": 121.3832533
+    },
+    {
+      "type": "node",
+      "id": 4748538677,
+      "lat": 31.3223101,
+      "lon": 121.3830962
+    },
+    {
+      "type": "node",
+      "id": 4748538678,
+      "lat": 31.3226371,
+      "lon": 121.3849122
+    },
+    {
+      "type": "node",
+      "id": 4748538679,
+      "lat": 31.322403,
+      "lon": 121.3849688
+    },
+    {
+      "type": "node",
+      "id": 4748538680,
+      "lat": 31.3220764,
+      "lon": 121.3831545
+    },
+    {
+      "type": "node",
+      "id": 4748538681,
+      "lat": 31.3225189,
+      "lon": 121.3841986
+    },
+    {
+      "type": "node",
+      "id": 4748538682,
+      "lat": 31.3222887,
+      "lon": 121.3842517
+    },
+    {
+      "type": "node",
+      "id": 12303959813,
+      "lat": 31.3223633,
+      "lon": 121.3839347
+    },
+    {
+      "type": "way",
+      "id": 481982628,
+      "nodes": [
+        4748538677,
+        4748538681,
+        4748538678,
+        4748538679,
+        4748538682,
+        4748538680,
+        4748538677
+      ]
+    }
+  ]
+}

@@ -1,7 +1,12 @@
 <template>
   <view class="page">
     <view class="map-area">
+      <!-- #ifdef H5 || APP-PLUS -->
+      <view id="leaflet-map" class="leaflet-map"></view>
+      <!-- #endif -->
+      <!-- #ifndef H5 || APP-PLUS -->
       <view class="map-texture"></view>
+      <!-- #endif -->
 
       <view class="scene-switch">
         <view class="scene-item active"><text class="scene-text active-text">室外</text></view>
@@ -24,9 +29,14 @@
             </view>
             <text class="route-swap">⇅</text>
           </view>
-          <view class="route-add" @click="addPoint">
-            <view class="add-icon"><image class="add-icon-svg" src="/static/icons/plus.svg" mode="aspectFit" /></view>
-            <text class="add-text">途经点</text>
+          <view class="route-side">
+            <view class="spot-btn" @click="selectSpot">
+              <text class="spot-btn-text">景点选择</text>
+            </view>
+            <view class="route-add" @click="addPoint">
+              <view class="add-icon"><image class="add-icon-svg" src="/static/icons/plus.svg" mode="aspectFit" /></view>
+              <text class="add-text">途经点</text>
+            </view>
           </view>
         </view>
 
@@ -85,7 +95,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, shallowRef, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+
+// #ifdef H5 || APP-PLUS
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { renderOsm, type OverpassJson } from '../../utils/osm-render'
+// #endif
 
 interface RoutePoint {
   name: string
@@ -99,6 +116,96 @@ interface PathItem {
 }
 
 const MAX_WAYPOINTS = 5
+const selectedSpotName = shallowRef('')
+
+// #ifdef H5 || APP-PLUS
+const BACKEND_API_BASE = (import.meta.env.VITE_BACKEND_API_BASE as string | undefined) || 'http://localhost:8080'
+const TIANANMEN: [number, number] = [39.9055, 116.3976]
+const DEFAULT_ZOOM = 15
+
+let leafletMap: L.Map | null = null
+let osmLayer: L.FeatureGroup | null = null
+
+function clearOsmLayer() {
+  if (osmLayer && leafletMap) {
+    leafletMap.removeLayer(osmLayer)
+  }
+  osmLayer = null
+}
+
+function resetToTiananmen() {
+  if (!leafletMap) return
+  clearOsmLayer()
+  leafletMap.setView(TIANANMEN, DEFAULT_ZOOM)
+}
+
+function loadSpotOsm(name: string) {
+  if (!leafletMap) return
+  uni.request({
+    url: `${BACKEND_API_BASE}/api/spots/osm`,
+    method: 'GET',
+    data: { name },
+    success: (res) => {
+      if (!leafletMap) return
+      const body = res.data as { code?: number; data?: OverpassJson } | undefined
+      if (!body || body.code !== 200 || !body.data || !Array.isArray(body.data.elements)) {
+        resetToTiananmen()
+        return
+      }
+      clearOsmLayer()
+      try {
+        osmLayer = renderOsm(leafletMap, body.data)
+        const bounds = osmLayer.getBounds()
+        if (bounds.isValid()) {
+          leafletMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 })
+        } else {
+          resetToTiananmen()
+        }
+      } catch (e) {
+        resetToTiananmen()
+      }
+    },
+    fail: () => {
+      resetToTiananmen()
+    },
+  })
+}
+
+function initLeafletMap() {
+  if (leafletMap) return
+  leafletMap = L.map('leaflet-map', {
+    zoomControl: false,
+    attributionControl: true,
+  })
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors',
+  }).addTo(leafletMap)
+  if (selectedSpotName.value) {
+    loadSpotOsm(selectedSpotName.value)
+  } else {
+    resetToTiananmen()
+  }
+}
+
+watch(selectedSpotName, (name) => {
+  if (!leafletMap) return
+  if (name) loadSpotOsm(name)
+  else resetToTiananmen()
+})
+
+onMounted(() => {
+  nextTick(() => initLeafletMap())
+})
+
+onBeforeUnmount(() => {
+  if (leafletMap) {
+    leafletMap.remove()
+    leafletMap = null
+    osmLayer = null
+  }
+})
+// #endif
 
 const points = ref<RoutePoint[]>([
   { name: '我的位置', closable: false },
@@ -113,12 +220,20 @@ const pathList: PathItem[] = [
   { idx: 3, name: '北京大学——北京邮电大学', meta: '20km  1h13min' },
 ]
 
+onShow(() => {
+  selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
+})
+
 function goTab(url: string) {
   uni.switchTab({ url })
 }
 
 function goPage(url: string) {
   uni.navigateTo({ url })
+}
+
+function selectSpot() {
+  uni.navigateTo({ url: '/pages/spot/select' })
 }
 
 function addPoint() {
@@ -160,6 +275,13 @@ function removePoint(index: number) {
     linear-gradient(90deg, rgba(242, 174, 36, 0.7) 2rpx, transparent 2rpx) 0 0 / 120rpx 132rpx,
     linear-gradient(0deg, rgba(90, 172, 103, 0.28) 2rpx, transparent 2rpx) 0 0 / 148rpx 148rpx,
     #e1e8d9;
+}
+
+.leaflet-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #e7edf1;
 }
 
 .scene-switch {
@@ -331,8 +453,35 @@ function removePoint(index: number) {
   line-height: 1;
 }
 
-.route-add {
+.route-side {
   width: 110rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36rpx;
+  box-sizing: border-box;
+}
+
+.spot-btn {
+  width: 100%;
+  height: 44rpx;
+  border-radius: 22rpx;
+  background: #0088ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 10rpx rgba(0, 136, 255, 0.25);
+}
+
+.spot-btn-text {
+  font-size: 22rpx;
+  line-height: 1;
+  color: #fff;
+  font-weight: 600;
+}
+
+.route-add {
   display: flex;
   flex-direction: column;
   align-items: center;

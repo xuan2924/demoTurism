@@ -81,8 +81,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { onBackPress } from '@dcloudio/uni-app'
+import { ref, shallowRef } from 'vue'
+import { onBackPress, onShow } from '@dcloudio/uni-app'
 
 interface RoutePoint {
   name: string
@@ -96,6 +96,7 @@ interface PathItem {
 }
 
 const MAX_WAYPOINTS = 5
+const selectedSpotName = shallowRef('')
 
 const allFloors = ['F3', 'F2', 'F1', 'B1']
 const currentFloor = 'F3'
@@ -108,6 +109,10 @@ const pathList: PathItem[] = [
   { idx: 2, name: 'F1楼梯口——F3楼梯口' },
   { idx: 3, name: 'F3楼梯口——S301教室', switchText: '切换到F3地图' },
 ]
+
+onShow(() => {
+  selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
+})
 
 function addPoint() {
   const waypointCount = points.value.length - 2

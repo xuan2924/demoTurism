@@ -41,6 +41,13 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#E7EDF1"
 			}
+		},
+		{
+			"path": "pages/spot/select",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#FFFFFF"
+			}
 		}
 	],
 	"tabBar": {

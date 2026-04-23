@@ -1,0 +1,9 @@
+.pytest_cache/
+**/__pycache__/
+*.py[cod]
+
+# Local env (do not commit secrets)
+.env
+.env.*
+Backend/config/.env
+Backend/config/.env.*

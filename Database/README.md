@@ -8,6 +8,7 @@ Navigation 表字段说明（MySQL 8.0.45）
 | rating_avg | DECIMAL(2,1) | NOT NULL | 0.0 | CHECK (rating_avg >= 0.0 AND rating_avg <= 5.0) | 评分均值 |
 | rating_count | INT | NOT NULL | 0 | CHECK (rating_count >= 0) | 评分人数 |
 | tag | JSON | NOT NULL |  | CHECK (JSON_VALID(tag) AND JSON_LENGTH(tag) >= 1) | 兴趣标签数组（每个景点至少 1 个标签，可多选；取值只能来自下方 15 个候选标签） |
+| description | VARCHAR(255) | NOT NULL |  |  | 景点简介（简短描述） |
 
 兴趣标签候选值（15 个，4 字）
 

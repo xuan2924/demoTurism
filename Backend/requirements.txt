@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+aiomysql
+redis
+passlib[bcrypt]
+pytest
+pytest-asyncio
+httpx

@@ -1,0 +1,158 @@
+"""
+Unit tests for Backend.algorithm.navigation.navigate()
+
+Test graph topology:
+    1 --100m,50s-- 2 --100m,50s-- 3
+    |                              |
+    +--------250m,80s--------------+
+    2 --100m,50s-- 4
+    3 --100m,50s-- 4
+
+Key properties:
+    - 1->3 via 2:   distance=200m, time=100s  (shorter distance)
+    - 1->3 direct:  distance=250m, time=80s   (shorter time)
+    - 1->4 via 2:   distance=200m, time=100s
+    - 1->4 via 3:   distance=350m, time=130s
+"""
+
+from unittest.mock import patch
+
+import pytest
+
+from Backend.algorithm.graph import Edge, Graph, Node
+from Backend.algorithm.navigation import navigate
+
+
+def _make_graph() -> Graph:
+    g = Graph()
+    for nid in [1, 2, 3, 4]:
+        g.add_node(Node(id=nid, lat=0.0, lon=0.0))
+
+    pairs = [
+        (1, 2, 100, 50),
+        (2, 3, 100, 50),
+        (1, 3, 250, 80),
+        (2, 4, 100, 50),
+        (3, 4, 100, 50),
+    ]
+    for a, b, w, t in pairs:
+        g.add_edge(a, b, w, t, {})
+        g.add_edge(b, a, w, t, {})
+
+    return g
+
+
+GRAPH = _make_graph()
+
+# Minimal OSM JSON for _resolve_way_to_node (all test nodes are plain nodes in graph)
+_RAW_JSON = {
+    "elements": [
+        {"type": "node", "id": nid, "lat": 0.0, "lon": 0.0} for nid in [1, 2, 3, 4]
+    ]
+}
+
+
+@pytest.fixture(autouse=True)
+def mock_graph():
+    with (
+        patch("Backend.algorithm.navigation.get_navigation_graph", return_value=GRAPH),
+        patch("Backend.algorithm.navigation.load_navigation_json_by_id", return_value=_RAW_JSON),
+    ):
+        yield
+
+
+# ---------------------------------------------------------------------------
+# distance strategy
+# ---------------------------------------------------------------------------
+
+def test_distance_prefers_shorter_path():
+    result = navigate(1, origin=1, destination=3, waypoints=[], strategy="distance")
+    assert result["totalDistance"] == 200
+    assert result["order"] == [1, 3]
+    assert result["segments"][0]["nodeIds"] == [1, 2, 3]
+    assert result["segments"][0]["vehicle"] == "walk"
+
+
+def test_distance_direct_when_shorter():
+    # 1->2 direct edge is the only 1-hop option, distance=100
+    result = navigate(1, origin=1, destination=2, waypoints=[], strategy="distance")
+    assert result["totalDistance"] == 100
+    assert result["segments"][0]["nodeIds"] == [1, 2]
+
+
+# ---------------------------------------------------------------------------
+# time strategy
+# ---------------------------------------------------------------------------
+
+def test_time_prefers_faster_path():
+    result = navigate(1, origin=1, destination=3, waypoints=[], strategy="time")
+    assert result["totalDuration"] == 80
+    assert result["order"] == [1, 3]
+    assert result["segments"][0]["nodeIds"] == [1, 3]
+
+
+# ---------------------------------------------------------------------------
+# same origin and destination
+# ---------------------------------------------------------------------------
+
+def test_same_origin_destination():
+    result = navigate(1, origin=2, destination=2, waypoints=[], strategy="distance")
+    assert result["totalDistance"] == 0
+    assert result["totalDuration"] == 0
+    assert result["order"] == [2, 2]
+    assert len(result["segments"]) == 1
+    assert result["segments"][0]["nodeIds"] == [2]
+    assert result["segments"][0]["distance"] == 0
+    assert result["segments"][0]["duration"] == 0
+
+
+# ---------------------------------------------------------------------------
+# waypoints
+# ---------------------------------------------------------------------------
+
+def test_single_waypoint():
+    # origin=1, waypoint=[3], dest=4, strategy=distance
+    # 1->3->4: 200+100=300m  (1->3 via 2 = 200m, then 3->4 = 100m)
+    # 1->3 direct + 3->4: 250+100=350m  (but distance strategy picks 200m for 1->3)
+    result = navigate(1, origin=1, destination=4, waypoints=[3], strategy="distance")
+    assert result["totalDistance"] == 300
+    assert result["order"] == [1, 3, 4]
+    assert len(result["segments"]) == 2
+    assert result["segments"][0]["nodeIds"] == [1, 2, 3]
+    assert result["segments"][1]["nodeIds"] == [3, 4]
+
+
+def test_waypoint_order_optimized():
+    # origin=1, waypoints=[3,2], dest=4, strategy=distance
+    # Order 1->2->3->4: 100+100+100 = 300m
+    # Order 1->3->2->4: 200+100+100 = 400m  (1->3 via 2 costs 200m)
+    # Optimal: [1,2,3,4]
+    result = navigate(1, origin=1, destination=4, waypoints=[3, 2], strategy="distance")
+    assert result["order"] == [1, 2, 3, 4]
+    assert result["totalDistance"] == 300
+
+
+# ---------------------------------------------------------------------------
+# return structure
+# ---------------------------------------------------------------------------
+
+def test_result_structure():
+    result = navigate(1, origin=1, destination=3, waypoints=[], strategy="distance")
+    assert "totalDistance" in result
+    assert "totalDuration" in result
+    assert "order" in result
+    assert "segments" in result
+    seg = result["segments"][0]
+    assert "distance" in seg
+    assert "duration" in seg
+    assert seg["vehicle"] == "walk"
+    assert "nodeIds" in seg
+
+
+# ---------------------------------------------------------------------------
+# unknown strategy
+# ---------------------------------------------------------------------------
+
+def test_unknown_strategy_raises():
+    with pytest.raises(NotImplementedError):
+        navigate(1, origin=1, destination=3, waypoints=[], strategy="foot")

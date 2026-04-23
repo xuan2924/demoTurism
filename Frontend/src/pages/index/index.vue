@@ -71,6 +71,9 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { getHotSpots } from '../../utils/spot-api'
+
 interface HotItem {
   rank: number
   name: string
@@ -83,11 +86,31 @@ const actions = [
   { icon: '/static/icons/chip-food.svg', text: '美食' },
 ]
 
-const hotList: HotItem[] = [
-  { rank: 1, name: '北京邮电大学', desc: '5.0分 | 北京·北京市海淀区' },
-  { rank: 2, name: '北京邮电大学', desc: '5.0分 | 北京·北京市海淀区' },
-  { rank: 3, name: '北京邮电大学', desc: '5.0分 | 北京·北京市海淀区' },
-]
+const hotList = ref<HotItem[]>([])
+
+// 加载热门景点
+async function loadHotSpots() {
+  try {
+    const spots = await getHotSpots(10)
+    hotList.value = spots.slice(0, 3).map((name, i) => ({
+      rank: i + 1,
+      name,
+      desc: '5.0分 | 北京·北京市海淀区' // TODO: 后续接入真实评分数据
+    }))
+  } catch (error) {
+    console.error('加载热门景点失败:', error)
+    // 使用兜底数据
+    hotList.value = [
+      { rank: 1, name: '颐和园', desc: '5.0分 | 北京·北京市海淀区' },
+      { rank: 2, name: '故宫', desc: '4.9分 | 北京·北京市东城区' },
+      { rank: 3, name: '长城', desc: '4.8分 | 北京·北京市延庆区' },
+    ]
+  }
+}
+
+onMounted(() => {
+  loadHotSpots()
+})
 </script>
 
 <style scoped>

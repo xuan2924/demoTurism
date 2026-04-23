@@ -20,7 +20,7 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="scroll-area">
+    <scroll-view scroll-y class="scroll-area" id="main-scroll" :scroll-into-view="scrollIntoViewId" scroll-with-animation>
       <view class="section" v-if="filteredHistory.length">
         <view class="section-head">
           <text class="section-title">历史选择</text>
@@ -72,6 +72,52 @@
           </view>
         </view>
       </view>
+
+      <!-- 全量景点列表（按字母分组） -->
+      <view v-if="!keyword.value" v-for="spots, initial in spotsByInitial" :key="initial" class="section" :id="`section-${initial}`">
+        <view class="section-head">
+          <text class="section-title">{{ initial }}</text>
+        </view>
+        <view class="spot-grid">
+          <view
+            class="spot-chip"
+            v-for="spot in spots"
+            :key="spot.name"
+            @click="pickSpot(spot.name)"
+          >
+            <text class="spot-chip-text">{{ spot.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 搜索结果 -->
+      <view v-if="keyword.value && filteredAllSpots.length" class="section">
+        <view class="section-head">
+          <text class="section-title">搜索结果</text>
+        </view>
+        <view class="spot-grid">
+          <view
+            class="spot-chip"
+            v-for="spot in filteredAllSpots"
+            :key="spot.name"
+            @click="pickSpot(spot.name)"
+          >
+            <text class="spot-chip-text">{{ spot.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 无搜索结果 -->
+      <view v-if="keyword.value && !filteredAllSpots.length" class="section">
+        <view class="empty-result">
+          <text class="empty-text">未找到匹配的景点</text>
+        </view>
+      </view>
+
+      <!-- 加载状态 -->
+      <view v-if="loading" class="loading-section">
+        <text class="loading-text">加载中...</text>
+      </view>
     </scroll-view>
 
     <view class="side-index">
@@ -88,25 +134,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { getHotSpots, getAllSpots, getSpotHistory, clearSpotHistory, saveSpotToHistory, type SpotItem } from '../../utils/spot-api'
 
 const keyword = ref('')
+const loading = ref(true)
+const scrollIntoViewId = ref('')
 
-// TODO: 接入真实景点数据源（后端接口 / Database/id2name.csv）
-const history = ref<string[]>([
-  '故宫', '天安门广场', '颐和园', '八达岭长城',
-  '天坛公园', '西湖', '外滩', '更多',
-])
-
-const hotSpots = ref<string[]>([
-  '故宫', '长城', '天坛公园', '颐和园',
-  '西湖', '外滩', '黄山风景区', '九寨沟',
-  '张家界', '大雁塔', '西安城墙', '华山',
-  '宏村', '鼓浪屿', '庐山', '壶口瀑布',
-])
+// 数据源
+const history = ref<string[]>([])
+const hotSpots = ref<string[]>([])
+const allSpots = ref<SpotItem[]>([])
 
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
+// 过滤后的数据
 const filteredHistory = computed(() =>
   keyword.value ? history.value.filter(s => s.includes(keyword.value)) : history.value
 )
@@ -115,23 +157,87 @@ const filteredHot = computed(() =>
   keyword.value ? hotSpots.value.filter(s => s.includes(keyword.value)) : hotSpots.value
 )
 
+// 按字母分组的景点
+const spotsByInitial = computed(() => {
+  const groups: Record<string, SpotItem[]> = {}
+  
+  allSpots.value.forEach(spot => {
+    if (!groups[spot.initial]) {
+      groups[spot.initial] = []
+    }
+    groups[spot.initial].push(spot)
+  })
+  
+  return groups
+})
+
+// 搜索过滤后的全量景点
+const filteredAllSpots = computed(() => {
+  if (!keyword.value) return allSpots.value
+  
+  return allSpots.value.filter(spot => 
+    spot.name.toLowerCase().includes(keyword.value.toLowerCase())
+  )
+})
+
+// 加载数据
+async function loadData() {
+  try {
+    loading.value = true
+    
+    // 并行加载所有数据
+    const [historyData, hotData, allData] = await Promise.all([
+      Promise.resolve(getSpotHistory()),
+      getHotSpots(20),
+      getAllSpots()
+    ])
+    
+    history.value = historyData
+    hotSpots.value = hotData
+    allSpots.value = allData
+    
+  } catch (error) {
+    console.error('加载数据失败:', error)
+    uni.showToast({ 
+      title: error instanceof Error ? error.message : '加载数据失败', 
+      icon: 'none' 
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
 function closePage() {
   uni.navigateBack()
 }
 
 function clearHistory() {
+  clearSpotHistory()
   history.value = []
 }
 
 function pickSpot(name: string) {
+  // 保存到历史记录
+  saveSpotToHistory(name)
+  
+  // 保存选中的景点
   uni.setStorageSync('selectedSpot', name)
   uni.navigateBack()
 }
 
 function pickLetter(ch: string) {
-  // TODO: 滚动到对应字母分组
-  console.log('letter', ch)
+  // 滚动到对应字母分组
+  scrollIntoViewId.value = `section-${ch}`
+  // 重置以便下次相同字母仍能触发滚动
+  setTimeout(() => {
+    scrollIntoViewId.value = ''
+  }, 100)
 }
+
+// 页面加载时获取数据
+onMounted(() => {
+  loadData()
+})
 </script>
 
 <style scoped>
@@ -328,5 +434,25 @@ function pickLetter(ch: string) {
   color: #5ac8fa;
   line-height: 1.2;
   font-weight: 500;
+}
+
+.empty-result {
+  padding: 60rpx 0;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.loading-section {
+  padding: 60rpx 0;
+  text-align: center;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
 }
 </style>

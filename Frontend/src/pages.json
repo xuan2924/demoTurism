@@ -48,6 +48,13 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#FFFFFF"
 			}
+		},
+		{
+			"path": "pages/navigation/internal-select",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#FFFFFF"
+			}
 		}
 	],
 	"tabBar": {

@@ -917,7 +917,7 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
 }
 
 .active-text {
-  color: #0088ff;
+  color: #007aff;
 }
 
 .avatar {
@@ -1355,7 +1355,7 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
 }
 
 .tab-text.active-text {
-  color: #0088ff;
+  color: #007aff;
 }
 
 </style>

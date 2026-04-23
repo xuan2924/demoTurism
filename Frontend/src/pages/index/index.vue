@@ -1,8 +1,10 @@
 <template>
   <view class="page">
     <view class="top-area">
-      <view class="menu-btn"><view></view><view></view><view></view></view>
-      <view class="search-bar"><view class="search-icon"></view></view>
+      <view class="city-selector">
+        <text class="city-name">北京</text>
+        <view class="city-arrow"></view>
+      </view>
       <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
     </view>
 
@@ -29,22 +31,16 @@
         <view class="item-cover"></view>
       </view>
       <view class="more-row">
-        <image class="more-arrow" src="/static/icons/chevron-down.svg" mode="aspectFit" />
-        <text class="more-text">更多</text>
+        <text class="more-text">查看更多</text>
+        <text class="more-arrow">›</text>
       </view>
     </view>
 
     <view class="ai-card">
       <text class="ai-placeholder">问问万能的AI</text>
       <view class="ai-actions">
-        <view class="left-actions">
-          <image class="action-svg" src="/static/icons/plus.svg" mode="aspectFit" />
-          <image class="action-svg" src="/static/icons/sliders.svg" mode="aspectFit" />
-        </view>
-        <view class="right-actions">
-          <view class="circle-btn"><image class="circle-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
-          <view class="circle-btn"><image class="circle-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
-        </view>
+        <view class="circle-btn"><image class="circle-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
+        <view class="circle-btn"><image class="circle-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
       </view>
     </view>
 
@@ -129,64 +125,34 @@ onMounted(() => {
   justify-content: space-between;
 }
 
-.menu-btn,
+.city-selector {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  background: #f5f5f5;
+  border-radius: 999rpx;
+}
+
+.city-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  line-height: 1;
+}
+
+.city-arrow {
+  width: 0;
+  height: 0;
+  border-left: 8rpx solid transparent;
+  border-right: 8rpx solid transparent;
+  border-top: 10rpx solid #666;
+}
+
 .avatar {
   width: 74rpx;
   height: 74rpx;
   border-radius: 50%;
-}
-
-.menu-btn {
-  border: 2rpx solid #cbcbcb;
-  background: rgba(235, 235, 235, 0.47);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8rpx;
-  box-sizing: border-box;
-}
-
-.menu-btn view {
-  width: 30rpx;
-  height: 4rpx;
-  border-radius: 4rpx;
-  background: #333;
-}
-
-.search-bar {
-  width: 347rpx;
-  height: 74rpx;
-  border-radius: 999rpx;
-  border: 2rpx solid #b5b5b5;
-  background: rgba(235, 235, 235, 0.49);
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-right: 24rpx;
-  box-sizing: border-box;
-}
-
-.search-icon {
-  width: 31rpx;
-  height: 31rpx;
-  border: 4rpx solid #434649;
-  border-radius: 50%;
-  position: relative;
-}
-
-.search-icon::after {
-  content: '';
-  position: absolute;
-  width: 15rpx;
-  height: 4rpx;
-  right: -12rpx;
-  bottom: -3rpx;
-  background: #434649;
-  transform: rotate(45deg);
-}
-
-.avatar {
   border: 2rpx solid #a7d6ff;
   background: radial-gradient(circle at 30% 30%, #dff4ff 0%, #a8dfff 100%);
   box-shadow: 0 7rpx 14rpx rgba(140, 215, 255, 0.3), inset 0 7rpx 18rpx rgba(97, 202, 255, 0.83);
@@ -222,11 +188,11 @@ onMounted(() => {
 }
 
 .action-chip {
-  width: 205rpx;
-  height: 74rpx;
-  border-radius: 999rpx;
-  border: 2rpx solid #c6c6c6;
-  background: #f5f5f5;
+  flex: 1;
+  height: 88rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -235,13 +201,15 @@ onMounted(() => {
 }
 
 .chip-icon {
-  width: 30rpx;
-  height: 30rpx;
+  width: 32rpx;
+  height: 32rpx;
+  opacity: 0.7;
 }
 
 .chip-text {
-  font-size: 25rpx;
-  color: #212121;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #333;
   line-height: 1;
 }
 
@@ -249,7 +217,8 @@ onMounted(() => {
   margin-top: 70rpx;
   width: 100%;
   border-radius: 37rpx;
-  background: #d8f2ff;
+  background: #ffffff;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
   padding: 22rpx 37rpx 30rpx;
   box-sizing: border-box;
 }
@@ -259,7 +228,7 @@ onMounted(() => {
   text-align: center;
   font-size: 34rpx;
   line-height: 62rpx;
-  color: #011632;
+  color: #111;
   font-weight: 700;
 }
 
@@ -273,10 +242,10 @@ onMounted(() => {
   width: 56rpx;
   height: 56rpx;
   border-radius: 12rpx;
-  background: #f3c8a8;
+  background: #007aff;
   font-size: 28rpx;
   font-weight: 600;
-  color: #b54a14;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -311,55 +280,60 @@ onMounted(() => {
 }
 
 .item-cover {
-  width: 127rpx;
-  height: 83rpx;
-  border-radius: 17rpx;
-  background: linear-gradient(180deg, #8ab6db 0%, #6a8ea6 100%);
+  width: 100rpx;
+  height: 68rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(145deg, #c8e6ff 0%, #a8d4f5 50%, #7ec8e3 100%);
 }
 
 .more-row {
-  margin-top: 16rpx;
+  margin-top: 20rpx;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  color: #727272;
+  gap: 6rpx;
+  color: #007aff;
   line-height: 1;
 }
 
 .more-arrow {
-  width: 22rpx;
-  height: 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
 }
 
 .more-text {
-  font-size: 24rpx;
+  font-size: 26rpx;
+  font-weight: 500;
   line-height: 1;
 }
 
 .ai-card {
   margin-top: auto;
   width: 100%;
-  height: 203rpx;
-  border-radius: 47rpx;
-  background: #f5f5f5;
-  box-shadow: 0 0 37rpx rgba(0, 0, 0, 0.25);
-  padding: 30rpx 37rpx;
+  height: 140rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  padding: 28rpx 32rpx;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .ai-placeholder {
-  font-size: 30rpx;
-  line-height: 42rpx;
-  color: #727272;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  line-height: 1;
 }
 
 .ai-actions {
-  margin-top: 41rpx;
+  margin-top: auto;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
+  gap: 16rpx;
 }
 
 .left-actions,
@@ -378,11 +352,11 @@ onMounted(() => {
   width: 56rpx;
   height: 56rpx;
   border-radius: 50%;
-  border: 2rpx solid #c0c0c0;
+  border: 2rpx solid #e0e0e0;
+  background: #f8f8f8;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
 }
 
 .circle-svg {
@@ -452,7 +426,7 @@ onMounted(() => {
 }
 
 .tab-text.active {
-  color: #0088ff;
+  color: #007aff;
 }
 
 </style>

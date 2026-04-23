@@ -150,7 +150,8 @@ const tabs: TabItem[] = [
   width: 100%;
   height: 274rpx;
   border-radius: 28rpx;
-  background: #d8f2ff;
+  background: #ffffff;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
 }
@@ -173,7 +174,7 @@ const tabs: TabItem[] = [
 .trip-meta-line {
   width: 4rpx;
   height: 76rpx;
-  background: #a1aeba;
+  background: #d0d0d0;
   border-radius: 4rpx;
 }
 
@@ -314,7 +315,7 @@ const tabs: TabItem[] = [
 }
 
 .tab-text.active {
-  color: #0088ff;
+  color: #007aff;
 }
 
 </style>

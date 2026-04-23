@@ -183,7 +183,7 @@ const rightCards = cards.filter((_, index) => index % 2 === 1)
   width: 36rpx;
   height: 3rpx;
   border-radius: 2rpx;
-  background: #0088ff;
+  background: #007aff;
 }
 
 .city-wrap {
@@ -376,7 +376,7 @@ const rightCards = cards.filter((_, index) => index % 2 === 1)
 }
 
 .tab-text.active {
-  color: #0088ff;
+  color: #007aff;
 }
 
 </style>

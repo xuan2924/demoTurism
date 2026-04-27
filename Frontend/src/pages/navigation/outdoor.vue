@@ -130,7 +130,8 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { renderOsm, type OverpassJson } from '../../utils/osm-render'
 import { requestRoute, validateRouteRequest, type RouteRequest, type RouteSegment, type RouteResponse } from '../../utils/route-api'
-import { buildOsmIndexes, buildOrderMarkers } from '../../utils/route-render.js'
+import { buildOsmIndexes, buildOrderMarkers } from '../../utils/route-render'
+import { buildApiUrl } from '../../utils/api-base'
 // #endif
 
 interface RoutePoint {
@@ -204,7 +205,6 @@ const pathList = computed(() => {
 })
 
 // #ifdef H5 || APP-PLUS
-const BACKEND_API_BASE = (import.meta.env.VITE_BACKEND_API_BASE as string | undefined) || 'http://localhost:8080'
 const TIANANMEN: [number, number] = [39.9055, 116.3976]
 const DEFAULT_ZOOM = 15
 
@@ -227,7 +227,7 @@ function resetToTiananmen() {
 function loadSpotOsm(name: string) {
   if (!leafletMap) return
   uni.request({
-    url: `${BACKEND_API_BASE}/api/spots/osm`,
+    url: buildApiUrl('/api/spots/osm'),
     method: 'GET',
     data: { name },
     success: (res) => {

@@ -1,4 +1,5 @@
 // 路径规划API相关接口
+import { buildApiUrl } from './api-base'
 
 export interface RouteRequest {
   spot: string
@@ -28,10 +29,6 @@ export interface ApiResponse<T = any> {
   data: T | null
 }
 
-// #ifdef H5 || APP-PLUS
-const BACKEND_API_BASE = (import.meta.env.VITE_BACKEND_API_BASE as string | undefined) || 'http://localhost:8080'
-// #endif
-
 /**
  * 调用路径规划API
  * @param request 路径规划请求参数
@@ -41,7 +38,7 @@ export async function requestRoute(request: RouteRequest): Promise<RouteResponse
   return new Promise((resolve, reject) => {
     // #ifdef H5 || APP-PLUS
     uni.request({
-      url: `${BACKEND_API_BASE}/api/route/outdoor`,
+      url: buildApiUrl('/api/route/outdoor'),
       method: 'POST',
       data: request,
       header: {

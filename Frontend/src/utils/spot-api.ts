@@ -1,4 +1,5 @@
 // 景点相关API接口
+import { buildApiUrl } from './api-base'
 
 export interface SpotItem {
   name: string
@@ -10,8 +11,6 @@ export interface ApiResponse<T = any> {
   message: string
   data: T | null
 }
-
-const BACKEND_API_BASE = 'http://localhost:8080'
 
 // ============= Mock 数据 =============
 
@@ -86,7 +85,7 @@ export async function getHotSpots(topK: number = 10): Promise<string[]> {
   try {
     const res = await new Promise<ApiResponse<{ name: string }[]>>((resolve) => {
       uni.request({
-        url: `${BACKEND_API_BASE}/api/spots/hot`,
+        url: buildApiUrl('/api/spots/hot'),
         method: 'GET',
         data: { topK },
         success: (res) => resolve(res.data as ApiResponse<{ name: string }[]>),
@@ -118,7 +117,7 @@ export async function getAllSpots(): Promise<SpotItem[]> {
   try {
     const res = await new Promise<ApiResponse<SpotItem[]>>((resolve) => {
       uni.request({
-        url: `${BACKEND_API_BASE}/api/spots/all`,
+        url: buildApiUrl('/api/spots/all'),
         method: 'GET',
         success: (res) => resolve(res.data as ApiResponse<SpotItem[]>),
         fail: () => resolve({ code: -1, message: '网络错误', data: null })

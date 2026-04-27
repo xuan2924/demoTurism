@@ -169,16 +169,17 @@ onMounted(() => {
 }
 
 .hello {
-  font-size: 37rpx;
-  line-height: 52rpx;
-  font-weight: 500;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  font-weight: 400;
+  color: #666;
 }
 
 .title {
-  margin-top: 7rpx;
+  margin-top: 4rpx;
   font-size: 52rpx;
   line-height: 73rpx;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .quick-actions {
@@ -312,13 +313,14 @@ onMounted(() => {
   margin-top: auto;
   width: 100%;
   height: 140rpx;
-  border-radius: 24rpx;
+  border-radius: 16rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4rpx 20rpx rgba(0, 122, 255, 0.08);
   padding: 28rpx 32rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  border: 1rpx solid rgba(0, 122, 255, 0.1);
 }
 
 .ai-placeholder {

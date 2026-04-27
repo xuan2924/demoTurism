@@ -5,12 +5,12 @@
         <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
 
         <view class="switch-row">
-          <text class="switch-text muted">附近</text>
+          <text class="switch-text muted" @click="switchTab('nearby')">附近</text>
           <view class="switch-tab active">
             <text class="switch-text active">日记</text>
             <view class="switch-line"></view>
           </view>
-          <text class="switch-text muted">美食</text>
+          <text class="switch-text muted" @click="switchTab('food')">美食</text>
         </view>
 
         <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
@@ -20,7 +20,7 @@
     <scroll-view scroll-y class="content-scroll">
       <view class="waterfall">
         <view class="waterfall-col">
-          <view class="diary-card" v-for="item in leftCards" :key="item.id">
+          <view class="diary-card" v-for="item in leftCards" :key="item.id" @click="goDetail(item)">
             <view class="card-cover"></view>
             <view class="card-main">
               <text class="card-title">{{ item.title }}</text>
@@ -39,7 +39,7 @@
         </view>
 
         <view class="waterfall-col">
-          <view class="diary-card" v-for="item in rightCards" :key="item.id">
+          <view class="diary-card" v-for="item in rightCards" :key="item.id" @click="goDetail(item)">
             <view class="card-cover"></view>
             <view class="card-main">
               <text class="card-title">{{ item.title }}</text>
@@ -100,6 +100,20 @@ const cards: DiaryCard[] = Array.from({ length: 6 }, (_, index) => ({
 
 const leftCards = cards.filter((_, index) => index % 2 === 0)
 const rightCards = cards.filter((_, index) => index % 2 === 1)
+
+function goDetail(item: DiaryCard) {
+  uni.navigateTo({
+    url: `/pages/diary/detail?data=${encodeURIComponent(JSON.stringify(item))}`
+  })
+}
+
+function switchTab(tab: 'nearby' | 'food') {
+  if (tab === 'nearby') {
+    uni.navigateTo({ url: '/pages/discovery/nearby' })
+  } else if (tab === 'food') {
+    uni.navigateTo({ url: '/pages/discovery/food' })
+  }
+}
 </script>
 
 <style scoped>
@@ -224,7 +238,7 @@ const rightCards = cards.filter((_, index) => index % 2 === 1)
 }
 
 .waterfall {
-  padding: calc(var(--status-bar-height) + 46px) 15rpx 0;
+  padding: calc(var(--status-bar-height) + 46px) 15rpx calc(200rpx + env(safe-area-inset-bottom)) 15rpx;
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
@@ -319,7 +333,7 @@ const rightCards = cards.filter((_, index) => index % 2 === 1)
   right: 45rpx;
   bottom: calc(40rpx + env(safe-area-inset-bottom));
   height: 100rpx;
-  z-index: 8;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-around;

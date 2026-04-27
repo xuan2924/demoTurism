@@ -16,7 +16,11 @@
       <view class="radar-btn" @click="getCurrentLocation"><text class="radar-icon">⌖</text></view>
     </view>
 
-    <view class="content-area">
+    <view class="content-area" :style="{ height: contentAreaHeight + 'px' }">
+      <!-- 拖动指示器 -->
+      <view class="drag-handle" @touchstart="onDragStart" @touchmove="onDragMove" @touchend="onDragEnd">
+        <view class="drag-bar"></view>
+      </view>
       <view class="panel-group">
         <view class="route-card">
           <view class="route-box">
@@ -35,10 +39,12 @@
             </view>
             <view class="route-add" @click="addPoint">
               <view class="add-icon"><image class="add-icon-svg" src="/static/icons/plus.svg" mode="aspectFit" /></view>
-              <text class="add-text">途经点</text>
+<!--              <text class="add-text">途经点</text>-->
             </view>
           </view>
         </view>
+
+
 
         <view class="strategy-tabs">
           <view
@@ -65,38 +71,21 @@
         </view>
       </view>
 
+
       <view class="result-box">
-        <text class="result-distance">1280m</text>
-        <text class="result-time">25min</text>
+        <text class="result-distance">{{ formatDistance(routeResult?.totalDistance) }}</text>
+        <text class="result-time">{{ formatTime(routeResult?.totalDuration) }}</text>
       </view>
 
       <scroll-view scroll-y class="path-list">
-        <view class="path-row">
-          <view class="idx">1</view>
-          <view class="path-main">
-            <text class="path-name">东宫门 → 长廊</text>
-            <text class="path-sub">320m · 6min · 步行</text>
-          </view>
+        <view v-if="pathList.length === 0" class="path-empty">
+          <text class="path-empty-text">请选择起点和终点后计算路线</text>
         </view>
-        <view class="path-row">
-          <view class="idx">2</view>
+        <view v-for="item in pathList" :key="item.idx" class="path-row">
+          <view class="idx">{{ item.idx }}</view>
           <view class="path-main">
-            <text class="path-name">长廊 → 排云殿</text>
-            <text class="path-sub">480m · 8min · 步行</text>
-          </view>
-        </view>
-        <view class="path-row">
-          <view class="idx">3</view>
-          <view class="path-main">
-            <text class="path-name">排云殿 → 佛香阁</text>
-            <text class="path-sub">280m · 5min · 步行</text>
-          </view>
-        </view>
-        <view class="path-row">
-          <view class="idx">4</view>
-          <view class="path-main">
-            <text class="path-name">佛香阁 → 智慧海</text>
-            <text class="path-sub">200m · 4min · 步行</text>
+            <text class="path-name">{{ item.name }}</text>
+            <text class="path-sub">{{ item.meta }}</text>
           </view>
         </view>
       </scroll-view>
@@ -141,6 +130,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { renderOsm, type OverpassJson } from '../../utils/osm-render'
 import { requestRoute, validateRouteRequest, type RouteRequest, type RouteSegment, type RouteResponse } from '../../utils/route-api'
+import { buildOsmIndexes, buildOrderMarkers } from '../../utils/route-render.js'
 // #endif
 
 interface RoutePoint {
@@ -161,6 +151,16 @@ interface PathItem {
 const MAX_WAYPOINTS = 5
 const selectedSpotName = shallowRef('')
 const strategyType = ref<'distance' | 'time' | 'transport'>('distance')
+
+// 底部面板拖动状态
+const contentAreaHeight = ref(320)  // 默认高度
+const minHeight = 180  // 最小高度
+// 最大高度：确保不覆盖tabbar (tabbar高度100rpx + 底部40rpx + safe-area ≈ 200rpx)
+const MAX_CONTENT_HEIGHT = 500
+const maxHeight = Math.min(MAX_CONTENT_HEIGHT, uni.getSystemInfoSync().windowHeight - 250)
+let isDragging = false
+let startY = 0
+let startHeight = 0
 
 // 动态数据管理
 const points = ref<RoutePoint[]>([
@@ -299,15 +299,31 @@ watch(selectedSpotName, (name) => {
   else resetToTiananmen()
 })
 
+// 标记事件监听器是否已注册
+let isListenerRegistered = false
+
+// 尝试注册事件监听器（避免重复注册）
+function tryRegisterListener() {
+  if (!isListenerRegistered) {
+    uni.$on('spotSelected', handleSpotSelected)
+    isListenerRegistered = true
+    console.log('[DEBUG outdoor] 事件监听器已注册')
+  }
+}
+
 onMounted(() => {
   nextTick(() => initLeafletMap())
-  // 注册事件监听（仅在组件挂载时注册一次）
-  uni.$on('spotSelected', handleSpotSelected)
+  // 注册事件监听
+  tryRegisterListener()
 })
 
 onBeforeUnmount(() => {
   // 注销事件监听，防止内存泄漏
-  uni.$off('spotSelected', handleSpotSelected)
+  if (isListenerRegistered) {
+    uni.$off('spotSelected', handleSpotSelected)
+    isListenerRegistered = false
+    console.log('[DEBUG outdoor] 事件监听器已注销')
+  }
   if (leafletMap) {
     leafletMap.remove()
     leafletMap = null
@@ -327,6 +343,30 @@ const staticPathList: PathItem[] = [
 
 onShow(() => {
   selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
+  console.log('[DEBUG outdoor] onShow called, selectedSpotName:', selectedSpotName.value)
+
+  // 检查是否有待处理的景点选择数据（通过 storage 传递）
+  const pendingSelection = uni.getStorageSync('pendingSpotSelection')
+  if (pendingSelection) {
+    console.log('[DEBUG outdoor] 发现待处理的选择数据:', pendingSelection)
+    // 清除待处理数据
+    uni.removeStorageSync('pendingSpotSelection')
+    // 处理选择数据
+    handleSpotSelected(pendingSelection)
+  }
+
+  // 检查是否有从附近详情页传来的导航目的地
+  const navDestination = uni.getStorageSync('navDestination')
+  if (navDestination && navDestination.name) {
+    console.log('[DEBUG outdoor] 发现导航目的地:', navDestination)
+    // 清除数据
+    uni.removeStorageSync('navDestination')
+    // 显示提示
+    uni.showToast({ title: '目的地：' + navDestination.name, icon: 'none' })
+  }
+
+  // 确保事件监听器已注册
+  tryRegisterListener()
 })
 
 // 防抖计时器
@@ -334,52 +374,58 @@ let debounceTimer: NodeJS.Timeout | null = null
 
 // 处理从内部景点选择页面返回的数据
 function handleSpotSelected(data: { id: number, name: string, role: string, index: number }) {
-  try {
-    const { id, name, role, index } = data
-    
-    // 验证数据完整性
-    if (!id || !name || !role) {
-      console.error('景点选择数据不完整:', data)
-      uni.showToast({ title: '数据错误，请重试', icon: 'none' })
-      return
-    }
-    
-    // 更新对应点的信息
-    if (role === 'origin') {
-      const originPoint = points.value.find(p => p.role === 'origin')
-      if (originPoint) {
-        originPoint.name = name
-        originPoint.id = id
-      }
-    } else if (role === 'destination') {
-      const destPoint = points.value.find(p => p.role === 'destination')
-      if (destPoint) {
-        destPoint.name = name
-        destPoint.id = id
-      }
-    } else if (role === 'waypoint') {
-      const waypointPoint = points.value.find(p => p.role === 'waypoint' && p.index === index)
-      if (waypointPoint) {
-        waypointPoint.name = name
-        waypointPoint.id = id
-      } else {
-        console.warn('未找到对应的途经点:', index)
-      }
-    } else {
-      console.error('未知的角色类型:', role)
-      return
-    }
-    
-    // 更新ID到名称的映射
-    idToName.value.set(id, name)
-    
-    // 防抖触发路径计算
-    debouncedCalculateRoute()
-    
-  } catch (error) {
-    console.error('处理景点选择数据失败:', error)
-    uni.showToast({ title: '处理数据失败', icon: 'none' })
+  console.log('[DEBUG outdoor] handleSpotSelected called:', JSON.stringify(data))
+
+  // 打印当前所有点的 role
+  const currentRoles = points.value.map((p, i) => `index=${i}, role=${p.role}, name=${p.name}`)
+  console.log('[DEBUG outdoor] 当前 points:',
+    points.value.map((p, i) => `arrayIndex=${i}, role=${p.role}, name=${p.name}, waypointIndex=${(p as any).index}`))
+
+  const { id, name, role, index } = data
+
+  // 验证数据完整性
+  if (!id || !name || !role) {
+    console.error('景点选择数据不完整:', data)
+    uni.showToast({ title: '数据错误，请重试', icon: 'none' })
+    return
   }
+
+  // 查找目标点的索引
+  let targetIndex = -1
+  if (role === 'origin') {
+    targetIndex = points.value.findIndex(p => p.role === 'origin')
+  } else if (role === 'destination') {
+    targetIndex = points.value.findIndex(p => p.role === 'destination')
+  } else if (role === 'waypoint') {
+    console.log('[DEBUG outdoor] waypoint查找: looking for p.index ===', index)
+    console.log('[DEBUG outdoor] waypoints:', points.value.filter(p => p.role === 'waypoint').map(p => `p.index=${(p as any).index}`))
+    targetIndex = points.value.findIndex(p => p.role === 'waypoint' && (p as any).index === index)
+  }
+
+  console.log('[DEBUG outdoor] 查找结果: role=', role, 'index=', index, 'targetIndex=', targetIndex)
+
+  if (targetIndex === -1) {
+    console.error('[DEBUG outdoor] 未找到目标点')
+    return
+  }
+
+  // 直接更新目标点
+  const oldPoint = points.value[targetIndex]
+  console.log('[DEBUG outdoor] 更新前:', oldPoint)
+
+  points.value[targetIndex] = {
+    ...oldPoint,
+    id: id,
+    name: name
+  }
+
+  console.log('[DEBUG outdoor] 更新后:', points.value[targetIndex])
+
+  // 更新ID到名称的映射
+  idToName.value.set(id, name)
+
+  // 触发路径计算
+  debouncedCalculateRoute()
 }
 
 // 防抖计算路径
@@ -400,21 +446,44 @@ function goPage(url: string) {
   uni.navigateTo({ url })
 }
 
+// 拖动面板处理函数
+function onDragStart(e: any) {
+  isDragging = true
+  startY = e.touches[0].clientY
+  startHeight = contentAreaHeight.value
+}
+
+function onDragMove(e: any) {
+  if (!isDragging) return
+  const currentY = e.touches[0].clientY
+  const deltaY = startY - currentY  // 反向：向上拖动时 deltaY 为正
+  const newHeight = Math.min(maxHeight, Math.max(minHeight, startHeight + deltaY))
+  contentAreaHeight.value = newHeight
+}
+
+function onDragEnd() {
+  isDragging = false
+}
+
 function selectSpot() {
   uni.navigateTo({ url: '/pages/spot/select' })
 }
 
 function addPoint() {
-  const waypointCount = points.value.length - 2
-  if (waypointCount >= MAX_WAYPOINTS) return
-  
-  const waypointIndex = waypointCount
-  points.value.splice(points.value.length - 1, 0, { 
-    name: '选择途经点', 
-    closable: true, 
+  const currentWaypointCount = points.value.filter(p => p.role === 'waypoint').length
+  if (currentWaypointCount >= MAX_WAYPOINTS) return
+
+  // 在终点前面插入新途经点，使用物理数组索引
+  const insertIndex = points.value.length - 1
+  points.value.splice(insertIndex, 0, {
+    name: '选择途经点',
+    closable: true,
     role: 'waypoint',
-    index: waypointIndex
+    index: insertIndex  // 使用物理数组索引
   })
+
+  console.log('[DEBUG outdoor] addPoint 后:',
+    points.value.map((p, i) => `i=${i}, role=${p.role}, name=${p.name}, index=${(p as any).index}`))
 }
 
 function removePoint(index: number) {
@@ -446,10 +515,12 @@ function formatTime(duration?: number): string {
 
 // 选择起点
 function selectOrigin() {
+  console.log('选择起点函数被调用')
   if (!selectedSpotName.value) {
     uni.showToast({ title: '请先选择景点', icon: 'none' })
     return
   }
+  console.log('导航到起点选择页面')
   uni.navigateTo({
     url: '/pages/navigation/internal-select?role=origin'
   })
@@ -457,10 +528,12 @@ function selectOrigin() {
 
 // 选择终点
 function selectDestination() {
+  console.log('选择终点函数被调用')
   if (!selectedSpotName.value) {
     uni.showToast({ title: '请先选择景点', icon: 'none' })
     return
   }
+  console.log('导航到终点选择页面')
   uni.navigateTo({
     url: '/pages/navigation/internal-select?role=destination'
   })
@@ -479,12 +552,14 @@ function selectWaypoint(index: number) {
 
 // 处理点击事件
 function handlePointClick(point: RoutePoint, index: number) {
+  console.log('点击了点:', point.role, point.name, '物理index:', index, 'point.index:', (point as any).index)
   if (point.role === 'origin') {
     selectOrigin()
   } else if (point.role === 'destination') {
     selectDestination()
   } else if (point.role === 'waypoint') {
-    selectWaypoint(point.index || index)
+    // point.index 现在存储的是物理数组索引
+    selectWaypoint((point as any).index)
   }
 }
 
@@ -535,6 +610,7 @@ function swapRoute() {
 
 // 计算路径
 async function calculateRoute() {
+  console.log('[DEBUG outdoor] calculateRoute called, points:', points.value)
   // #ifdef H5 || APP-PLUS
   try {
     // 检查是否已选择景点
@@ -547,7 +623,10 @@ async function calculateRoute() {
     const originPoint = points.value.find(p => p.role === 'origin')
     const destPoint = points.value.find(p => p.role === 'destination')
     
+    console.log('[DEBUG outdoor] calculateRoute: originPoint:', originPoint, 'destPoint:', destPoint)
+    
     if (!originPoint?.id || !destPoint?.id) {
+      console.log('[DEBUG outdoor] calculateRoute: missing origin or dest id')
       uni.showToast({ title: '请选择起点和终点', icon: 'none' })
       return
     }
@@ -601,6 +680,7 @@ async function calculateRoute() {
     
     // 更新路径结果
     routeResult.value = result
+    console.log('[DEBUG outdoor] 路径计算成功，结果:', result)
     
     // 渲染路径到地图
     renderRouteOnMap(result)
@@ -702,8 +782,9 @@ function getCurrentLocation() {
 
 // 在地图上渲染路径
 function renderRouteOnMap(routeResponse: RouteResponse) {
+  console.log('[DEBUG outdoor] renderRouteOnMap called with:', routeResponse)
   if (!leafletMap || !routeResponse) {
-    console.error('地图或路径数据无效')
+    console.error('[DEBUG outdoor] 地图或路径数据无效')
     return
   }
   
@@ -715,22 +796,18 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
     routeLayer = L.featureGroup()
     
     const { order, segments } = routeResponse
+    console.log('[DEBUG outdoor] 路径数据 order:', order, 'segments count:', segments?.length)
     
     // 获取缓存的OSM数据
     const osmData = uni.getStorageSync('currentOsmData') as OverpassJson
     if (!osmData || !Array.isArray(osmData.elements)) {
-      console.error('未找到OSM数据，无法渲染路径')
+      console.error('[DEBUG outdoor] 未找到OSM数据，无法渲染路径')
       uni.showToast({ title: '缺少地图数据，请重新选择景点', icon: 'none' })
       return
     }
     
-    // 创建node坐标映射
-    const nodeMap = new Map<number, [number, number]>()
-    osmData.elements.forEach(element => {
-      if (element.type === 'node' && element.lat && element.lon) {
-        nodeMap.set(element.id, [element.lat, element.lon])
-      }
-    })
+    const indexes = buildOsmIndexes(osmData)
+    const { nodeMap } = indexes
     
     if (nodeMap.size === 0) {
       console.error('OSM数据中没有有效的节点坐标')
@@ -786,10 +863,9 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
     let validMarkers = 0
     
     // 绘制起点、终点、途经点标记
-    order.forEach((nodeId, i) => {
-      const coord = nodeMap.get(nodeId)
-      if (!coord) {
-        console.warn(`节点 ${nodeId} 没有坐标数据`)
+    buildOrderMarkers(order, indexes).forEach(({ elementId, index, coordinate }) => {
+      if (!coordinate) {
+        console.warn(`节点 ${elementId} 没有坐标数据`)
         return
       }
       
@@ -798,10 +874,10 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
       let color = '#54cb77' // 默认绿色（起点）
       let iconClass = 'start-marker'
       
-      if (i === order.length - 1) {
+      if (index === order.length - 1) {
         color = '#ff5b63' // 红色（终点）
         iconClass = 'end-marker'
-      } else if (i > 0 && i < order.length - 1) {
+      } else if (index > 0 && index < order.length - 1) {
         color = '#0088ff' // 蓝色（途经点）
         iconClass = 'waypoint-marker'
       }
@@ -814,7 +890,7 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
         iconAnchor: [8, 8]
       })
       
-      const marker = L.marker(coord, { icon })
+      const marker = L.marker(coordinate, { icon })
       routeLayer.addLayer(marker)
     })
     
@@ -845,7 +921,7 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
 
 <style scoped>
 .page {
-  height: 100vh;
+  height: 90vh;
   overflow: hidden;
   background: #e7edf1;
   position: relative;
@@ -955,28 +1031,52 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
 }
 
 .content-area {
-  flex: 4;
-  min-height: 0;
-  padding: 16rpx 32rpx calc(180rpx + env(safe-area-inset-bottom));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #e7edf1;
+  border-radius: 32rpx 32rpx 0 0;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   gap: 12rpx;
+  padding: 0 32rpx calc(220rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   overflow: hidden;
+  transition: height 0.15s ease-out;
+  z-index: 100;
+  max-height: calc(100vh - 180rpx);
+}
+
+.drag-handle {
+  width: 100%;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0;
+}
+
+.drag-bar {
+  width: 80rpx;
+  height: 8rpx;
+  background: #d0d0d0;
+  border-radius: 4rpx;
 }
 
 .panel-group {
   width: 100%;
-  border-radius: 24rpx;
+  border-radius: 16rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
-  padding: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
+  padding: 20rpx;
   box-sizing: border-box;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 16rpx;
 }
 
 .route-card {
@@ -1022,7 +1122,7 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
   justify-content: space-between;
 }
 
-.routeName {
+.route-name {
   flex: 1;
   min-width: 0;
   font-size: 24rpx;
@@ -1165,19 +1265,35 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
 }
 
 .path-list {
-  flex: 1;
-  min-height: 0;
-  padding: 8rpx 0;
+  flex: 0 0 auto;
+  height: 288rpx;
+  padding: 16rpx 20rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
+  box-sizing: border-box;
   overflow-y: auto;
 }
 
+.path-empty {
+  min-height: 160rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.path-empty-text {
+  font-size: 24rpx;
+  color: #8e8e93;
+}
+
 .path-row {
-  min-height: 60rpx;
+  min-height: 72rpx;
   display: flex;
   align-items: flex-start;
-  gap: 12rpx;
-  padding: 10rpx 0;
-  border-bottom: 1rpx solid #f2f2f7;
+  gap: 16rpx;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #E7EDF1;
 }
 
 .path-row:last-child {
@@ -1231,11 +1347,17 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
 }
 
 .result-box {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 48rpx;
-  padding: 16rpx;
+  padding: 24rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
+  box-sizing: border-box;
+  flex: 0 0 auto;
 }
 
 .result-distance,

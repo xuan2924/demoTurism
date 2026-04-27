@@ -30,3 +30,5 @@ lerna-debug.log*
 .env
 Backend/config/.env
 
+
+.worktrees/

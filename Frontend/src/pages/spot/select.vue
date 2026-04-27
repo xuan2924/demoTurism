@@ -74,24 +74,26 @@
       </view>
 
       <!-- 全量景点列表（按字母分组） -->
-      <view v-if="!keyword.value" v-for="spots, initial in spotsByInitial" :key="initial" class="section" :id="`section-${initial}`">
-        <view class="section-head">
-          <text class="section-title">{{ initial }}</text>
-        </view>
-        <view class="spot-grid">
-          <view
-            class="spot-chip"
-            v-for="spot in spots"
-            :key="spot.name"
-            @click="pickSpot(spot.name)"
-          >
-            <text class="spot-chip-text">{{ spot.name }}</text>
+      <view v-if="!keyword">
+        <view v-for="section in groupedSpotSections" :key="section.initial" class="section" :id="`section-${section.initial}`">
+          <view class="section-head">
+            <text class="section-title">{{ section.initial }}</text>
+          </view>
+          <view class="spot-grid">
+            <view
+              class="spot-chip"
+              v-for="spot in section.spots"
+              :key="spot.name"
+              @click="pickSpot(spot.name)"
+            >
+              <text class="spot-chip-text">{{ spot.name }}</text>
+            </view>
           </view>
         </view>
       </view>
 
       <!-- 搜索结果 -->
-      <view v-if="keyword.value && filteredAllSpots.length" class="section">
+      <view v-if="keyword && filteredAllSpots.length" class="section">
         <view class="section-head">
           <text class="section-title">搜索结果</text>
         </view>
@@ -108,7 +110,7 @@
       </view>
 
       <!-- 无搜索结果 -->
-      <view v-if="keyword.value && !filteredAllSpots.length" class="section">
+      <view v-if="keyword && !filteredAllSpots.length" class="section">
         <view class="empty-result">
           <text class="empty-text">未找到匹配的景点</text>
         </view>
@@ -170,6 +172,15 @@ const spotsByInitial = computed(() => {
   
   return groups
 })
+
+const groupedSpotSections = computed(() =>
+  Object.keys(spotsByInitial.value)
+    .sort()
+    .map(initial => ({
+      initial,
+      spots: spotsByInitial.value[initial],
+    }))
+)
 
 // 搜索过滤后的全量景点
 const filteredAllSpots = computed(() => {

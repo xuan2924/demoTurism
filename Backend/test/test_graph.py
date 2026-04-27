@@ -93,6 +93,18 @@ class TestBuildGraphStructure:
         g = _build_graph(data)
         assert len(g.adj.get(1, [])) == 0
 
+    def test_non_highway_way_is_excluded_from_navigation_graph(self):
+        data = {
+            "elements": [
+                {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0, "tags": {}},
+                {"type": "node", "id": 2, "lat": 0.0, "lon": 0.001, "tags": {}},
+                {"type": "way", "id": 100, "nodes": [1, 2], "tags": {"building": "yes", "name": "Test Building"}},
+            ]
+        }
+        g = _build_graph(data)
+        assert len(g.adj[1]) == 0
+        assert len(g.adj[2]) == 0
+
 
 # ---------------------------------------------------------------------------
 # _build_graph – edge direction

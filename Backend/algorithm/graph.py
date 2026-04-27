@@ -26,7 +26,7 @@ class Node:
 class Edge:
     to_id: int
     weight: float       # metres, Haversine distance
-    time: int           # seconds, weight / 1.2 m/s * random [0.8, 1.2], rounded
+    time: int           # seconds, weight / 2 m/s * random [0.2, 2], rounded
     tags: dict = field(default_factory=dict)
 
 
@@ -59,6 +59,10 @@ def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def _is_navigable_way(tags: dict) -> bool:
+    return bool(tags.get("highway"))
+
+
 def _build_graph(data: dict) -> Graph:
     g = Graph()
     rng = random.Random(time.time_ns())
@@ -80,6 +84,8 @@ def _build_graph(data: dict) -> Graph:
 
         node_ids: list[int] = el.get("nodes", [])
         tags: dict = el.get("tags", {})
+        if not _is_navigable_way(tags):
+            continue
         oneway: str = tags.get("oneway", "no")
 
         for i in range(len(node_ids) - 1):
@@ -91,14 +97,14 @@ def _build_graph(data: dict) -> Graph:
             dist = _haversine(a.lat, a.lon, b.lat, b.lon)
 
             if oneway == "-1":
-                t = round((dist / 1.2) * rng.uniform(0.8, 1.2))
+                t = round(dist * rng.uniform(0.2, 2))
                 g.add_edge(b_id, a_id, dist, t, tags)
             elif oneway == "yes":
-                t = round((dist / 1.2) * rng.uniform(0.8, 1.2))
+                t = round(dist * rng.uniform(0.2, 2))
                 g.add_edge(a_id, b_id, dist, t, tags)
             else:
-                t_ab = round((dist / 1.2) * rng.uniform(0.8, 1.2))
-                t_ba = round((dist / 1.2) * rng.uniform(0.8, 1.2))
+                t_ab = round(dist * rng.uniform(0.2, 2))
+                t_ba = round(dist * rng.uniform(0.2, 2))
                 g.add_edge(a_id, b_id, dist, t_ab, tags)
                 g.add_edge(b_id, a_id, dist, t_ba, tags)
 

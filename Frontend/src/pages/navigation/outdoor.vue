@@ -27,7 +27,7 @@
             <view class="route-line"></view>
             <view class="route-point start"></view>
             <view class="route-point end"></view>
-            <view class="route-row" v-for="(point, i) in points" :key="i" @click="handlePointClick(point, i)">
+            <view class="route-row" v-for="(point, i) in points" :key="point.role + '-' + (point.index ?? i)" @click="handlePointClick(point)">
               <text class="route-name">{{ point.name }}</text>
               <text class="route-close" v-if="point.closable" @click.stop="removePoint(i)">×</text>
             </view>
@@ -39,7 +39,7 @@
             </view>
             <view class="route-add" @click="addPoint">
               <view class="add-icon"><image class="add-icon-svg" src="/static/icons/plus.svg" mode="aspectFit" /></view>
-<!--              <text class="add-text">途经点</text>-->
+              <text class="add-text">途经点</text>
             </view>
           </view>
         </view>
@@ -82,10 +82,10 @@
           <text class="path-empty-text">请选择起点和终点后计算路线</text>
         </view>
         <view v-for="item in pathList" :key="item.idx" class="path-row">
-          <view class="idx">{{ item.idx }}</view>
+          <view class="idx" :style="{ background: item.color }">{{ item.idx }}</view>
           <view class="path-main">
             <text class="path-name">{{ item.name }}</text>
-            <text class="path-sub">{{ item.meta }}</text>
+            <text class="path-sub" :style="{ color: item.color }">{{ item.meta }}</text>
           </view>
         </view>
       </scroll-view>
@@ -129,9 +129,9 @@ import { onShow } from '@dcloudio/uni-app'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { renderOsm, type OverpassJson } from '../../utils/osm-render'
-import { requestRoute, validateRouteRequest, type RouteRequest, type RouteSegment, type RouteResponse } from '../../utils/route-api'
+import { requestRoute, validateRouteRequest, type RouteRequest, type RouteResponse } from '../../utils/route-api'
 import { buildOsmIndexes, buildOrderMarkers } from '../../utils/route-render'
-import { buildApiUrl } from '../../utils/api-base'
+import { requestSpotOsm } from '../../utils/osm-api'
 // #endif
 
 interface RoutePoint {
@@ -142,31 +142,41 @@ interface RoutePoint {
   index?: number
 }
 
-interface PathItem {
+interface PathListItem {
   idx: number
   name: string
   meta: string
+  color: string
 }
 
-
+const systemInfo = uni.getSystemInfoSync()
 const MAX_WAYPOINTS = 5
 const selectedSpotName = shallowRef('')
-const strategyType = ref<'distance' | 'time' | 'transport'>('distance')
+const strategyType = shallowRef<'distance' | 'time' | 'transport'>('distance')
+const SEGMENT_COLORS = ['#3b82f6', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#14b8a6']
 
 // 底部面板拖动状态
-const contentAreaHeight = ref(320)  // 默认高度
-const minHeight = 180  // 最小高度
+const DEFAULT_PANEL_HEIGHT_RATIO = 0.5
+const MIN_CONTENT_HEIGHT = 280
+const MAX_CONTENT_HEIGHT = 640
+const contentAreaHeight = ref(0)
+const minHeight = MIN_CONTENT_HEIGHT
 // 最大高度：确保不覆盖tabbar (tabbar高度100rpx + 底部40rpx + safe-area ≈ 200rpx)
-const MAX_CONTENT_HEIGHT = 500
-const maxHeight = Math.min(MAX_CONTENT_HEIGHT, uni.getSystemInfoSync().windowHeight - 250)
+const maxHeight = Math.min(MAX_CONTENT_HEIGHT, systemInfo.windowHeight - 180)
 let isDragging = false
 let startY = 0
 let startHeight = 0
 
+function getDefaultContentAreaHeight() {
+  return Math.min(maxHeight, Math.max(minHeight, Math.round(systemInfo.windowHeight * DEFAULT_PANEL_HEIGHT_RATIO)))
+}
+
+contentAreaHeight.value = getDefaultContentAreaHeight()
+
 // 动态数据管理
 const points = ref<RoutePoint[]>([
   { name: '选择起点', closable: false, role: 'origin' },
-  { name: '选择终点', closable: true, role: 'destination' }
+  { name: '选择终点', closable: false, role: 'destination' }
 ])
 
 // ID到名称的映射，用于路径展示
@@ -176,7 +186,11 @@ const idToName = ref<Map<number, string>>(new Map())
 const routeResult = ref<RouteResponse | null>(null)
 
 // 路径列表数据（计算属性）
-const pathList = computed(() => {
+function getSegmentColor(index: number) {
+  return SEGMENT_COLORS[index % SEGMENT_COLORS.length]
+}
+
+const pathList = computed<PathListItem[]>(() => {
   if (!routeResult.value) return []
   
   const segments = routeResult.value.segments
@@ -199,7 +213,8 @@ const pathList = computed(() => {
     return {
       idx: i + 1,
       name: `${fromName} → ${toName}`,
-      meta
+      meta,
+      color: getSegmentColor(i)
     }
   })
 })
@@ -211,11 +226,50 @@ const DEFAULT_ZOOM = 15
 let leafletMap: L.Map | null = null
 let osmLayer: L.FeatureGroup | null = null
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}
+
+function getRouteZoomMetrics(zoom: number) {
+  const normalized = clamp((zoom - 15) / 3, -1, 1)
+  const markerSize = clamp(6 + normalized * 3, 4.5, 9)
+  const borderWidth = clamp(1.1 + normalized * 0.6, 0.8, 1.8)
+  const iconSize = markerSize + borderWidth * 2
+  return {
+    routeWeight: clamp(2 + normalized * 1.1, 1.4, 3.2),
+    routeOpacity: clamp(0.62 + Math.max(normalized, 0) * 0.14, 0.58, 0.76),
+    markerSize,
+    borderWidth,
+    iconSize,
+    shadowBlur: clamp(2 + normalized * 1.5, 1.5, 3.5),
+  }
+}
+
 function clearOsmLayer() {
   if (osmLayer && leafletMap) {
     leafletMap.removeLayer(osmLayer)
   }
   osmLayer = null
+}
+
+function rerenderMapOverlays() {
+  if (!leafletMap) return
+  const cachedData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
+  if (cachedData?.elements?.length) {
+    clearOsmLayer()
+    osmLayer = renderOsm(leafletMap, cachedData)
+  }
+  if (routeLayer) {
+    routeLayer.eachLayer((layer) => {
+      if (layer instanceof L.Path) {
+        layer.bringToFront()
+      }
+      if (layer instanceof L.Marker) {
+        layer.setZIndexOffset(1000)
+      }
+    })
+  }
+  updateRouteLayerStyles()
 }
 
 function resetToTiananmen() {
@@ -224,56 +278,40 @@ function resetToTiananmen() {
   leafletMap.setView(TIANANMEN, DEFAULT_ZOOM)
 }
 
-function loadSpotOsm(name: string) {
+async function loadSpotOsm(name: string) {
   if (!leafletMap) return
-  uni.request({
-    url: buildApiUrl('/api/spots/osm'),
-    method: 'GET',
-    data: { name },
-    success: (res) => {
-      if (!leafletMap) return
-      const body = res.data as { code?: number; data?: OverpassJson } | undefined
-      if (!body || body.code !== 200 || !body.data || !Array.isArray(body.data.elements)) {
-        // 后端返回错误，不重置地图，保持当前状态
-        uni.showToast({ title: '景点地图加载失败', icon: 'none' })
-        return
-      }
-      clearOsmLayer()
+  try {
+    const osm = await requestSpotOsm(name)
+    if (!leafletMap) return
+    clearOsmLayer()
+    osmLayer = renderOsm(leafletMap, osm)
+    uni.setStorageSync('currentOsmData', osm)
+    uni.setStorageSync('currentOsmSpotName', name)
+
+    const bounds = osmLayer.getBounds()
+    if (bounds.isValid()) {
+      leafletMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 })
+    }
+  } catch (error) {
+    const cachedData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
+    const cachedSpotName = uni.getStorageSync('currentOsmSpotName')
+    if (cachedData?.elements && cachedSpotName === name && leafletMap) {
       try {
-        osmLayer = renderOsm(leafletMap, body.data)
-
-        // 缓存OSM数据供内部景点选择页面使用
-        uni.setStorageSync('currentOsmData', body.data)
-
+        clearOsmLayer()
+        osmLayer = renderOsm(leafletMap, cachedData)
         const bounds = osmLayer.getBounds()
         if (bounds.isValid()) {
           leafletMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 })
         }
-      } catch (e) {
-        // 渲染失败，保持地图当前状态
-        console.error('OSM渲染失败:', e)
+      } catch (cacheError) {
+        console.error('缓存OSM渲染失败:', cacheError)
       }
-    },
-    fail: () => {
-      // 后端不可用，不重置地图，保持当前状态
-      // 检查是否有缓存的OSM数据
-      const cachedData = uni.getStorageSync('currentOsmData')
-      if (cachedData && cachedData.elements) {
-        // 有缓存数据，使用缓存
-        try {
-          clearOsmLayer()
-          osmLayer = renderOsm(leafletMap, cachedData)
-          const bounds = osmLayer.getBounds()
-          if (bounds.isValid()) {
-            leafletMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 })
-          }
-        } catch (e) {
-          console.error('缓存OSM渲染失败:', e)
-        }
-      }
-      uni.showToast({ title: '后端未运行，使用缓存数据', icon: 'none', duration: 2000 })
-    },
-  })
+    }
+    uni.showToast({
+      title: error instanceof Error ? error.message : '景点地图加载失败',
+      icon: 'none',
+    })
+  }
 }
 
 function initLeafletMap() {
@@ -286,6 +324,7 @@ function initLeafletMap() {
     maxZoom: 19,
     attribution: '&copy; OpenStreetMap contributors',
   }).addTo(leafletMap)
+  leafletMap.on('zoomend', rerenderMapOverlays)
   if (selectedSpotName.value) {
     loadSpotOsm(selectedSpotName.value)
   } else {
@@ -307,7 +346,6 @@ function tryRegisterListener() {
   if (!isListenerRegistered) {
     uni.$on('spotSelected', handleSpotSelected)
     isListenerRegistered = true
-    console.log('[DEBUG outdoor] 事件监听器已注册')
   }
 }
 
@@ -322,9 +360,12 @@ onBeforeUnmount(() => {
   if (isListenerRegistered) {
     uni.$off('spotSelected', handleSpotSelected)
     isListenerRegistered = false
-    console.log('[DEBUG outdoor] 事件监听器已注销')
   }
   if (leafletMap) {
+    leafletMap.off('zoomend', rerenderMapOverlays)
+    if (locationMarker) {
+      leafletMap.removeLayer(locationMarker)
+    }
     leafletMap.remove()
     leafletMap = null
   }
@@ -334,21 +375,21 @@ onBeforeUnmount(() => {
 })
 // #endif
 
-// 写死的路径数据（保留作为备用）
-const staticPathList: PathItem[] = [
-  { idx: 1, name: '我的位置——北京航空航天大学', meta: '20km  1h13min' },
-  { idx: 2, name: '北京航空航天大学——北京大学', meta: '20km  1h13min' },
-  { idx: 3, name: '北京大学——北京邮电大学', meta: '20km  1h13min' },
-]
-
 onShow(() => {
-  selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
-  console.log('[DEBUG outdoor] onShow called, selectedSpotName:', selectedSpotName.value)
+  const storedSpotName = uni.getStorageSync('selectedSpot') || ''
+  if (selectedSpotName.value && storedSpotName !== selectedSpotName.value) {
+    resetNavigationSelection()
+  }
+  selectedSpotName.value = storedSpotName
+  // #ifdef H5 || APP-PLUS
+  if (!storedSpotName) {
+    resetToTiananmen()
+  }
+  // #endif
 
   // 检查是否有待处理的景点选择数据（通过 storage 传递）
   const pendingSelection = uni.getStorageSync('pendingSpotSelection')
   if (pendingSelection) {
-    console.log('[DEBUG outdoor] 发现待处理的选择数据:', pendingSelection)
     // 清除待处理数据
     uni.removeStorageSync('pendingSpotSelection')
     // 处理选择数据
@@ -358,7 +399,6 @@ onShow(() => {
   // 检查是否有从附近详情页传来的导航目的地
   const navDestination = uni.getStorageSync('navDestination')
   if (navDestination && navDestination.name) {
-    console.log('[DEBUG outdoor] 发现导航目的地:', navDestination)
     // 清除数据
     uni.removeStorageSync('navDestination')
     // 显示提示
@@ -370,61 +410,47 @@ onShow(() => {
 })
 
 // 防抖计时器
-let debounceTimer: NodeJS.Timeout | null = null
+let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+function resetNavigationSelection() {
+  points.value = [
+    { name: '选择起点', closable: false, role: 'origin' },
+    { name: '选择终点', closable: false, role: 'destination' },
+  ]
+  idToName.value = new Map()
+  resetRouteResult()
+}
 
 // 处理从内部景点选择页面返回的数据
 function handleSpotSelected(data: { id: number, name: string, role: string, index: number }) {
-  console.log('[DEBUG outdoor] handleSpotSelected called:', JSON.stringify(data))
-
-  // 打印当前所有点的 role
-  const currentRoles = points.value.map((p, i) => `index=${i}, role=${p.role}, name=${p.name}`)
-  console.log('[DEBUG outdoor] 当前 points:',
-    points.value.map((p, i) => `arrayIndex=${i}, role=${p.role}, name=${p.name}, waypointIndex=${(p as any).index}`))
-
   const { id, name, role, index } = data
 
-  // 验证数据完整性
   if (!id || !name || !role) {
-    console.error('景点选择数据不完整:', data)
     uni.showToast({ title: '数据错误，请重试', icon: 'none' })
     return
   }
 
-  // 查找目标点的索引
   let targetIndex = -1
   if (role === 'origin') {
     targetIndex = points.value.findIndex(p => p.role === 'origin')
   } else if (role === 'destination') {
     targetIndex = points.value.findIndex(p => p.role === 'destination')
   } else if (role === 'waypoint') {
-    console.log('[DEBUG outdoor] waypoint查找: looking for p.index ===', index)
-    console.log('[DEBUG outdoor] waypoints:', points.value.filter(p => p.role === 'waypoint').map(p => `p.index=${(p as any).index}`))
-    targetIndex = points.value.findIndex(p => p.role === 'waypoint' && (p as any).index === index)
+    targetIndex = points.value.findIndex(p => p.role === 'waypoint' && p.index === index)
   }
 
-  console.log('[DEBUG outdoor] 查找结果: role=', role, 'index=', index, 'targetIndex=', targetIndex)
-
   if (targetIndex === -1) {
-    console.error('[DEBUG outdoor] 未找到目标点')
     return
   }
 
-  // 直接更新目标点
   const oldPoint = points.value[targetIndex]
-  console.log('[DEBUG outdoor] 更新前:', oldPoint)
-
   points.value[targetIndex] = {
     ...oldPoint,
-    id: id,
-    name: name
+    id,
+    name
   }
 
-  console.log('[DEBUG outdoor] 更新后:', points.value[targetIndex])
-
-  // 更新ID到名称的映射
   idToName.value.set(id, name)
-
-  // 触发路径计算
   debouncedCalculateRoute()
 }
 
@@ -469,34 +495,49 @@ function selectSpot() {
   uni.navigateTo({ url: '/pages/spot/select' })
 }
 
-function addPoint() {
-  const currentWaypointCount = points.value.filter(p => p.role === 'waypoint').length
-  if (currentWaypointCount >= MAX_WAYPOINTS) return
+function syncWaypointIndexes() {
+  let waypointIndex = 0
+  points.value.forEach((point) => {
+    if (point.role === 'waypoint') {
+      point.index = waypointIndex
+      point.closable = true
+      waypointIndex += 1
+      return
+    }
+    point.index = undefined
+    point.closable = false
+  })
+}
 
-  // 在终点前面插入新途经点，使用物理数组索引
+function addPoint() {
+  if (!selectedSpotName.value) {
+    uni.showToast({ title: '请先选择景点', icon: 'none' })
+    return
+  }
+
+  const currentWaypointCount = points.value.filter(p => p.role === 'waypoint').length
+  if (currentWaypointCount >= MAX_WAYPOINTS) {
+    uni.showToast({ title: '最多添加5个途经点', icon: 'none' })
+    return
+  }
+
   const insertIndex = points.value.length - 1
+  const waypointIndex = currentWaypointCount
   points.value.splice(insertIndex, 0, {
     name: '选择途经点',
     closable: true,
     role: 'waypoint',
-    index: insertIndex  // 使用物理数组索引
+    index: waypointIndex
   })
+  syncWaypointIndexes()
 
-  console.log('[DEBUG outdoor] addPoint 后:',
-    points.value.map((p, i) => `i=${i}, role=${p.role}, name=${p.name}, index=${(p as any).index}`))
+  selectWaypoint(waypointIndex)
 }
 
 function removePoint(index: number) {
-  if (!points.value[index]?.closable) return
+  if (points.value[index]?.role !== 'waypoint') return
   points.value.splice(index, 1)
-  
-  // 重新编号剩余途经点的index
-  const waypoints = points.value.filter(p => p.role === 'waypoint')
-  waypoints.forEach((waypoint, i) => {
-    waypoint.index = i
-  })
-  
-  // 防抖触发路径计算
+  syncWaypointIndexes()
   debouncedCalculateRoute()
 }
 
@@ -551,142 +592,148 @@ function selectWaypoint(index: number) {
 }
 
 // 处理点击事件
-function handlePointClick(point: RoutePoint, index: number) {
-  console.log('点击了点:', point.role, point.name, '物理index:', index, 'point.index:', (point as any).index)
+function handlePointClick(point: RoutePoint) {
   if (point.role === 'origin') {
     selectOrigin()
   } else if (point.role === 'destination') {
     selectDestination()
   } else if (point.role === 'waypoint') {
-    // point.index 现在存储的是物理数组索引
-    selectWaypoint((point as any).index)
+    selectWaypoint(point.index ?? 0)
   }
 }
 
 // 切换策略
 function switchStrategy(strategy: 'distance' | 'time' | 'transport') {
+  if (strategyType.value === strategy) return
   strategyType.value = strategy
-  // 触发路径重新计算
-  calculateRoute()
+  debouncedCalculateRoute()
 }
 
 // 反转路线
 function swapRoute() {
-  // 反转points数组
-  const reversedPoints = [...points.value].reverse()
-  
-  // 交换起点和终点的role
+  if (debounceTimer) {
+    clearTimeout(debounceTimer)
+    debounceTimer = null
+  }
+
+  const reversedPoints = [...points.value].reverse().map(point => ({ ...point }))
+
   reversedPoints.forEach((point, index) => {
     if (index === 0) {
-      // 原来的终点变成起点
       point.role = 'origin'
       point.closable = false
     } else if (index === reversedPoints.length - 1) {
-      // 原来的起点变成终点
       point.role = 'destination'
-      point.closable = true
+      point.closable = false
     } else {
-      // 途经点保持不变
       point.role = 'waypoint'
       point.closable = true
       point.index = index - 1
     }
   })
-  
-  // 更新points数组
+
   points.value = reversedPoints
-  
-  // 清空当前路径结果（因为路线已反转，需要重新计算）
+  syncWaypointIndexes()
+
+  if (!routeResult.value) return
+
+  routeResult.value = {
+    totalDistance: routeResult.value.totalDistance,
+    totalDuration: routeResult.value.totalDuration,
+    order: [...routeResult.value.order].reverse(),
+    segments: [...routeResult.value.segments]
+      .reverse()
+      .map(segment => ({
+        ...segment,
+        nodeIds: [...segment.nodeIds].reverse(),
+      })),
+  }
+
+  // #ifdef H5 || APP-PLUS
+  renderRouteOnMap(routeResult.value)
+  // #endif
+}
+
+function resetRouteResult() {
   routeResult.value = null
+  // #ifdef H5 || APP-PLUS
   clearRouteLayer()
-  
-  // 如果有有效的起点和终点，自动重新计算路径
+  // #endif
+}
+
+function hasReadyEndpoints() {
   const originPoint = points.value.find(p => p.role === 'origin')
   const destPoint = points.value.find(p => p.role === 'destination')
-  if (originPoint?.id && destPoint?.id) {
-    debouncedCalculateRoute()
+  return Boolean(originPoint?.id && destPoint?.id)
+}
+
+function getSelectedRouteRequest(): RouteRequest | null {
+  const originPoint = points.value.find(p => p.role === 'origin')
+  const destPoint = points.value.find(p => p.role === 'destination')
+
+  if (!selectedSpotName.value || !originPoint?.id || !destPoint?.id) {
+    return null
+  }
+
+  const waypoints = points.value
+    .filter(p => p.role === 'waypoint' && p.id)
+    .map(p => p.id!)
+
+  const duplicateWaypoints = waypoints.filter(id =>
+    id === originPoint.id || id === destPoint.id
+  )
+  if (duplicateWaypoints.length > 0) {
+    uni.showToast({ title: '途经点不能与起点或终点重复', icon: 'none' })
+    return null
+  }
+
+  return {
+    spot: selectedSpotName.value,
+    origin: originPoint.id,
+    destination: destPoint.id,
+    waypoints: waypoints.length > 0 ? waypoints : undefined,
+    strategy: strategyType.value
   }
 }
 
 // 计算路径
 async function calculateRoute() {
-  console.log('[DEBUG outdoor] calculateRoute called, points:', points.value)
   // #ifdef H5 || APP-PLUS
   try {
-    // 检查是否已选择景点
-    if (!selectedSpotName.value) {
-      uni.showToast({ title: '请先选择景点', icon: 'none' })
+    if (!hasReadyEndpoints()) {
+      resetRouteResult()
       return
     }
-    
-    // 获取起点和终点
-    const originPoint = points.value.find(p => p.role === 'origin')
-    const destPoint = points.value.find(p => p.role === 'destination')
-    
-    console.log('[DEBUG outdoor] calculateRoute: originPoint:', originPoint, 'destPoint:', destPoint)
-    
-    if (!originPoint?.id || !destPoint?.id) {
-      console.log('[DEBUG outdoor] calculateRoute: missing origin or dest id')
-      uni.showToast({ title: '请选择起点和终点', icon: 'none' })
+
+    const request = getSelectedRouteRequest()
+    if (!request) {
+      resetRouteResult()
       return
     }
-    
-    // 检查起点和终点是否相同
-    if (originPoint.id === destPoint.id) {
-      uni.showToast({ title: '起点和终点不能相同', icon: 'none' })
-      return
-    }
-    
-    // 获取途经点
-    const waypoints = points.value
-      .filter(p => p.role === 'waypoint' && p.id)
-      .map(p => p.id!)
-    
-    // 检查途经点是否与起点或终点重复
-    const duplicateWaypoints = waypoints.filter(id => 
-      id === originPoint.id || id === destPoint.id
-    )
-    if (duplicateWaypoints.length > 0) {
-      uni.showToast({ title: '途经点不能与起点或终点重复', icon: 'none' })
-      return
-    }
-    
-    // 构建请求参数
-    const request: RouteRequest = {
-      spot: selectedSpotName.value,
-      origin: originPoint.id,
-      destination: destPoint.id,
-      waypoints: waypoints.length > 0 ? waypoints : undefined,
-      strategy: strategyType.value
-    }
-    
-    // 验证请求参数
+
     const validation = validateRouteRequest(request)
     if (!validation.valid) {
       uni.showToast({ title: validation.error, icon: 'none' })
+      resetRouteResult()
       return
     }
-    
-    // 显示加载状态
+
     uni.showLoading({ title: '计算路径中...' })
-    
-    // 调用API
     const result = await requestRoute(request)
-    
-    // 验证返回结果
-    if (!result || !result.order || !result.segments || result.order.length < 2) {
+
+    if (
+      !result ||
+      !Array.isArray(result.order) ||
+      !Array.isArray(result.segments) ||
+      result.order.length < 2 ||
+      result.segments.length !== result.order.length - 1
+    ) {
       throw new Error('路径数据无效')
     }
-    
-    // 更新路径结果
+
     routeResult.value = result
-    console.log('[DEBUG outdoor] 路径计算成功，结果:', result)
-    
-    // 渲染路径到地图
     renderRouteOnMap(result)
-    
     uni.hideLoading()
-    
   } catch (error) {
     uni.hideLoading()
     console.error('路径计算失败:', error)
@@ -710,9 +757,7 @@ async function calculateRoute() {
       duration: 3000
     })
     
-    // 清空路径结果
-    routeResult.value = null
-    clearRouteLayer()
+    resetRouteResult()
   }
   // #endif
   
@@ -731,10 +776,58 @@ function clearRouteLayer() {
     leafletMap.removeLayer(routeLayer)
     routeLayer = null
   }
-  if (locationMarker && leafletMap) {
-    leafletMap.removeLayer(locationMarker)
-    locationMarker = null
-  }
+}
+
+function getRouteStopColor(index: number, total: number) {
+  if (index === 0) return '#22c55e'
+  if (index === total - 1) return '#ef4444'
+  return '#3b82f6'
+}
+
+function getRouteStopIconClass(index: number, total: number) {
+  if (index === 0) return 'start-marker'
+  if (index === total - 1) return 'end-marker'
+  return 'waypoint-marker'
+}
+
+function createRouteMarkerIcon(color: string, zoomMetrics: ReturnType<typeof getRouteZoomMetrics>, iconClass: string) {
+  return L.divIcon({
+    className: `custom-marker ${iconClass}`,
+    html: `<div style="background: ${color}; width: ${zoomMetrics.markerSize}px; height: ${zoomMetrics.markerSize}px; border-radius: 50%; border: ${zoomMetrics.borderWidth}px solid white; box-shadow: 0 1px ${zoomMetrics.shadowBlur}px rgba(0,0,0,0.22);"></div>`,
+    iconSize: [zoomMetrics.iconSize, zoomMetrics.iconSize],
+    iconAnchor: [zoomMetrics.iconSize / 2, zoomMetrics.iconSize / 2],
+  })
+}
+
+function updateRouteLayerStyles() {
+  if (!leafletMap || !routeLayer) return
+  const zoomMetrics = getRouteZoomMetrics(leafletMap.getZoom())
+
+  routeLayer.eachLayer((layer) => {
+    if (layer instanceof L.Polyline) {
+      layer.setStyle({
+        weight: zoomMetrics.routeWeight,
+        opacity: zoomMetrics.routeOpacity,
+      })
+      return
+    }
+
+    if (layer instanceof L.Marker) {
+      const className = String(layer.options.icon?.options?.className || '')
+      let color = '#22c55e'
+      let iconClass = 'start-marker'
+
+      if (className.includes('end-marker')) {
+        color = '#ef4444'
+        iconClass = 'end-marker'
+      } else if (className.includes('waypoint-marker')) {
+        color = '#3b82f6'
+        iconClass = 'waypoint-marker'
+      }
+
+      layer.setIcon(createRouteMarkerIcon(color, zoomMetrics, iconClass))
+    }
+  })
 }
 
 // 获取当前位置
@@ -781,7 +874,7 @@ function getCurrentLocation() {
 }
 
 // 在地图上渲染路径
-function renderRouteOnMap(routeResponse: RouteResponse) {
+function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: boolean } = {}) {
   console.log('[DEBUG outdoor] renderRouteOnMap called with:', routeResponse)
   if (!leafletMap || !routeResponse) {
     console.error('[DEBUG outdoor] 地图或路径数据无效')
@@ -796,6 +889,7 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
     routeLayer = L.featureGroup()
     
     const { order, segments } = routeResponse
+    const zoomMetrics = getRouteZoomMetrics(leafletMap.getZoom())
     console.log('[DEBUG outdoor] 路径数据 order:', order, 'segments count:', segments?.length)
     
     // 获取缓存的OSM数据
@@ -832,20 +926,12 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
         validSegments++
         
         // 根据交通工具选择颜色
-        let color = '#3388ff' // 默认蓝色
-        if (strategyType.value === 'transport') {
-          const vehicleColors = {
-            walk: '#3388ff',
-            bike: '#ff9800',
-            shuttle: '#4caf50'
-          }
-          color = vehicleColors[segment.vehicle] || '#3388ff'
-        }
+        const color = getSegmentColor(i)
         
         const polyline = L.polyline(coordinates, {
           color: color,
-          weight: 4,
-          opacity: 0.8
+          weight: zoomMetrics.routeWeight,
+          opacity: zoomMetrics.routeOpacity
         })
         
         routeLayer.addLayer(polyline)
@@ -871,26 +957,22 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
       
       validMarkers++
       
-      let color = '#54cb77' // 默认绿色（起点）
-      let iconClass = 'start-marker'
+      const color = getRouteStopColor(index, order.length)
+      const iconClass = getRouteStopIconClass(index, order.length)
+      const pointName = idToName.value.get(elementId) || `点位${index + 1}`
       
-      if (index === order.length - 1) {
-        color = '#ff5b63' // 红色（终点）
-        iconClass = 'end-marker'
-      } else if (index > 0 && index < order.length - 1) {
-        color = '#0088ff' // 蓝色（途经点）
-        iconClass = 'waypoint-marker'
-      }
       
       // 创建自定义图标
-      const icon = L.divIcon({
-        className: `custom-marker ${iconClass}`,
-        html: `<div style="background: ${color}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8]
-      })
+      const icon = createRouteMarkerIcon(color, zoomMetrics, iconClass)
       
       const marker = L.marker(coordinate, { icon })
+      marker.setZIndexOffset(1000)
+      marker.bindTooltip(pointName, {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -Math.max(14, zoomMetrics.iconSize)],
+        className: 'route-stop-label',
+      })
       routeLayer.addLayer(marker)
     })
     
@@ -902,6 +984,11 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
     
     // 将路径图层添加到地图
     leafletMap.addLayer(routeLayer)
+    routeLayer.eachLayer((layer) => {
+      if (layer instanceof L.Path) {
+        layer.bringToFront()
+      }
+    })
     
     // 适配地图视野到路径范围
     if (routeLayer.getBounds().isValid()) {
@@ -1256,23 +1343,15 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
   color: #007aff;
 }
 
-.path-section {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding-right: 170rpx;
-  box-sizing: border-box;
-}
-
 .path-list {
-  flex: 0 0 auto;
-  height: 288rpx;
+  flex: 1 1 auto;
+  min-height: 320rpx;
   padding: 16rpx 20rpx;
   background: #ffffff;
   border-radius: 16rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
   box-sizing: border-box;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .path-empty {
@@ -1366,6 +1445,21 @@ function renderRouteOnMap(routeResponse: RouteResponse) {
   font-weight: 600;
   color: #007aff;
   line-height: 1;
+}
+
+:deep(.route-stop-label) {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(195, 203, 214, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+:deep(.route-stop-label::before) {
+  border-top-color: rgba(255, 255, 255, 0.96);
 }
 
 .input-bar {

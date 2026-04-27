@@ -2,6 +2,7 @@
 export interface SpotItem {
   id: number
   name: string
+  initial: string
 }
 
 export interface OverpassJson {
@@ -72,15 +73,40 @@ export function getInternalSpots(osm: OverpassJson): SpotItem[] {
     .filter(el => el.type !== 'relation' && el.tags?.name)
     .map(el => ({
       id: el.id,
-      name: el.tags!.name!
+      name: el.tags!.name!,
+      initial: getInternalSpotInitial(el.tags!.name!)
     }))
 }
 
-// 模拟获取内部景点数据（后端接口未实现时使用）
-export function mockGetInternalSpots(spotName: string): Promise<SpotItem[]> {
-  return new Promise((resolve) => {
-    // 这里应该从 outdoor.vue 已缓存的 OSM JSON 中获取数据
-    // 暂时返回空数组，实际使用时会从缓存中获取
-    resolve([])
-  })
+export function getInternalSpotInitial(name: string): string {
+  const first = name.trim().charAt(0).toUpperCase()
+  return /^[A-Z]$/.test(first) ? first : '#'
+}
+
+function historyKey(spotName: string): string {
+  return `internalSpotHistory_${spotName || 'default'}`
+}
+
+export function getInternalSpotHistory(spotName: string): SpotItem[] {
+  try {
+    const history = uni.getStorageSync(historyKey(spotName))
+    return Array.isArray(history) ? history : []
+  } catch {
+    return []
+  }
+}
+
+export function saveInternalSpotHistory(spotName: string, spot: SpotItem): void {
+  try {
+    let history = getInternalSpotHistory(spotName).filter(item => item.id !== spot.id)
+    history.unshift(spot)
+    if (history.length > 20) history = history.slice(0, 20)
+    uni.setStorageSync(historyKey(spotName), history)
+  } catch { /* ignore */ }
+}
+
+export function clearInternalSpotHistory(spotName: string): void {
+  try {
+    uni.removeStorageSync(historyKey(spotName))
+  } catch { /* ignore */ }
 }

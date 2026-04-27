@@ -66,35 +66,59 @@ interface StyleSet {
   circle: PathOptions
 }
 
+const SUBTLE_ROAD_COLOR = '#c7ced6'
+const SUBTLE_LINE_COLOR = '#d3d9df'
+const SUBTLE_POI_STROKE = '#c2c9d1'
+const SUBTLE_POI_FILL = '#dfe4e9'
+const SUBTLE_POLYGON_STROKE = '#cfd5db'
+const SUBTLE_POLYGON_FILL = '#eef1f4'
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+function getZoomMetrics(zoom: number) {
+  const normalized = clamp((zoom - 15) / 3, -1, 1)
+  return {
+    lineWeight: clamp(1.2 + normalized * 0.9, 0.8, 2.1),
+    roadWeight: clamp(1.6 + normalized * 1.1, 1.1, 2.7),
+    polygonWeight: clamp(0.5 + normalized * 0.25, 0.35, 0.8),
+    polygonFillOpacity: clamp(0.06 + Math.max(normalized, 0) * 0.08, 0.05, 0.14),
+    poiRadius: clamp(1.8 + normalized * 1.6, 1.2, 3.4),
+    poiStrokeWeight: clamp(0.55 + normalized * 0.25, 0.45, 0.8),
+  }
+}
+
 function pickStyle(tags: Tags | undefined): StyleSet {
+  return pickStyleByZoom(tags, 15)
+}
+
+function pickStyleByZoom(tags: Tags | undefined, zoom: number): StyleSet {
+  const metrics = getZoomMetrics(zoom)
   const base: StyleSet = {
-    polyline: { color: '#7a8b99', weight: 2, opacity: 0.9 },
-    polygon: { color: '#8f9aa3', weight: 1, fillColor: '#d6dde3', fillOpacity: 0.55 },
-    circle: { color: '#ff6b6b', weight: 1, fillColor: '#ffb3b3', fillOpacity: 0.9, radius: 4 } as PathOptions & { radius: number },
+    polyline: { color: SUBTLE_LINE_COLOR, weight: metrics.lineWeight, opacity: 0.82 },
+    polygon: { color: SUBTLE_POLYGON_STROKE, weight: metrics.polygonWeight, fillColor: SUBTLE_POLYGON_FILL, fillOpacity: metrics.polygonFillOpacity },
+    circle: { color: SUBTLE_POI_STROKE, weight: metrics.poiStrokeWeight, fillColor: SUBTLE_POI_FILL, fillOpacity: 0.88, radius: metrics.poiRadius } as PathOptions & { radius: number },
   }
   if (!tags) return base
 
   if (tags.highway) {
-    base.polyline = { color: '#4a5866', weight: 3, opacity: 0.9 }
+    base.polyline = { color: SUBTLE_ROAD_COLOR, weight: metrics.roadWeight, opacity: 0.92 }
   } else if (tags.railway) {
-    base.polyline = { color: '#555', weight: 2, opacity: 0.8, dashArray: '6 4' }
+    base.polyline = { color: SUBTLE_LINE_COLOR, weight: metrics.lineWeight, opacity: 0.72, dashArray: '6 4' }
   } else if (tags.waterway || tags.natural === 'water') {
-    base.polyline = { color: '#4ea3d9', weight: 2, opacity: 0.9 }
-    base.polygon = { color: '#4ea3d9', weight: 1, fillColor: '#b7dcf0', fillOpacity: 0.55 }
+    base.polyline = { color: '#4ea3d9', weight: metrics.lineWeight, opacity: 0.88 }
+    base.polygon = { color: '#9dcce7', weight: metrics.polygonWeight, fillColor: '#dcedf7', fillOpacity: clamp(metrics.polygonFillOpacity + 0.04, 0.08, 0.18) }
   } else if (tags.building) {
-    base.polygon = { color: '#b79b85', weight: 1, fillColor: '#e4d4c1', fillOpacity: 0.7 }
+    base.polygon = { color: '#d8cbbb', weight: metrics.polygonWeight, fillColor: '#f3ece4', fillOpacity: clamp(metrics.polygonFillOpacity + 0.02, 0.06, 0.16) }
   } else if (tags.landuse === 'forest' || tags.natural === 'wood' || tags.leisure === 'park' || tags.landuse === 'grass') {
-    base.polygon = { color: '#6aa36a', weight: 1, fillColor: '#c7e2b8', fillOpacity: 0.6 }
+    base.polygon = { color: '#b8d5b0', weight: metrics.polygonWeight, fillColor: '#ebf5e6', fillOpacity: clamp(metrics.polygonFillOpacity + 0.01, 0.06, 0.14) }
   } else if (tags.leisure === 'pitch' || tags.leisure === 'playground') {
-    base.polygon = { color: '#8ab17d', weight: 1, fillColor: '#d6e9c7', fillOpacity: 0.6 }
+    base.polygon = { color: '#c3d7ba', weight: metrics.polygonWeight, fillColor: '#edf5e8', fillOpacity: clamp(metrics.polygonFillOpacity + 0.01, 0.06, 0.14) }
   }
 
-  if (tags.tourism) {
-    base.circle = { color: '#d97706', weight: 1, fillColor: '#fbbf24', fillOpacity: 0.95, radius: 5 } as PathOptions & { radius: number }
-  } else if (tags.historic) {
-    base.circle = { color: '#7c3aed', weight: 1, fillColor: '#c4b5fd', fillOpacity: 0.95, radius: 5 } as PathOptions & { radius: number }
-  } else if (tags.amenity) {
-    base.circle = { color: '#0ea5e9', weight: 1, fillColor: '#7dd3fc', fillOpacity: 0.95, radius: 4 } as PathOptions & { radius: number }
+  if (tags.tourism || tags.historic || tags.amenity || tags.shop || tags.leisure || tags.natural) {
+    base.circle = { color: SUBTLE_POI_STROKE, weight: metrics.poiStrokeWeight, fillColor: SUBTLE_POI_FILL, fillOpacity: 0.88, radius: clamp(metrics.poiRadius + 0.2, 1.4, 3.6) } as PathOptions & { radius: number }
   }
 
   return base
@@ -128,6 +152,7 @@ function wayLatLngs(way: OsmWay, nodeMap: Map<number, LatLngTuple>): LatLngTuple
 }
 
 export function renderOsm(map: LeafletMap, osm: OverpassJson): FeatureGroup {
+  const currentZoom = map.getZoom()
   const nodeMap = new Map<number, LatLngTuple>()
   const wayMap = new Map<number, OsmWay>()
 
@@ -158,7 +183,7 @@ export function renderOsm(map: LeafletMap, osm: OverpassJson): FeatureGroup {
       renderedWayIds.add(way.id)
     }
     if (outers.length === 0) continue
-    const style = pickStyle(el.tags)
+    const style = pickStyleByZoom(el.tags, currentZoom)
     const latlngs: LatLngExpression[][][] = outers.map((outer) => [outer, ...inners])
     const poly = L.polygon(latlngs, style.polygon)
     const name = el.tags?.name
@@ -172,7 +197,7 @@ export function renderOsm(map: LeafletMap, osm: OverpassJson): FeatureGroup {
     const pts = wayLatLngs(el, nodeMap)
     if (pts.length < 2) continue
     const closed = pts.length >= 4 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]
-    const style = pickStyle(el.tags)
+    const style = pickStyleByZoom(el.tags, currentZoom)
     let layer: Layer
     if (wayIsArea(el, closed)) {
       layer = L.polygon(pts, style.polygon)
@@ -187,7 +212,7 @@ export function renderOsm(map: LeafletMap, osm: OverpassJson): FeatureGroup {
   for (const el of osm.elements) {
     if (el.type !== 'node') continue
     if (!isPoiNode(el.tags)) continue
-    const style = pickStyle(el.tags)
+    const style = pickStyleByZoom(el.tags, currentZoom)
     const marker = L.circleMarker([el.lat, el.lon], style.circle)
     const name = el.tags?.name
     if (name) marker.bindTooltip(name)

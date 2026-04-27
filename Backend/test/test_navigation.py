@@ -42,7 +42,38 @@ def _make_graph() -> Graph:
     return g
 
 
+def _make_graph_with_building_way() -> Graph:
+    g = Graph()
+    nodes = {
+        1: (0.0, 0.0),
+        2: (0.0, 0.001),
+        3: (0.001, 0.001),
+        4: (0.001, 0.0),
+        10: (0.0002, 0.0002),
+        11: (0.0002, 0.0003),
+        12: (0.0003, 0.0003),
+        13: (0.0003, 0.0002),
+    }
+    for nid, (lat, lon) in nodes.items():
+        g.add_node(Node(id=nid, lat=lat, lon=lon))
+
+    road_tags = {"highway": "footway"}
+    building_tags = {"building": "yes"}
+    road_pairs = [(1, 2), (2, 3), (3, 4), (4, 1)]
+    for a, b in road_pairs:
+        g.add_edge(a, b, 100, 50, road_tags)
+        g.add_edge(b, a, 100, 50, road_tags)
+
+    building_pairs = [(10, 11), (11, 12), (12, 13), (13, 10)]
+    for a, b in building_pairs:
+        g.add_edge(a, b, 20, 10, building_tags)
+        g.add_edge(b, a, 20, 10, building_tags)
+
+    return g
+
+
 GRAPH = _make_graph()
+GRAPH_WITH_BUILDING_WAY = _make_graph_with_building_way()
 
 # Minimal OSM JSON for _resolve_way_to_node (all test nodes are plain nodes in graph)
 _RAW_JSON = {
@@ -156,3 +187,23 @@ def test_result_structure():
 def test_unknown_strategy_raises():
     with pytest.raises(NotImplementedError):
         navigate(1, origin=1, destination=3, waypoints=[], strategy="foot")
+
+
+def test_building_way_snaps_to_nearest_road_node():
+    raw_json = {
+        "elements": [
+            {"type": "node", "id": nid, "lat": GRAPH_WITH_BUILDING_WAY.nodes[nid].lat, "lon": GRAPH_WITH_BUILDING_WAY.nodes[nid].lon}
+            for nid in GRAPH_WITH_BUILDING_WAY.nodes
+        ] + [
+            {"type": "way", "id": 1000, "nodes": [10, 11, 12, 13, 10], "tags": {"building": "yes", "name": "Test Building"}},
+        ]
+    }
+
+    with (
+        patch("Backend.algorithm.navigation.get_navigation_graph", return_value=GRAPH_WITH_BUILDING_WAY),
+        patch("Backend.algorithm.navigation.load_navigation_json_by_id", return_value=raw_json),
+    ):
+        result = navigate(1, origin=1000, destination=3, waypoints=[], strategy="distance")
+
+    assert result["order"] == [1000, 3]
+    assert result["segments"][0]["nodeIds"] == [1, 2, 3]

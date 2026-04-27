@@ -1,4 +1,3 @@
-// 景点相关API接口
 import { buildApiUrl } from './api-base'
 
 export interface SpotItem {
@@ -6,45 +5,11 @@ export interface SpotItem {
   initial: string
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   code: number
   message: string
   data: T | null
 }
-
-// ============= Mock 数据 =============
-
-function getMockHotSpots(topK: number): string[] {
-  const all = ['故宫', '长城', '天坛公园', '颐和园', '西湖', '外滩', '黄山风景区', '九寨沟', '张家界', '大雁塔', '西安城墙', '华山', '宏村', '鼓浪屿', '庐山', '壶口瀑布', '桂林山水', '丽江古城', '布达拉宫', '苏州园林']
-  return all.slice(0, Math.min(topK, all.length))
-}
-
-function getMockAllSpots(): SpotItem[] {
-  return [
-    { name: '故宫', initial: 'G' },
-    { name: '长城', initial: 'C' },
-    { name: '天坛公园', initial: 'T' },
-    { name: '颐和园', initial: 'Y' },
-    { name: '西湖', initial: 'X' },
-    { name: '外滩', initial: 'W' },
-    { name: '黄山风景区', initial: 'H' },
-    { name: '九寨沟', initial: 'J' },
-    { name: '张家界', initial: 'Z' },
-    { name: '大雁塔', initial: 'D' },
-    { name: '西安城墙', initial: 'X' },
-    { name: '华山', initial: 'H' },
-    { name: '宏村', initial: 'H' },
-    { name: '鼓浪屿', initial: 'G' },
-    { name: '庐山', initial: 'L' },
-    { name: '壶口瀑布', initial: 'H' },
-    { name: '桂林山水', initial: 'G' },
-    { name: '丽江古城', initial: 'L' },
-    { name: '布达拉宫', initial: 'B' },
-    { name: '苏州园林', initial: 'S' }
-  ]
-}
-
-// ============= 缓存 =============
 
 interface CacheItem<T> {
   data: T
@@ -69,74 +34,68 @@ function getCache<T>(key: string): T | null {
 function setCache<T>(key: string, data: T, expireTime: number): void {
   try {
     uni.setStorageSync(`cache_${key}`, { data, timestamp: Date.now(), expireTime })
-  } catch { /* ignore */ }
+  } catch {
+    // ignore storage errors
+  }
 }
 
-// ============= API =============
-
-/**
- * 获取热门景点列表
- */
 export async function getHotSpots(topK: number = 10): Promise<string[]> {
   const cacheKey = `hotSpots_${topK}`
   const cached = getCache<string[]>(cacheKey)
   if (cached) return cached
 
-  try {
-    const res = await new Promise<ApiResponse<{ name: string }[]>>((resolve) => {
-      uni.request({
-        url: buildApiUrl('/api/spots/hot'),
-        method: 'GET',
-        data: { topK },
-        success: (res) => resolve(res.data as ApiResponse<{ name: string }[]>),
-        fail: () => resolve({ code: -1, message: '网络错误', data: null })
-      })
+  const res = await new Promise<ApiResponse<{ name: string }[]>>((resolve, reject) => {
+    // #ifdef H5 || APP-PLUS
+    uni.request({
+      url: buildApiUrl('/api/spots/hot'),
+      method: 'GET',
+      data: { topK },
+      success: (response) => resolve(response.data as ApiResponse<{ name: string }[]>),
+      fail: () => reject(new Error('热门景点加载失败')),
     })
+    // #endif
 
-    if (res.code === 200 && res.data) {
-      const result = res.data.map(item => item.name)
-      setCache(cacheKey, result, 30 * 60 * 1000)
-      return result
-    }
-  } catch { /* fall through to mock */ }
+    // #ifndef H5 || APP-PLUS
+    reject(new Error('当前环境暂不支持景点数据请求'))
+    // #endif
+  })
 
-  // fallback 到 Mock 数据
-  const mock = getMockHotSpots(topK)
-  setCache(cacheKey, mock, 30 * 60 * 1000)
-  return mock
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '热门景点加载失败')
+  }
+
+  const result = res.data.map((item) => item.name)
+  setCache(cacheKey, result, 30 * 60 * 1000)
+  return result
 }
 
-/**
- * 获取全量景点名称列表
- */
 export async function getAllSpots(): Promise<SpotItem[]> {
   const cacheKey = 'allSpots'
   const cached = getCache<SpotItem[]>(cacheKey)
   if (cached) return cached
 
-  try {
-    const res = await new Promise<ApiResponse<SpotItem[]>>((resolve) => {
-      uni.request({
-        url: buildApiUrl('/api/spots/all'),
-        method: 'GET',
-        success: (res) => resolve(res.data as ApiResponse<SpotItem[]>),
-        fail: () => resolve({ code: -1, message: '网络错误', data: null })
-      })
+  const res = await new Promise<ApiResponse<SpotItem[]>>((resolve, reject) => {
+    // #ifdef H5 || APP-PLUS
+    uni.request({
+      url: buildApiUrl('/api/spots/all'),
+      method: 'GET',
+      success: (response) => resolve(response.data as ApiResponse<SpotItem[]>),
+      fail: () => reject(new Error('景点列表加载失败')),
     })
+    // #endif
 
-    if (res.code === 200 && res.data) {
-      setCache(cacheKey, res.data, 60 * 60 * 1000)
-      return res.data
-    }
-  } catch { /* fall through to mock */ }
+    // #ifndef H5 || APP-PLUS
+    reject(new Error('当前环境暂不支持景点数据请求'))
+    // #endif
+  })
 
-  // fallback 到 Mock 数据
-  const mock = getMockAllSpots()
-  setCache(cacheKey, mock, 60 * 60 * 1000)
-  return mock
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '景点列表加载失败')
+  }
+
+  setCache(cacheKey, res.data, 60 * 60 * 1000)
+  return res.data
 }
-
-// ============= 历史记录 =============
 
 export function getSpotHistory(): string[] {
   try {
@@ -149,16 +108,19 @@ export function getSpotHistory(): string[] {
 
 export function saveSpotToHistory(spotName: string): void {
   try {
-    let history = getSpotHistory()
-    history = history.filter(n => n !== spotName)
-    history.unshift(spotName)
-    if (history.length > 20) history = history.slice(0, 20)
-    uni.setStorageSync('spotHistory', history)
-  } catch { /* ignore */ }
+    const nextHistory = getSpotHistory()
+      .filter((name) => name !== spotName)
+    nextHistory.unshift(spotName)
+    uni.setStorageSync('spotHistory', nextHistory.slice(0, 20))
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function clearSpotHistory(): void {
   try {
     uni.removeStorageSync('spotHistory')
-  } catch { /* ignore */ }
+  } catch {
+    // ignore storage errors
+  }
 }

@@ -68,14 +68,19 @@ def _resolve_way_to_node(graph: Graph, raw_json: dict, id_: int) -> int:
     raise KeyError(id_)
 
 
+def _is_navigable_node(graph: Graph, node_id: int) -> bool:
+    """A navigable node must connect to at least one road-like edge."""
+    return any(edge.tags.get("highway") for edge in graph.adj.get(node_id, []))
+
+
 def _snap_to_road(graph: Graph, node_id: int) -> int:
-    """If node has outgoing edges, return it as-is. Otherwise return nearest road node."""
-    if graph.adj.get(node_id):
+    """Return the node if it is already on the road graph; otherwise return nearest road node."""
+    if _is_navigable_node(graph, node_id):
         return node_id
     node = graph.nodes[node_id]
     best_id, best_dist = node_id, float("inf")
     for nid, n in graph.nodes.items():
-        if nid == node_id or not graph.adj.get(nid):
+        if nid == node_id or not _is_navigable_node(graph, nid):
             continue
         d = _haversine(node.lat, node.lon, n.lat, n.lon)
         if d < best_dist:

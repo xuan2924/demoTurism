@@ -16,7 +16,9 @@
       <view class="radar-btn" @click="getCurrentLocation"><text class="radar-icon">⌖</text></view>
     </view>
 
-    <view class="content-area" :style="{ height: contentAreaHeight + 'px' }">
+    <view class="floating-radar-btn" :style="{ bottom: floatingRadarBottom + 'px' }" @click="getCurrentLocation"><text class="radar-icon">⌖</text></view>
+
+    <view class="content-area" :style="contentAreaStyle">
       <!-- 拖动指示器 -->
       <view class="drag-handle" @touchstart="onDragStart" @touchmove="onDragMove" @touchend="onDragEnd">
         <view class="drag-bar"></view>
@@ -89,40 +91,42 @@
           </view>
         </view>
       </scroll-view>
+    </view>
 
-      <view class="input-bar input-bar-bottom">
+    <view class="bottom-stack">
+      <view class="input-bar floating-input-bar">
         <text class="ask-text">你可以在这里询问AI路线</text>
         <view class="ask-actions">
           <view class="round-btn"><image class="round-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
           <view class="round-btn"><image class="round-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
         </view>
       </view>
-    </view>
 
-    <view class="tabbar">
-      <view class="tabbar-bg"></view>
-      <view class="tab-item" @click="goTab('/pages/index/index')">
-        <image class="tab-icon" src="/static/icons/home.svg" mode="aspectFit" />
-        <text class="tab-text">首页</text>
-      </view>
-      <view class="tab-item active" @click="goTab('/pages/navigation/outdoor')">
-        <image class="tab-icon" src="/static/icons/nav-active.svg" mode="aspectFit" />
-        <text class="tab-text active-text">导航</text>
-      </view>
-      <view class="tab-item" @click="goTab('/pages/trip/index')">
-        <image class="tab-icon" src="/static/icons/trip.svg" mode="aspectFit" />
-        <text class="tab-text">我的行程</text>
-      </view>
-      <view class="tab-item" @click="goTab('/pages/diary/index')">
-        <image class="tab-icon" src="/static/icons/location.svg" mode="aspectFit" />
-        <text class="tab-text">发现</text>
+      <view class="tabbar">
+        <view class="tabbar-bg"></view>
+        <view class="tab-item" @click="goTab('/pages/index/index')">
+          <image class="tab-icon" src="/static/icons/home.svg" mode="aspectFit" />
+          <text class="tab-text">首页</text>
+        </view>
+        <view class="tab-item active" @click="goTab('/pages/navigation/outdoor')">
+          <image class="tab-icon" src="/static/icons/nav-active.svg" mode="aspectFit" />
+          <text class="tab-text active-text">导航</text>
+        </view>
+        <view class="tab-item" @click="goTab('/pages/trip/index')">
+          <image class="tab-icon" src="/static/icons/trip.svg" mode="aspectFit" />
+          <text class="tab-text">我的行程</text>
+        </view>
+        <view class="tab-item" @click="goTab('/pages/diary/index')">
+          <image class="tab-icon" src="/static/icons/location.svg" mode="aspectFit" />
+          <text class="tab-text">发现</text>
+        </view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, shallowRef, watch, computed, onMounted, onBeforeUnmount, nextTick, getCurrentInstance } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
 // #ifdef H5 || APP-PLUS
@@ -156,16 +160,27 @@ const strategyType = shallowRef<'distance' | 'time' | 'transport'>('distance')
 const SEGMENT_COLORS = ['#3b82f6', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#14b8a6']
 
 // 底部面板拖动状态
-const DEFAULT_PANEL_HEIGHT_RATIO = 0.5
-const MIN_CONTENT_HEIGHT = 280
-const MAX_CONTENT_HEIGHT = 640
+const DEFAULT_PANEL_HEIGHT_RATIO = 0.55
+const MIN_CONTENT_HEIGHT = 400
+const MAX_CONTENT_HEIGHT = 680
+const CONTENT_AREA_GAP = uni.upx2px(96)
+const CONTENT_AREA_PADDING_BOTTOM = uni.upx2px(24) // 增加底部间隔
 const contentAreaHeight = ref(0)
+const pageInstance = getCurrentInstance()
+const bottomReservedHeight = shallowRef(getFallbackBottomReservedHeight())
 const minHeight = MIN_CONTENT_HEIGHT
-// 最大高度：确保不覆盖tabbar (tabbar高度100rpx + 底部40rpx + safe-area ≈ 200rpx)
 const maxHeight = Math.min(MAX_CONTENT_HEIGHT, systemInfo.windowHeight - 180)
 let isDragging = false
 let startY = 0
 let startHeight = 0
+
+function getFallbackBottomReservedHeight() {
+  const inputBarHeight = uni.upx2px(88)
+  const tabbarHeight = uni.upx2px(100)
+  const tabbarGap = uni.upx2px(12)
+  const stackBottomOffset = uni.upx2px(40) + (systemInfo.safeAreaInsets?.bottom ?? 0)
+  return Math.round(stackBottomOffset + inputBarHeight + tabbarGap + tabbarHeight)
+}
 
 function getDefaultContentAreaHeight() {
   return Math.min(maxHeight, Math.max(minHeight, Math.round(systemInfo.windowHeight * DEFAULT_PANEL_HEIGHT_RATIO)))
@@ -173,6 +188,26 @@ function getDefaultContentAreaHeight() {
 
 contentAreaHeight.value = getDefaultContentAreaHeight()
 
+const floatingRadarBottom = computed(() => contentAreaHeight.value + CONTENT_AREA_GAP)
+
+const contentAreaStyle = computed(() => ({
+  height: `${contentAreaHeight.value}px`,
+  paddingBottom: `${bottomReservedHeight.value + CONTENT_AREA_PADDING_BOTTOM}px`,
+}))
+
+function measureBottomStack() {
+  nextTick(() => {
+    const query = uni.createSelectorQuery()
+    if (pageInstance?.proxy) {
+      query.in(pageInstance.proxy)
+    }
+    query.select('.bottom-stack').boundingClientRect((rect) => {
+      if (!rect) return
+      const reservedHeight = Math.round(systemInfo.windowHeight - rect.top)
+      bottomReservedHeight.value = Math.max(getFallbackBottomReservedHeight(), reservedHeight)
+    }).exec()
+  })
+}
 // 动态数据管理
 const points = ref<RoutePoint[]>([
   { name: '选择起点', closable: false, role: 'origin' },
@@ -290,7 +325,12 @@ async function loadSpotOsm(name: string) {
 
     const bounds = osmLayer.getBounds()
     if (bounds.isValid()) {
-      leafletMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 })
+      const bottomPad = contentAreaHeight.value || 0;
+      leafletMap.fitBounds(bounds, {
+        paddingTopLeft: [24, 120],
+        paddingBottomRight: [24, bottomPad + 24],
+        maxZoom: 18
+      })
     }
   } catch (error) {
     const cachedData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
@@ -301,7 +341,12 @@ async function loadSpotOsm(name: string) {
         osmLayer = renderOsm(leafletMap, cachedData)
         const bounds = osmLayer.getBounds()
         if (bounds.isValid()) {
-          leafletMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 })
+          const bottomPad = contentAreaHeight.value || 0;
+          leafletMap.fitBounds(bounds, {
+            paddingTopLeft: [24, 120],
+            paddingBottomRight: [24, bottomPad + 24],
+            maxZoom: 18
+          })
         }
       } catch (cacheError) {
         console.error('缓存OSM渲染失败:', cacheError)
@@ -350,7 +395,10 @@ function tryRegisterListener() {
 }
 
 onMounted(() => {
-  nextTick(() => initLeafletMap())
+  nextTick(() => {
+    initLeafletMap()
+    measureBottomStack()
+  })
   // 注册事件监听
   tryRegisterListener()
 })
@@ -372,6 +420,7 @@ onBeforeUnmount(() => {
   osmLayer = null
   routeLayer = null
   locationMarker = null
+  locationIcon = null
 })
 // #endif
 
@@ -769,6 +818,39 @@ async function calculateRoute() {
 // #ifdef H5 || APP-PLUS
 let routeLayer: L.FeatureGroup | null = null
 let locationMarker: L.Marker | null = null
+let locationIcon: L.DivIcon | null = null
+
+function isCurrentLocationInsideSelectedSpot(latitude: number, longitude: number) {
+  return Boolean(osmLayer?.getBounds().isValid() && osmLayer.getBounds().contains([latitude, longitude]))
+}
+
+function upsertLocationMarker(latitude: number, longitude: number) {
+  if (!leafletMap) return
+
+  if (locationMarker) {
+    leafletMap.removeLayer(locationMarker)
+  }
+
+  if (!locationIcon) {
+    locationIcon = L.divIcon({
+      className: 'location-marker',
+      html: `<div style="background: #4285f4; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
+    })
+  }
+
+  locationMarker = L.marker([latitude, longitude], { icon: locationIcon })
+  locationMarker.addTo(leafletMap)
+}
+
+function getOverlayAdjustedCenter(latitude: number, longitude: number, zoom: number) {
+  if (!leafletMap) return L.latLng(latitude, longitude)
+
+  const targetPoint = leafletMap.project([latitude, longitude], zoom)
+  const overlayOffsetY = Math.max(0, contentAreaHeight.value / 2)
+  return leafletMap.unproject(targetPoint.add([0, overlayOffsetY]), zoom)
+}
 
 // 清空路径图层
 function clearRouteLayer() {
@@ -832,33 +914,27 @@ function updateRouteLayerStyles() {
 
 // 获取当前位置
 function getCurrentLocation() {
+  if (!selectedSpotName.value) {
+    uni.showToast({ title: '请先选择景区', icon: 'none' })
+    return
+  }
+
   // #ifdef H5 || APP-PLUS
   uni.getLocation({
     type: 'wgs84',
     success: (res) => {
       const { latitude, longitude } = res
-      
+
       if (leafletMap) {
-        // 移动地图到当前位置
-        leafletMap.setView([latitude, longitude], DEFAULT_ZOOM)
-        
-        // 移除旧的定位标记
-        if (locationMarker) {
-          leafletMap.removeLayer(locationMarker)
+        if (!isCurrentLocationInsideSelectedSpot(latitude, longitude)) {
+          uni.showToast({ title: '您不在选定的景区范围内', icon: 'none' })
+          return
         }
-        
-        // 创建定位标记
-        const locationIcon = L.divIcon({
-          className: 'location-marker',
-          html: `<div style="background: #4285f4; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></div>`,
-          iconSize: [22, 22],
-          iconAnchor: [11, 11]
-        })
-        
-        locationMarker = L.marker([latitude, longitude], { icon: locationIcon })
-        locationMarker.addTo(leafletMap)
-        
-        uni.showToast({ title: '定位成功', icon: 'success' })
+
+        upsertLocationMarker(latitude, longitude)
+        const nextZoom = Math.max(leafletMap.getZoom(), DEFAULT_ZOOM)
+        const adjustedCenter = getOverlayAdjustedCenter(latitude, longitude, nextZoom)
+        leafletMap.setView(adjustedCenter, nextZoom)
       }
     },
     fail: (error) => {
@@ -992,7 +1068,12 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
     
     // 适配地图视野到路径范围
     if (routeLayer.getBounds().isValid()) {
-      leafletMap.fitBounds(routeLayer.getBounds(), { padding: [24, 24], maxZoom: 18 })
+      const bottomPad = contentAreaHeight.value || 0;
+      leafletMap.fitBounds(routeLayer.getBounds(), {
+        paddingTopLeft: [24, 120],
+        paddingBottomRight: [24, bottomPad + 24],
+        maxZoom: 18
+      })
     } else {
       console.warn('路径边界无效，无法自动调整视野')
     }
@@ -1097,24 +1178,55 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
 }
 
 .radar-btn {
+  display: none;
+}
+
+.floating-radar-btn {
   position: absolute;
   right: 30rpx;
-  bottom: 18rpx;
-  width: 52rpx;
-  height: 52rpx;
-  border-radius: 9rpx;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 12rpx;
   background: #fff;
-  box-shadow: 0 0 4rpx rgba(0, 0, 0, 0.25), inset 0 0 4rpx rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2;
+  z-index: 120;
 }
 
 .radar-icon {
-  font-size: 30rpx;
-  color: #333;
-  line-height: 1;
+  position: relative;
+  width: 30rpx;
+  height: 30rpx;
+  display: block;
+  font-size: 0;
+  color: transparent;
+  border: 2rpx solid #2f3542;
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 6rpx #fff, inset 0 0 0 8rpx #2f3542;
+  background: radial-gradient(circle, #2f3542 0 3rpx, transparent 3rpx);
+}
+
+.radar-icon::before,
+.radar-icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #2f3542;
+  transform: translate(-50%, -50%);
+}
+
+.radar-icon::before {
+  width: 30rpx;
+  height: 2rpx;
+}
+
+.radar-icon::after {
+  width: 2rpx;
+  height: 30rpx;
 }
 
 .content-area {
@@ -1128,12 +1240,13 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   display: flex;
   flex-direction: column;
   gap: 12rpx;
-  padding: 0 32rpx calc(220rpx + env(safe-area-inset-bottom));
+  padding: 0 32rpx 32rpx;
   box-sizing: border-box;
   overflow: hidden;
   transition: height 0.15s ease-out;
   z-index: 100;
   max-height: calc(100vh - 180rpx);
+  min-height: 0;
 }
 
 .drag-handle {
@@ -1178,16 +1291,19 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   border-radius: 16rpx;
   background: #f8f9fa;
   position: relative;
-  padding: 12rpx 80rpx 12rpx 32rpx;
+  padding: 16rpx 80rpx 16rpx 32rpx;
   box-sizing: border-box;
-  min-height: 100rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8rpx;
 }
 
 .route-line {
   position: absolute;
   left: 16rpx;
-  top: 28rpx;
-  bottom: 28rpx;
+  top: 34rpx;
+  bottom: 34rpx;
   border-left: 1rpx dashed #d0d0d0;
 }
 
@@ -1199,8 +1315,8 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   border-radius: 50%;
 }
 
-.route-point.start { top: 22rpx; background: #34c759; }
-.route-point.end { bottom: 22rpx; background: #ff3b30; }
+.route-point.start { top: 29rpx; background: #34c759; }
+.route-point.end { bottom: 29rpx; background: #ff3b30; }
 
 .route-row {
   height: 36rpx;
@@ -1259,7 +1375,7 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
 }
 
 .spot-btn-text {
-  font-size: 22rpx;
+  font-size: 18rpx;
   font-weight: 600;
   color: #fff;
   line-height: 1;
@@ -1344,14 +1460,15 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
 }
 
 .path-list {
-  flex: 1 1 auto;
-  min-height: 320rpx;
+  flex: 1;
+  height: 0;
+  width: 100%;
   padding: 16rpx 20rpx;
+  margin-top: 8rpx;
   background: #ffffff;
   border-radius: 16rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
   box-sizing: border-box;
-  overflow: hidden;
 }
 
 .path-empty {
@@ -1476,10 +1593,6 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   flex: 0 0 auto;
 }
 
-.input-bar-bottom {
-  margin-top: auto;
-}
-
 .ask-text {
   font-size: 26rpx;
   color: #8e8e93;
@@ -1508,16 +1621,28 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   height: 30rpx;
 }
 
-.tabbar {
+.bottom-stack {
   position: fixed;
   left: 45rpx;
   right: 45rpx;
   bottom: calc(40rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  z-index: 110;
+}
+
+.floating-input-bar {
+  position: relative;
+  width: auto;
+}
+
+.tabbar {
+  position: relative;
   height: 100rpx;
+  margin-top: 12rpx;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  z-index: 10;
 }
 
 .tabbar-bg {
@@ -1526,7 +1651,7 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(20rpx);
-  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
 }
 
 .tab-item {

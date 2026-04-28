@@ -414,8 +414,11 @@ onBackPress(() => {
 }
 
 .path-list {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1;
+  height: 0;
+  width: 100%;
+  margin-top: 12rpx;
+  margin-bottom: 12rpx;
 }
 
 .path-row {

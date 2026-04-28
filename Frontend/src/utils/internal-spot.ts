@@ -4,6 +4,8 @@ export interface InternalSpotItem {
   id: number
   name: string
   initial: string
+  lat?: number
+  lon?: number
 }
 
 const INTERNAL_SPOT_HISTORY_LIMIT = 20
@@ -87,11 +89,29 @@ export function getInternalSpots(osm: OverpassJson): InternalSpotItem[] {
   const items = osm.elements
     .filter((element): element is NamedElement => element.type !== 'relation')
     .filter(shouldIncludeInternalElement)
-    .map((element) => ({
-      id: element.id,
-      name: element.tags!.name!,
-      initial: getInternalSpotInitial(element.tags!.name!),
-    }))
+    .map((element) => {
+      let lat: number | undefined
+      let lon: number | undefined
+      if (element.type === 'node') {
+        lat = element.lat
+        lon = element.lon
+      } else if (element.type === 'way' && element.nodes && element.nodes.length > 0) {
+        // we just use the first node's lat/lon if we can find it in osm.elements,
+        // to be precise we should build a lookup, but for simplicity let's find the first node
+        const firstNode = osm.elements.find((e) => e.type === 'node' && e.id === element.nodes![0])
+        if (firstNode && firstNode.type === 'node') {
+          lat = firstNode.lat
+          lon = firstNode.lon
+        }
+      }
+      return {
+        id: element.id,
+        name: element.tags!.name!,
+        initial: getInternalSpotInitial(element.tags!.name!),
+        lat,
+        lon,
+      }
+    })
 
   items.sort((left, right) => {
     if (left.initial === right.initial) {

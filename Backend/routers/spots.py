@@ -9,6 +9,7 @@ from Backend.crud.navigation import (
     get_hot_spots,
     load_navigation_id_by_name,
     load_navigation_json_by_id,
+    get_nearest_spot,
 )
 from Backend.utils.response import success_response
 
@@ -39,3 +40,11 @@ async def get_hot(topK: int = 10, db: AsyncSession = Depends(get_db)):
 async def get_all(db: AsyncSession = Depends(get_db)):
     rows = await get_all_spots(db)
     return success_response(data=[{"name": n, "initial": i} for n, i in rows])
+
+
+@router.get("/nearest")
+async def get_nearest(lat: float, lon: float, db: AsyncSession = Depends(get_db)):
+    nearest_name = await get_nearest_spot(lat, lon, db)
+    if nearest_name:
+        return success_response(data={"name": nearest_name})
+    raise HTTPException(status_code=404, detail="您当前不在支持的景区中")

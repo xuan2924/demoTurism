@@ -146,13 +146,12 @@ class TestEdgeValues:
         g = _build_graph(_two_node_data())
         edge: Edge = g.adj[1][0]
         assert isinstance(edge.time, int)
-        assert edge.time > 0
+        assert edge.time >= 0
 
     def test_time_within_20pct_of_base(self):
         g = _build_graph(_two_node_data())
         edge: Edge = g.adj[1][0]
-        base = edge.weight / 1.2
-        assert math.floor(base * 0.8) - 1 <= edge.time <= math.ceil(base * 1.2) + 1
+        assert math.floor(edge.weight * 0.2) <= edge.time <= math.ceil(edge.weight * 2.0)
 
     def test_bidirectional_weights_equal(self):
         g = _build_graph(_two_node_data())

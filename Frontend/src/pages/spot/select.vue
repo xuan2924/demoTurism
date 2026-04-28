@@ -11,17 +11,26 @@
       <view class="search-box">
         <text class="search-icon">⌕</text>
         <input
-          class="search-input"
           v-model="keyword"
+          class="search-input"
           placeholder="搜索景点"
           placeholder-class="search-placeholder"
           confirm-type="search"
         />
+        <view class="location-btn" @click="useMyLocation">
+          <text class="location-icon">◎</text>
+          <text class="location-text">我的位置</text>
+        </view>
       </view>
     </view>
 
-    <scroll-view scroll-y class="scroll-area" id="main-scroll" :scroll-into-view="scrollIntoViewId" scroll-with-animation>
-      <view class="section" v-if="filteredHistory.length">
+    <scroll-view
+      scroll-y
+      class="scroll-area"
+      :scroll-into-view="scrollIntoViewId"
+      scroll-with-animation
+    >
+      <view v-if="filteredHistory.length" id="section-history" class="section">
         <view class="section-head">
           <text class="section-title">历史选择</text>
           <view class="clear-btn" @click="clearHistory">
@@ -31,9 +40,9 @@
         </view>
         <view class="spot-grid">
           <view
-            class="spot-chip"
             v-for="item in filteredHistory"
             :key="'h-' + item"
+            class="spot-chip"
             @click="pickSpot(item)"
           >
             <text class="spot-chip-text">{{ item }}</text>
@@ -41,15 +50,15 @@
         </view>
       </view>
 
-      <view class="section">
+      <view id="section-hot" class="section">
         <view class="section-head">
-          <text class="section-title hot-title">🔥 热门景点</text>
+          <text class="section-title hot-title">热门景点</text>
         </view>
         <view class="spot-grid">
           <view
-            class="spot-chip"
             v-for="item in filteredHot"
             :key="'p-' + item"
+            class="spot-chip"
             @click="pickSpot(item)"
           >
             <text class="spot-chip-text">{{ item }}</text>
@@ -63,9 +72,9 @@
         </view>
         <view class="letter-grid">
           <view
-            class="letter-chip"
-            v-for="ch in letters"
+            v-for="ch in availableLetters"
             :key="ch"
+            class="letter-chip"
             @click="pickLetter(ch)"
           >
             <text class="letter-text">{{ ch }}</text>
@@ -73,35 +82,38 @@
         </view>
       </view>
 
-      <!-- 全量景点列表（按字母分组） -->
-      <view v-if="!keyword">
-        <view v-for="section in groupedSpotSections" :key="section.initial" class="section" :id="`section-${section.initial}`">
+      <template v-if="!keyword">
+        <view
+          v-for="section in groupedSpotSections"
+          :id="`section-${section.initial}`"
+          :key="section.initial"
+          class="section"
+        >
           <view class="section-head">
             <text class="section-title">{{ section.initial }}</text>
           </view>
           <view class="spot-grid">
             <view
-              class="spot-chip"
               v-for="spot in section.spots"
               :key="spot.name"
+              class="spot-chip"
               @click="pickSpot(spot.name)"
             >
               <text class="spot-chip-text">{{ spot.name }}</text>
             </view>
           </view>
         </view>
-      </view>
+      </template>
 
-      <!-- 搜索结果 -->
       <view v-if="keyword && filteredAllSpots.length" class="section">
         <view class="section-head">
           <text class="section-title">搜索结果</text>
         </view>
         <view class="spot-grid">
           <view
-            class="spot-chip"
             v-for="spot in filteredAllSpots"
             :key="spot.name"
+            class="spot-chip"
             @click="pickSpot(spot.name)"
           >
             <text class="spot-chip-text">{{ spot.name }}</text>
@@ -109,26 +121,24 @@
         </view>
       </view>
 
-      <!-- 无搜索结果 -->
       <view v-if="keyword && !filteredAllSpots.length" class="section">
         <view class="empty-result">
           <text class="empty-text">未找到匹配的景点</text>
         </view>
       </view>
 
-      <!-- 加载状态 -->
       <view v-if="loading" class="loading-section">
         <text class="loading-text">加载中...</text>
       </view>
     </scroll-view>
 
-    <view class="side-index">
-      <text class="side-tag">历史</text>
-      <text class="side-tag">热门</text>
+    <view v-if="availableLetters.length" class="side-index">
+      <text v-if="history.length" class="side-tag" @click="pickLetter('history')">历史</text>
+      <text class="side-tag" @click="pickLetter('hot')">热门</text>
       <text
-        class="side-letter"
-        v-for="ch in letters"
+        v-for="ch in availableLetters"
         :key="'s-' + ch"
+        class="side-letter"
         @click="pickLetter(ch)"
       >{{ ch }}</text>
     </view>
@@ -136,82 +146,82 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { getHotSpots, getAllSpots, getSpotHistory, clearSpotHistory, saveSpotToHistory, type SpotItem } from '../../utils/spot-api'
+import { computed, nextTick, onMounted, ref, shallowRef } from 'vue'
+import {
+  clearSpotHistory,
+  getAllSpots,
+  getHotSpots,
+  getNearestSpot,
+  getSpotHistory,
+  saveSpotToHistory,
+  type SpotItem,
+} from '../../utils/spot-api'
 
-const keyword = ref('')
-const loading = ref(true)
-const scrollIntoViewId = ref('')
+const keyword = shallowRef('')
+const loading = shallowRef(true)
+const scrollIntoViewId = shallowRef('')
 
-// 数据源
 const history = ref<string[]>([])
 const hotSpots = ref<string[]>([])
 const allSpots = ref<SpotItem[]>([])
 
-const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
-
-// 过滤后的数据
 const filteredHistory = computed(() =>
-  keyword.value ? history.value.filter(s => s.includes(keyword.value)) : history.value
+  keyword.value ? history.value.filter((name) => name.includes(keyword.value)) : history.value
 )
 
 const filteredHot = computed(() =>
-  keyword.value ? hotSpots.value.filter(s => s.includes(keyword.value)) : hotSpots.value
+  keyword.value ? hotSpots.value.filter((name) => name.includes(keyword.value)) : hotSpots.value
 )
 
-// 按字母分组的景点
 const spotsByInitial = computed(() => {
   const groups: Record<string, SpotItem[]> = {}
-  
-  allSpots.value.forEach(spot => {
+
+  allSpots.value.forEach((spot) => {
     if (!groups[spot.initial]) {
       groups[spot.initial] = []
     }
     groups[spot.initial].push(spot)
   })
-  
+
   return groups
 })
 
 const groupedSpotSections = computed(() =>
   Object.keys(spotsByInitial.value)
     .sort()
-    .map(initial => ({
+    .map((initial) => ({
       initial,
       spots: spotsByInitial.value[initial],
     }))
 )
 
-// 搜索过滤后的全量景点
+const availableLetters = computed(() => groupedSpotSections.value.map((section) => section.initial))
+
 const filteredAllSpots = computed(() => {
   if (!keyword.value) return allSpots.value
-  
-  return allSpots.value.filter(spot => 
-    spot.name.toLowerCase().includes(keyword.value.toLowerCase())
-  )
+
+  const normalizedKeyword = keyword.value.toLowerCase()
+  return allSpots.value.filter((spot) => spot.name.toLowerCase().includes(normalizedKeyword))
 })
 
-// 加载数据
 async function loadData() {
   try {
     loading.value = true
-    
-    // 并行加载所有数据
+
     const [historyData, hotData, allData] = await Promise.all([
       Promise.resolve(getSpotHistory()),
       getHotSpots(20),
-      getAllSpots()
+      getAllSpots(),
     ])
-    
+
     history.value = historyData
     hotSpots.value = hotData
     allSpots.value = allData
-    
   } catch (error) {
-    console.error('加载数据失败:', error)
-    uni.showToast({ 
-      title: error instanceof Error ? error.message : '加载数据失败', 
-      icon: 'none' 
+    console.error('加载景点数据失败:', error)
+    uni.showToast({
+      title: error instanceof Error ? error.message : '加载景点数据失败',
+      icon: 'none',
     })
   } finally {
     loading.value = false
@@ -228,24 +238,44 @@ function clearHistory() {
 }
 
 function pickSpot(name: string) {
-  // 保存到历史记录
   saveSpotToHistory(name)
-  
-  // 保存选中的景点
   uni.setStorageSync('selectedSpot', name)
   uni.navigateBack()
 }
 
 function pickLetter(ch: string) {
-  // 滚动到对应字母分组
-  scrollIntoViewId.value = `section-${ch}`
-  // 重置以便下次相同字母仍能触发滚动
+  if (keyword.value) return
+  if (!availableLetters.value.includes(ch) && ch !== 'history' && ch !== 'hot') return
+
+  scrollIntoViewId.value = ''
   setTimeout(() => {
-    scrollIntoViewId.value = ''
-  }, 100)
+    scrollIntoViewId.value = `section-${ch}`
+  }, 50)
 }
 
-// 页面加载时获取数据
+function useMyLocation() {
+  uni.showLoading({ title: '定位中' })
+  uni.getLocation({
+    type: 'wgs84',
+    success: async (res) => {
+      try {
+        const spotName = await getNearestSpot(res.latitude, res.longitude)
+        uni.hideLoading()
+        if (spotName) {
+          pickSpot(spotName)
+        }
+      } catch (err) {
+        uni.hideLoading()
+        uni.showToast({ title: err instanceof Error ? err.message : '您当前不在支持的景区中', icon: 'none' })
+      }
+    },
+    fail: () => {
+      uni.hideLoading()
+      uni.showToast({ title: '定位失败，请检查权限', icon: 'none' })
+    },
+  })
+}
+
 onMounted(() => {
   loadData()
 })
@@ -253,7 +283,8 @@ onMounted(() => {
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: #ffffff;
   display: flex;
   flex-direction: column;
@@ -322,6 +353,26 @@ onMounted(() => {
   height: 100%;
 }
 
+.location-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding-left: 16rpx;
+  border-left: 1rpx solid #ddd;
+}
+
+.location-icon {
+  font-size: 32rpx;
+  color: #5ac8fa;
+  position: relative;
+  top: -2rpx;
+}
+
+.location-text {
+  font-size: 26rpx;
+  color: #5ac8fa;
+}
+
 .search-placeholder {
   color: #b4b4b4;
 }
@@ -369,31 +420,29 @@ onMounted(() => {
 }
 
 .spot-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16rpx;
 }
 
 .spot-chip {
-  width: calc((100% - 48rpx) / 4);
-  height: 72rpx;
+  min-height: 88rpx;
   border-radius: 14rpx;
   background: #f5f6f8;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding: 0 8rpx;
+  padding: 14rpx 12rpx;
 }
 
 .spot-chip-text {
   font-size: 26rpx;
   color: #222;
-  line-height: 1;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
 }
 
 .letter-grid {

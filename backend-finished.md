@@ -19,6 +19,7 @@
     - `GET /api/spots/osm?name=...`：按 `name` 查 `Navigation.id`，读取 `Database/json/{id}.json`，并用 `success_response` 包一层返回
     - `GET /api/spots/hot?topK=...`：热门景点（1–50）
     - `GET /api/spots/all`：全量景点 `name + initial`
+    - `GET /api/spots/nearest?lat=...&lon=...`：根据经纬度查询离用户最近的景点
 
 - **路由：户外路径规划**
   - `Backend/routers/router.py`：
@@ -30,6 +31,7 @@
     - `load_navigation_json_by_id(id)`：读取 `Database/json/{id}.json`，并确保返回为 `dict`
     - `get_hot_spots(db, top_k)`：热门景点 name 列表
     - `get_all_spots(db)`：全部景点（name, initial）
+    - `get_nearest_spot(lat, lon, db)`：获取离给定经纬度最近的景点
 
 - **核心算法**
   - `Backend/algorithm/graph.py`：

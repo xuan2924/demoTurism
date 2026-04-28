@@ -45,7 +45,6 @@ export async function getHotSpots(topK: number = 10): Promise<string[]> {
   if (cached) return cached
 
   const res = await new Promise<ApiResponse<{ name: string }[]>>((resolve, reject) => {
-    // #ifdef H5 || APP-PLUS
     uni.request({
       url: buildApiUrl('/api/spots/hot'),
       method: 'GET',
@@ -53,11 +52,6 @@ export async function getHotSpots(topK: number = 10): Promise<string[]> {
       success: (response) => resolve(response.data as ApiResponse<{ name: string }[]>),
       fail: () => reject(new Error('热门景点加载失败')),
     })
-    // #endif
-
-    // #ifndef H5 || APP-PLUS
-    reject(new Error('当前环境暂不支持景点数据请求'))
-    // #endif
   })
 
   if (res.code !== 200 || !res.data) {
@@ -75,18 +69,12 @@ export async function getAllSpots(): Promise<SpotItem[]> {
   if (cached) return cached
 
   const res = await new Promise<ApiResponse<SpotItem[]>>((resolve, reject) => {
-    // #ifdef H5 || APP-PLUS
     uni.request({
       url: buildApiUrl('/api/spots/all'),
       method: 'GET',
       success: (response) => resolve(response.data as ApiResponse<SpotItem[]>),
       fail: () => reject(new Error('景点列表加载失败')),
     })
-    // #endif
-
-    // #ifndef H5 || APP-PLUS
-    reject(new Error('当前环境暂不支持景点数据请求'))
-    // #endif
   })
 
   if (res.code !== 200 || !res.data) {
@@ -95,6 +83,30 @@ export async function getAllSpots(): Promise<SpotItem[]> {
 
   setCache(cacheKey, res.data, 60 * 60 * 1000)
   return res.data
+}
+
+export async function getNearestSpot(lat: number, lon: number): Promise<string> {
+  const res = await new Promise<ApiResponse<{ name: string }>>((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl('/api/spots/nearest'),
+      method: 'GET',
+      data: { lat, lon },
+      success: (response) => {
+        if (response.statusCode === 404) {
+          reject(new Error('您当前不在支持的景区中'))
+          return
+        }
+        resolve(response.data as ApiResponse<{ name: string }>)
+      },
+      fail: () => reject(new Error('定位查询失败')),
+    })
+  })
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '定位查询失败')
+  }
+
+  return res.data.name
 }
 
 export function getSpotHistory(): string[] {

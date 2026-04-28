@@ -15,26 +15,35 @@
       <view class="search-box">
         <text class="search-icon">⌕</text>
         <input
-          class="search-input"
           v-model="keyword"
+          class="search-input"
           placeholder="搜索景点或设施"
           placeholder-class="search-placeholder"
           confirm-type="search"
         />
+        <view class="location-btn" @click="useMyLocation">
+          <text class="location-icon">◎</text>
+          <text class="location-text">我的位置</text>
+        </view>
       </view>
     </view>
 
-    <scroll-view scroll-y class="scroll-area" :scroll-into-view="scrollIntoViewId" scroll-with-animation>
+    <scroll-view
+      scroll-y
+      class="scroll-area"
+      :scroll-into-view="scrollIntoViewId"
+      scroll-with-animation
+    >
       <view v-if="loading" class="state-section">
         <text class="state-text">加载中...</text>
       </view>
 
       <view v-else-if="!hasOsmData" class="state-section">
-        <text class="state-text">请先返回导航页选择景点并等待地图加载</text>
+        <text class="state-text">请先返回导航页选择景点并等待地图加载完成</text>
       </view>
 
-      <view v-else>
-        <view class="section" v-if="filteredHistory.length">
+      <template v-else>
+        <view v-if="filteredHistory.length" id="section-history" class="section">
           <view class="section-head">
             <text class="section-title">历史选择</text>
             <view class="clear-btn" @click="clearHistory">
@@ -43,9 +52,9 @@
           </view>
           <view class="spot-grid">
             <view
-              class="spot-chip"
               v-for="item in filteredHistory"
               :key="'h-' + item.id"
+              class="spot-chip"
               @click="pickSpot(item)"
             >
               <text class="spot-chip-text">{{ item.name }}</text>
@@ -59,9 +68,9 @@
           </view>
           <view class="letter-grid">
             <view
-              class="letter-chip"
               v-for="ch in availableLetters"
               :key="ch"
+              class="letter-chip"
               @click="pickLetter(ch)"
             >
               <text class="letter-text">{{ ch }}</text>
@@ -69,23 +78,28 @@
           </view>
         </view>
 
-        <view v-if="!keyword">
-          <view v-for="section in groupedSpotSections" :key="section.initial" class="section" :id="`section-${section.initial}`">
+        <template v-if="!keyword">
+          <view
+            v-for="section in groupedSpotSections"
+            :id="`section-${section.id}`"
+            :key="section.initial"
+            class="section"
+          >
             <view class="section-head">
               <text class="section-title">{{ section.initial }}</text>
             </view>
             <view class="spot-grid">
               <view
-                class="spot-chip"
                 v-for="spot in section.items"
                 :key="spot.id"
+                class="spot-chip"
                 @click="pickSpot(spot)"
               >
                 <text class="spot-chip-text">{{ spot.name }}</text>
               </view>
             </view>
           </view>
-        </view>
+        </template>
 
         <view v-if="keyword && filteredSpots.length" class="section">
           <view class="section-head">
@@ -93,9 +107,9 @@
           </view>
           <view class="spot-grid">
             <view
-              class="spot-chip"
               v-for="spot in filteredSpots"
               :key="spot.id"
+              class="spot-chip"
               @click="pickSpot(spot)"
             >
               <text class="spot-chip-text">{{ spot.name }}</text>
@@ -106,15 +120,15 @@
         <view v-if="keyword && !filteredSpots.length" class="state-section">
           <text class="state-text">未找到匹配的地点</text>
         </view>
-      </view>
+      </template>
     </scroll-view>
 
-    <view class="side-index" v-if="hasOsmData && availableLetters.length">
-      <text class="side-tag" v-if="history.length">历史</text>
+    <view v-if="hasOsmData && availableLetters.length" class="side-index">
+      <text v-if="history.length" class="side-tag" @click="pickLetter('history')">历史</text>
       <text
-        class="side-letter"
         v-for="ch in availableLetters"
         :key="'s-' + ch"
+        class="side-letter"
         @click="pickLetter(ch)"
       >{{ ch }}</text>
     </view>
@@ -122,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
   clearInternalSpotHistory,
@@ -146,12 +160,12 @@ const history = ref<InternalSpotItem[]>([])
 
 const filteredHistory = computed(() => {
   const q = keyword.value.trim().toLowerCase()
-  return q ? history.value.filter(item => item.name.toLowerCase().includes(q)) : history.value
+  return q ? history.value.filter((item) => item.name.toLowerCase().includes(q)) : history.value
 })
 
 const filteredSpots = computed(() => {
   const q = keyword.value.trim().toLowerCase()
-  return q ? spots.value.filter(item => item.name.toLowerCase().includes(q)) : spots.value
+  return q ? spots.value.filter((item) => item.name.toLowerCase().includes(q)) : spots.value
 })
 
 const spotsByInitial = computed(() => {
@@ -177,8 +191,60 @@ const spotsByInitial = computed(() => {
 const availableLetters = computed(() => Object.keys(spotsByInitial.value))
 
 const groupedSpotSections = computed(() =>
-  Object.entries(spotsByInitial.value).map(([initial, items]) => ({ initial, items }))
+  Object.entries(spotsByInitial.value).map(([initial, items]) => ({
+    initial,
+    id: initial === '#' ? 'hash' : initial,
+    items,
+  }))
 )
+
+function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
+  const R = 6371000
+  const phi1 = (lat1 * Math.PI) / 180
+  const phi2 = (lat2 * Math.PI) / 180
+  const deltaPhi = ((lat2 - lat1) * Math.PI) / 180
+  const deltaLambda = ((lon2 - lon1) * Math.PI) / 180
+  const a = Math.sin(deltaPhi / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) ** 2
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return R * c
+}
+
+function useMyLocation() {
+  if (!spots.value.length) {
+    uni.showToast({ title: '没有可用的地点数据', icon: 'none' })
+    return
+  }
+
+  uni.showLoading({ title: '定位中' })
+  uni.getLocation({
+    type: 'wgs84',
+    success: (res) => {
+      let minDistance = Infinity
+      let nearestSpot: InternalSpotItem | null = null
+
+      spots.value.forEach((spot) => {
+        if (spot.lat && spot.lon) {
+          const dist = haversine(res.latitude, res.longitude, spot.lat, spot.lon)
+          if (dist < minDistance) {
+            minDistance = dist
+            nearestSpot = spot
+          }
+        }
+      })
+
+      uni.hideLoading()
+      if (nearestSpot && minDistance <= 1000) {
+        pickSpot(nearestSpot)
+      } else {
+        uni.showToast({ title: '您当前不在支持的景区中', icon: 'none' })
+      }
+    },
+    fail: () => {
+      uni.hideLoading()
+      uni.showToast({ title: '定位失败，请检查权限', icon: 'none' })
+    },
+  })
+}
 
 function loadSpots() {
   loading.value = true
@@ -216,10 +282,14 @@ function pickSpot(spot: InternalSpotItem) {
 }
 
 function pickLetter(ch: string) {
-  scrollIntoViewId.value = `section-${ch}`
+  if (keyword.value) return
+  if (!availableLetters.value.includes(ch) && ch !== 'history') return
+
+  const targetId = ch === '#' ? 'hash' : ch
+  scrollIntoViewId.value = ''
   setTimeout(() => {
-    scrollIntoViewId.value = ''
-  }, 100)
+    scrollIntoViewId.value = `section-${targetId}`
+  }, 50)
 }
 
 function clearHistory() {
@@ -245,7 +315,8 @@ onLoad((options) => {
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: #ffffff;
   display: flex;
   flex-direction: column;
@@ -331,6 +402,26 @@ onLoad((options) => {
   height: 100%;
 }
 
+.location-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding-left: 16rpx;
+  border-left: 1rpx solid #ddd;
+}
+
+.location-icon {
+  font-size: 32rpx;
+  color: #5ac8fa;
+  position: relative;
+  top: -2rpx;
+}
+
+.location-text {
+  font-size: 26rpx;
+  color: #5ac8fa;
+}
+
 .search-placeholder {
   color: #b4b4b4;
 }
@@ -371,31 +462,29 @@ onLoad((options) => {
 }
 
 .spot-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16rpx;
 }
 
 .spot-chip {
-  width: calc((100% - 48rpx) / 4);
-  min-height: 72rpx;
+  min-height: 88rpx;
   border-radius: 14rpx;
   background: #f5f6f8;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding: 10rpx 8rpx;
+  padding: 14rpx 12rpx;
 }
 
 .spot-chip-text {
   font-size: 26rpx;
   color: #222;
-  line-height: 1.2;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
 }
 
 .letter-grid {

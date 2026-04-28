@@ -106,3 +106,26 @@ async def test_spots_osm_not_found_returns_404_with_envelope():
     assert body["code"] == 404
     assert body["data"] is None
 
+
+@pytest.mark.asyncio
+async def test_nearest_spot_found():
+    transport = ASGITransport(app=app)
+    with patch("Backend.routers.spots.get_nearest_spot", return_value="颐和园"):
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get("/api/spots/nearest", params={"lat": 39.9, "lon": 116.4})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["name"] == "颐和园"
+
+
+@pytest.mark.asyncio
+async def test_nearest_spot_not_found():
+    transport = ASGITransport(app=app)
+    with patch("Backend.routers.spots.get_nearest_spot", return_value=None):
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get("/api/spots/nearest", params={"lat": 0.0, "lon": 0.0})
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert "您当前不在支持的景区中" in body["message"]

@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <view class="map-area">
+    <view class="map-area" :style="mapAreaStyle">
       <!-- #ifdef H5 || APP-PLUS -->
       <view id="leaflet-map" class="leaflet-map"></view>
       <!-- #endif -->
@@ -23,6 +23,9 @@
       <view class="drag-handle" @touchstart="onDragStart" @touchmove="onDragMove" @touchend="onDragEnd">
         <view class="drag-bar"></view>
       </view>
+      <view class="content-scroll-wrap">
+        <scroll-view scroll-y class="content-scroll">
+          <view class="content-scroll-inner">
       <view class="panel-group">
         <view class="route-card">
           <view class="route-box">
@@ -79,18 +82,23 @@
         <text class="result-time">{{ formatTime(routeResult?.totalDuration) }}</text>
       </view>
 
-      <scroll-view scroll-y class="path-list">
-        <view v-if="pathList.length === 0" class="path-empty">
-          <text class="path-empty-text">请选择起点和终点后计算路线</text>
-        </view>
-        <view v-for="item in pathList" :key="item.idx" class="path-row">
-          <view class="idx" :style="{ background: item.color }">{{ item.idx }}</view>
-          <view class="path-main">
-            <text class="path-name">{{ item.name }}</text>
-            <text class="path-sub" :style="{ color: item.color }">{{ item.meta }}</text>
+      <view class="path-list-wrap">
+        <view class="path-list">
+          <view v-if="pathList.length === 0" class="path-empty">
+            <text class="path-empty-text">请选择起点和终点后计算路线</text>
+          </view>
+          <view v-for="item in pathList" :key="item.idx" class="path-row">
+            <view class="idx" :style="{ background: item.color }">{{ item.idx }}</view>
+            <view class="path-main">
+              <text class="path-name">{{ item.name }}</text>
+              <text class="path-sub" :style="{ color: item.color }">{{ item.meta }}</text>
+            </view>
           </view>
         </view>
-      </scroll-view>
+      </view>
+          </view>
+        </scroll-view>
+      </view>
     </view>
 
     <view class="bottom-stack">
@@ -160,16 +168,15 @@ const strategyType = shallowRef<'distance' | 'time' | 'transport'>('distance')
 const SEGMENT_COLORS = ['#3b82f6', '#f97316', '#10b981', '#8b5cf6', '#ef4444', '#14b8a6']
 
 // 底部面板拖动状态
-const DEFAULT_PANEL_HEIGHT_RATIO = 0.55
-const MIN_CONTENT_HEIGHT = 400
+const DEFAULT_PANEL_HEIGHT_RATIO = 0.52
+const MIN_CONTENT_HEIGHT = 260
 const MAX_CONTENT_HEIGHT = 680
+const CONTENT_AREA_TOP_GAP = uni.upx2px(120)
 const CONTENT_AREA_GAP = uni.upx2px(96)
 const CONTENT_AREA_PADDING_BOTTOM = uni.upx2px(24) // 增加底部间隔
 const contentAreaHeight = ref(0)
 const pageInstance = getCurrentInstance()
 const bottomReservedHeight = shallowRef(getFallbackBottomReservedHeight())
-const minHeight = MIN_CONTENT_HEIGHT
-const maxHeight = Math.min(MAX_CONTENT_HEIGHT, systemInfo.windowHeight - 180)
 let isDragging = false
 let startY = 0
 let startHeight = 0
@@ -183,16 +190,36 @@ function getFallbackBottomReservedHeight() {
 }
 
 function getDefaultContentAreaHeight() {
-  return Math.min(maxHeight, Math.max(minHeight, Math.round(systemInfo.windowHeight * DEFAULT_PANEL_HEIGHT_RATIO)))
+  const { min, max } = getContentAreaHeightBounds(getFallbackBottomReservedHeight())
+  return Math.min(max, Math.max(min, Math.round(max * DEFAULT_PANEL_HEIGHT_RATIO)))
+}
+
+function getContentAreaHeightBounds(reservedHeight = bottomReservedHeight.value) {
+  const max = Math.min(
+    MAX_CONTENT_HEIGHT,
+    Math.max(MIN_CONTENT_HEIGHT, systemInfo.windowHeight - reservedHeight - CONTENT_AREA_TOP_GAP)
+  )
+  const min = Math.min(MIN_CONTENT_HEIGHT, max)
+  return { min, max }
+}
+
+function clampContentAreaHeight(height: number, reservedHeight = bottomReservedHeight.value) {
+  const { min, max } = getContentAreaHeightBounds(reservedHeight)
+  return Math.min(max, Math.max(min, height))
 }
 
 contentAreaHeight.value = getDefaultContentAreaHeight()
 
-const floatingRadarBottom = computed(() => contentAreaHeight.value + CONTENT_AREA_GAP)
+const effectiveContentAreaHeight = computed(() => clampContentAreaHeight(contentAreaHeight.value))
+const floatingRadarBottom = computed(() => bottomReservedHeight.value + effectiveContentAreaHeight.value + CONTENT_AREA_GAP)
+const mapAreaStyle = computed(() => ({
+  height: `${Math.max(260, systemInfo.windowHeight - bottomReservedHeight.value)}px`,
+}))
 
 const contentAreaStyle = computed(() => ({
-  height: `${contentAreaHeight.value}px`,
-  paddingBottom: `${bottomReservedHeight.value + CONTENT_AREA_PADDING_BOTTOM}px`,
+  bottom: `${bottomReservedHeight.value}px`,
+  height: `${effectiveContentAreaHeight.value}px`,
+  paddingBottom: `${CONTENT_AREA_PADDING_BOTTOM}px`,
 }))
 
 function measureBottomStack() {
@@ -205,6 +232,7 @@ function measureBottomStack() {
       if (!rect) return
       const reservedHeight = Math.round(systemInfo.windowHeight - rect.top)
       bottomReservedHeight.value = Math.max(getFallbackBottomReservedHeight(), reservedHeight)
+      contentAreaHeight.value = clampContentAreaHeight(contentAreaHeight.value, bottomReservedHeight.value)
     }).exec()
   })
 }
@@ -525,14 +553,15 @@ function goPage(url: string) {
 function onDragStart(e: any) {
   isDragging = true
   startY = e.touches[0].clientY
-  startHeight = contentAreaHeight.value
+  startHeight = effectiveContentAreaHeight.value
 }
 
 function onDragMove(e: any) {
   if (!isDragging) return
   const currentY = e.touches[0].clientY
   const deltaY = startY - currentY  // 反向：向上拖动时 deltaY 为正
-  const newHeight = Math.min(maxHeight, Math.max(minHeight, startHeight + deltaY))
+  const { min, max } = getContentAreaHeightBounds()
+  const newHeight = Math.min(max, Math.max(min, startHeight + deltaY))
   contentAreaHeight.value = newHeight
 }
 
@@ -1089,17 +1118,19 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
 
 <style scoped>
 .page {
-  height: 90vh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
   overflow: hidden;
   background: #e7edf1;
-  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
 }
 
 .map-area {
-  flex: 6;
+  flex: 0 0 auto;
   min-height: 0;
   position: relative;
   overflow: hidden;
@@ -1247,6 +1278,23 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   z-index: 100;
   max-height: calc(100vh - 180rpx);
   min-height: 0;
+}
+
+.content-scroll-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content-scroll {
+  height: 100%;
+}
+
+.content-scroll-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  min-height: 100%;
 }
 
 .drag-handle {
@@ -1459,19 +1507,29 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
   color: #007aff;
 }
 
-.path-list {
-  flex: 1;
-  height: 0;
+.path-list-wrap {
+  flex: 0 0 auto;
+  min-height: 280rpx;
   width: 100%;
+  display: flex;
+  flex-direction: column;
   padding: 16rpx 20rpx;
   margin-top: 8rpx;
   background: #ffffff;
   border-radius: 16rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.path-list {
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .path-empty {
+  height: 100%;
   min-height: 160rpx;
   display: flex;
   align-items: center;

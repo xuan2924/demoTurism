@@ -3,12 +3,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from Backend.algorithm.recommend import get_hot_spots
 from Backend.config.db_config import get_db
 from Backend.crud.navigation import (
     get_all_spots,
-    get_hot_spots,
-    load_navigation_id_by_name,
     load_navigation_json_by_id,
+    load_navigation_id_by_name,
     get_nearest_spot,
 )
 from Backend.utils.response import success_response

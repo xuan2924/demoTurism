@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional, TypedDict, Union
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,19 +28,6 @@ async def load_navigation_id_by_name(name: str, db: AsyncSession) -> Optional[in
     return result.scalar_one_or_none()
 
 
-async def get_hot_spots(db: AsyncSession, top_k: int) -> list[str]:
-    stmt = (
-        select(Navigation.name)
-        .order_by(
-            (Navigation.rating_avg * Navigation.rating_count).desc(),
-            Navigation.rating_avg.desc(),
-        )
-        .limit(top_k)
-    )
-    result = await db.execute(stmt)
-    return list(result.scalars().all())
-
-
 async def get_all_spots(db: AsyncSession) -> list[tuple[str, str]]:
     stmt = select(Navigation.name, Navigation.initial)
     result = await db.execute(stmt)
@@ -50,6 +37,15 @@ _spot_centers_cache = None
 _spot_location_profiles_cache = None
 
 LOCATION_MATCH_TOLERANCE_METERS = 600
+
+
+class SpotLocationProfile(TypedDict):
+    min_lat: float
+    max_lat: float
+    min_lon: float
+    max_lon: float
+    center: tuple[float, float]
+    radius: float
 
 
 def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -74,7 +70,7 @@ def _extract_node_coordinates(data: dict) -> list[tuple[float, float]]:
     return coordinates
 
 
-def _build_spot_location_profile(data: dict) -> Optional[dict[str, float | tuple[float, float]]]:
+def _build_spot_location_profile(data: dict) -> Optional[SpotLocationProfile]:
     coordinates = _extract_node_coordinates(data)
     if not coordinates:
         return None
@@ -95,9 +91,9 @@ def _build_spot_location_profile(data: dict) -> Optional[dict[str, float | tuple
     }
 
 
-def _distance_to_bounds_meters(lat: float, lon: float, profile: dict[str, float | tuple[float, float]]) -> float:
-    clamped_lat = min(max(lat, float(profile["min_lat"])), float(profile["max_lat"]))
-    clamped_lon = min(max(lon, float(profile["min_lon"])), float(profile["max_lon"]))
+def _distance_to_bounds_meters(lat: float, lon: float, profile: SpotLocationProfile) -> float:
+    clamped_lat = min(max(lat, profile["min_lat"]), profile["max_lat"])
+    clamped_lon = min(max(lon, profile["min_lon"]), profile["max_lon"])
     return _haversine(lat, lon, clamped_lat, clamped_lon)
 
 
@@ -125,7 +121,7 @@ async def get_nearest_spot(lat: float, lon: float, db: AsyncSession) -> Optional
     nearest_name = None
     nearest_bounds_distance = float("inf")
     nearest_center_distance = float("inf")
-    nearest_profile: Optional[dict[str, float | tuple[float, float]]] = None
+    nearest_profile: Optional[SpotLocationProfile] = None
 
     for name, profile in _spot_location_profiles_cache.items():
         bounds_distance = _distance_to_bounds_meters(lat, lon, profile)

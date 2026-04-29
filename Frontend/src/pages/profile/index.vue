@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { onBackPress } from '@dcloudio/uni-app'
 
 interface TabItem {
   text: string
@@ -63,9 +63,13 @@ interface TabItem {
   pagePath: string
 }
 
-function goToSettings() {
-  uni.navigateTo({ url: '/pages/settings/index' })
-}
+onBackPress(() => {
+  if (getCurrentPages().length <= 1) {
+    uni.switchTab({ url: '/pages/index/index' })
+    return true
+  }
+  return false
+})
 
 const interestTags = ['自然风景', '历史建筑', '城市漫步']
 const checkinTags = Array.from({ length: 12 }, () => '故宫博物院')
@@ -92,54 +96,6 @@ function goToTab(pagePath: string) {
   height: 100vh;
   background: #e7edf1;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 88rpx;
-  padding: 0 32rpx;
-  background: #ffffff;
-}
-
-.back-btn {
-  width: 60rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.back-arrow {
-  width: 20rpx;
-  height: 20rpx;
-  border-left: 4rpx solid #333;
-  border-bottom: 4rpx solid #333;
-  transform: rotate(45deg);
-}
-
-.page-title {
-  font-size: 34rpx;
-  font-weight: 600;
-  color: #000;
-  line-height: 1;
-}
-
-.settings-btn {
-  width: 60rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.settings-icon {
-  width: 40rpx;
-  height: 40rpx;
-  opacity: 0.6;
 }
 
 .page-header {
@@ -181,8 +137,7 @@ function goToTab(pagePath: string) {
 }
 
 .content-scroll {
-  flex: 1;
-  height: 0;
+  height: 100%;
 }
 
 .profile-header {
@@ -324,6 +279,53 @@ function goToTab(pagePath: string) {
 }
 
 .content-bottom-space {
-  height: calc(60rpx + env(safe-area-inset-bottom));
+  height: calc(180rpx + env(safe-area-inset-bottom));
+}
+
+.tabbar {
+  position: fixed;
+  left: 45rpx;
+  right: 45rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  height: 100rpx;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.tabbar-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20rpx);
+  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
+}
+
+.tab-item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 100rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.tab-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.tab-text {
+  font-family: SF Pro, PingFang SC, sans-serif;
+  font-size: 20rpx;
+  line-height: 1;
+  font-weight: 500;
+  color: #8a8a8a;
+  white-space: nowrap;
 }
 </style>

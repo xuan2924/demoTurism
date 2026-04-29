@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
-from .routers import router as route_router
-from .routers import spots
-from .utils.exception_handlers import register_exception_handlers
+from Backend.routers import router as route_router
+from Backend.routers import spots
+from Backend.utils.exception_handlers import register_exception_handlers
 
 app = FastAPI()
 

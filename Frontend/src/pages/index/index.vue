@@ -1,9 +1,16 @@
 <template>
   <view class="page">
     <view class="top-area">
-      <view class="city-selector">
-        <text class="city-name">北京</text>
-        <view class="city-arrow"></view>
+      <view class="menu-btn">
+        <view class="menu-line"></view>
+        <view class="menu-line"></view>
+        <view class="menu-line"></view>
+      </view>
+      <view class="search-bar">
+        <view class="search-icon">
+          <view class="search-circle"></view>
+          <view class="search-handle"></view>
+        </view>
       </view>
       <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
     </view>
@@ -39,8 +46,14 @@
     <view class="ai-card">
       <text class="ai-placeholder">问问万能的AI</text>
       <view class="ai-actions">
-        <view class="circle-btn"><image class="circle-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
-        <view class="circle-btn"><image class="circle-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
+        <view class="left-actions">
+          <image class="action-svg plus-svg" src="/static/icons/plus.svg" mode="aspectFit" />
+          <image class="action-svg sliders-svg" src="/static/icons/sliders.svg" mode="aspectFit" />
+        </view>
+        <view class="right-actions">
+          <view class="circle-btn"><image class="circle-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
+          <view class="circle-btn"><image class="circle-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
+        </view>
       </view>
     </view>
 
@@ -91,15 +104,15 @@ async function loadHotSpots() {
     hotList.value = spots.slice(0, 3).map((name, i) => ({
       rank: i + 1,
       name,
-      desc: '5.0分 | 北京·北京市海淀区' // TODO: 后续接入真实评分数据
+      desc: '5.0分' // TODO: 后续接入真实评分数据
     }))
   } catch (error) {
     console.error('加载热门景点失败:', error)
     // 使用兜底数据
     hotList.value = [
-      { rank: 1, name: '颐和园', desc: '5.0分 | 北京·北京市海淀区' },
-      { rank: 2, name: '故宫', desc: '4.9分 | 北京·北京市东城区' },
-      { rank: 3, name: '长城', desc: '4.8分 | 北京·北京市延庆区' },
+      { rank: 1, name: '颐和园', desc: '5.0分' },
+      { rank: 2, name: '故宫', desc: '4.9分' },
+      { rank: 3, name: '长城', desc: '4.8分' },
     ]
   }
 }
@@ -110,56 +123,112 @@ onMounted(() => {
 </script>
 
 <style scoped>
+:global(html),
+:global(body),
+:global(#app) {
+  height: 100%;
+  overflow: hidden;
+}
+
+:global(body) {
+  margin: 0;
+}
+
 .page {
-  min-height: 100vh;
+  height: 100vh;
   background: #e7edf1;
-  padding: calc(var(--status-bar-height) + 28rpx) 45rpx calc(170rpx + env(safe-area-inset-bottom));
+  padding: calc(var(--status-bar-height) + 46rpx) 45rpx calc(170rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .top-area {
-  display: flex;
+  display: grid;
+  grid-template-columns: 72rpx minmax(0, 1fr) 72rpx;
   align-items: center;
-  justify-content: space-between;
+  column-gap: 16rpx;
+  width: 100%;
 }
 
-.city-selector {
+.menu-btn {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(188, 188, 188, 0.9);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.14);
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8rpx;
-  padding: 12rpx 20rpx;
-  background: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.menu-line {
+  width: 26rpx;
+  height: 4rpx;
   border-radius: 999rpx;
+  background: #3c3c3c;
 }
 
-.city-name {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #333;
-  line-height: 1;
+.search-bar {
+  width: 390rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+  border: 2rpx solid rgba(183, 183, 183, 0.95);
+  background: rgba(255, 255, 255, 0.18);
+  box-sizing: border-box;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: center;
 }
 
-.city-arrow {
-  width: 0;
-  height: 0;
-  border-left: 8rpx solid transparent;
-  border-right: 8rpx solid transparent;
-  border-top: 10rpx solid #666;
+.search-icon {
+  position: relative;
+  width: 46rpx;
+  height: 46rpx;
+}
+
+.search-circle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34rpx;
+  height: 34rpx;
+  border: 4rpx solid #4a4d52;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.search-handle {
+  position: absolute;
+  right: 3rpx;
+  bottom: 3rpx;
+  width: 7rpx;
+  height: 20rpx;
+  border-radius: 999rpx;
+  background: #4a4d52;
+  transform: rotate(-45deg);
+  transform-origin: center;
 }
 
 .avatar {
-  width: 74rpx;
-  height: 74rpx;
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 50%;
-  border: 2rpx solid #a7d6ff;
-  background: radial-gradient(circle at 30% 30%, #dff4ff 0%, #a8dfff 100%);
-  box-shadow: 0 7rpx 14rpx rgba(140, 215, 255, 0.3), inset 0 7rpx 18rpx rgba(97, 202, 255, 0.83);
+  border: 2rpx solid #8fd2ff;
+  background: radial-gradient(circle at 34% 30%, #c8f0ff 0%, #8cd0ff 58%, #65bef4 100%);
+  box-shadow: 0 8rpx 14rpx rgba(126, 198, 243, 0.2), inset 0 6rpx 10rpx rgba(245, 252, 255, 0.5);
+  flex-shrink: 0;
 }
 
 .welcome {
-  margin-top: 112rpx;
+  margin-top: 132rpx;
 }
 
 .hello,
@@ -169,57 +238,61 @@ onMounted(() => {
 }
 
 .hello {
-  font-size: 28rpx;
-  line-height: 40rpx;
-  font-weight: 400;
-  color: #666;
+  font-size: 40rpx;
+  line-height: 54rpx;
+  font-weight: 500;
+  color: #000;
 }
 
 .title {
-  margin-top: 4rpx;
-  font-size: 52rpx;
-  line-height: 73rpx;
-  font-weight: 700;
+  margin-top: 8rpx;
+  font-size: 60rpx;
+  line-height: 82rpx;
+  font-weight: 600;
 }
 
 .quick-actions {
-  margin-top: 69rpx;
+  margin-top: 64rpx;
   display: flex;
-  gap: 20rpx;
+  gap: 18rpx;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .action-chip {
   flex: 1;
-  height: 88rpx;
-  border-radius: 20rpx;
-  background: #ffffff;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+  height: 84rpx;
+  border-radius: 42rpx;
+  border: 2rpx solid #cfcfcf;
+  background: rgba(255, 255, 255, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10rpx;
   box-sizing: border-box;
+  padding: 0 14rpx;
 }
 
 .chip-icon {
-  width: 32rpx;
-  height: 32rpx;
-  opacity: 0.7;
+  width: 36rpx;
+  height: 36rpx;
+  opacity: 1;
 }
 
 .chip-text {
-  font-size: 26rpx;
-  font-weight: 500;
-  color: #333;
+  font-size: 36rpx;
+  font-weight: 400;
+  color: #111;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .hot-card {
   margin-top: 70rpx;
   width: 100%;
   border-radius: 37rpx;
-  background: #ffffff;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+  background: #cfeeff;
+  box-shadow: none;
   padding: 22rpx 37rpx 30rpx;
   box-sizing: border-box;
 }
@@ -227,7 +300,7 @@ onMounted(() => {
 .hot-title {
   display: block;
   text-align: center;
-  font-size: 34rpx;
+  font-size: 40rpx;
   line-height: 62rpx;
   color: #111;
   font-weight: 700;
@@ -236,15 +309,15 @@ onMounted(() => {
 .hot-item {
   margin-top: 24rpx;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .rank {
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 12rpx;
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 8rpx;
   background: #007aff;
-  font-size: 28rpx;
+  font-size: 18rpx;
   font-weight: 600;
   color: #ffffff;
   display: flex;
@@ -312,58 +385,74 @@ onMounted(() => {
 .ai-card {
   margin-top: auto;
   width: 100%;
-  height: 140rpx;
-  border-radius: 16rpx;
+  min-height: 218rpx;
+  border-radius: 56rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(0, 122, 255, 0.08);
-  padding: 28rpx 32rpx;
+  box-shadow: 0 28rpx 72rpx rgba(144, 155, 168, 0.24), 0 0 0 2rpx rgba(239, 242, 246, 0.98), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  padding: 34rpx 34rpx 28rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border: 1rpx solid rgba(0, 122, 255, 0.1);
+  border: 1rpx solid rgba(242, 244, 247, 0.98);
 }
 
 .ai-placeholder {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #333;
+  font-size: 34rpx;
+  font-weight: 400;
+  color: #7a7a7a;
   line-height: 1;
 }
 
 .ai-actions {
-  margin-top: auto;
+  margin-top: 58rpx;
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 16rpx;
+  justify-content: space-between;
+  align-items: flex-end;
 }
 
 .left-actions,
 .right-actions {
   display: flex;
   align-items: center;
-  gap: 24rpx;
+}
+
+.left-actions {
+  gap: 38rpx;
+}
+
+.right-actions {
+  gap: 16rpx;
 }
 
 .action-svg {
-  width: 44rpx;
-  height: 44rpx;
+  width: 50rpx;
+  height: 50rpx;
+}
+
+.plus-svg {
+  width: 54rpx;
+  height: 54rpx;
+}
+
+.sliders-svg {
+  width: 52rpx;
+  height: 52rpx;
 }
 
 .circle-btn {
-  width: 56rpx;
-  height: 56rpx;
+  width: 64rpx;
+  height: 64rpx;
   border-radius: 50%;
-  border: 2rpx solid #e0e0e0;
-  background: #f8f8f8;
+  border: 2rpx solid #d5d5d5;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .circle-svg {
-  width: 30rpx;
-  height: 30rpx;
+  width: 34rpx;
+  height: 34rpx;
 }
 
 .tabbar {

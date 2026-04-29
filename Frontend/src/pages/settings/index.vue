@@ -220,22 +220,22 @@ function handleDeleteAccount() {
 
 .settings-scroll {
   flex: 1;
-  padding: 24rpx 32rpx 0;
+  padding: 16rpx 24rpx 0;
   box-sizing: border-box;
 }
 
 .section {
   background: #ffffff;
   border-radius: 28rpx;
-  padding: 8rpx 0;
-  margin-bottom: 24rpx;
+  padding: 4rpx 0;
+  margin-bottom: 16rpx;
   overflow: hidden;
 }
 
 .section-title {
   display: block;
-  padding: 24rpx 32rpx 16rpx;
-  font-size: 24rpx;
+  padding: 18rpx 24rpx 10rpx;
+  font-size: 22rpx;
   color: #999;
   line-height: 1;
 }
@@ -244,8 +244,8 @@ function handleDeleteAccount() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 96rpx;
-  padding: 0 32rpx;
+  height: 84rpx;
+  padding: 0 24rpx;
   transition: background 0.2s ease;
 }
 
@@ -256,17 +256,17 @@ function handleDeleteAccount() {
 .item-left {
   display: flex;
   align-items: center;
-  gap: 20rpx;
+  gap: 16rpx;
 }
 
 .item-icon {
-  width: 40rpx;
-  height: 40rpx;
+  width: 36rpx;
+  height: 36rpx;
   opacity: 0.6;
 }
 
 .item-text {
-  font-size: 30rpx;
+  font-size: 28rpx;
   color: #333;
   line-height: 1;
 }
@@ -274,11 +274,11 @@ function handleDeleteAccount() {
 .item-right {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 8rpx;
 }
 
 .right-text {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #999;
   line-height: 1;
 }
@@ -292,11 +292,11 @@ function handleDeleteAccount() {
 }
 
 .setting-switch {
-  transform: scale(0.8);
+  transform: scale(0.75);
 }
 
 .danger-section {
-  margin-top: 24rpx;
+  margin-top: 8rpx;
 }
 
 .danger-section .section-title {
@@ -308,12 +308,12 @@ function handleDeleteAccount() {
 }
 
 .danger-text {
-  font-size: 30rpx;
+  font-size: 28rpx;
   color: #ff3b30;
   line-height: 1;
 }
 
 .bottom-space {
-  height: 60rpx;
+  height: 16rpx;
 }
 </style>

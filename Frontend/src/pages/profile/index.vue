@@ -1,5 +1,15 @@
 <template>
   <view class="page">
+    <view class="page-header">
+      <view class="back-btn" @click="goBack" v-if="canGoBack">
+        <view class="back-arrow"></view>
+      </view>
+      <text class="page-title">我的</text>
+      <view class="settings-btn" @click="goToSettings">
+        <image class="settings-icon" src="/static/icons/settings.svg" mode="aspectFit" />
+      </view>
+    </view>
+
     <scroll-view scroll-y class="content-scroll">
       <view class="profile-header">
         <view class="avatar"></view>
@@ -33,52 +43,29 @@
         </view>
       </view>
 
-      <view class="action-list">
-        <view class="action-btn" v-for="item in actionButtons" :key="item">
-          <text class="action-text">{{ item }}</text>
-        </view>
-      </view>
-
       <view class="content-bottom-space"></view>
     </scroll-view>
-
-    <view class="tabbar">
-      <view class="tabbar-bg"></view>
-      <view class="tab-item" v-for="tab in tabs" :key="tab.text">
-        <image class="tab-icon" :src="tab.icon" mode="aspectFit" />
-        <text class="tab-text">{{ tab.text }}</text>
-      </view>
-    </view>
-
   </view>
 </template>
 
 <script setup lang="ts">
-import { onBackPress } from '@dcloudio/uni-app'
+import { ref, computed } from 'vue'
 
-interface TabItem {
-  text: string
-  icon: string
+const canGoBack = computed(() => {
+  const pages = getCurrentPages()
+  return pages.length > 1
+})
+
+function goBack() {
+  uni.navigateBack()
 }
 
-onBackPress(() => {
-  if (getCurrentPages().length <= 1) {
-    uni.switchTab({ url: '/pages/index/index' })
-    return true
-  }
-  return false
-})
+function goToSettings() {
+  uni.navigateTo({ url: '/pages/settings/index' })
+}
 
 const interestTags = ['自然风景', '自然风景', '自然风景']
 const checkinTags = Array.from({ length: 12 }, () => '故宫博物院')
-const actionButtons = ['退出登录', '注销账号', '关于我们']
-
-const tabs: TabItem[] = [
-  { text: '首页', icon: '/static/icons/home.svg' },
-  { text: '导航', icon: '/static/icons/nav.svg' },
-  { text: '我的行程', icon: '/static/icons/trip.svg' },
-  { text: '发现', icon: '/static/icons/location.svg' },
-]
 </script>
 
 <style scoped>
@@ -87,14 +74,63 @@ const tabs: TabItem[] = [
   height: 100vh;
   background: #e7edf1;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  padding: 0 32rpx;
+  background: #ffffff;
+}
+
+.back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-arrow {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid #333;
+  border-bottom: 4rpx solid #333;
+  transform: rotate(45deg);
+}
+
+.page-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #000;
+  line-height: 1;
+}
+
+.settings-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-icon {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.6;
 }
 
 .content-scroll {
-  height: 100%;
+  flex: 1;
+  height: 0;
 }
 
 .profile-header {
-  margin: calc(var(--status-bar-height) + 110rpx) 41rpx 0;
+  margin: 32rpx 41rpx 0;
   display: flex;
   align-items: center;
   gap: 30rpx;
@@ -231,79 +267,8 @@ const tabs: TabItem[] = [
   padding: 0 8rpx;
 }
 
-.action-list {
-  margin: 37rpx 41rpx 0;
-  display: flex;
-  flex-direction: column;
-  gap: 22rpx;
-}
-
-.action-btn {
-  width: 100%;
-  height: 86rpx;
-  border-radius: 37rpx;
-  background: #5286a8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.action-text {
-  font-size: 37rpx;
-  line-height: 52rpx;
-  font-weight: 600;
-  color: #ffffff;
-}
-
 .content-bottom-space {
-  height: calc(180rpx + env(safe-area-inset-bottom));
-}
-
-.tabbar {
-  position: fixed;
-  left: 45rpx;
-  right: 45rpx;
-  bottom: calc(40rpx + env(safe-area-inset-bottom));
-  height: 100rpx;
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-}
-
-.tabbar-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20rpx);
-  box-shadow: 0 15rpx 50rpx rgba(0, 0, 0, 0.12);
-}
-
-.tab-item {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  height: 100rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4rpx;
-}
-
-.tab-icon {
-  width: 44rpx;
-  height: 44rpx;
-}
-
-.tab-text {
-  font-family: SF Pro, PingFang SC, sans-serif;
-  font-size: 20rpx;
-  line-height: 1;
-  font-weight: 500;
-  color: #8a8a8a;
-  white-space: nowrap;
+  height: calc(60rpx + env(safe-area-inset-bottom));
 }
 
 </style>

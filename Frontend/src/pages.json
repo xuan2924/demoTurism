@@ -90,6 +90,27 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#F5F5F5"
 			}
+		},
+		{
+			"path": "pages/login/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
+			"path": "pages/login/register",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
+			"path": "pages/settings/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
 		}
 	],
 	"tabBar": {

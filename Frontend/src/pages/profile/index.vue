@@ -1,5 +1,13 @@
 <template>
   <view class="page">
+    <view class="page-header">
+      <view class="header-spacer"></view>
+      <text class="page-title">我的</text>
+      <view class="settings-btn" @click="goToSettings">
+        <image class="settings-icon" src="/static/icons/settings.svg" mode="aspectFit" />
+      </view>
+    </view>
+
     <scroll-view scroll-y class="content-scroll">
       <view class="profile-header">
         <view class="avatar"></view>
@@ -33,23 +41,16 @@
         </view>
       </view>
 
-      <view class="action-list">
-        <view class="action-btn" v-for="item in actionButtons" :key="item">
-          <text class="action-text">{{ item }}</text>
-        </view>
-      </view>
-
       <view class="content-bottom-space"></view>
     </scroll-view>
 
     <view class="tabbar">
       <view class="tabbar-bg"></view>
-      <view class="tab-item" v-for="tab in tabs" :key="tab.text">
+      <view class="tab-item" v-for="tab in tabs" :key="tab.text" @click="goToTab(tab.pagePath)">
         <image class="tab-icon" :src="tab.icon" mode="aspectFit" />
         <text class="tab-text">{{ tab.text }}</text>
       </view>
     </view>
-
   </view>
 </template>
 
@@ -59,6 +60,7 @@ import { onBackPress } from '@dcloudio/uni-app'
 interface TabItem {
   text: string
   icon: string
+  pagePath: string
 }
 
 onBackPress(() => {
@@ -69,16 +71,23 @@ onBackPress(() => {
   return false
 })
 
-const interestTags = ['自然风景', '自然风景', '自然风景']
+const interestTags = ['自然风景', '历史建筑', '城市漫步']
 const checkinTags = Array.from({ length: 12 }, () => '故宫博物院')
-const actionButtons = ['退出登录', '注销账号', '关于我们']
-
 const tabs: TabItem[] = [
-  { text: '首页', icon: '/static/icons/home.svg' },
-  { text: '导航', icon: '/static/icons/nav.svg' },
-  { text: '我的行程', icon: '/static/icons/trip.svg' },
-  { text: '发现', icon: '/static/icons/location.svg' },
+  { text: '首页', icon: '/static/icons/home.svg', pagePath: '/pages/index/index' },
+  { text: '导航', icon: '/static/icons/nav.svg', pagePath: '/pages/navigation/outdoor' },
+  { text: '我的行程', icon: '/static/icons/trip.svg', pagePath: '/pages/trip/index' },
+  { text: '日记广场', icon: '/static/icons/location.svg', pagePath: '/pages/diary/index' },
 ]
+
+function goToSettings() {
+  uni.navigateTo({ url: '/pages/settings/index' })
+}
+
+function goToTab(pagePath: string) {
+  uni.switchTab({ url: pagePath })
+}
+
 </script>
 
 <style scoped>
@@ -89,12 +98,50 @@ const tabs: TabItem[] = [
   overflow: hidden;
 }
 
+.page-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: calc(var(--status-bar-height) + 88rpx);
+  padding: var(--status-bar-height) 32rpx 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(231, 237, 241, 0.92);
+  backdrop-filter: blur(12rpx);
+}
+
+.header-spacer,
+.settings-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #000000;
+  line-height: 1;
+}
+
+.settings-icon {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.7;
+}
+
 .content-scroll {
   height: 100%;
 }
 
 .profile-header {
-  margin: calc(var(--status-bar-height) + 110rpx) 41rpx 0;
+  margin: calc(var(--status-bar-height) + 150rpx) 41rpx 0;
   display: flex;
   align-items: center;
   gap: 30rpx;
@@ -152,7 +199,7 @@ const tabs: TabItem[] = [
 .interest-card {
   margin-top: 70rpx;
   min-height: 256rpx;
-  padding: 28rpx 30rpx 28rpx 30rpx;
+  padding: 28rpx 30rpx;
 }
 
 .card-title {
@@ -215,7 +262,7 @@ const tabs: TabItem[] = [
 .checkin-card {
   margin-top: 22rpx;
   min-height: 510rpx;
-  padding: 28rpx 30rpx 30rpx 30rpx;
+  padding: 28rpx 30rpx 30rpx;
 }
 
 .checkin-grid {
@@ -229,30 +276,6 @@ const tabs: TabItem[] = [
   width: 100%;
   min-width: 0;
   padding: 0 8rpx;
-}
-
-.action-list {
-  margin: 37rpx 41rpx 0;
-  display: flex;
-  flex-direction: column;
-  gap: 22rpx;
-}
-
-.action-btn {
-  width: 100%;
-  height: 86rpx;
-  border-radius: 37rpx;
-  background: #5286a8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.action-text {
-  font-size: 37rpx;
-  line-height: 52rpx;
-  font-weight: 600;
-  color: #ffffff;
 }
 
 .content-bottom-space {
@@ -305,5 +328,4 @@ const tabs: TabItem[] = [
   color: #8a8a8a;
   white-space: nowrap;
 }
-
 </style>

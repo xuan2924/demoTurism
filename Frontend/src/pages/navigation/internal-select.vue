@@ -1,314 +1,142 @@
 <template>
   <view class="page">
+    <!-- 顶部导航栏 -->
     <view class="nav-bar">
       <view class="nav-back" @click="goBack">
-        <text class="nav-back-icon">‹</text>
+        <text class="back-icon">←</text>
       </view>
-      <view class="nav-copy">
-        <text class="nav-title">选择地点</text>
-        <text class="nav-subtitle">{{ selectedSpotName || '当前景区' }}</text>
-      </view>
+      <text class="nav-title">选择地点</text>
       <view class="nav-placeholder"></view>
     </view>
 
-    <view class="search-wrap">
+    <!-- 搜索框 -->
+    <view class="search-container">
       <view class="search-box">
-        <text class="search-icon">⌕</text>
+        <text class="search-icon">🔍</text>
         <input
-          v-model="keyword"
           class="search-input"
-          placeholder="搜索景点或设施"
-          placeholder-class="search-placeholder"
-          confirm-type="search"
+          placeholder="搜索设施/景点"
+          v-model="searchText"
         />
-        <view class="location-btn" @click="useMyLocation">
-          <text class="location-icon">◎</text>
-          <text class="location-text">我的位置</text>
-        </view>
       </view>
     </view>
 
-    <scroll-view
-      scroll-y
-      class="scroll-area"
-      :scroll-into-view="scrollIntoViewId"
-      scroll-with-animation
-    >
-      <view v-if="loading" class="state-section">
-        <text class="state-text">加载中...</text>
+    <!-- 列表内容 -->
+    <scroll-view scroll-y class="list-container">
+      <view v-if="loading" class="loading">
+        <text class="loading-text">加载中...</text>
       </view>
-
-      <view v-else-if="!hasOsmData" class="state-section">
-        <text class="state-text">请先返回导航页选择景点并等待地图加载完成</text>
+      
+      <view v-else-if="filteredSpots.length === 0" class="empty">
+        <text class="empty-text">暂无搜索结果</text>
       </view>
-
-      <template v-else>
-        <view v-if="filteredHistory.length" id="section-history" class="section">
-          <view class="section-head">
-            <text class="section-title">历史选择</text>
-            <view class="clear-btn" @click="clearHistory">
-              <text class="clear-text">清除</text>
-            </view>
-          </view>
-          <view class="spot-grid">
-            <view
-              v-for="item in filteredHistory"
-              :key="'h-' + item.id"
-              class="spot-chip"
-              @click="pickSpot(item)"
-            >
-              <text class="spot-chip-text">{{ item.name }}</text>
-            </view>
-          </view>
+      
+      <view v-else class="spot-list">
+        <view
+          class="spot-item"
+          v-for="spot in filteredSpots"
+          :key="spot.id"
+          @click="selectSpot(spot)"
+        >
+          <text class="spot-name">{{ spot.name }}</text>
         </view>
-
-        <view class="section">
-          <view class="section-head">
-            <text class="section-title">字母索引</text>
-          </view>
-          <view class="letter-grid">
-            <view
-              v-for="ch in availableLetters"
-              :key="ch"
-              class="letter-chip"
-              @click="pickLetter(ch)"
-            >
-              <text class="letter-text">{{ ch }}</text>
-            </view>
-          </view>
-        </view>
-
-        <template v-if="!keyword">
-          <view
-            v-for="section in groupedSpotSections"
-            :id="`section-${section.id}`"
-            :key="section.initial"
-            class="section"
-          >
-            <view class="section-head">
-              <text class="section-title">{{ section.initial }}</text>
-            </view>
-            <view class="spot-grid">
-              <view
-                v-for="spot in section.items"
-                :key="spot.id"
-                class="spot-chip"
-                @click="pickSpot(spot)"
-              >
-                <text class="spot-chip-text">{{ spot.name }}</text>
-              </view>
-            </view>
-          </view>
-        </template>
-
-        <view v-if="keyword && filteredSpots.length" class="section">
-          <view class="section-head">
-            <text class="section-title">搜索结果</text>
-          </view>
-          <view class="spot-grid">
-            <view
-              v-for="spot in filteredSpots"
-              :key="spot.id"
-              class="spot-chip"
-              @click="pickSpot(spot)"
-            >
-              <text class="spot-chip-text">{{ spot.name }}</text>
-            </view>
-          </view>
-        </view>
-
-        <view v-if="keyword && !filteredSpots.length" class="state-section">
-          <text class="state-text">未找到匹配的地点</text>
-        </view>
-      </template>
+      </view>
     </scroll-view>
-
-    <view v-if="hasOsmData && availableLetters.length" class="side-index">
-      <text v-if="history.length" class="side-tag" @click="pickLetter('history')">历史</text>
-      <text
-        v-for="ch in availableLetters"
-        :key="'s-' + ch"
-        class="side-letter"
-        @click="pickLetter(ch)"
-      >{{ ch }}</text>
-    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef } from 'vue'
+import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import {
-  clearInternalSpotHistory,
-  getInternalSpotHistory,
-  getInternalSpots,
-  saveInternalSpotHistory,
-  type InternalSpotItem,
-} from '../../utils/internal-spot'
-import type { OverpassJson } from '../../utils/osm-render'
+import { getInternalSpots, type SpotItem, type OverpassJson } from '../../utils/internal-spot-mock'
 
-const role = shallowRef<'origin' | 'destination' | 'waypoint'>('origin')
-const index = shallowRef(0)
-const keyword = shallowRef('')
-const loading = shallowRef(true)
-const hasOsmData = shallowRef(false)
-const selectedSpotName = shallowRef('')
-const scrollIntoViewId = shallowRef('')
+// 页面参数
+const role = ref<'origin' | 'destination' | 'waypoint'>('origin')
+const index = ref(0)
 
-const spots = ref<InternalSpotItem[]>([])
-const history = ref<InternalSpotItem[]>([])
+// 数据状态
+const spots = ref<SpotItem[]>([])
+const searchText = ref('')
+const loading = ref(true)
+const selectedSpotName = ref('')
 
-const filteredHistory = computed(() => {
-  const q = keyword.value.trim().toLowerCase()
-  return q ? history.value.filter((item) => item.name.toLowerCase().includes(q)) : history.value
-})
-
+// 过滤后的景点列表
 const filteredSpots = computed(() => {
-  const q = keyword.value.trim().toLowerCase()
-  return q ? spots.value.filter((item) => item.name.toLowerCase().includes(q)) : spots.value
-})
-
-const spotsByInitial = computed(() => {
-  const groups: Record<string, InternalSpotItem[]> = {}
-  spots.value.forEach((spot) => {
-    const key = spot.initial || '#'
-    if (!groups[key]) groups[key] = []
-    groups[key].push(spot)
-  })
-
-  return Object.keys(groups)
-    .sort((a, b) => {
-      if (a === '#') return 1
-      if (b === '#') return -1
-      return a.localeCompare(b)
-    })
-    .reduce<Record<string, InternalSpotItem[]>>((result, key) => {
-      result[key] = groups[key]
-      return result
-    }, {})
-})
-
-const availableLetters = computed(() => Object.keys(spotsByInitial.value))
-
-const groupedSpotSections = computed(() =>
-  Object.entries(spotsByInitial.value).map(([initial, items]) => ({
-    initial,
-    id: initial === '#' ? 'hash' : initial,
-    items,
-  }))
-)
-
-function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6371000
-  const phi1 = (lat1 * Math.PI) / 180
-  const phi2 = (lat2 * Math.PI) / 180
-  const deltaPhi = ((lat2 - lat1) * Math.PI) / 180
-  const deltaLambda = ((lon2 - lon1) * Math.PI) / 180
-  const a = Math.sin(deltaPhi / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) ** 2
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
-}
-
-function useMyLocation() {
-  if (!spots.value.length) {
-    uni.showToast({ title: '没有可用的地点数据', icon: 'none' })
-    return
+  if (!searchText.value.trim()) {
+    return spots.value
   }
+  return spots.value.filter(spot =>
+    spot.name.toLowerCase().includes(searchText.value.toLowerCase())
+  )
+})
 
-  uni.showLoading({ title: '定位中' })
-  uni.getLocation({
-    type: 'wgs84',
-    success: (res) => {
-      let minDistance = Infinity
-      let nearestSpot: InternalSpotItem | null = null
+// 获取景点数据
+async function loadSpots() {
+  try {
+    loading.value = true
 
-      spots.value.forEach((spot) => {
-        if (spot.lat && spot.lon) {
-          const dist = haversine(res.latitude, res.longitude, spot.lat, spot.lon)
-          if (dist < minDistance) {
-            minDistance = dist
-            nearestSpot = spot
-          }
-        }
-      })
+    // 从缓存获取 OSM JSON（由 outdoor.vue 加载后缓存）
+    const osmData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
+    if (!osmData || !osmData.elements) {
+      console.error('未找到 OSM 数据，请先在室外导航页面选择景点')
+      uni.showToast({ title: '请先选择景点', icon: 'none' })
+      return
+    }
 
-      uni.hideLoading()
-      if (nearestSpot && minDistance <= 1000) {
-        pickSpot(nearestSpot)
-      } else {
-        uni.showToast({ title: '您当前不在支持的景区中', icon: 'none' })
-      }
-    },
-    fail: () => {
-      uni.hideLoading()
-      uni.showToast({ title: '定位失败，请检查权限', icon: 'none' })
-    },
-  })
-}
-
-function loadSpots() {
-  loading.value = true
-  selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
-  history.value = getInternalSpotHistory(selectedSpotName.value)
-
-  const cachedSpotName = uni.getStorageSync('currentOsmSpotName')
-  const osmData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
-
-  if (!selectedSpotName.value || cachedSpotName !== selectedSpotName.value || !osmData?.elements) {
-    spots.value = []
-    hasOsmData.value = false
+    // 从 OSM JSON 中提取有 name 的 node/way
+    spots.value = getInternalSpots(osmData)
+    console.log('[DEBUG internal-select] 加载到', spots.value.length, '个内部景点')
+  } catch (error) {
+    console.error('加载景点数据失败:', error)
+    uni.showToast({ title: '加载失败', icon: 'none' })
+  } finally {
     loading.value = false
-    return
   }
-
-  spots.value = getInternalSpots(osmData)
-  hasOsmData.value = true
-  loading.value = false
 }
 
-function pickSpot(spot: InternalSpotItem) {
-  saveInternalSpotHistory(selectedSpotName.value, spot)
-  history.value = getInternalSpotHistory(selectedSpotName.value)
+// 选择景点
+function selectSpot(spot: SpotItem) {
+  console.log('[DEBUG internal-select] 选择景点:', spot.name, 'ID:', spot.id, '角色:', role.value, '索引:', index.value)
 
-  const payload = {
+  const eventData = {
     id: spot.id,
     name: spot.name,
     role: role.value,
-    index: index.value,
+    index: index.value
   }
 
-  uni.setStorageSync('pendingSpotSelection', payload)
+  console.log('[DEBUG internal-select] 发送事件数据:', eventData)
+
+  // 同时使用两种方式确保数据传递：
+  // 1. 事件传递（用于实时更新）
+  uni.$emit('spotSelected', eventData)
+
+  // 2. 存储传递（作为备份，确保页面返回后仍能获取数据）
+  uni.setStorageSync('pendingSpotSelection', eventData)
+
+  // 立即返回，不等待
   uni.navigateBack()
 }
 
-function pickLetter(ch: string) {
-  if (keyword.value) return
-  if (!availableLetters.value.includes(ch) && ch !== 'history') return
-
-  const targetId = ch === '#' ? 'hash' : ch
-  scrollIntoViewId.value = ''
-  setTimeout(() => {
-    scrollIntoViewId.value = `section-${targetId}`
-  }, 50)
-}
-
-function clearHistory() {
-  clearInternalSpotHistory(selectedSpotName.value)
-  history.value = []
-}
-
+// 返回上一页
 function goBack() {
   uni.navigateBack()
 }
 
+// 页面卸载时注销事件监听
+// 页面加载
 onLoad((options) => {
-  if (options.role === 'destination' || options.role === 'waypoint' || options.role === 'origin') {
-    role.value = options.role
+  if (options.role) {
+    role.value = options.role as 'origin' | 'destination' | 'waypoint'
   }
   if (options.index) {
-    const parsed = Number.parseInt(String(options.index), 10)
-    index.value = Number.isNaN(parsed) ? 0 : parsed
+    index.value = parseInt(options.index)
   }
+  
+  // 获取当前选中的景点名称
+  selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
+  
+  // 加载景点数据
   loadSpots()
 })
 </script>
@@ -316,26 +144,22 @@ onLoad((options) => {
 <style scoped>
 .page {
   height: 100vh;
-  overflow: hidden;
-  background: #ffffff;
+  background: #f5f5f5;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  position: relative;
 }
 
 .nav-bar {
-  position: relative;
-  min-height: 88rpx;
-  padding: var(--status-bar-height) 32rpx 0;
+  height: 88rpx;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-sizing: content-box;
+  padding: 0 30rpx;
+  border-bottom: 1rpx solid #eee;
 }
 
-.nav-back,
-.nav-placeholder {
+.nav-back {
   width: 60rpx;
   height: 60rpx;
   display: flex;
@@ -343,214 +167,86 @@ onLoad((options) => {
   justify-content: center;
 }
 
-.nav-back-icon {
-  font-size: 52rpx;
-  line-height: 1;
+.back-icon {
+  font-size: 36rpx;
   color: #333;
-}
-
-.nav-copy {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8rpx;
+  font-weight: bold;
 }
 
 .nav-title {
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 600;
-  color: #111;
-  line-height: 1;
+  color: #333;
 }
 
-.nav-subtitle {
-  max-width: 420rpx;
-  font-size: 22rpx;
-  color: #8a8a8a;
-  line-height: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.nav-placeholder {
+  width: 60rpx;
 }
 
-.search-wrap {
-  padding: 16rpx 32rpx 24rpx;
+.search-container {
+  padding: 20rpx 30rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #eee;
 }
 
 .search-box {
-  height: 76rpx;
-  border-radius: 999rpx;
-  background: #f2f3f5;
+  height: 72rpx;
+  background: #f8f8f8;
+  border-radius: 36rpx;
   display: flex;
   align-items: center;
-  padding: 0 28rpx;
-  gap: 16rpx;
+  padding: 0 30rpx;
 }
 
 .search-icon {
-  font-size: 32rpx;
-  color: #9a9a9a;
-  line-height: 1;
+  font-size: 28rpx;
+  color: #999;
+  margin-right: 20rpx;
 }
 
 .search-input {
   flex: 1;
   font-size: 28rpx;
-  color: #222;
-  height: 100%;
+  color: #333;
+  background: transparent;
+  border: none;
 }
 
-.location-btn {
-  display: flex;
-  align-items: center;
-  gap: 6rpx;
-  padding-left: 16rpx;
-  border-left: 1rpx solid #ddd;
-}
-
-.location-icon {
-  font-size: 32rpx;
-  color: #5ac8fa;
-  position: relative;
-  top: -2rpx;
-}
-
-.location-text {
-  font-size: 26rpx;
-  color: #5ac8fa;
-}
-
-.search-placeholder {
-  color: #b4b4b4;
-}
-
-.scroll-area {
+.list-container {
   flex: 1;
-  min-height: 0;
-  padding: 0 72rpx 48rpx 32rpx;
-  box-sizing: border-box;
+  background: #fff;
 }
 
-.section {
-  margin-top: 28rpx;
-}
-
-.section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20rpx;
-}
-
-.section-title {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #111;
-  line-height: 1;
-}
-
-.clear-btn {
-  padding: 8rpx 0 8rpx 16rpx;
-}
-
-.clear-text {
-  font-size: 26rpx;
-  color: #9a9a9a;
-  line-height: 1;
-}
-
-.spot-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16rpx;
-}
-
-.spot-chip {
-  min-height: 88rpx;
-  border-radius: 14rpx;
-  background: #f5f6f8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: 14rpx 12rpx;
-}
-
-.spot-chip-text {
-  font-size: 26rpx;
-  color: #222;
-  line-height: 1.35;
-  text-align: center;
-  white-space: normal;
-  word-break: break-all;
-}
-
-.letter-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16rpx;
-}
-
-.letter-chip {
-  width: calc((100% - 112rpx) / 8);
-  height: 72rpx;
-  border-radius: 14rpx;
-  background: #f5f6f8;
+.loading, .empty {
+  height: 200rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.letter-text {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #222;
-  line-height: 1;
-}
-
-.state-section {
-  min-height: 240rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32rpx;
-  box-sizing: border-box;
-}
-
-.state-text {
+.loading-text, .empty-text {
   font-size: 28rpx;
   color: #999;
-  text-align: center;
-  line-height: 1.5;
 }
 
-.side-index {
-  position: fixed;
-  right: 16rpx;
-  top: 50%;
-  transform: translateY(-50%);
+.spot-list {
+  padding: 0 30rpx;
+}
+
+.spot-item {
+  height: 100rpx;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2rpx;
-  padding: 8rpx 6rpx;
+  border-bottom: 1rpx solid #f0f0f0;
 }
 
-.side-tag {
-  font-size: 20rpx;
-  color: #5ac8fa;
-  line-height: 1.2;
-  writing-mode: vertical-rl;
-  letter-spacing: 2rpx;
-  margin-bottom: 6rpx;
+.spot-item:last-child {
+  border-bottom: none;
 }
 
-.side-letter {
-  font-size: 22rpx;
-  color: #5ac8fa;
-  line-height: 1.2;
-  font-weight: 500;
+.spot-name {
+  font-size: 30rpx;
+  color: #333;
+  flex: 1;
 }
 </style>

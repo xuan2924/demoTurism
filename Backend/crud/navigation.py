@@ -28,10 +28,10 @@ async def load_navigation_id_by_name(name: str, db: AsyncSession) -> Optional[in
     return result.scalar_one_or_none()
 
 
-async def get_all_spots(db: AsyncSession) -> list[tuple[str, str]]:
-    stmt = select(Navigation.name, Navigation.initial)
+async def get_all_spots(db: AsyncSession) -> list[tuple[int, str, str]]:
+    stmt = select(Navigation.id, Navigation.name, Navigation.initial)
     result = await db.execute(stmt)
-    return [(row.name, row.initial) for row in result.all()]
+    return [(row.id, row.name, row.initial) for row in result.all()]
 
 _spot_centers_cache = None
 _spot_location_profiles_cache = None

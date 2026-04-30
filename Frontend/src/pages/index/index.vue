@@ -12,7 +12,7 @@
           <view class="search-handle"></view>
         </view>
       </view>
-      <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
+      <view class="avatar" @click="handleAvatarClick"></view>
     </view>
 
     <view class="welcome">
@@ -82,6 +82,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { getHotSpots } from '../../utils/spot-api'
+import { getAuthSession } from '../../utils/auth-api'
 
 interface HotItem {
   rank: number
@@ -96,6 +97,14 @@ const actions = [
 ]
 
 const hotList = ref<HotItem[]>([])
+
+function handleAvatarClick() {
+  if (getAuthSession()) {
+    uni.navigateTo({ url: '/pages/profile/index' })
+    return
+  }
+  uni.navigateTo({ url: '/pages/login/index' })
+}
 
 // 加载热门景点
 async function loadHotSpots() {

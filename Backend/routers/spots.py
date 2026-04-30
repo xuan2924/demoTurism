@@ -39,7 +39,7 @@ async def get_hot(topK: int = 10, db: AsyncSession = Depends(get_db)):
 @router.get("/all")
 async def get_all(db: AsyncSession = Depends(get_db)):
     rows = await get_all_spots(db)
-    return success_response(data=[{"name": n, "initial": i} for n, i in rows])
+    return success_response(data=[{"id": spot_id, "name": n, "initial": i} for spot_id, n, i in rows])
 
 
 @router.get("/nearest")

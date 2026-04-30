@@ -1,5 +1,10 @@
 <template>
   <view class="page">
+    <view class="page-header">
+      <view class="back-btn" @click="goBack">
+        <view class="back-arrow"></view>
+      </view>
+    </view>
     <view class="login-header">
       <view class="logo"></view>
       <text class="app-name">个性化旅游系统</text>
@@ -11,11 +16,11 @@
         <view class="input-item" :class="{ active: activeInput === 'phone' }">
           <text class="input-label">手机号</text>
           <input
+            v-model="loginForm.phone"
             class="input-field"
             type="number"
             placeholder="请输入手机号"
             placeholder-class="input-placeholder"
-            v-model="loginForm.phone"
             @focus="activeInput = 'phone'"
             @blur="activeInput = ''"
           />
@@ -24,16 +29,20 @@
         <view class="input-item" :class="{ active: activeInput === 'password' }">
           <text class="input-label">密码</text>
           <input
+            v-model="loginForm.password"
             class="input-field"
             :password="!showPassword"
             placeholder="请输入密码"
             placeholder-class="input-placeholder"
-            v-model="loginForm.password"
             @focus="activeInput = 'password'"
             @blur="activeInput = ''"
           />
           <view class="password-toggle" @click="showPassword = !showPassword">
-            <image class="toggle-icon" :src="showPassword ? '/static/icons/eye-off.svg' : '/static/icons/eye.svg'" mode="aspectFit" />
+            <image
+              class="toggle-icon"
+              :src="showPassword ? '/static/icons/eye-off.svg' : '/static/icons/eye.svg'"
+              mode="aspectFit"
+            />
           </view>
         </view>
       </view>
@@ -41,7 +50,12 @@
       <view class="form-options">
         <view class="remember-me" @click="rememberMe = !rememberMe">
           <view class="checkbox" :class="{ checked: rememberMe }">
-            <image v-if="rememberMe" class="check-icon" src="/static/icons/check.svg" mode="aspectFit" />
+            <image
+              v-if="rememberMe"
+              class="check-icon"
+              src="/static/icons/check.svg"
+              mode="aspectFit"
+            />
           </view>
           <text class="option-text">记住我</text>
         </view>
@@ -58,27 +72,15 @@
       </view>
     </view>
 
-    <view class="divider">
-      <view class="divider-line"></view>
-      <text class="divider-text">其他登录方式</text>
-      <view class="divider-line"></view>
-    </view>
-
-    <view class="third-party">
-      <view class="third-btn">
-        <image class="third-icon" src="/static/icons/wechat.svg" mode="aspectFit" />
-        <text class="third-text">微信</text>
-      </view>
-      <view class="third-btn">
-        <image class="third-icon" src="/static/icons/apple.svg" mode="aspectFit" />
-        <text class="third-text">Apple</text>
-      </view>
-    </view>
-
     <view class="agreement-row">
       <view class="agreement-check" @click="agreedToTerms = !agreedToTerms">
         <view class="checkbox small" :class="{ checked: agreedToTerms }">
-          <image v-if="agreedToTerms" class="check-icon small" src="/static/icons/check.svg" mode="aspectFit" />
+          <image
+            v-if="agreedToTerms"
+            class="check-icon small"
+            src="/static/icons/check.svg"
+            mode="aspectFit"
+          />
         </view>
       </view>
       <text class="agreement-text">
@@ -92,36 +94,95 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+
+import {
+  clearRememberedPhone,
+  getAuthSession,
+  getRememberedPhone,
+  login,
+  saveRememberedPhone,
+} from '../../utils/auth-api'
 
 const activeInput = ref('')
 const showPassword = ref(false)
 const rememberMe = ref(false)
 const agreedToTerms = ref(true)
+const submitting = ref(false)
+const canGoBack = computed(() => {
+  const pages = getCurrentPages()
+  return pages.length > 1
+})
 
 const loginForm = reactive({
   phone: '',
-  password: ''
+  password: '',
 })
 
-function handleLogin() {
-  if (!loginForm.phone) {
+function goBack() {
+  if (canGoBack.value) {
+    uni.navigateBack()
+    return
+  }
+
+  uni.switchTab({ url: '/pages/index/index' })
+}
+
+function isValidPhone(phone: string): boolean {
+  return /^1\d{10}$/.test(phone)
+}
+
+function normalizePhone(phone: string): string {
+  return phone.trim()
+}
+
+async function handleLogin() {
+  const phone = normalizePhone(loginForm.phone)
+  const password = loginForm.password.trim()
+
+  if (!phone) {
     uni.showToast({ title: '请输入手机号', icon: 'none' })
     return
   }
-  if (!loginForm.password) {
+
+  if (!isValidPhone(phone)) {
+    uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
+    return
+  }
+
+  if (!password) {
     uni.showToast({ title: '请输入密码', icon: 'none' })
     return
   }
+
   if (!agreedToTerms.value) {
     uni.showToast({ title: '请同意用户协议', icon: 'none' })
     return
   }
-  // TODO: 调用登录接口
-  uni.showToast({ title: '登录成功', icon: 'success' })
-  setTimeout(() => {
-    uni.switchTab({ url: '/pages/index/index' })
-  }, 1000)
+
+  if (submitting.value) return
+
+  submitting.value = true
+  try {
+    await login(phone, password)
+    if (rememberMe.value) {
+      saveRememberedPhone(phone)
+    } else {
+      clearRememberedPhone()
+    }
+    uni.showToast({ title: '登录成功', icon: 'success' })
+    setTimeout(() => {
+      uni.redirectTo({ url: '/pages/profile/index' })
+    }, 500)
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : '登录失败',
+      icon: 'none',
+    })
+  } finally {
+    submitting.value = false
+  }
 }
 
 function switchToRegister() {
@@ -132,6 +193,18 @@ function openUrl(type: string) {
   // TODO: 打开协议页面
   console.log('open url:', type)
 }
+
+onShow(() => {
+  const session = getAuthSession()
+  if (session) {
+    uni.redirectTo({ url: '/pages/profile/index' })
+    return
+  }
+
+  const rememberedPhone = getRememberedPhone()
+  loginForm.phone = rememberedPhone
+  rememberMe.value = Boolean(rememberedPhone)
+})
 </script>
 
 <style scoped>
@@ -142,7 +215,34 @@ function openUrl(type: string) {
   box-sizing: border-box;
 }
 
+.page-header {
+  display: flex;
+  align-items: center;
+  height: 68rpx;
+}
+
+.back-btn {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.56);
+  border: 2rpx solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 10rpx 24rpx rgba(90, 130, 170, 0.12);
+}
+
+.back-arrow {
+  width: 18rpx;
+  height: 18rpx;
+  border-left: 4rpx solid #26374a;
+  border-bottom: 4rpx solid #26374a;
+  transform: rotate(45deg);
+}
+
 .login-header {
+  margin-top: 18rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -335,55 +435,6 @@ function openUrl(type: string) {
   font-size: 26rpx;
   color: #007aff;
   font-weight: 500;
-  line-height: 1;
-}
-
-.divider {
-  margin-top: 60rpx;
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
-}
-
-.divider-line {
-  flex: 1;
-  height: 1rpx;
-  background: #d0d0d0;
-}
-
-.divider-text {
-  font-size: 24rpx;
-  color: #999;
-  line-height: 1;
-}
-
-.third-party {
-  margin-top: 40rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 60rpx;
-}
-
-.third-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.third-icon {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 50%;
-  background: #f5f5f5;
-  padding: 16rpx;
-  box-sizing: border-box;
-}
-
-.third-text {
-  font-size: 24rpx;
-  color: #666;
   line-height: 1;
 }
 

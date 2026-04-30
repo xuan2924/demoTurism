@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       uni(),
     ],
+    server: {
+      port: 3002,
+    },
     define: {
       __BACKEND_API_BASE__: JSON.stringify(backendApiBase),
     },

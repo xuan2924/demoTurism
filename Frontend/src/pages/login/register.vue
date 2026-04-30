@@ -28,25 +28,6 @@
           />
         </view>
 
-        <view class="input-item" :class="{ active: activeInput === 'code' }">
-          <text class="input-label">验证码</text>
-          <input
-            class="input-field"
-            type="number"
-            placeholder="请输入验证码"
-            placeholder-class="input-placeholder"
-            v-model="registerForm.code"
-            @focus="activeInput = 'code'"
-            @blur="activeInput = ''"
-          />
-          <view class="code-btn" @click="sendCode" v-if="!counting">
-            <text class="code-text">获取验证码</text>
-          </view>
-          <view class="code-btn disabled" v-else>
-            <text class="code-text">{{ countDown }}s</text>
-          </view>
-        </view>
-
         <view class="input-item" :class="{ active: activeInput === 'password' }">
           <text class="input-label">密码</text>
           <input
@@ -61,18 +42,6 @@
           <view class="password-toggle" @click="showPassword = !showPassword">
             <image class="toggle-icon" :src="showPassword ? '/static/icons/eye-off.svg' : '/static/icons/eye.svg'" mode="aspectFit" />
           </view>
-        </view>
-
-        <view class="input-item" :class="{ active: activeInput === 'nickname' }">
-          <text class="input-label">昵称</text>
-          <input
-            class="input-field"
-            placeholder="请输入昵称"
-            placeholder-class="input-placeholder"
-            v-model="registerForm.nickname"
-            @focus="activeInput = 'nickname'"
-            @blur="activeInput = ''"
-          />
         </view>
       </view>
 
@@ -103,69 +72,69 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { reactive, ref } from 'vue'
+
+import { register } from '../../utils/auth-api'
 
 const activeInput = ref('')
 const showPassword = ref(false)
 const agreedToTerms = ref(true)
-const counting = ref(false)
-const countDown = ref(60)
+const submitting = ref(false)
 
 const registerForm = reactive({
   phone: '',
-  code: '',
   password: '',
-  nickname: ''
 })
 
 function goBack() {
   uni.navigateBack()
 }
 
-function sendCode() {
-  if (!registerForm.phone) {
-    uni.showToast({ title: '请输入手机号', icon: 'none' })
-    return
-  }
-  counting.value = true
-  countDown.value = 60
-  const timer = setInterval(() => {
-    countDown.value--
-    if (countDown.value <= 0) {
-      counting.value = false
-      clearInterval(timer)
-    }
-  }, 1000)
-  // TODO: 调用发送验证码接口
-  uni.showToast({ title: '验证码已发送', icon: 'success' })
+function isValidPhone(phone: string): boolean {
+  return /^1\d{10}$/.test(phone)
 }
 
-function handleRegister() {
-  if (!registerForm.phone) {
+async function handleRegister() {
+  const phone = registerForm.phone.trim()
+  const password = registerForm.password.trim()
+
+  if (!phone) {
     uni.showToast({ title: '请输入手机号', icon: 'none' })
     return
   }
-  if (!registerForm.code) {
-    uni.showToast({ title: '请输入验证码', icon: 'none' })
+  if (!isValidPhone(phone)) {
+    uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
     return
   }
-  if (!registerForm.password) {
+  if (!password) {
     uni.showToast({ title: '请设置密码', icon: 'none' })
     return
   }
-  if (!registerForm.nickname) {
-    uni.showToast({ title: '请输入昵称', icon: 'none' })
+  if (password.length < 6) {
+    uni.showToast({ title: '密码至少 6 位', icon: 'none' })
     return
   }
   if (!agreedToTerms.value) {
     uni.showToast({ title: '请同意用户协议', icon: 'none' })
     return
   }
-  // TODO: 调用注册接口
-  uni.showToast({ title: '注册成功', icon: 'success' })
-  setTimeout(() => {
-    uni.navigateBack()
-  }, 1000)
+  if (submitting.value) return
+
+  submitting.value = true
+  try {
+    await register(phone, password)
+    uni.showToast({ title: '注册成功', icon: 'success' })
+    setTimeout(() => {
+      uni.redirectTo({ url: '/pages/profile/index' })
+    }, 500)
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : '注册失败',
+      icon: 'none',
+    })
+  } finally {
+    submitting.value = false
+  }
 }
 
 function openUrl(type: string) {
@@ -287,27 +256,6 @@ function openUrl(type: string) {
 
 .input-placeholder {
   color: #b0b0b0;
-}
-
-.code-btn {
-  padding: 12rpx 20rpx;
-  background: #007aff;
-  border-radius: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.code-btn.disabled {
-  background: #d0d0d0;
-}
-
-.code-text {
-  font-size: 22rpx;
-  font-weight: 500;
-  color: #ffffff;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .password-toggle {

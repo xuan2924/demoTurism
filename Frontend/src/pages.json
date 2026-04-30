@@ -8,6 +8,13 @@
 			}
 		},
 		{
+			"path": "pages/index/hot-ranking",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
 			"path": "pages/navigation/outdoor",
 			"style": {
 				"navigationStyle": "custom",

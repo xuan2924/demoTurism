@@ -1,3 +1,50 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+import { useHomeHotRanking } from '../../composables/useHomeHotRanking'
+import { getAuthSession } from '../../utils/auth-api'
+import { getSpotImageUrl, type HomeHotRankingItem } from '../../utils/spot-api'
+
+interface HotCardItem extends HomeHotRankingItem {
+  rank: number
+  subtitle: string
+  imageUrl: string
+}
+
+const actions = [
+  { icon: '/static/icons/chip-nearby.svg', text: '附近' },
+  { icon: '/static/icons/chip-diary.svg', text: '日记' },
+  { icon: '/static/icons/chip-food.svg', text: '美食' },
+]
+
+const {
+  hotRankingItems,
+  isLoading,
+  errorMessage,
+  formatRatingSummary,
+} = useHomeHotRanking(3)
+
+const hotList = computed<HotCardItem[]>(() => hotRankingItems.value.map((item, index) => ({
+  ...item,
+  rank: index + 1,
+  subtitle: formatRatingSummary(item),
+  imageUrl: getSpotImageUrl(item.id),
+})))
+
+function handleAvatarClick() {
+  if (getAuthSession()) {
+    uni.navigateTo({ url: '/pages/profile/index' })
+    return
+  }
+
+  uni.navigateTo({ url: '/pages/login/index' })
+}
+
+function openHotRankingPage() {
+  uni.navigateTo({ url: '/pages/index/hot-ranking' })
+}
+</script>
+
 <template>
   <view class="page">
     <view class="top-area">
@@ -28,19 +75,30 @@
     </view>
 
     <view class="hot-card">
-      <text class="hot-title">景区热点榜</text>
-      <view class="hot-item" v-for="item in hotList" :key="item.rank">
-        <view class="rank">{{ item.rank }}</view>
-        <view class="item-main">
-          <text class="item-title">{{ item.name }}</text>
-          <text class="item-sub">{{ item.desc }}</text>
+      <text class="hot-title">景点热门榜</text>
+      <view v-if="isLoading && !hotList.length" class="hot-empty">
+        <text class="hot-empty-text">加载中...</text>
+      </view>
+      <view v-else-if="errorMessage" class="hot-empty">
+        <text class="hot-empty-text">{{ errorMessage }}</text>
+      </view>
+      <view v-else-if="!hotList.length" class="hot-empty">
+        <text class="hot-empty-text">暂无热门景点</text>
+      </view>
+      <template v-else>
+        <view class="hot-item" v-for="item in hotList" :key="item.id">
+          <view class="rank">{{ item.rank }}</view>
+          <view class="item-main">
+            <text class="item-title">{{ item.name }}</text>
+            <text class="item-sub">{{ item.subtitle }}</text>
+          </view>
+          <image class="item-cover" :src="item.imageUrl" mode="aspectFill" />
         </view>
-        <view class="item-cover"></view>
-      </view>
-      <view class="more-row">
-        <text class="more-text">查看更多</text>
-        <text class="more-arrow">›</text>
-      </view>
+        <view class="more-row" @click="openHotRankingPage">
+          <text class="more-text">查看更多</text>
+          <text class="more-arrow">›</text>
+        </view>
+      </template>
     </view>
 
     <view class="ai-card">
@@ -78,58 +136,6 @@
     </view>
   </view>
 </template>
-
-<script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { getHotSpots } from '../../utils/spot-api'
-import { getAuthSession } from '../../utils/auth-api'
-
-interface HotItem {
-  rank: number
-  name: string
-  desc: string
-}
-
-const actions = [
-  { icon: '/static/icons/chip-nearby.svg', text: '附近' },
-  { icon: '/static/icons/chip-diary.svg', text: '日记' },
-  { icon: '/static/icons/chip-food.svg', text: '美食' },
-]
-
-const hotList = ref<HotItem[]>([])
-
-function handleAvatarClick() {
-  if (getAuthSession()) {
-    uni.navigateTo({ url: '/pages/profile/index' })
-    return
-  }
-  uni.navigateTo({ url: '/pages/login/index' })
-}
-
-// 加载热门景点
-async function loadHotSpots() {
-  try {
-    const spots = await getHotSpots(10)
-    hotList.value = spots.slice(0, 3).map((name, i) => ({
-      rank: i + 1,
-      name,
-      desc: '5.0分' // TODO: 后续接入真实评分数据
-    }))
-  } catch (error) {
-    console.error('加载热门景点失败:', error)
-    // 使用兜底数据
-    hotList.value = [
-      { rank: 1, name: '颐和园', desc: '5.0分' },
-      { rank: 2, name: '故宫', desc: '4.9分' },
-      { rank: 3, name: '长城', desc: '4.8分' },
-    ]
-  }
-}
-
-onMounted(() => {
-  loadHotSpots()
-})
-</script>
 
 <style scoped>
 :global(html),
@@ -250,7 +256,6 @@ onMounted(() => {
   font-size: 40rpx;
   line-height: 54rpx;
   font-weight: 500;
-  color: #000;
 }
 
 .title {
@@ -285,7 +290,6 @@ onMounted(() => {
 .chip-icon {
   width: 36rpx;
   height: 36rpx;
-  opacity: 1;
 }
 
 .chip-text {
@@ -313,6 +317,21 @@ onMounted(() => {
   line-height: 62rpx;
   color: #111;
   font-weight: 700;
+}
+
+.hot-empty {
+  margin-top: 28rpx;
+  min-height: 168rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hot-empty-text {
+  font-size: 28rpx;
+  color: #5e666d;
 }
 
 .hot-item {
@@ -367,6 +386,8 @@ onMounted(() => {
   height: 68rpx;
   border-radius: 14rpx;
   background: linear-gradient(145deg, #c8e6ff 0%, #a8d4f5 50%, #7ec8e3 100%);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .more-row {
@@ -528,5 +549,4 @@ onMounted(() => {
 .tab-text.active {
   color: #007aff;
 }
-
 </style>

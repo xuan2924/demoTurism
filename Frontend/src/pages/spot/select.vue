@@ -50,6 +50,22 @@
         </view>
       </view>
 
+      <view v-if="showRecommendedSection" id="section-recommend" class="section">
+        <view class="section-head">
+          <text class="section-title recommend-title">推荐景点</text>
+        </view>
+        <view class="spot-grid">
+          <view
+            v-for="item in filteredRecommended"
+            :key="'r-' + item"
+            class="spot-chip"
+            @click="pickSpot(item)"
+          >
+            <text class="spot-chip-text">{{ item }}</text>
+          </view>
+        </view>
+      </view>
+
       <view id="section-hot" class="section">
         <view class="section-head">
           <text class="section-title hot-title">热门景点</text>
@@ -134,6 +150,7 @@
 
     <view v-if="availableLetters.length" class="side-index">
       <text v-if="history.length" class="side-tag" @click="pickLetter('history')">历史</text>
+      <text v-if="hasRecommendedSection" class="side-tag" @click="pickLetter('recommend')">推荐</text>
       <text class="side-tag" @click="pickLetter('hot')">热门</text>
       <text
         v-for="ch in availableLetters"
@@ -146,12 +163,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { getAuthSession } from '../../utils/auth-api'
 import {
   clearSpotHistory,
   getAllSpots,
   getHotSpots,
   getNearestSpot,
+  getRecommendedSpots,
   getSpotHistory,
   saveSpotToHistory,
   type SpotItem,
@@ -160,18 +179,23 @@ import {
 const keyword = shallowRef('')
 const loading = shallowRef(true)
 const scrollIntoViewId = shallowRef('')
+const isLoggedIn = shallowRef(false)
+const EXTERNAL_SPOT_SECTION_LIMIT = 9
 
 const history = ref<string[]>([])
+const recommendedSpots = ref<string[]>([])
 const hotSpots = ref<string[]>([])
 const allSpots = ref<SpotItem[]>([])
 
-const filteredHistory = computed(() =>
-  keyword.value ? history.value.filter((name) => name.includes(keyword.value)) : history.value
-)
+function filterSpotNames(names: string[]) {
+  return keyword.value ? names.filter((name) => name.includes(keyword.value)) : names
+}
 
-const filteredHot = computed(() =>
-  keyword.value ? hotSpots.value.filter((name) => name.includes(keyword.value)) : hotSpots.value
-)
+const filteredHistory = computed(() => filterSpotNames(history.value))
+const filteredRecommended = computed(() => filterSpotNames(recommendedSpots.value))
+const filteredHot = computed(() => filterSpotNames(hotSpots.value))
+const hasRecommendedSection = computed(() => isLoggedIn.value && recommendedSpots.value.length > 0)
+const showRecommendedSection = computed(() => isLoggedIn.value && filteredRecommended.value.length > 0)
 
 const spotsByInitial = computed(() => {
   const groups: Record<string, SpotItem[]> = {}
@@ -207,14 +231,24 @@ const filteredAllSpots = computed(() => {
 async function loadData() {
   try {
     loading.value = true
+    isLoggedIn.value = Boolean(getAuthSession()?.token)
 
-    const [historyData, hotData, allData] = await Promise.all([
+    const recommendPromise = isLoggedIn.value
+      ? getRecommendedSpots(EXTERNAL_SPOT_SECTION_LIMIT).catch((error) => {
+          console.error('加载推荐景点失败:', error)
+          return []
+        })
+      : Promise.resolve([])
+
+    const [historyData, recommendData, hotData, allData] = await Promise.all([
       Promise.resolve(getSpotHistory()),
-      getHotSpots(20),
+      recommendPromise,
+      getHotSpots(EXTERNAL_SPOT_SECTION_LIMIT),
       getAllSpots(),
     ])
 
     history.value = historyData
+    recommendedSpots.value = recommendData
     hotSpots.value = hotData
     allSpots.value = allData
   } catch (error) {
@@ -245,7 +279,7 @@ function pickSpot(name: string) {
 
 function pickLetter(ch: string) {
   if (keyword.value) return
-  if (!availableLetters.value.includes(ch) && ch !== 'history' && ch !== 'hot') return
+  if (!availableLetters.value.includes(ch) && ch !== 'history' && ch !== 'recommend' && ch !== 'hot') return
 
   scrollIntoViewId.value = ''
   setTimeout(() => {

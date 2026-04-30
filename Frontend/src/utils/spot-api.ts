@@ -1,9 +1,18 @@
 import { buildApiUrl } from './api-base'
+import { clearAuthSession, getAuthToken } from './auth-api'
 
 export interface SpotItem {
   id: number
   name: string
   initial: string
+}
+
+export interface HomeHotRankingItem {
+  id: number
+  name: string
+  ratingAvg: number
+  ratingCount: number
+  description: string
 }
 
 export interface CurrentSpotLocation {
@@ -37,6 +46,53 @@ export async function getHotSpots(topK: number = 10): Promise<string[]> {
   return result
 }
 
+export async function getHomeHotRanking(topK: number = 3): Promise<HomeHotRankingItem[]> {
+  const res = await new Promise<ApiResponse<HomeHotRankingItem[]>>((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl('/api/home/hot-ranking'),
+      method: 'GET',
+      data: { topK },
+      success: (response) => resolve(response.data as ApiResponse<HomeHotRankingItem[]>),
+      fail: () => reject(new Error('首页热门榜加载失败')),
+    })
+  })
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '首页热门榜加载失败')
+  }
+
+  return res.data
+}
+
+export async function getRecommendedSpots(topK: number = 10): Promise<string[]> {
+  const token = getAuthToken()
+  if (!token) {
+    return []
+  }
+
+  const res = await new Promise<ApiResponse<{ name: string }[]>>((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl('/api/spots/recommend'),
+      method: 'GET',
+      data: { topK },
+      header: { Authorization: token },
+      success: (response) => resolve(response.data as ApiResponse<{ name: string }[]>),
+      fail: () => reject(new Error('推荐景点加载失败')),
+    })
+  })
+
+  if (res.code === 401) {
+    clearAuthSession()
+    return []
+  }
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '推荐景点加载失败')
+  }
+
+  return res.data.map((item) => item.name)
+}
+
 export async function getAllSpots(): Promise<SpotItem[]> {
   const res = await new Promise<ApiResponse<SpotItem[]>>((resolve, reject) => {
     uni.request({
@@ -52,6 +108,10 @@ export async function getAllSpots(): Promise<SpotItem[]> {
   }
 
   return res.data
+}
+
+export function getSpotImageUrl(spotId: number): string {
+  return buildApiUrl(`/api/spots/${spotId}/image`)
 }
 
 export async function getNearestSpot(lat: number, lon: number): Promise<string> {

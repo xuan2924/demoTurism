@@ -4,6 +4,7 @@ import json
 import random
 from pathlib import Path
 
+from passlib.context import CryptContext
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -36,6 +37,33 @@ TAGS_CANDIDATES = [
     "社交聚会",
     "深度探索",
     "轻松随行",
+]
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+TEST_USERS = [
+    {
+        "id": 1,
+        "phone": "13800138000",
+        "password": "test123456",
+        "nickname": "旅行测试一号",
+        "tag": ["自然风光", "摄影出片"],
+        "visited_spots": [23, 169],
+    },
+    {
+        "id": 2,
+        "phone": "13900139000",
+        "password": "test234567",
+        "nickname": "旅行测试二号",
+        "tag": ["美食探店", "城市漫游"],
+        "visited_spots": [1, 12, 45],
+    },
+    {
+        "id": 3,
+        "phone": "13700137000",
+        "password": "test345678",
+        "nickname": "旅行测试三号",
+        "tag": ["学习参观", "深度探索"],
+        "visited_spots": [],
+    },
 ]
 
 
@@ -150,11 +178,55 @@ async def load_data(db_url: str) -> int:
     return len(rows)
 
 
+async def load_test_users(db_url: str) -> int:
+    rows = [
+        {
+            "id": user["id"],
+            "phone": user["phone"],
+            "password": pwd_context.hash(user["password"]),
+            "nickname": user["nickname"],
+            "tag": json.dumps(user["tag"], ensure_ascii=False) if user["tag"] else None,
+            "visited_spots": json.dumps(user["visited_spots"], ensure_ascii=False),
+        }
+        for user in TEST_USERS
+    ]
+
+    db_engine = create_async_engine(db_url, echo=False)
+    async with db_engine.begin() as conn:
+        await conn.execute(
+            text(
+                """
+                INSERT INTO User
+                  (id, phone, password, nickname, tag, visited_spots)
+                VALUES
+                  (:id, :phone, :password, :nickname, CAST(:tag AS JSON), CAST(:visited_spots AS JSON))
+                ON DUPLICATE KEY UPDATE
+                  phone = VALUES(phone),
+                  password = VALUES(password),
+                  nickname = VALUES(nickname),
+                  tag = VALUES(tag),
+                  visited_spots = VALUES(visited_spots)
+                """
+            ),
+            rows,
+        )
+
+    await db_engine.dispose()
+    return len(rows)
+
+
 async def main() -> None:
     server_url, db_url = _build_urls()
     await ensure_schema(server_url, db_url)
     n = await load_data(db_url)
-    print(f"loaded rows: {n}")
+    user_count = await load_test_users(db_url)
+    print(f"loaded navigation rows: {n}")
+    print(f"loaded test users: {user_count}")
+    print("test user credentials:")
+    for user in TEST_USERS:
+        print(
+            f"  phone={user['phone']}  password={user['password']}  nickname={user['nickname']}"
+        )
 
 
 if __name__ == "__main__":

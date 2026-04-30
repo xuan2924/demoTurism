@@ -1,8 +1,15 @@
 import { buildApiUrl } from './api-base'
 
 export interface SpotItem {
+  id: number
   name: string
   initial: string
+}
+
+export interface CurrentSpotLocation {
+  latitude: number
+  longitude: number
+  spotName: string
 }
 
 export interface ApiResponse<T = unknown> {
@@ -11,39 +18,7 @@ export interface ApiResponse<T = unknown> {
   data: T | null
 }
 
-interface CacheItem<T> {
-  data: T
-  timestamp: number
-  expireTime: number
-}
-
-function getCache<T>(key: string): T | null {
-  try {
-    const cached = uni.getStorageSync(`cache_${key}`) as CacheItem<T>
-    if (!cached) return null
-    if (Date.now() > cached.timestamp + cached.expireTime) {
-      uni.removeStorageSync(`cache_${key}`)
-      return null
-    }
-    return cached.data
-  } catch {
-    return null
-  }
-}
-
-function setCache<T>(key: string, data: T, expireTime: number): void {
-  try {
-    uni.setStorageSync(`cache_${key}`, { data, timestamp: Date.now(), expireTime })
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export async function getHotSpots(topK: number = 10): Promise<string[]> {
-  const cacheKey = `hotSpots_${topK}`
-  const cached = getCache<string[]>(cacheKey)
-  if (cached) return cached
-
   const res = await new Promise<ApiResponse<{ name: string }[]>>((resolve, reject) => {
     uni.request({
       url: buildApiUrl('/api/spots/hot'),
@@ -59,15 +34,10 @@ export async function getHotSpots(topK: number = 10): Promise<string[]> {
   }
 
   const result = res.data.map((item) => item.name)
-  setCache(cacheKey, result, 30 * 60 * 1000)
   return result
 }
 
 export async function getAllSpots(): Promise<SpotItem[]> {
-  const cacheKey = 'allSpots'
-  const cached = getCache<SpotItem[]>(cacheKey)
-  if (cached) return cached
-
   const res = await new Promise<ApiResponse<SpotItem[]>>((resolve, reject) => {
     uni.request({
       url: buildApiUrl('/api/spots/all'),
@@ -81,7 +51,6 @@ export async function getAllSpots(): Promise<SpotItem[]> {
     throw new Error(res.message || '景点列表加载失败')
   }
 
-  setCache(cacheKey, res.data, 60 * 60 * 1000)
   return res.data
 }
 
@@ -107,6 +76,23 @@ export async function getNearestSpot(lat: number, lon: number): Promise<string> 
   }
 
   return res.data.name
+}
+
+export async function resolveCurrentSpotByLocation(): Promise<CurrentSpotLocation> {
+  const location = await new Promise<UniApp.GetLocationSuccess>((resolve, reject) => {
+    uni.getLocation({
+      type: 'wgs84',
+      success: resolve,
+      fail: () => reject(new Error('定位失败，请检查权限')),
+    })
+  })
+
+  const spotName = await getNearestSpot(location.latitude, location.longitude)
+  return {
+    latitude: location.latitude,
+    longitude: location.longitude,
+    spotName,
+  }
 }
 
 export function getSpotHistory(): string[] {

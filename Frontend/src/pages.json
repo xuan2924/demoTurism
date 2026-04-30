@@ -39,7 +39,15 @@
 			"path": "pages/profile/index",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#E7EDF1"
+				"backgroundColor": "#E7EDF1",
+				"disableScroll": true
+			}
+		},
+		{
+			"path": "pages/profile/interest-tags",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#EEF4FB"
 			}
 		},
 		{

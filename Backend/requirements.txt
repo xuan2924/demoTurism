@@ -4,6 +4,7 @@ sqlalchemy
 aiomysql
 redis
 passlib[bcrypt]
+bcrypt==4.0.1
 pytest
 pytest-asyncio
 httpx

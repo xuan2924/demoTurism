@@ -124,6 +124,9 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+
+import { getAuthSession, logout } from '../../utils/auth-api'
 
 const settings = reactive({
   notifications: true,
@@ -148,11 +151,17 @@ function handleLogout() {
   uni.showModal({
     title: '提示',
     content: '确定要退出登录吗？',
-    success: (res) => {
+    success: async (res) => {
       if (res.confirm) {
-        // TODO: 调用退出登录接口
-        uni.clearStorageSync()
-        uni.reLaunch({ url: '/pages/login/index' })
+        try {
+          await logout()
+          uni.reLaunch({ url: '/pages/login/index' })
+        } catch (error) {
+          uni.showToast({
+            title: error instanceof Error ? error.message : '退出登录失败',
+            icon: 'none',
+          })
+        }
       }
     }
   })
@@ -169,6 +178,12 @@ function handleDeleteAccount() {
     }
   })
 }
+
+onShow(() => {
+  if (!getAuthSession()) {
+    uni.reLaunch({ url: '/pages/login/index' })
+  }
+})
 </script>
 
 <style scoped>

@@ -3,18 +3,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.model.user import Token, User
 
 TOKEN_TTL_DAYS = 7
-
-
-async def _next_id(db: AsyncSession, model) -> int:
-    result = await db.execute(select(func.max(model.id)))
-    current = result.scalar_one_or_none() or 0
-    return int(current) + 1
 
 
 async def get_user_by_phone(db: AsyncSession, phone: str) -> User | None:
@@ -45,7 +39,6 @@ async def get_user_by_token(db: AsyncSession, token: str) -> User | None:
 async def create_user(db: AsyncSession, phone: str, password_hash: str) -> User:
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     user = User(
-        id=await _next_id(db, User),
         phone=phone,
         password=password_hash,
         nickname=phone,
@@ -92,7 +85,6 @@ async def update_user_visited_spots(db: AsyncSession, user_id: int, visited_spot
 async def create_token(db: AsyncSession, user_id: int) -> Token:
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     token = Token(
-        id=await _next_id(db, Token),
         user_id=user_id,
         token=str(uuid4()),
         expired_at=now + timedelta(days=TOKEN_TTL_DAYS),

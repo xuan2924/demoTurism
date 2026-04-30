@@ -11,7 +11,7 @@ from .navigation import Base
 class User(Base):
     __tablename__ = "User"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     phone: Mapped[str] = mapped_column(String(11), nullable=False)
     password: Mapped[str] = mapped_column(String(255), nullable=False)
     nickname: Mapped[str] = mapped_column(String(16), nullable=False, default="")
@@ -30,7 +30,7 @@ class User(Base):
 class Token(Base):
     __tablename__ = "Token"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("User.id", onupdate="CASCADE", ondelete="CASCADE"),

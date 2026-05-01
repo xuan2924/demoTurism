@@ -72,8 +72,38 @@ def _make_graph_with_building_way() -> Graph:
     return g
 
 
+def _make_transport_graph() -> Graph:
+    g = Graph()
+    for nid in [1, 2, 3]:
+        g.add_node(Node(id=nid, lat=0.0, lon=0.0))
+
+    g.add_edge(1, 2, 100, 10, {}, modes={"walk"}, durations={"walk": 10})
+    g.add_edge(2, 1, 100, 10, {}, modes={"walk"}, durations={"walk": 10})
+    g.add_edge(2, 3, 100, 50, {}, modes={"walk", "bike"}, durations={"walk": 50, "bike": 10})
+    g.add_edge(3, 2, 100, 50, {}, modes={"walk", "bike"}, durations={"walk": 50, "bike": 10})
+    g.add_edge(1, 3, 150, 70, {}, modes={"walk", "bike"}, durations={"walk": 70, "bike": 30})
+    g.add_edge(3, 1, 150, 70, {}, modes={"walk", "bike"}, durations={"walk": 70, "bike": 30})
+    return g
+
+
+def _make_distance_walk_only_graph() -> Graph:
+    g = Graph()
+    for nid in [1, 2, 3]:
+        g.add_node(Node(id=nid, lat=0.0, lon=0.0))
+
+    g.add_edge(1, 2, 100, 50, {}, modes={"walk"}, durations={"walk": 50})
+    g.add_edge(2, 1, 100, 50, {}, modes={"walk"}, durations={"walk": 50})
+    g.add_edge(2, 3, 100, 50, {}, modes={"walk"}, durations={"walk": 50})
+    g.add_edge(3, 2, 100, 50, {}, modes={"walk"}, durations={"walk": 50})
+    g.add_edge(1, 3, 50, 20, {}, modes={"bike"}, durations={"bike": 20})
+    g.add_edge(3, 1, 50, 20, {}, modes={"bike"}, durations={"bike": 20})
+    return g
+
+
 GRAPH = _make_graph()
 GRAPH_WITH_BUILDING_WAY = _make_graph_with_building_way()
+TRANSPORT_GRAPH = _make_transport_graph()
+DISTANCE_WALK_ONLY_GRAPH = _make_distance_walk_only_graph()
 
 # Minimal OSM JSON for _resolve_way_to_node (all test nodes are plain nodes in graph)
 _RAW_JSON = {
@@ -111,6 +141,24 @@ def test_distance_direct_when_shorter():
     assert result["segments"][0]["nodeIds"] == [1, 2]
 
 
+def test_distance_ignores_bike_only_shortcut():
+    raw_json = {
+        "elements": [
+            {"type": "node", "id": nid, "lat": 0.0, "lon": 0.0} for nid in [1, 2, 3]
+        ]
+    }
+    with (
+        patch("Backend.algorithm.navigation.get_navigation_graph", return_value=DISTANCE_WALK_ONLY_GRAPH),
+        patch("Backend.algorithm.navigation.load_navigation_json_by_id", return_value=raw_json),
+    ):
+        result = navigate(999, origin=1, destination=3, waypoints=[], strategy="distance")
+
+    assert result["totalDistance"] == 200
+    assert result["totalDuration"] == 100
+    assert result["segments"][0]["nodeIds"] == [1, 2, 3]
+    assert result["segments"][0]["vehicle"] == "walk"
+
+
 # ---------------------------------------------------------------------------
 # time strategy
 # ---------------------------------------------------------------------------
@@ -120,6 +168,52 @@ def test_time_prefers_faster_path():
     assert result["totalDuration"] == 80
     assert result["order"] == [1, 3]
     assert result["segments"][0]["nodeIds"] == [1, 3]
+
+
+# ---------------------------------------------------------------------------
+# transport strategy
+# ---------------------------------------------------------------------------
+
+def test_transport_prefers_fastest_mixed_modes():
+    raw_json = {
+        "elements": [
+            {"type": "node", "id": nid, "lat": 0.0, "lon": 0.0} for nid in [1, 2, 3]
+        ]
+    }
+    with (
+        patch("Backend.algorithm.navigation.get_navigation_graph", return_value=TRANSPORT_GRAPH),
+        patch("Backend.algorithm.navigation.load_navigation_json_by_id", return_value=raw_json),
+    ):
+        result = navigate(999, origin=1, destination=3, waypoints=[], strategy="transport")
+
+    assert result["totalDistance"] == 200
+    assert result["totalDuration"] == 20
+    assert result["segments"][0]["nodeIds"] == [1, 2, 3]
+    assert result["segments"][0]["vehicle"] == "mixed"
+    assert result["segments"][0]["steps"] == [
+        {"vehicle": "walk", "nodeIds": [1, 2], "distance": 100, "duration": 10},
+        {"vehicle": "bike", "nodeIds": [2, 3], "distance": 100, "duration": 10},
+    ]
+
+
+def test_transport_single_bike_segment_still_reports_mixed_vehicle():
+    graph = Graph()
+    for nid in [1, 2]:
+        graph.add_node(Node(id=nid, lat=0.0, lon=0.0))
+    graph.add_edge(1, 2, 100, 40, {}, modes={"walk", "bike"}, durations={"walk": 40, "bike": 10})
+    graph.add_edge(2, 1, 100, 40, {}, modes={"walk", "bike"}, durations={"walk": 40, "bike": 10})
+
+    raw_json = {"elements": [{"type": "node", "id": nid, "lat": 0.0, "lon": 0.0} for nid in [1, 2]]}
+    with (
+        patch("Backend.algorithm.navigation.get_navigation_graph", return_value=graph),
+        patch("Backend.algorithm.navigation.load_navigation_json_by_id", return_value=raw_json),
+    ):
+        result = navigate(999, origin=1, destination=2, waypoints=[], strategy="transport")
+
+    assert result["segments"][0]["steps"] == [
+        {"vehicle": "bike", "nodeIds": [1, 2], "distance": 100, "duration": 10},
+    ]
+    assert result["segments"][0]["vehicle"] == "mixed"
 
 
 # ---------------------------------------------------------------------------
@@ -178,6 +272,7 @@ def test_result_structure():
     assert "duration" in seg
     assert seg["vehicle"] == "walk"
     assert "nodeIds" in seg
+    assert "steps" in seg
 
 
 # ---------------------------------------------------------------------------

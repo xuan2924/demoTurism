@@ -8,11 +8,19 @@ export interface RouteRequest {
   strategy: 'distance' | 'time' | 'transport'
 }
 
+export interface RouteStep {
+  distance: number
+  duration: number
+  vehicle: 'walk' | 'bike' | 'ebike'
+  nodeIds: number[]
+}
+
 export interface RouteSegment {
   distance: number
   duration: number
-  vehicle: 'walk' | 'bike' | 'shuttle'
+  vehicle: 'walk' | 'mixed'
   nodeIds: number[]
+  steps: RouteStep[]
 }
 
 export interface RouteResponse {

@@ -15,11 +15,17 @@ from Backend.algorithm.graph import (
 # Fixtures
 # ---------------------------------------------------------------------------
 
-def _two_node_data(oneway: str | None = None) -> dict:
+def _two_node_data(
+    oneway: str | None = None,
+    highway: str = "footway",
+    extra_tags: dict | None = None,
+) -> dict:
     """Minimal OSM dict: 2 nodes connected by 1 way."""
-    tags = {"highway": "footway"}
+    tags = {"highway": highway}
     if oneway:
         tags["oneway"] = oneway
+    if extra_tags:
+        tags.update(extra_tags)
     return {
         "elements": [
             {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0, "tags": {}},
@@ -142,16 +148,18 @@ class TestEdgeValues:
         assert isinstance(edge.weight, float)
         assert edge.weight > 0.0
 
-    def test_time_is_positive_int(self):
+    def test_walk_duration_is_positive_int(self):
         g = _build_graph(_two_node_data())
         edge: Edge = g.adj[1][0]
-        assert isinstance(edge.time, int)
-        assert edge.time >= 0
+        walk_duration = edge.duration_for("walk")
+        assert isinstance(walk_duration, int)
+        assert walk_duration >= 0
 
-    def test_time_within_20pct_of_base(self):
+    def test_walk_duration_within_20pct_of_base(self):
         g = _build_graph(_two_node_data())
         edge: Edge = g.adj[1][0]
-        assert math.floor(edge.weight * 0.2) <= edge.time <= math.ceil(edge.weight * 2.0)
+        walk_duration = edge.duration_for("walk")
+        assert math.floor(edge.weight * 0.2) <= walk_duration <= math.ceil(edge.weight * 2.0)
 
     def test_bidirectional_weights_equal(self):
         g = _build_graph(_two_node_data())
@@ -162,3 +170,32 @@ class TestEdgeValues:
     def test_tags_preserved_on_edge(self):
         g = _build_graph(_two_node_data(oneway="yes"))
         assert g.adj[1][0].tags["highway"] == "footway"
+
+    def test_footway_defaults_to_walk_only(self):
+        g = _build_graph(_two_node_data())
+        edge: Edge = g.adj[1][0]
+        assert edge.supports("walk")
+        assert not edge.supports("bike")
+        assert not edge.supports("ebike")
+
+    def test_residential_defaults_to_walk_and_bike(self):
+        g = _build_graph(_two_node_data(highway="residential"))
+        edge: Edge = g.adj[1][0]
+        assert edge.duration_for("walk") >= 0
+        bike_duration = edge.duration_for("bike")
+        assert bike_duration > 0
+        assert round(edge.weight / 5.0) <= bike_duration <= round(edge.weight / 2.0)
+
+    def test_footway_with_bicycle_yes_supports_bike(self):
+        g = _build_graph(_two_node_data(extra_tags={"bicycle": "yes"}))
+        edge: Edge = g.adj[1][0]
+        assert edge.supports("walk")
+        assert edge.supports("bike")
+
+    def test_scenic_spot_uses_ebike_on_allowed_road(self):
+        g = _build_graph(_two_node_data(highway="residential"), navigation_id=3)
+        edge: Edge = g.adj[1][0]
+        assert edge.supports("walk")
+        assert edge.supports("ebike")
+        assert not edge.supports("bike")
+        assert edge.duration_for("ebike") == max(1, round(edge.weight / 5.0))

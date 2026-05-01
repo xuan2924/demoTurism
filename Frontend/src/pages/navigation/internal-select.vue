@@ -1,252 +1,474 @@
-<template>
-  <view class="page">
-    <!-- 顶部导航栏 -->
-    <view class="nav-bar">
-      <view class="nav-back" @click="goBack">
-        <text class="back-icon">←</text>
-      </view>
-      <text class="nav-title">选择地点</text>
-      <view class="nav-placeholder"></view>
-    </view>
-
-    <!-- 搜索框 -->
-    <view class="search-container">
-      <view class="search-box">
-        <text class="search-icon">🔍</text>
-        <input
-          class="search-input"
-          placeholder="搜索设施/景点"
-          v-model="searchText"
-        />
-      </view>
-    </view>
-
-    <!-- 列表内容 -->
-    <scroll-view scroll-y class="list-container">
-      <view v-if="loading" class="loading">
-        <text class="loading-text">加载中...</text>
-      </view>
-      
-      <view v-else-if="filteredSpots.length === 0" class="empty">
-        <text class="empty-text">暂无搜索结果</text>
-      </view>
-      
-      <view v-else class="spot-list">
-        <view
-          class="spot-item"
-          v-for="spot in filteredSpots"
-          :key="spot.id"
-          @click="selectSpot(spot)"
-        >
-          <text class="spot-name">{{ spot.name }}</text>
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { getInternalSpots, type SpotItem, type OverpassJson } from '../../utils/internal-spot-mock'
+import {
+  clearInternalSpotHistory,
+  getInternalSpotHistory,
+  getInternalSpots,
+  saveInternalSpotHistory,
+  type InternalSpotItem,
+} from '../../utils/internal-spot'
+import type { OverpassJson } from '../../utils/osm-render'
 
-// 页面参数
-const role = ref<'origin' | 'destination' | 'waypoint'>('origin')
-const index = ref(0)
+const role = shallowRef<'origin' | 'destination' | 'waypoint'>('origin')
+const index = shallowRef(0)
+const keyword = shallowRef('')
+const loading = shallowRef(true)
+const scrollIntoViewId = shallowRef('')
+const selectedSpotName = shallowRef('')
 
-// 数据状态
-const spots = ref<SpotItem[]>([])
-const searchText = ref('')
-const loading = ref(true)
-const selectedSpotName = ref('')
+const history = ref<InternalSpotItem[]>([])
+const allSpots = ref<InternalSpotItem[]>([])
 
-// 过滤后的景点列表
-const filteredSpots = computed(() => {
-  if (!searchText.value.trim()) {
-    return spots.value
+function filterSpots(spots: InternalSpotItem[]) {
+  if (!keyword.value.trim()) {
+    return spots
   }
-  return spots.value.filter(spot =>
-    spot.name.toLowerCase().includes(searchText.value.toLowerCase())
-  )
+
+  const normalizedKeyword = keyword.value.toLowerCase()
+  return spots.filter((spot) => spot.name.toLowerCase().includes(normalizedKeyword))
+}
+
+const filteredHistory = computed(() => filterSpots(history.value))
+
+const spotsByInitial = computed(() => {
+  const groups: Record<string, InternalSpotItem[]> = {}
+
+  allSpots.value.forEach((spot) => {
+    if (!groups[spot.initial]) {
+      groups[spot.initial] = []
+    }
+    groups[spot.initial].push(spot)
+  })
+
+  return groups
 })
 
-// 获取景点数据
+const groupedSpotSections = computed(() =>
+  Object.keys(spotsByInitial.value)
+    .sort()
+    .map((initial) => ({
+      initial,
+      spots: spotsByInitial.value[initial],
+    }))
+)
+
+const availableLetters = computed(() => groupedSpotSections.value.map((section) => section.initial))
+const filteredAllSpots = computed(() => filterSpots(allSpots.value))
+
 async function loadSpots() {
   try {
     loading.value = true
 
-    // 从缓存获取 OSM JSON（由 outdoor.vue 加载后缓存）
     const osmData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
-    if (!osmData || !osmData.elements) {
-      console.error('未找到 OSM 数据，请先在室外导航页面选择景点')
+    if (!osmData?.elements?.length) {
       uni.showToast({ title: '请先选择景点', icon: 'none' })
+      allSpots.value = []
+      history.value = []
       return
     }
 
-    // 从 OSM JSON 中提取有 name 的 node/way
-    spots.value = getInternalSpots(osmData)
-    console.log('[DEBUG internal-select] 加载到', spots.value.length, '个内部景点')
+    allSpots.value = getInternalSpots(osmData)
+    history.value = selectedSpotName.value
+      ? getInternalSpotHistory(selectedSpotName.value)
+      : []
   } catch (error) {
-    console.error('加载景点数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    console.error('加载内部景点失败:', error)
+    uni.showToast({
+      title: error instanceof Error ? error.message : '加载失败',
+      icon: 'none',
+    })
   } finally {
     loading.value = false
   }
 }
 
-// 选择景点
-function selectSpot(spot: SpotItem) {
-  console.log('[DEBUG internal-select] 选择景点:', spot.name, 'ID:', spot.id, '角色:', role.value, '索引:', index.value)
+function closePage() {
+  uni.navigateBack()
+}
+
+function clearHistory() {
+  if (!selectedSpotName.value) return
+  clearInternalSpotHistory(selectedSpotName.value)
+  history.value = []
+}
+
+function selectSpot(spot: InternalSpotItem) {
+  if (selectedSpotName.value) {
+    saveInternalSpotHistory(selectedSpotName.value, spot)
+  }
 
   const eventData = {
     id: spot.id,
     name: spot.name,
     role: role.value,
-    index: index.value
+    index: index.value,
   }
 
-  console.log('[DEBUG internal-select] 发送事件数据:', eventData)
-
-  // 同时使用两种方式确保数据传递：
-  // 1. 事件传递（用于实时更新）
   uni.$emit('spotSelected', eventData)
-
-  // 2. 存储传递（作为备份，确保页面返回后仍能获取数据）
   uni.setStorageSync('pendingSpotSelection', eventData)
-
-  // 立即返回，不等待
   uni.navigateBack()
 }
 
-// 返回上一页
-function goBack() {
-  uni.navigateBack()
+function pickLetter(letter: string) {
+  if (keyword.value) return
+  if (!availableLetters.value.includes(letter) && letter !== 'history') return
+
+  scrollIntoViewId.value = ''
+  setTimeout(() => {
+    scrollIntoViewId.value = `section-${letter}`
+  }, 50)
 }
 
-// 页面卸载时注销事件监听
-// 页面加载
 onLoad((options) => {
   if (options.role) {
     role.value = options.role as 'origin' | 'destination' | 'waypoint'
   }
   if (options.index) {
-    index.value = parseInt(options.index)
+    index.value = Number.parseInt(options.index, 10) || 0
   }
-  
-  // 获取当前选中的景点名称
   selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
-  
-  // 加载景点数据
+})
+
+onMounted(() => {
   loadSpots()
 })
 </script>
 
+<template>
+  <view class="page">
+    <view class="nav-bar">
+      <text class="nav-title">选择地点</text>
+      <view class="nav-close" @click="closePage">
+        <text class="nav-close-icon">×</text>
+      </view>
+    </view>
+
+    <view class="search-wrap">
+      <view class="search-box">
+        <text class="search-icon">⌕</text>
+        <input
+          v-model="keyword"
+          class="search-input"
+          placeholder="搜索设施/景点"
+          placeholder-class="search-placeholder"
+          confirm-type="search"
+        />
+      </view>
+    </view>
+
+    <scroll-view
+      scroll-y
+      class="scroll-area"
+      :scroll-into-view="scrollIntoViewId"
+      scroll-with-animation
+    >
+      <view v-if="filteredHistory.length" id="section-history" class="section">
+        <view class="section-head">
+          <text class="section-title">历史选择</text>
+          <view class="clear-btn" @click="clearHistory">
+            <text class="clear-icon">⌫</text>
+            <text class="clear-text">清除</text>
+          </view>
+        </view>
+        <view class="spot-grid">
+          <view
+            v-for="spot in filteredHistory"
+            :key="`history-${spot.id}`"
+            class="spot-chip"
+            @click="selectSpot(spot)"
+          >
+            <text class="spot-chip-text">{{ spot.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <text class="section-title">字母索引</text>
+        </view>
+        <view class="letter-grid">
+          <view
+            v-for="letter in availableLetters"
+            :key="letter"
+            class="letter-chip"
+            @click="pickLetter(letter)"
+          >
+            <text class="letter-text">{{ letter }}</text>
+          </view>
+        </view>
+      </view>
+
+      <template v-if="!keyword">
+        <view
+          v-for="section in groupedSpotSections"
+          :id="`section-${section.initial}`"
+          :key="section.initial"
+          class="section"
+        >
+          <view class="section-head">
+            <text class="section-title">{{ section.initial }}</text>
+          </view>
+          <view class="spot-grid">
+            <view
+              v-for="spot in section.spots"
+              :key="spot.id"
+              class="spot-chip"
+              @click="selectSpot(spot)"
+            >
+              <text class="spot-chip-text">{{ spot.name }}</text>
+            </view>
+          </view>
+        </view>
+      </template>
+
+      <view v-if="keyword && filteredAllSpots.length" class="section">
+        <view class="section-head">
+          <text class="section-title">搜索结果</text>
+        </view>
+        <view class="spot-grid">
+          <view
+            v-for="spot in filteredAllSpots"
+            :key="spot.id"
+            class="spot-chip"
+            @click="selectSpot(spot)"
+          >
+            <text class="spot-chip-text">{{ spot.name }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-if="keyword && !filteredAllSpots.length && !loading" class="section">
+        <view class="empty-result">
+          <text class="empty-text">未找到匹配的地点</text>
+        </view>
+      </view>
+
+      <view v-if="loading" class="loading-section">
+        <text class="loading-text">加载中...</text>
+      </view>
+    </scroll-view>
+
+    <view v-if="availableLetters.length" class="side-index">
+      <text v-if="history.length" class="side-tag" @click="pickLetter('history')">历史</text>
+      <text
+        v-for="letter in availableLetters"
+        :key="`side-${letter}`"
+        class="side-letter"
+        @click="pickLetter(letter)"
+      >{{ letter }}</text>
+    </view>
+  </view>
+</template>
+
 <style scoped>
 .page {
   height: 100vh;
-  background: #f5f5f5;
+  overflow: hidden;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  position: relative;
 }
 
 .nav-bar {
+  position: relative;
   height: 88rpx;
-  background: #fff;
+  padding-top: var(--status-bar-height);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 30rpx;
-  border-bottom: 1rpx solid #eee;
+  justify-content: center;
+  box-sizing: content-box;
 }
 
-.nav-back {
-  width: 60rpx;
-  height: 60rpx;
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111;
+  line-height: 1;
+}
+
+.nav-close {
+  position: absolute;
+  right: 28rpx;
+  top: calc(var(--status-bar-height) + 18rpx);
+  width: 52rpx;
+  height: 52rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.back-icon {
-  font-size: 36rpx;
-  color: #333;
-  font-weight: bold;
-}
-
-.nav-title {
-  font-size: 32rpx;
-  font-weight: 600;
+.nav-close-icon {
+  font-size: 44rpx;
+  line-height: 1;
   color: #333;
 }
 
-.nav-placeholder {
-  width: 60rpx;
-}
-
-.search-container {
-  padding: 20rpx 30rpx;
-  background: #fff;
-  border-bottom: 1rpx solid #eee;
+.search-wrap {
+  padding: 16rpx 32rpx 24rpx;
 }
 
 .search-box {
-  height: 72rpx;
-  background: #f8f8f8;
-  border-radius: 36rpx;
+  height: 76rpx;
+  border-radius: 999rpx;
+  background: #f2f3f5;
   display: flex;
   align-items: center;
-  padding: 0 30rpx;
+  padding: 0 28rpx;
+  gap: 16rpx;
 }
 
 .search-icon {
-  font-size: 28rpx;
-  color: #999;
-  margin-right: 20rpx;
+  font-size: 32rpx;
+  color: #9a9a9a;
+  line-height: 1;
 }
 
 .search-input {
   flex: 1;
   font-size: 28rpx;
-  color: #333;
-  background: transparent;
-  border: none;
+  color: #222;
+  height: 100%;
 }
 
-.list-container {
+.search-placeholder {
+  color: #b4b4b4;
+}
+
+.scroll-area {
   flex: 1;
-  background: #fff;
+  min-height: 0;
+  padding: 0 72rpx 48rpx 32rpx;
+  box-sizing: border-box;
 }
 
-.loading, .empty {
-  height: 200rpx;
+.section {
+  margin-top: 28rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #111;
+  line-height: 1;
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.clear-icon,
+.clear-text {
+  font-size: 26rpx;
+  color: #9a9a9a;
+  line-height: 1;
+}
+
+.spot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.spot-chip {
+  min-height: 88rpx;
+  border-radius: 14rpx;
+  background: #f5f6f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 14rpx 12rpx;
+}
+
+.spot-chip-text {
+  font-size: 26rpx;
+  color: #222;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
+}
+
+.letter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.letter-chip {
+  width: calc((100% - 112rpx) / 8);
+  height: 72rpx;
+  border-radius: 14rpx;
+  background: #f5f6f8;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.loading-text, .empty-text {
+.letter-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #222;
+  line-height: 1;
+}
+
+.side-index {
+  position: fixed;
+  right: 16rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+  padding: 8rpx 6rpx;
+}
+
+.side-tag {
+  font-size: 20rpx;
+  color: #5ac8fa;
+  line-height: 1.2;
+  writing-mode: vertical-rl;
+  letter-spacing: 2rpx;
+  margin-bottom: 6rpx;
+}
+
+.side-letter {
+  font-size: 22rpx;
+  color: #5ac8fa;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.empty-result {
+  padding: 60rpx 0;
+  text-align: center;
+}
+
+.empty-text {
   font-size: 28rpx;
   color: #999;
 }
 
-.spot-list {
-  padding: 0 30rpx;
+.loading-section {
+  padding: 60rpx 0;
+  text-align: center;
 }
 
-.spot-item {
-  height: 100rpx;
-  display: flex;
-  align-items: center;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.spot-item:last-child {
-  border-bottom: none;
-}
-
-.spot-name {
-  font-size: 30rpx;
-  color: #333;
-  flex: 1;
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
 }
 </style>

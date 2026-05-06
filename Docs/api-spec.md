@@ -37,6 +37,7 @@
 | 200 | 成功 |
 | 400 | 请求参数错误（缺字段、类型不符、枚举值非法、数量越界等） |
 | 401 | 未登录、令牌无效或令牌已过期 |
+| 409 | 资源状态冲突（如同一篇游记内重复绑定同一景点） |
 | 404 | 资源不存在（景点名错、id 不在目标景区 OSM 数据内等） |
 | 422 | 参数合法但语义上无可行解（图不连通、策略下无可达路径等） |
 | 500 | 服务端内部异常 |
@@ -77,6 +78,12 @@
 - 同一用户的兴趣标签集合内不允许重复值。
 - 标签顺序有意义，前端应按接口返回顺序展示。
 - 用户可以没有任何兴趣标签；当标签被全部删除后，响应中的 `tag` 返回 `[]`。
+
+### 游记文本字段
+
+- `TravelNote.intro`、`TravelNote.outro` 和 `SpotReview.content` 在数据库中统一存为二进制信封，编码规则见 `Backend/config/README.md`。
+- 接口层不暴露哈夫曼编码细节；上述字段在请求和响应中一律表现为普通 UTF-8 字符串。
+- 服务端写入时负责将文本编码为二进制信封；读取时负责解码回字符串。若文本包含静态码表未覆盖字符，服务端按 UTF-8 fallback 写入，但接口层返回值不变。
 
 ## 接口详情
 
@@ -997,3 +1004,513 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 | 400 | `spotId` 非正整数 |
 | 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
 | 500 | 更新用户打卡记录失败 |
+
+### 游记模块
+
+本模块与 `Database/README.md` 中的 `TravelNote` / `SpotReview` 结构保持一致，统一遵循以下规则：
+
+- 一篇游记对应一条 `TravelNote`，整篇攻略正文由 `intro + reviews[] + outro` 组成。
+- 每个 `reviews[i]` 都必须由用户手动指定 `spotId`；服务端不会根据文本、图片、轨迹或定位自动抓取、自动匹配景点。
+- 一篇游记可绑定任意多个景点段落；同一篇游记内同一个 `spotId` 只允许出现一次。
+- 景点公共点评区直接复用 `SpotReview` 作为内容源；整篇游记详情按 `displayOrder` 顺序串联展示。
+- 本期不提供服务端草稿箱能力；`POST /api/auth/me/travel-notes` 成功即视为正式发布，不存在 `/drafts`、`saveDraft`、`publishDraft` 等接口。
+- 删除游记为真删除：删除 `TravelNote` 后同时级联删除其全部 `SpotReview`，不会进入回收站。
+
+#### 14. 上传游记图片
+
+- **接口地址**: `POST /api/travel-notes/images`
+- **接口说明**: 上传游记封面图或景点段落图片，服务端统一转为 `.jpg` 保存，返回可直接写入 `coverImage` 或 `reviews[].images[]` 的图片 URL。
+- **请求头**:
+  - `Authorization: <token>`
+  - `Content-Type: multipart/form-data`
+- **表单字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| file | binary | 是 | 图片文件本体 |
+| usage | string | 否 | 图片用途，枚举值：`cover` / `review`；仅用于服务端分类存储，不影响最终 URL 语义 |
+
+- **请求示例**:
+
+```http
+POST /api/travel-notes/images
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+Content-Type: multipart/form-data
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "url": "/comment-img/20260506182000-10001-1.jpg"
+  }
+}
+```
+
+- **补充约定**:
+  - 上传后的图片物理文件统一保存到 `Database/comment-img` 目录。
+  - 文件名统一为 `{timestamp}-{userId}-{order}.jpg`，其中 `timestamp` 为服务端生成的上传时间戳，`userId` 为当前登录用户 id，`order` 为同一用户同一时间戳下的顺序号。
+  - 服务端需将上传图片统一转为 `.jpg` 后再落盘；无论原始文件扩展名为何，接口返回值中的文件后缀都固定为 `.jpg`。
+  - `coverImage` 与 `reviews[].images[]` 对外统一使用 URL 字符串；数据库中的 `TravelNote.cover_image` 和 `SpotReview.images` 仅保存这些 URL，URL 指向的底层文件即 `Database/comment-img` 中对应图片。
+  - 本接口只负责上传图片，不创建游记、不做景点绑定。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | 未上传文件、文件类型不支持、`usage` 非法 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 500 | 图片上传失败 |
+
+#### 15. 发布游记
+
+- **接口地址**: `POST /api/auth/me/travel-notes`
+- **接口说明**: 创建并立即发布一篇完整游记。一次请求同时写入一条 `TravelNote` 和多条 `SpotReview`。
+- **请求头**:
+  - `Authorization: <token>`
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| title | string | 是 | 游记标题 |
+| coverImage | string | 是 | 封面图 URL，通常来自 `/api/travel-notes/images` |
+| intro | string | 是 | 整篇游记导语 |
+| outro | string | 是 | 整篇游记结语 |
+| reviews | object[] | 是 | 景点段落数组，长度 `>= 1`，按阅读顺序传入 |
+
+`reviews[]` 元素字段如下：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| spotId | int | 是 | 手动选择的景点 id，取自 `/api/spots/all` |
+| score | int | 是 | 当前景点段落评分，范围 `[1, 5]` |
+| content | string | 是 | 当前景点段落正文 |
+| images | string[] | 是 | 当前景点段落图片 URL 数组，可为空数组 |
+| displayOrder | int | 是 | 当前段落在整篇游记中的顺序，从 `1` 开始递增 |
+
+- **请求示例**:
+
+```json
+POST /api/auth/me/travel-notes
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "title": "北京一日慢行：从校门到长城再到院落",
+  "coverImage": "/comment-img/20260506182000-10001-1.jpg",
+  "intro": "这篇攻略按真实行走顺序写，从早晨的校门开始，中午转去山脊，傍晚再把节奏收回院落。",
+  "outro": "整条路线不长，但节奏完整，适合第一次来北京想把层次走出来的人。",
+  "reviews": [
+    {
+      "spotId": 101,
+      "score": 4,
+      "content": "第一段只写校门这一站，适合把路线开场和当天节奏先交代清楚。",
+      "images": [
+        "/comment-img/20260506182001-10001-1.jpg"
+      ],
+      "displayOrder": 1
+    },
+    {
+      "spotId": 102,
+      "score": 5,
+      "content": "第二段单独写长城，把坡度、风和远景拆出来写，不和别的景点混段。",
+      "images": [
+        "/comment-img/20260506182002-10001-1.jpg",
+        "/comment-img/20260506182002-10001-2.jpg"
+      ],
+      "displayOrder": 2
+    }
+  ]
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": 3001,
+    "author": {
+      "userId": 10001,
+      "nickname": "用户13800138000"
+    },
+    "title": "北京一日慢行：从校门到长城再到院落",
+    "coverImage": "/comment-img/20260506182000-10001-1.jpg",
+    "intro": "这篇攻略按真实行走顺序写，从早晨的校门开始，中午转去山脊，傍晚再把节奏收回院落。",
+    "outro": "整条路线不长，但节奏完整，适合第一次来北京想把层次走出来的人。",
+    "createdAt": "2026-05-06T18:20:00Z",
+    "reviews": [
+      {
+        "id": 9001,
+        "spotId": 101,
+        "spotName": "北京邮电大学",
+        "score": 4,
+        "content": "第一段只写校门这一站，适合把路线开场和当天节奏先交代清楚。",
+        "images": [
+          "/comment-img/20260506182001-10001-1.jpg"
+        ],
+        "displayOrder": 1,
+        "createdAt": "2026-05-06T18:20:00Z",
+        "updatedAt": "2026-05-06T18:20:00Z"
+      },
+      {
+        "id": 9002,
+        "spotId": 102,
+        "spotName": "八达岭长城",
+        "score": 5,
+        "content": "第二段单独写长城，把坡度、风和远景拆出来写，不和别的景点混段。",
+        "images": [
+          "/comment-img/20260506182002-10001-1.jpg",
+          "/comment-img/20260506182002-10001-2.jpg"
+        ],
+        "displayOrder": 2,
+        "createdAt": "2026-05-06T18:20:00Z",
+        "updatedAt": "2026-05-06T18:20:00Z"
+      }
+    ]
+  }
+}
+```
+
+- **补充约定**:
+  - `reviews[]` 的景点完全由用户手动绑定；服务端不会从 `title`、`intro`、`outro`、`content` 或图片内容中推断 `spotId`。
+  - `reviews[]` 中的 `displayOrder` 必须唯一，且建议按 `1..n` 连续传入；服务端按该顺序创建 `SpotReview` 并作为整篇攻略的唯一拼接顺序。
+  - 同一篇游记内若出现重复 `spotId`，服务端返回 `409`，对应数据库唯一约束 `uk_note_spot (travel_note_id, spot_id)`。
+  - 成功发布后，该游记同时可从“个人主页游记列表”查看整篇内容，也可从相关景点公共点评区查看拆分后的单段点评。
+
+- **失败响应示例**（同一篇游记重复绑定同一景点）:
+
+```json
+{
+  "code": 409,
+  "message": "同一篇游记内同一景点只能添加一次",
+  "data": null
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | 缺少必填字段、`reviews` 为空、`score` 越界、`displayOrder` 非正整数或重复 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 404 | `reviews[].spotId` 中存在不存在的景点 id |
+| 409 | 同一篇游记内重复绑定同一 `spotId` |
+| 500 | 游记发布失败 |
+
+#### 16. 获取公开游记列表
+
+- **接口地址**: `GET /api/travel-notes`
+- **接口说明**: 返回公开游记摘要列表，用于发现页“日记广场 / 日记 Feed 流”展示。该接口不要求登录。
+- **查询参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| page | int | 否 | 页码，默认 `1` |
+| pageSize | int | 否 | 每页数量，默认 `10`，最大 `50` |
+
+- **请求示例**:
+
+```http
+GET /api/travel-notes?page=1&pageSize=10
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 6,
+    "items": [
+      {
+        "id": 1006,
+        "title": "西安老城从塔下走回城里",
+        "coverImage": "https://example.com/xian.jpg",
+        "spotCount": 1,
+        "createdAt": "2026-05-05T10:30:00Z",
+        "author": {
+          "userId": 3,
+          "nickname": "旅行测试三号"
+        }
+      }
+    ]
+  }
+}
+```
+
+- **补充约定**:
+  - 列表按 `createdAt desc, id desc` 排序。
+  - 本接口返回摘要，不返回 `intro`、`outro` 或 `reviews`。
+  - 发现页点击某一项后，应再调用 `GET /api/travel-notes/{noteId}` 获取整篇详情。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `page` / `pageSize` 非法，或 `pageSize > 50` |
+| 500 | 查询公开游记列表失败 |
+
+#### 17. 获取当前登录用户游记列表
+
+- **接口地址**: `GET /api/auth/me/travel-notes`
+- **接口说明**: 返回当前登录用户已发布的游记摘要列表，用于个人主页游记列表展示。
+- **请求头**:
+  - `Authorization: <token>`
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| page | int | 否 | 1 | 页码，从 `1` 开始 |
+| pageSize | int | 否 | 10 | 每页数量，上限 `50` |
+
+- **请求示例**:
+
+```http
+GET /api/auth/me/travel-notes?page=1&pageSize=10
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 2,
+    "items": [
+      {
+        "id": 3001,
+        "title": "北京一日慢行：从校门到长城再到院落",
+        "coverImage": "/comment-img/20260506182000-10001-1.jpg",
+        "spotCount": 2,
+        "createdAt": "2026-05-06T18:20:00Z"
+      },
+      {
+        "id": 2998,
+        "title": "苏州园林半日线：先走水边再看厅堂",
+        "coverImage": "/comment-img/20260505101200-10001-1.jpg",
+        "spotCount": 3,
+        "createdAt": "2026-05-05T10:12:00Z"
+      }
+    ]
+  }
+}
+```
+
+- **补充约定**:
+  - 列表按 `createdAt desc` 排序，对应数据库索引 `idx_travel_note_user_created (user_id, created_at)`。
+  - 本接口返回摘要，不返回 `intro`、`outro` 或 `reviews`；前端点击某一项后，应再调用游记详情接口获取完整连贯正文。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `page` / `pageSize` 非法，或 `pageSize > 50` |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 500 | 查询游记列表失败 |
+
+#### 18. 获取游记详情
+
+- **接口地址**: `GET /api/travel-notes/{noteId}`
+- **接口说明**: 返回单篇游记的完整攻略内容。个人主页查看整文、景点公共点评区回跳整文，都使用本接口。
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| noteId | int | 是 | 游记 id |
+
+- **请求示例**:
+
+```http
+GET /api/travel-notes/3001
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": 3001,
+    "author": {
+      "userId": 10001,
+      "nickname": "用户13800138000"
+    },
+    "title": "北京一日慢行：从校门到长城再到院落",
+    "coverImage": "/comment-img/20260506182000-10001-1.jpg",
+    "intro": "这篇攻略按真实行走顺序写，从早晨的校门开始，中午转去山脊，傍晚再把节奏收回院落。",
+    "outro": "整条路线不长，但节奏完整，适合第一次来北京想把层次走出来的人。",
+    "createdAt": "2026-05-06T18:20:00Z",
+    "reviews": [
+      {
+        "id": 9001,
+        "spotId": 101,
+        "spotName": "北京邮电大学",
+        "score": 4,
+        "content": "第一段只写校门这一站，适合把路线开场和当天节奏先交代清楚。",
+        "images": [
+          "/comment-img/20260506182001-10001-1.jpg"
+        ],
+        "displayOrder": 1,
+        "createdAt": "2026-05-06T18:20:00Z",
+        "updatedAt": "2026-05-06T18:20:00Z"
+      },
+      {
+        "id": 9002,
+        "spotId": 102,
+        "spotName": "八达岭长城",
+        "score": 5,
+        "content": "第二段单独写长城，把坡度、风和远景拆出来写，不和别的景点混段。",
+        "images": [
+          "/comment-img/20260506182002-10001-1.jpg",
+          "/comment-img/20260506182002-10001-2.jpg"
+        ],
+        "displayOrder": 2,
+        "createdAt": "2026-05-06T18:20:00Z",
+        "updatedAt": "2026-05-06T18:20:00Z"
+      }
+    ]
+  }
+}
+```
+
+- **补充约定**:
+  - 服务端需按 `reviews[].displayOrder asc` 返回段落，保证整篇游记在个人主页和公共跳转页都保持同一阅读顺序。
+  - `reviews[]` 中每一段都只对应一个景点，因此前端可以直接按段渲染“景点标题 + 评分 + 文本 + 图片”。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `noteId` 非正整数 |
+| 404 | `noteId` 不存在 |
+| 500 | 查询游记详情失败 |
+
+#### 19. 获取景点公共点评区列表
+
+- **接口地址**: `GET /api/spots/{spotId}/reviews`
+- **接口说明**: 返回某个景点公共点评区内的游记拆分段落列表。每一项都对应某篇游记里该景点的唯一段落，并携带回跳整篇攻略所需信息。
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| spotId | int | 是 | 景点 id |
+
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| page | int | 否 | 1 | 页码，从 `1` 开始 |
+| pageSize | int | 否 | 10 | 每页数量，上限 `50` |
+
+- **请求示例**:
+
+```http
+GET /api/spots/102/reviews?page=1&pageSize=10
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "spotId": 102,
+    "page": 1,
+    "pageSize": 10,
+    "total": 1,
+    "items": [
+      {
+        "id": 9002,
+        "travelNoteId": 3001,
+        "travelNoteTitle": "北京一日慢行：从校门到长城再到院落",
+        "travelNoteCoverImage": "/comment-img/20260506182000-10001-1.jpg",
+        "author": {
+          "userId": 10001,
+          "nickname": "用户13800138000"
+        },
+        "score": 5,
+        "content": "第二段单独写长城，把坡度、风和远景拆出来写，不和别的景点混段。",
+        "images": [
+          "/comment-img/20260506182002-10001-1.jpg",
+          "/comment-img/20260506182002-10001-2.jpg"
+        ],
+        "displayOrder": 2,
+        "createdAt": "2026-05-06T18:20:00Z"
+      }
+    ]
+  }
+}
+```
+
+- **补充约定**:
+  - 该接口的数据源就是 `SpotReview`；同一 `travelNoteId + spotId` 在数据库中唯一，因此同一篇游记在某景点公共点评区至多出现一次。
+  - 前端点击公共点评区某一项时，应使用返回的 `travelNoteId` 跳转 `/api/travel-notes/{noteId}` 对应整篇攻略页；如需在整篇内定位具体段落，可结合返回的 `id` 或 `displayOrder` 在前端本地滚动定位。
+  - 列表按 `createdAt desc` 排序，对应数据库索引 `idx_spot_review_spot_created (spot_id, created_at)`。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `spotId`、`page` 或 `pageSize` 非法，或 `pageSize > 50` |
+| 404 | `spotId` 不存在 |
+| 500 | 查询景点公共点评区失败 |
+
+#### 20. 删除当前登录用户游记
+
+- **接口地址**: `DELETE /api/auth/me/travel-notes/{noteId}`
+- **接口说明**: 删除当前登录用户自己发布的一篇游记。删除为真删除，会同时删除该游记下全部景点段落。
+- **请求头**:
+  - `Authorization: <token>`
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| noteId | int | 是 | 要删除的游记 id |
+
+- **请求示例**:
+
+```http
+DELETE /api/auth/me/travel-notes/3001
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": 3001,
+    "deleted": true
+  }
+}
+```
+
+- **补充约定**:
+  - 服务端删除 `TravelNote` 后，应依赖外键级联一并删除其全部 `SpotReview`。
+  - 删除成功后，个人主页游记列表和对应景点公共点评区都不应再出现该游记内容。
+  - 本接口不提供软删除、撤销删除或回收站语义。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `noteId` 非正整数 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 404 | `noteId` 不存在，或该游记不属于当前用户 |
+| 500 | 删除游记失败 |

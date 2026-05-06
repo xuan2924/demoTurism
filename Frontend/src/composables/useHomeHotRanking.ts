@@ -23,7 +23,7 @@ export function useHomeHotRanking(topK: number = 3) {
   }
 
   function formatRatingSummary(item: HomeHotRankingItem): string {
-    return `${item.ratingAvg.toFixed(1)}分 · ${item.ratingCount}人评分`
+    return `${item.ratingAvg.toFixed(1)}分 · ${item.ratingCount}条评分`
   }
 
   onMounted(() => {

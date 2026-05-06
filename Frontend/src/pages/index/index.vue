@@ -142,12 +142,12 @@ const greetingText = computed(() => `${displayName.value}，你好`)
 
 const headlineText = computed(() => {
   if (currentHour.value < 12) {
-    return '把今天排成一条顺路的好路线'
+    return '今天走条顺路好路线'
   }
   if (currentHour.value < 18) {
-    return '下午适合去热闹一点、好拍一点的地方'
+    return '下午去热闹又出片的地方'
   }
-  return '今晚也能临时起意，走一条有氛围的路线'
+  return '今晚走条有氛围的路线'
 })
 
 const avatarText = computed(() => displayName.value.slice(0, 1).toUpperCase())

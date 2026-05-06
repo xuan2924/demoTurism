@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const imageUrl = computed(() => getSpotImageUrl(props.item.id))
 const scoreText = computed(() => `${props.item.ratingAvg.toFixed(1)} 分`)
-const countText = computed(() => `${props.item.ratingCount} 人评分`)
+const countText = computed(() => `${props.item.ratingCount} 条评分`)
 </script>
 
 <template>

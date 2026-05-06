@@ -43,6 +43,13 @@
 			}
 		},
 		{
+			"path": "pages/diary/editor",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#EEF5FB"
+			}
+		},
+		{
 			"path": "pages/profile/index",
 			"style": {
 				"navigationStyle": "custom",
@@ -96,7 +103,7 @@
 			"path": "pages/diary/detail",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#F5F5F5"
+				"backgroundColor": "#DCEAF7"
 			}
 		},
 		{

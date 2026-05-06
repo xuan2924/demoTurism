@@ -1,0 +1,436 @@
+import { buildApiUrl } from './api-base'
+import { clearAuthSession, getAuthToken, type ApiResponse } from './auth-api'
+
+export interface SpotReviewDraft {
+  localId: string
+  spotId: number | null
+  spotName: string
+  score: number | null
+  content: string
+  images: string[]
+  displayOrder: number
+}
+
+export interface TravelNoteDraft {
+  title: string
+  coverImage: string
+  intro: string
+  outro: string
+  reviews: SpotReviewDraft[]
+}
+
+export interface TravelNoteSummary {
+  id: string
+  title: string
+  coverImage: string
+  spotCount: number
+  createdAt: string
+  authorName: string
+}
+
+export interface TravelNoteDetail {
+  id: string
+  title: string
+  coverImage: string
+  intro: string
+  outro: string
+  authorName: string
+  createdAt: string
+  reviews: SpotReviewDraft[]
+}
+
+interface TravelNoteAuthorApi {
+  userId: number
+  nickname: string
+}
+
+interface TravelNoteReviewApi {
+  id: number
+  spotId: number
+  spotName: string
+  score: number
+  content: string
+  images: string[]
+  displayOrder: number
+}
+
+interface TravelNoteDetailApi {
+  id: number
+  title: string
+  coverImage: string
+  intro: string
+  outro: string
+  author: TravelNoteAuthorApi
+  createdAt: string
+  reviews: TravelNoteReviewApi[]
+}
+
+interface TravelNoteSummaryApi {
+  id: number
+  title: string
+  coverImage: string
+  spotCount: number
+  createdAt: string
+  author?: TravelNoteAuthorApi
+}
+
+interface TravelNoteListApi {
+  page: number
+  pageSize: number
+  total: number
+  items: TravelNoteSummaryApi[]
+}
+
+interface UploadDiaryImageApi {
+  url: string
+}
+
+const DIARY_PREVIEW_KEY = 'diaryPreviewDraft'
+
+function request<T>(
+  path: string,
+  options: {
+    method?: 'GET' | 'POST' | 'DELETE'
+    data?: Record<string, unknown>
+    token?: string
+  } = {},
+): Promise<ApiResponse<T>> {
+  const { method = 'GET', data, token } = options
+  return new Promise((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl(path),
+      method,
+      data,
+      header: token ? { Authorization: token } : undefined,
+      success: (response) => resolve(response.data as ApiResponse<T>),
+      fail: () => reject(new Error('网络请求失败')),
+    })
+  })
+}
+
+function normalizeScore(score: unknown): number | null {
+  if (typeof score !== 'number' || !Number.isInteger(score)) {
+    return null
+  }
+
+  if (score < 1 || score > 5) {
+    return null
+  }
+
+  return score
+}
+
+function createLocalId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+function isServerMediaPath(path: string): boolean {
+  return path.startsWith('/comment-img/')
+}
+
+function resolveDiaryMediaUrl(path: string): string {
+  if (!path) {
+    return ''
+  }
+
+  if (isServerMediaPath(path)) {
+    return buildApiUrl(path)
+  }
+
+  return path
+}
+
+function normalizeReview(review: SpotReviewDraft): SpotReviewDraft {
+  return {
+    ...review,
+    score: normalizeScore(review.score),
+    images: Array.isArray(review.images) ? [...review.images] : [],
+  }
+}
+
+function cloneReviews(reviews: SpotReviewDraft[]): SpotReviewDraft[] {
+  return reviews.map((review) => normalizeReview(review))
+}
+
+export function createMockCoverGradient(seed: string): string {
+  const normalizedSeed = seed.trim() || 'travel'
+  const codeSum = normalizedSeed
+    .split('')
+    .reduce((sum, char) => sum + char.charCodeAt(0), 0)
+
+  const hueA = codeSum % 360
+  const hueB = (codeSum + 58) % 360
+  const hueC = (codeSum + 126) % 360
+
+  return `linear-gradient(135deg, hsl(${hueA} 70% 86%) 0%, hsl(${hueB} 64% 78%) 52%, hsl(${hueC} 58% 70%) 100%)`
+}
+
+export function createSpotReviewDraft(displayOrder: number): SpotReviewDraft {
+  return {
+    localId: createLocalId('review'),
+    spotId: null,
+    spotName: '',
+    score: null,
+    content: '',
+    images: [],
+    displayOrder,
+  }
+}
+
+export function cloneTravelNoteDraft(draft: TravelNoteDraft): TravelNoteDraft {
+  return {
+    title: draft.title,
+    coverImage: draft.coverImage,
+    intro: draft.intro,
+    outro: draft.outro,
+    reviews: cloneReviews(draft.reviews),
+  }
+}
+
+export function buildTravelNoteDetailFromDraft(
+  draft: TravelNoteDraft,
+  options: {
+    id?: string
+    authorName: string
+    createdAt?: string
+  },
+): TravelNoteDetail {
+  return {
+    id: options.id ?? createLocalId('note'),
+    title: draft.title.trim(),
+    coverImage: draft.coverImage,
+    intro: draft.intro.trim(),
+    outro: draft.outro.trim(),
+    authorName: options.authorName,
+    createdAt: options.createdAt ?? new Date().toISOString(),
+    reviews: cloneReviews(draft.reviews),
+  }
+}
+
+export function saveDiaryPreviewDraft(draft: TravelNoteDraft): void {
+  try {
+    uni.setStorageSync(DIARY_PREVIEW_KEY, cloneTravelNoteDraft(draft))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadDiaryPreviewDraft(): TravelNoteDraft | null {
+  try {
+    const value = uni.getStorageSync(DIARY_PREVIEW_KEY) as TravelNoteDraft | null
+    if (
+      !value
+      || typeof value.title !== 'string'
+      || typeof value.intro !== 'string'
+      || typeof value.outro !== 'string'
+      || !Array.isArray(value.reviews)
+    ) {
+      return null
+    }
+    return cloneTravelNoteDraft(value)
+  } catch {
+    return null
+  }
+}
+
+export function clearDiaryPreviewDraft(): void {
+  try {
+    uni.removeStorageSync(DIARY_PREVIEW_KEY)
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function mapTravelNoteReviewFromApi(review: TravelNoteReviewApi): SpotReviewDraft {
+  return {
+    localId: `review-${review.id}`,
+    spotId: review.spotId,
+    spotName: review.spotName,
+    score: normalizeScore(review.score),
+    content: review.content,
+    images: (review.images || []).map((image) => resolveDiaryMediaUrl(image)),
+    displayOrder: review.displayOrder,
+  }
+}
+
+function mapTravelNoteDetailFromApi(note: TravelNoteDetailApi): TravelNoteDetail {
+  return {
+    id: String(note.id),
+    title: note.title,
+    coverImage: resolveDiaryMediaUrl(note.coverImage),
+    intro: note.intro,
+    outro: note.outro,
+    authorName: note.author?.nickname || '旅行用户',
+    createdAt: note.createdAt,
+    reviews: (note.reviews || []).map((review) => mapTravelNoteReviewFromApi(review)),
+  }
+}
+
+function mapTravelNoteSummaryFromApi(item: TravelNoteSummaryApi): TravelNoteSummary {
+  return {
+    id: String(item.id),
+    title: item.title,
+    coverImage: resolveDiaryMediaUrl(item.coverImage),
+    spotCount: item.spotCount,
+    createdAt: item.createdAt,
+    authorName: item.author?.nickname || '旅行用户',
+  }
+}
+
+function ensureToken(): string {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('请先登录')
+  }
+  return token
+}
+
+function handleUnauthorized(code: number): void {
+  if (code === 401) {
+    clearAuthSession()
+  }
+}
+
+async function uploadDiaryImage(filePath: string, usage: 'cover' | 'review'): Promise<string> {
+  const token = ensureToken()
+
+  return new Promise((resolve, reject) => {
+    uni.uploadFile({
+      url: buildApiUrl('/api/travel-notes/images'),
+      filePath,
+      name: 'file',
+      formData: { usage },
+      header: { Authorization: token },
+      success: (response) => {
+        try {
+          const parsed = JSON.parse(response.data) as ApiResponse<UploadDiaryImageApi>
+          if (parsed.code !== 200 || !parsed.data?.url) {
+            handleUnauthorized(parsed.code)
+            reject(new Error(parsed.message || '图片上传失败'))
+            return
+          }
+          resolve(parsed.data.url)
+        } catch {
+          reject(new Error('图片上传失败'))
+        }
+      },
+      fail: () => reject(new Error('图片上传失败')),
+    })
+  })
+}
+
+async function uploadIfNeeded(path: string, usage: 'cover' | 'review'): Promise<string> {
+  if (!path || isServerMediaPath(path) || /^https?:\/\//.test(path)) {
+    return path
+  }
+  return uploadDiaryImage(path, usage)
+}
+
+async function uploadDraftAssets(draft: TravelNoteDraft): Promise<TravelNoteDraft> {
+  const nextDraft = cloneTravelNoteDraft(draft)
+  nextDraft.coverImage = await uploadIfNeeded(nextDraft.coverImage, 'cover')
+
+  for (const review of nextDraft.reviews) {
+    const nextImages: string[] = []
+    for (const image of review.images) {
+      nextImages.push(await uploadIfNeeded(image, 'review'))
+    }
+    review.images = nextImages
+  }
+
+  return nextDraft
+}
+
+export async function publishDiaryNote(draft: TravelNoteDraft): Promise<TravelNoteDetail> {
+  const token = ensureToken()
+  const uploadedDraft = await uploadDraftAssets(draft)
+
+  const res = await request<TravelNoteDetailApi>('/api/auth/me/travel-notes', {
+    method: 'POST',
+    token,
+    data: {
+      title: uploadedDraft.title.trim(),
+      coverImage: uploadedDraft.coverImage,
+      intro: uploadedDraft.intro.trim(),
+      outro: uploadedDraft.outro.trim(),
+      reviews: uploadedDraft.reviews.map((review) => ({
+        spotId: review.spotId,
+        score: review.score,
+        content: review.content.trim(),
+        images: [...review.images],
+        displayOrder: review.displayOrder,
+      })),
+    },
+  })
+
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '游记发布失败')
+  }
+
+  return mapTravelNoteDetailFromApi(res.data)
+}
+
+export async function fetchMyTravelNotes(page: number = 1, pageSize: number = 10): Promise<TravelNoteSummary[]> {
+  const token = ensureToken()
+  const res = await request<TravelNoteListApi>('/api/auth/me/travel-notes', {
+    method: 'GET',
+    token,
+    data: { page, pageSize },
+  })
+
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '游记列表加载失败')
+  }
+
+  return (res.data.items || []).map((item) => ({
+    ...mapTravelNoteSummaryFromApi(item),
+    authorName: '我',
+  }))
+}
+
+export async function fetchPublicTravelNotes(page: number = 1, pageSize: number = 10): Promise<TravelNoteSummary[]> {
+  const res = await request<TravelNoteListApi>('/api/travel-notes', {
+    method: 'GET',
+    data: { page, pageSize },
+  })
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '游记列表加载失败')
+  }
+
+  return (res.data.items || []).map((item) => mapTravelNoteSummaryFromApi(item))
+}
+
+export async function fetchTravelNoteDetail(noteId: string): Promise<TravelNoteDetail> {
+  const normalizedNoteId = Number(noteId)
+  if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
+    throw new Error('游记不存在')
+  }
+
+  const res = await request<TravelNoteDetailApi>(`/api/travel-notes/${normalizedNoteId}`)
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '游记详情加载失败')
+  }
+
+  return mapTravelNoteDetailFromApi(res.data)
+}
+
+export async function deleteTravelNote(noteId: string): Promise<void> {
+  const normalizedNoteId = Number(noteId)
+  if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
+    throw new Error('游记不存在')
+  }
+
+  const token = ensureToken()
+  const res = await request<{ id: number, deleted: boolean }>(`/api/auth/me/travel-notes/${normalizedNoteId}`, {
+    method: 'DELETE',
+    token,
+  })
+
+  if (res.code !== 200 || !res.data?.deleted) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '删除游记失败')
+  }
+}

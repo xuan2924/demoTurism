@@ -1,265 +1,259 @@
+<script setup lang="ts">
+import { computed, shallowRef } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+
+import DiaryDetailHero from '../../components/diary/DiaryDetailHero.vue'
+import DiarySpotSection from '../../components/diary/DiarySpotSection.vue'
+import { getCurrentUserFromStorage } from '../../utils/auth-api'
+import {
+  buildTravelNoteDetailFromDraft,
+  createSpotReviewDraft,
+  fetchTravelNoteDetail,
+  loadDiaryPreviewDraft,
+  type TravelNoteDetail,
+} from '../../utils/diary-note'
+
+const note = shallowRef<TravelNoteDetail | null>(null)
+const previewMode = shallowRef(false)
+
+const createdAtLabel = computed(() => {
+  const createdAt = note.value?.createdAt
+  if (!createdAt) {
+    return ''
+  }
+
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) {
+    return createdAt
+  }
+
+  const year = date.getFullYear()
+  const month = `${date.getMonth() + 1}`.padStart(2, '0')
+  const day = `${date.getDate()}`.padStart(2, '0')
+  return `${year}.${month}.${day}`
+})
+
+function goBack() {
+  if (getCurrentPages().length > 1) {
+    uni.navigateBack()
+    return
+  }
+
+  uni.switchTab({ url: '/pages/diary/index' })
+}
+
+function buildLegacyNote(options: Record<string, string | undefined>): TravelNoteDetail {
+  let title = '北京一日穿梭：从校门到古建，再把山河看尽'
+  let authorName = getCurrentUserFromStorage()?.nickname || '旅行用户'
+
+  if (options.data) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(options.data)) as {
+        title?: string
+        author?: string
+      }
+      title = parsed.title?.trim() || title
+      authorName = parsed.author?.trim() || authorName
+    } catch {
+      // ignore parse errors
+    }
+  }
+
+  return buildTravelNoteDetailFromDraft(
+    {
+      title,
+      coverImage: '/static/mock-diary/great-wall.jpg',
+      intro: '早上从校门出发，中午把城墙和山脊走到尽头，傍晚再把节奏收进古建院落。这一段不是装饰文案，而是整篇游记的必要开场，用来先交代路线、节奏和当天最值得看的重点。',
+      outro: '一天的路线不算长，但从校门、山脊到院落，节奏是完整的。傍晚回看这条线，最留下来的不是某一张照片，而是这一天从热闹到安静的收束感。',
+      reviews: [
+        {
+          ...createSpotReviewDraft(1),
+          spotId: 101,
+          spotName: '北京邮电大学',
+          score: 4,
+          content: '第一站从校门开始。早晨的校园比较安静，树影把道路压出很长的斜线，适合作为这篇游记的起点。正文排版保持连贯，让读者先进入路线和当天的节奏，而不是被功能卡片打断。',
+          images: ['/static/mock-diary/bupt-gate.jpg'],
+          displayOrder: 1,
+        },
+        {
+          ...createSpotReviewDraft(2),
+          spotId: 102,
+          spotName: '八达岭长城',
+          score: 5,
+          content: '从城区一路抬升到山脊，视野会突然打开。第二段开始把脚步放慢，重点写人站到城墙之后的风和坡度。图片区也按段落顺序加重，一张收路线，一张收远景，和正文一起往前推。',
+          images: ['/static/mock-diary/great-wall.jpg', '/static/mock-diary/canyon-river.jpg'],
+          displayOrder: 2,
+        },
+        {
+          ...createSpotReviewDraft(3),
+          spotId: 103,
+          spotName: '古建院落',
+          score: 4,
+          content: '最后把整天的速度收进院落和细部里。到第三段，文字和图片都应该更密一点：墙面、光线、屋脊和一处安静角落，把这篇游记的尾声落稳。这样整篇读下来会更像一本攻略内页，而不是点评列表。',
+          images: [
+            '/static/mock-diary/palace-courtyard.jpg',
+            '/static/mock-diary/bupt-gate.jpg',
+            '/static/mock-diary/great-wall.jpg',
+          ],
+          displayOrder: 3,
+        },
+      ],
+    },
+    {
+      id: 'mock-note-beijing-route',
+      authorName,
+      createdAt: '2026-05-06T09:30:00.000Z',
+    },
+  )
+}
+
+onLoad((options) => {
+  const normalizedOptions = (options ?? {}) as Record<string, string | undefined>
+
+  void (async () => {
+    if (normalizedOptions.mode === 'preview') {
+      const previewDraft = loadDiaryPreviewDraft()
+      if (previewDraft) {
+        previewMode.value = true
+        note.value = buildTravelNoteDetailFromDraft(previewDraft, {
+          id: 'preview-note',
+          authorName: getCurrentUserFromStorage()?.nickname || '旅行用户',
+        })
+        return
+      }
+    }
+
+    if (normalizedOptions.noteId) {
+      try {
+        note.value = await fetchTravelNoteDetail(normalizedOptions.noteId)
+        return
+      } catch (error) {
+        uni.showToast({
+          title: error instanceof Error ? error.message : '游记详情加载失败',
+          icon: 'none',
+        })
+      }
+    }
+
+    note.value = buildLegacyNote(normalizedOptions)
+  })()
+})
+</script>
+
 <template>
   <view class="page">
-    <view class="header-main">
-      <view class="nav-content">
-        <view class="back-btn" @click="goBack">
-          <image class="back-icon" src="/static/icons/chevron-down.svg" mode="aspectFit" style="transform: rotate(90deg);" />
-        </view>
-        <text class="nav-title">日记详情</text>
-        <view class="nav-right"></view>
-      </view>
-    </view>
+    <scroll-view scroll-y class="page-scroll">
+      <view class="page-shell">
+        <DiaryDetailHero
+          v-if="note"
+          :title="note.title"
+          :cover-image="note.coverImage"
+          :author-name="note.authorName"
+          :created-at-label="createdAtLabel"
+          :preview-mode="previewMode"
+          @back="goBack"
+        />
 
-    <scroll-view scroll-y class="content-scroll">
-      <!-- 封面图 -->
-      <view class="cover-area">
-        <view class="cover-gradient" style="background: linear-gradient(to bottom, rgba(255,248,240,0) 0%, rgba(255,248,240,1) 100%);"></view>
-      </view>
+        <view v-if="note" class="page-content">
+          <view class="summary-block">
+            <text class="summary-label">导语</text>
+            <text class="summary-text">{{ note.intro }}</text>
+          </view>
 
-      <!-- 作者信息 -->
-      <view class="author-card">
-        <view class="author-avatar"></view>
-        <view class="author-info">
-          <text class="author-name">{{ diaryData.author }}</text>
-          <text class="publish-time">2024年1月15日</text>
-        </view>
-      </view>
+          <view class="section-list">
+            <DiarySpotSection
+              v-for="review in note.reviews"
+              :key="review.localId"
+              :section-id="`review-section-${review.localId}`"
+              :display-order="review.displayOrder"
+              :spot-name="review.spotName || `第 ${review.displayOrder} 站`"
+              :score="review.score"
+              :content="review.content"
+              :images="review.images"
+            />
+          </view>
 
-      <!-- 标题 -->
-      <view class="title-section">
-        <text class="diary-title">{{ diaryData.title }}</text>
-      </view>
+          <view class="ending-block">
+            <text class="summary-label">结语</text>
+            <text class="summary-text">{{ note.outro }}</text>
+          </view>
 
-      <!-- 分隔线 -->
-      <view class="divider"></view>
-
-      <!-- 内容 -->
-      <view class="content-section">
-        <text class="diary-content">这是一篇关于旅行的日记内容。用户可以在这里分享他们的旅行经历、感受和见闻。每一次旅行都是一段美好的回忆，值得被记录和分享。</text>
-        <text class="diary-content">旅行不仅仅是看风景，更是一种生活态度。在旅途中，我们遇到不同的人，尝试不同的美食，体验不同的文化，这些都让我们的生活变得更加丰富多彩。</text>
-        <text class="diary-content">回想起那次去北京的旅行，天安门的雄伟、故宫的深邃、长城的长远，每一个景点都给我留下了深刻的印象。旅行让我看到了更大的世界，也让我更加珍惜生活中的每一个美好瞬间。</text>
-      </view>
-
-      <!-- 互动栏 -->
-      <view class="interaction-bar">
-        <view class="interaction-item">
-          <image class="interaction-icon" src="/static/icons/heart.svg" mode="aspectFit" />
-          <text class="interaction-count">{{ diaryData.likes }}</text>
+          <view class="bottom-space"></view>
         </view>
       </view>
-
-      <view class="content-bottom-space"></view>
     </scroll-view>
   </view>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-
-interface DiaryItem {
-  id: string
-  title: string
-  author: string
-  likes: string
-}
-
-const diaryData = ref<DiaryItem>({
-  id: '',
-  title: '',
-  author: '',
-  likes: '0'
-})
-
-function goBack() {
-  uni.navigateBack()
-}
-
-onLoad((options) => {
-  if (options.data) {
-    try {
-      const parsed = JSON.parse(decodeURIComponent(options.data))
-      diaryData.value = parsed
-    } catch (e) {
-      console.error('解析日记数据失败', e)
-    }
-  }
-})
-</script>
-
 <style scoped>
 .page {
-  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(169, 204, 238, 0.52) 0%, rgba(169, 204, 238, 0) 30%),
+    radial-gradient(circle at 18% 72%, rgba(222, 236, 249, 0.9) 0%, rgba(222, 236, 249, 0) 38%),
+    linear-gradient(180deg, #dceaf7 0%, #e7f1fa 26%, #edf4fb 58%, #f3f7fc 100%);
+}
+
+.page-scroll {
   height: 100vh;
-  overflow: hidden;
-  background: #FFFFFF;
 }
 
-.header-main {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 100;
-  width: 750rpx;
-  height: calc(46px + var(--status-bar-height));
-  box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  padding-top: var(--status-bar-height);
+.page-shell {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
 }
 
-.nav-content {
-  position: relative;
-  height: 46px;
-  padding: 0 32rpx;
-  box-sizing: border-box;
-  display: flex;
+.page-content {
+  padding: 24rpx 24rpx 0;
+}
+
+.summary-block,
+.ending-block {
+  margin: 0 18rpx 34rpx;
+  padding: 22rpx 24rpx 24rpx;
+  border-radius: 24rpx;
+  background: rgba(248, 251, 255, 0.9);
+  border: 2rpx solid rgba(144, 160, 178, 0.12);
+  box-shadow: 0 18rpx 42rpx rgba(48, 79, 111, 0.08), inset 0 1rpx 0 rgba(255, 255, 255, 0.52);
+}
+
+.summary-label {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 12rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(213, 227, 241, 0.9);
+  font-size: 22rpx;
+  color: #5a7695;
 }
 
-.back-btn {
-  position: absolute;
-  left: 32rpx;
-  width: 44rpx;
-  height: 44rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.summary-text {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.92;
+  color: #4f5f70;
+  white-space: pre-wrap;
 }
 
-.back-icon {
-  width: 44rpx;
-  height: 44rpx;
-}
-
-.nav-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #5D4E37;
-}
-
-.nav-right {
-  position: absolute;
-  right: 32rpx;
-  width: 44rpx;
-  height: 44rpx;
-}
-
-.content-scroll {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  padding-top: calc(46px + var(--status-bar-height));
-}
-
-.cover-area {
-  height: 320rpx;
-  background: #E7EDF1;
-  position: relative;
-}
-
-.cover-gradient {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 120rpx;
-}
-
-.author-card {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  padding: 24rpx 32rpx;
-  background: #fff;
-  margin: -60rpx 32rpx 0;
-  border-radius: 16rpx;
-  position: relative;
-  z-index: 1;
-  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
-}
-
-.author-avatar {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 50%;
-  border: 3rpx solid #a7d6ff;
-  background: radial-gradient(circle at 35% 30%, #d9f4ff 0%, #89d7ff 68%, #5ab7f5 100%);
-}
-
-.author-info {
+.section-list {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 0;
 }
 
-.author-name {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #333;
+.section-list :deep(.section + .section) {
+  margin-top: 6rpx;
+  padding-top: 30rpx;
+  border-top: 2rpx solid rgba(109, 121, 134, 0.12);
 }
 
-.publish-time {
-  font-size: 24rpx;
-  color: #666;
+.ending-block {
+  margin-top: 12rpx;
 }
 
-.title-section {
-  padding: 40rpx 32rpx 24rpx;
+.bottom-space {
+  height: calc(24rpx + env(safe-area-inset-bottom));
 }
-
-.diary-title {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #333;
-  line-height: 1.5;
-  letter-spacing: 1rpx;
-}
-
-.divider {
-  margin: 0 32rpx 32rpx;
-  height: 2rpx;
-  background: linear-gradient(to right, #E7EDF1, #D0E4F5, #E7EDF1);
-}
-
-.content-section {
-  padding: 0 32rpx;
-}
-
-.diary-content {
-  font-size: 30rpx;
-  color: #333;
-  line-height: 1.8;
-  display: block;
-  margin-bottom: 32rpx;
-  text-align: justify;
-}
-
-.interaction-bar {
-  display: flex;
-  gap: 32rpx;
-  padding: 48rpx 32rpx;
-  margin-top: 24rpx;
-  border-top: 1rpx solid #E7EDF1;
-}
-
-.interaction-item {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.interaction-icon {
-  width: 48rpx;
-  height: 48rpx;
-}
-
-.interaction-count {
-  font-size: 30rpx;
-  color: #007AFF;
-  font-weight: 500;
-}
-
-.content-bottom-space { height: calc(100rpx + env(safe-area-inset-bottom)); }
 </style>

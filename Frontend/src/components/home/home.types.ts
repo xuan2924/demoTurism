@@ -35,3 +35,19 @@ export interface HomeHotPreviewItem {
   metaText: string
   imageUrl: string
 }
+
+export interface RecommendationTagChip {
+  label: string
+  matched: boolean
+}
+
+export interface HomeRecommendationPreviewItem {
+  id: number
+  name: string
+  description?: string
+  tags: RecommendationTagChip[]
+  initial: string
+  imageUrl: string
+  badgeText?: string
+  accent?: 'warm' | 'cool'
+}

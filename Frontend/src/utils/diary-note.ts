@@ -24,6 +24,8 @@ export interface TravelNoteSummary {
   title: string
   coverImage: string
   spotCount: number
+  likeCount: number
+  likedByMe: boolean
   createdAt: string
   authorName: string
 }
@@ -35,8 +37,16 @@ export interface TravelNoteDetail {
   intro: string
   outro: string
   authorName: string
+  likeCount: number
+  likedByMe: boolean
   createdAt: string
   reviews: SpotReviewDraft[]
+}
+
+export interface TravelNoteLikeState {
+  noteId: string
+  likeCount: number
+  likedByMe: boolean
 }
 
 interface TravelNoteAuthorApi {
@@ -62,6 +72,8 @@ interface TravelNoteDetailApi {
   outro: string
   author: TravelNoteAuthorApi
   createdAt: string
+  likeCount?: number
+  likedByMe?: boolean
   reviews: TravelNoteReviewApi[]
 }
 
@@ -71,7 +83,15 @@ interface TravelNoteSummaryApi {
   coverImage: string
   spotCount: number
   createdAt: string
+  likeCount?: number
+  likedByMe?: boolean
   author?: TravelNoteAuthorApi
+}
+
+interface TravelNoteLikeStateApi {
+  noteId: number
+  likeCount: number
+  likedByMe: boolean
 }
 
 interface TravelNoteListApi {
@@ -118,6 +138,13 @@ function normalizeScore(score: unknown): number | null {
   }
 
   return score
+}
+
+function normalizeLikeCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    return 0
+  }
+  return Math.floor(value)
 }
 
 function createLocalId(prefix: string): string {
@@ -202,6 +229,8 @@ export function buildTravelNoteDetailFromDraft(
     intro: draft.intro.trim(),
     outro: draft.outro.trim(),
     authorName: options.authorName,
+    likeCount: 0,
+    likedByMe: false,
     createdAt: options.createdAt ?? new Date().toISOString(),
     reviews: cloneReviews(draft.reviews),
   }
@@ -261,6 +290,8 @@ function mapTravelNoteDetailFromApi(note: TravelNoteDetailApi): TravelNoteDetail
     intro: note.intro,
     outro: note.outro,
     authorName: note.author?.nickname || '旅行用户',
+    likeCount: normalizeLikeCount(note.likeCount),
+    likedByMe: Boolean(note.likedByMe),
     createdAt: note.createdAt,
     reviews: (note.reviews || []).map((review) => mapTravelNoteReviewFromApi(review)),
   }
@@ -272,8 +303,18 @@ function mapTravelNoteSummaryFromApi(item: TravelNoteSummaryApi): TravelNoteSumm
     title: item.title,
     coverImage: resolveDiaryMediaUrl(item.coverImage),
     spotCount: item.spotCount,
+    likeCount: normalizeLikeCount(item.likeCount),
+    likedByMe: Boolean(item.likedByMe),
     createdAt: item.createdAt,
     authorName: item.author?.nickname || '旅行用户',
+  }
+}
+
+function mapTravelNoteLikeStateFromApi(payload: TravelNoteLikeStateApi): TravelNoteLikeState {
+  return {
+    noteId: String(payload.noteId),
+    likeCount: normalizeLikeCount(payload.likeCount),
+    likedByMe: Boolean(payload.likedByMe),
   }
 }
 
@@ -283,6 +324,10 @@ function ensureToken(): string {
     throw new Error('请先登录')
   }
   return token
+}
+
+function getOptionalToken(): string {
+  return getAuthToken()
 }
 
 function handleUnauthorized(code: number): void {
@@ -391,12 +436,15 @@ export async function fetchMyTravelNotes(page: number = 1, pageSize: number = 10
 }
 
 export async function fetchPublicTravelNotes(page: number = 1, pageSize: number = 10): Promise<TravelNoteSummary[]> {
+  const token = getOptionalToken()
   const res = await request<TravelNoteListApi>('/api/travel-notes', {
     method: 'GET',
     data: { page, pageSize },
+    token: token || undefined,
   })
 
   if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
     throw new Error(res.message || '游记列表加载失败')
   }
 
@@ -409,12 +457,54 @@ export async function fetchTravelNoteDetail(noteId: string): Promise<TravelNoteD
     throw new Error('游记不存在')
   }
 
-  const res = await request<TravelNoteDetailApi>(`/api/travel-notes/${normalizedNoteId}`)
+  const token = getOptionalToken()
+  const res = await request<TravelNoteDetailApi>(`/api/travel-notes/${normalizedNoteId}`, {
+    token: token || undefined,
+  })
   if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
     throw new Error(res.message || '游记详情加载失败')
   }
 
   return mapTravelNoteDetailFromApi(res.data)
+}
+
+export async function likeTravelNote(noteId: string): Promise<TravelNoteLikeState> {
+  const normalizedNoteId = Number(noteId)
+  if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
+    throw new Error('游记不存在')
+  }
+
+  const token = ensureToken()
+  const res = await request<TravelNoteLikeStateApi>(`/api/travel-notes/${normalizedNoteId}/likes`, {
+    method: 'POST',
+    token,
+  })
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '点赞失败')
+  }
+
+  return mapTravelNoteLikeStateFromApi(res.data)
+}
+
+export async function unlikeTravelNote(noteId: string): Promise<TravelNoteLikeState> {
+  const normalizedNoteId = Number(noteId)
+  if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
+    throw new Error('游记不存在')
+  }
+
+  const token = ensureToken()
+  const res = await request<TravelNoteLikeStateApi>(`/api/travel-notes/${normalizedNoteId}/likes`, {
+    method: 'DELETE',
+    token,
+  })
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '取消点赞失败')
+  }
+
+  return mapTravelNoteLikeStateFromApi(res.data)
 }
 
 export async function deleteTravelNote(noteId: string): Promise<void> {

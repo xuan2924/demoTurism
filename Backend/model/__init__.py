@@ -1,5 +1,5 @@
 from .navigation import Base, Navigation
-from .travel_note import SpotReview, TravelNote
+from .travel_note import SpotReview, TravelNote, TravelNoteLike
 from .user import Token, User
 
 __all__ = [
@@ -8,5 +8,6 @@ __all__ = [
     "SpotReview",
     "Token",
     "TravelNote",
+    "TravelNoteLike",
     "User",
 ]

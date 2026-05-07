@@ -191,6 +191,8 @@ async def test_list_public_travel_notes_returns_author_summary():
                 "coverImage": "https://example.com/xian.jpg",
                 "spotCount": 1,
                 "createdAt": "2026-05-05T10:30:00Z",
+                "likeCount": 12,
+                "likedByMe": False,
                 "author": {"userId": 3, "nickname": "seed-user-3"},
             }
         ],
@@ -205,7 +207,49 @@ async def test_list_public_travel_notes_returns_author_summary():
     body = resp.json()
     assert body["code"] == 200
     assert body["data"]["items"][0]["author"]["nickname"] == "seed-user-3"
+    assert body["data"]["items"][0]["likeCount"] == 12
+    assert body["data"]["items"][0]["likedByMe"] is False
     assert "intro" not in body["data"]["items"][0]
+    mock_list.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_list_public_travel_notes_with_auth_returns_liked_by_me():
+    current_user = _make_user()
+    list_payload = {
+        "page": 1,
+        "pageSize": 10,
+        "total": 1,
+        "items": [
+            {
+                "id": 1001,
+                "title": "北京中轴线暴走一日",
+                "coverImage": "https://example.com/beijing.jpg",
+                "spotCount": 3,
+                "createdAt": "2026-05-01T09:00:00Z",
+                "likeCount": 24,
+                "likedByMe": True,
+                "author": {"userId": 1, "nickname": "seed-user-1"},
+            }
+        ],
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.list_public_travel_notes", return_value=list_payload) as mock_list,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/travel-notes",
+                headers={"Authorization": "valid-token"},
+                params={"page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["items"][0]["likedByMe"] is True
     mock_list.assert_awaited_once()
 
 
@@ -219,6 +263,8 @@ async def test_get_travel_note_detail_returns_full_note():
         "intro": "Intro",
         "outro": "Outro",
         "createdAt": "2026-05-06T18:20:00Z",
+        "likeCount": 8,
+        "likedByMe": True,
         "reviews": [
             {
                 "id": 9001,
@@ -244,7 +290,76 @@ async def test_get_travel_note_detail_returns_full_note():
     assert body["code"] == 200
     assert body["data"]["intro"] == "Intro"
     assert body["data"]["outro"] == "Outro"
+    assert body["data"]["likeCount"] == 8
+    assert body["data"]["likedByMe"] is True
     mock_get_detail.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_like_travel_note_returns_like_state():
+    current_user = _make_user()
+    like_payload = {
+        "noteId": 3001,
+        "likeCount": 9,
+        "likedByMe": True,
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.like_travel_note", return_value=like_payload) as mock_like,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/travel-notes/3001/likes",
+                headers={"Authorization": "valid-token"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"] == like_payload
+    mock_like.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_like_travel_note_requires_auth():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post("/api/travel-notes/3001/likes")
+
+    assert resp.status_code == 401
+    body = resp.json()
+    assert body["code"] == 401
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_unlike_travel_note_returns_like_state():
+    current_user = _make_user()
+    unlike_payload = {
+        "noteId": 3001,
+        "likeCount": 8,
+        "likedByMe": False,
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.unlike_travel_note", return_value=unlike_payload) as mock_unlike,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.request(
+                "DELETE",
+                "/api/travel-notes/3001/likes",
+                headers={"Authorization": "valid-token"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"] == unlike_payload
+    mock_unlike.assert_awaited_once()
 
 
 @pytest.mark.asyncio

@@ -3,7 +3,12 @@ import { computed, ref, shallowRef } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
 import { ensureAuthenticated, getCurrentUserFromStorage } from '../../utils/auth-api'
-import { fetchPublicTravelNotes, type TravelNoteSummary } from '../../utils/diary-note'
+import {
+  fetchPublicTravelNotes,
+  likeTravelNote,
+  unlikeTravelNote,
+  type TravelNoteSummary,
+} from '../../utils/diary-note'
 
 type DiaryCategory = 'all' | 'campus' | 'citywalk' | 'mountain' | 'culture'
 
@@ -13,7 +18,8 @@ interface DiaryCard {
   title: string
   author: string
   authorInitial: string
-  likes: string
+  likeCount: number
+  likedByMe: boolean
   coverImage: string
   coverHeight: number
   category: DiaryCategory
@@ -95,11 +101,34 @@ function buildPublishedCard(note: TravelNoteSummary, index: number): DiaryCard {
     title: note.title.trim() || '未命名日记',
     author,
     authorInitial: author.slice(0, 1) || '旅',
-    likes: formatLikeCount(900 + note.spotCount * 430 + note.title.length * 28 + index * 67),
+    likeCount: note.likeCount,
+    likedByMe: note.likedByMe,
     coverImage: note.coverImage || fallbackCover,
     coverHeight: seedHeights[index % seedHeights.length],
     category: 'all',
   }
+}
+
+const likeSubmittingMap = ref<Record<string, boolean>>({})
+
+function isLikeSubmitting(noteId?: string): boolean {
+  if (!noteId) {
+    return false
+  }
+  return Boolean(likeSubmittingMap.value[noteId])
+}
+
+function patchCardLikeState(noteId: string, payload: { likeCount: number, likedByMe: boolean }) {
+  publishedCards.value = publishedCards.value.map((item) => {
+    if (item.noteId !== noteId) {
+      return item
+    }
+    return {
+      ...item,
+      likeCount: payload.likeCount,
+      likedByMe: payload.likedByMe,
+    }
+  })
 }
 
 async function refreshPublishedCards() {
@@ -119,6 +148,57 @@ async function refreshPublishedCards() {
     })
   } finally {
     loadingPublishedCards.value = false
+  }
+}
+
+async function handleToggleLike(item: DiaryCard) {
+  if (!item.noteId || isLikeSubmitting(item.noteId)) {
+    return
+  }
+
+  const previousLikedByMe = item.likedByMe
+  const previousLikeCount = item.likeCount
+  const nextLikedByMe = !previousLikedByMe
+  const nextLikeCount = Math.max(previousLikeCount + (nextLikedByMe ? 1 : -1), 0)
+
+  likeSubmittingMap.value = {
+    ...likeSubmittingMap.value,
+    [item.noteId]: true,
+  }
+  patchCardLikeState(item.noteId, {
+    likeCount: nextLikeCount,
+    likedByMe: nextLikedByMe,
+  })
+
+  try {
+    const nextState = nextLikedByMe
+      ? await likeTravelNote(item.noteId)
+      : await unlikeTravelNote(item.noteId)
+
+    patchCardLikeState(item.noteId, {
+      likeCount: nextState.likeCount,
+      likedByMe: nextState.likedByMe,
+    })
+  } catch (error) {
+    patchCardLikeState(item.noteId, {
+      likeCount: previousLikeCount,
+      likedByMe: previousLikedByMe,
+    })
+
+    const message = error instanceof Error ? error.message : '点赞操作失败'
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+    if (message === '请先登录') {
+      setTimeout(() => {
+        uni.reLaunch({ url: '/pages/login/index' })
+      }, 180)
+    }
+  } finally {
+    const nextMap = { ...likeSubmittingMap.value }
+    delete nextMap[item.noteId]
+    likeSubmittingMap.value = nextMap
   }
 }
 
@@ -231,9 +311,17 @@ onShow(() => {
                     <text class="author-name">{{ item.author }}</text>
                   </view>
 
-                  <view class="like-wrap">
-                    <image class="like-icon" src="/static/icons/heart.svg" mode="aspectFit" />
-                    <text class="like-count">{{ item.likes }}</text>
+                  <view
+                    class="like-wrap"
+                    :class="{ active: item.likedByMe, pending: isLikeSubmitting(item.noteId) }"
+                    @click.stop="handleToggleLike(item)"
+                  >
+                    <image
+                      class="like-icon"
+                      :src="item.likedByMe ? '/static/icons/heart-filled.svg' : '/static/icons/heart.svg'"
+                      mode="aspectFit"
+                    />
+                    <text class="like-count">{{ formatLikeCount(item.likeCount) }}</text>
                   </view>
                 </view>
               </view>
@@ -258,9 +346,17 @@ onShow(() => {
                     <text class="author-name">{{ item.author }}</text>
                   </view>
 
-                  <view class="like-wrap">
-                    <image class="like-icon" src="/static/icons/heart.svg" mode="aspectFit" />
-                    <text class="like-count">{{ item.likes }}</text>
+                  <view
+                    class="like-wrap"
+                    :class="{ active: item.likedByMe, pending: isLikeSubmitting(item.noteId) }"
+                    @click.stop="handleToggleLike(item)"
+                  >
+                    <image
+                      class="like-icon"
+                      :src="item.likedByMe ? '/static/icons/heart-filled.svg' : '/static/icons/heart.svg'"
+                      mode="aspectFit"
+                    />
+                    <text class="like-count">{{ formatLikeCount(item.likeCount) }}</text>
                   </view>
                 </view>
               </view>
@@ -564,6 +660,15 @@ onShow(() => {
 .like-wrap {
   gap: 6rpx;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.like-wrap.active {
+}
+
+.like-wrap.pending {
+  opacity: 0.72;
 }
 
 .like-icon {

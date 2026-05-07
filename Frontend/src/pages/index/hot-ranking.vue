@@ -125,12 +125,14 @@ function retryLoad() {
 }
 
 .page {
-  min-height: 100vh;
+  height: 100vh;
   background:
     radial-gradient(circle at top right, rgba(147, 210, 255, 0.9), rgba(147, 210, 255, 0) 28%),
     linear-gradient(180deg, #e9f4fb 0%, #ddeaf3 100%);
   padding: calc(var(--status-bar-height) + 28rpx) 28rpx 36rpx;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero {
@@ -287,7 +289,8 @@ function retryLoad() {
 }
 
 .list-scroll {
-  height: calc(100vh - var(--status-bar-height) - 390rpx);
+  flex: 1;
+  min-height: 0;
   margin-top: 24rpx;
 }
 
@@ -295,7 +298,7 @@ function retryLoad() {
   display: flex;
   flex-direction: column;
   gap: 20rpx;
-  padding-bottom: 24rpx;
+  padding-bottom: 72rpx;
 }
 
 .state-card {

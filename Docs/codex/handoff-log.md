@@ -1,5 +1,23 @@
 # Codex Handoff Log
 
+## 2026-05-07 12:32:00 +08:00
+
+- task: `diary like feature implementation`
+- current_state: `done`
+- files_touched: `Backend/model/travel_note.py`, `Backend/model/__init__.py`, `Backend/utils/auth.py`, `Backend/crud/travel_notes.py`, `Backend/routers/travel_notes.py`, `Backend/test/test_travel_notes_api.py`, `Database/schema.sql`, `Database/db_init.py`, `Database/README.md`, `Docs/api-spec.md`, `Docs/codex/plans/2026-05-07-diary-like-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`, `Frontend/src/utils/diary-note.ts`, `Frontend/src/pages/diary/index.vue`, `Frontend/src/pages/diary/detail.vue`, `Frontend/src/components/diary/DiaryDetailHero.vue`, `Frontend/src/static/icons/heart-filled.svg`
+- verification_run: `python -m compileall Backend\\crud\\travel_notes.py Backend\\routers\\travel_notes.py Backend\\utils\\auth.py Backend\\model\\travel_note.py Database\\db_init.py`; `conda run -n trip python -m pytest Backend\\test\\test_travel_notes_api.py -q`; `npm run build:h5`; `C:\\Users\\zjh\\.conda\\envs\\trip\\python.exe Database\\db_init.py`; FastAPI + MySQL smoke test for public list, detail, like, unlike`
+- next_step: 在 H5 页面手动刷新 `http://localhost:3002/#/pages/diary/index` 和某篇日记详情页，确认点赞态、计数变化和未登录跳转交互符合预期
+- blockers: `none`
+
+## 2026-05-07 12:20:00 +08:00
+
+- task: `diary like feature planning`
+- current_state: `planned`
+- files_touched: `Docs/codex/plans/2026-05-07-diary-like-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `code inspection of travel-note model, CRUD, router, and frontend diary pages`
+- next_step: 进入实现时先补 `TravelNoteLike` 模型和可选登录用户依赖，再落点赞接口与列表/详情返回字段
+- blockers: `none`
+
 ## 2026-05-06 22:14:00 +08:00
 
 - task: `diary editor add-review and outro ordering`
@@ -132,4 +150,139 @@
 - files_touched: `Frontend/src/pages/diary/editor.vue`, `Frontend/src/components/diary/DiaryMetaForm.vue`, `Frontend/src/components/diary/DiaryOutroBlock.vue`, `docs/codex/current-state.md`, `docs/codex/handoff-log.md`
 - verification_run: `npm run build:h5`; restarted the H5 dev server on `http://localhost:3002/`; `Invoke-WebRequest http://localhost:3002/`
 - next_step: 刷新当前 H5 页面并再次进入 `/pages/diary/editor`，确认结语卡片显示在景点段落列表之后且可滚动到
+- blockers: `none`
+
+## 2026-05-07 10:34:35 +08:00
+
+- task: `homepage recommendation board ui`
+- current_state: `in_progress`
+- files_touched: `Docs/codex/plans/2026-05-07-homepage-recommendation-ui-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `design direction validated in browser mockups`
+- next_step: 调整首页 Hero / 快捷入口 / AI 区高度，新增推荐榜组件，并将热点榜与推荐榜改成上下结构
+- blockers: `none`
+
+## 2026-05-07 10:40:02 +08:00
+
+- task: `homepage recommendation board ui`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHeroPanel.vue`, `Frontend/src/components/home/HomeActionMosaic.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeAiDock.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/home/home.types.ts`, `Docs/codex/plans/2026-05-07-homepage-recommendation-ui-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 如需继续推进推荐功能，可在首页路由页将静态 `recommendationItems` 替换为真实推荐接口结果
+- blockers: `none`
+
+## 2026-05-07 10:44:26 +08:00
+
+- task: `homepage recommendation board ui follow-up polish`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHeroPanel.vue`, `Frontend/src/components/home/HomeActionMosaic.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新 `http://localhost:3002/#/`，确认 Hero 不再显示说明性副文案，顶部三个快捷入口的视觉体量比上一版更小
+- blockers: `none`
+
+## 2026-05-07 10:46:25 +08:00
+
+- task: `homepage recommendation board ui visual polish`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeAiDock.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新 `http://localhost:3002/#/`，确认 AI 条颜色比上一版更浅，推荐榜每行右侧留白明显减少
+- blockers: `none`
+
+## 2026-05-07 10:52:14 +08:00
+
+- task: `homepage recommendation board ui structure alignment`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新 `http://localhost:3002/#/`，确认推荐榜每条结构和热点榜一致，只把底部评分信息替换成 tag
+- blockers: `none`
+
+## 2026-05-07 10:55:36 +08:00
+
+- task: `recommendation ranking page`
+- current_state: `in_progress`
+- files_touched: `Docs/codex/plans/2026-05-07-recommendation-ranking-page-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `requirement clarified from homepage block to standalone page`
+- next_step: 新增独立推荐榜页面与卡片组件，并将首页推荐榜“更多”接入新路由
+- blockers: `none`
+
+## 2026-05-07 11:01:42 +08:00
+
+- task: `recommendation ranking page`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/recommendation-ranking.vue`, `Frontend/src/components/recommendation-ranking/RecommendationRankingCard.vue`, `Frontend/src/components/recommendation-ranking/recommendation-ranking.data.ts`, `Frontend/src/pages/index/index.vue`, `Frontend/src/pages.json`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新首页后点击推荐榜“更多”，确认已进入独立推荐榜页，且卡片布局仿照热点榜、评分区域已替换成 tag
+- blockers: `none`
+
+## 2026-05-07 11:17:00 +08:00
+
+- task: `homepage and standalone recommendation ranking api integration`
+- current_state: `planned`
+- files_touched: `Docs/codex/plans/2026-05-07-recommendation-ranking-api-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `code inspection of recommendation UI, home router, spot router, and recommendation tests`
+- next_step: 先更新 `Docs/api-spec.md`，再实现 `/api/home/recommend-ranking` 与统一推荐排序规则，最后切前端真实接口
+- blockers: `none`
+
+## 2026-05-07 11:16:36 +08:00
+
+- task: `homepage and standalone recommendation ranking api integration`
+- current_state: `done`
+- files_touched: `Docs/api-spec.md`, `Backend/algorithm/recommend.py`, `Backend/routers/home.py`, `Backend/test/test_home_api.py`, `Backend/test/test_recommend.py`, `Frontend/src/utils/spot-api.ts`, `Frontend/src/composables/useHomeRecommendationRanking.ts`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/home/home.types.ts`, `Frontend/src/components/recommendation-ranking/RecommendationRankingCard.vue`, `Frontend/src/components/recommendation-ranking/recommendation-ranking.types.ts`, `Frontend/src/pages/index/index.vue`, `Frontend/src/pages/index/recommendation-ranking.vue`, `Docs/codex/plans/2026-05-07-recommendation-ranking-api-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `conda run -n trip python -m pytest Backend\\test\\test_recommend.py Backend\\test\\test_home_api.py Backend\\test\\test_spots_api.py -q`; `npm run build:h5`
+- next_step: 登录后分别检查首页推荐榜预览区和独立推荐榜页的真实数据展示；未登录时确认首页隐藏推荐榜、独立页显示登录引导
+- blockers: `none`
+
+## 2026-05-07 11:20:10 +08:00
+
+- task: `recommendation ranking image rendering fix`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/home/home.types.ts`, `Frontend/src/components/recommendation-ranking/RecommendationRankingCard.vue`, `Frontend/src/components/recommendation-ranking/recommendation-ranking.types.ts`, `Frontend/src/pages/index/index.vue`, `Frontend/src/pages/index/recommendation-ranking.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新首页和独立推荐榜页，确认推荐卡片左侧已显示真实景区图片，而不是字母色块
+- blockers: `none`
+
+## 2026-05-07 11:22:24 +08:00
+
+- task: `recommendation ranking matched-tag highlight polish`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/home/home.types.ts`, `Frontend/src/components/recommendation-ranking/RecommendationRankingCard.vue`, `Frontend/src/components/recommendation-ranking/recommendation-ranking.types.ts`, `Frontend/src/pages/index/index.vue`, `Frontend/src/pages/index/recommendation-ranking.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新首页和独立推荐榜页，确认独立页右上角显示“命中N项”，两页 tag 都使用胶囊样式，且命中用户兴趣标签的 tag 已高亮
+- blockers: `none`
+
+## 2026-05-07 11:25:00 +08:00
+
+- task: `recommendation ranking badge style alignment`
+- current_state: `done`
+- files_touched: `Frontend/src/components/recommendation-ranking/RecommendationRankingCard.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新独立推荐榜页，确认右上角“命中N项”徽标已改成首页同款灰底灰字
+- blockers: `none`
+
+## 2026-05-07 11:28:00 +08:00
+
+- task: `recommendation tag color semantics polish`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/pages/index/recommendation-ranking.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/recommendation-ranking/RecommendationRankingCard.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新首页和独立推荐榜页，确认命中 tag 为蓝色、未命中 tag 为黄色，且命中数徽标文案已改为 `N项`
+- blockers: `none`
+
+## 2026-05-07 12:14:00 +08:00
+
+- task: `homepage hero topbar vertical centering fix`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeHeroPanel.vue`, `docs/codex/current-state.md`, `docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: Refresh `http://localhost:3002/#/` and confirm the hero topbar no longer looks bottom-stuck in the row.
+- blockers: `none`
+
+## 2026-05-07 12:20:00 +08:00
+
+- task: `homepage hero brand chip optical vertical centering`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeHeroPanel.vue`, `docs/codex/current-state.md`, `docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: Refresh `http://localhost:3002/#/` and confirm the `TRAVEL DESK` label no longer looks bottom-stuck inside the capsule.
 - blockers: `none`

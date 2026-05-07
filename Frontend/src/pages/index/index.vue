@@ -6,25 +6,23 @@ import HomeActionMosaic from '../../components/home/HomeActionMosaic.vue'
 import HomeAiDock from '../../components/home/HomeAiDock.vue'
 import HomeHeroPanel from '../../components/home/HomeHeroPanel.vue'
 import HomeHotRankingPreview from '../../components/home/HomeHotRankingPreview.vue'
+import HomeRecommendationPreview from '../../components/home/HomeRecommendationPreview.vue'
 import HomeTabBar from '../../components/home/HomeTabBar.vue'
 import type {
   HomeActionMosaicItem,
   HomeHotPreviewItem,
-  HomePromptItem,
+  HomeRecommendationPreviewItem,
+  RecommendationTagChip,
   HomeTabItem,
 } from '../../components/home/home.types'
 import { useHomeHotRanking } from '../../composables/useHomeHotRanking'
+import { useHomeRecommendationRanking } from '../../composables/useHomeRecommendationRanking'
 import { getCurrentUserFromStorage, type AuthUserInfo } from '../../utils/auth-api'
 import { getSpotImageUrl } from '../../utils/spot-api'
 
 type NavigationMode = 'navigateTo' | 'switchTab'
 
 interface RoutedActionItem extends HomeActionMosaicItem {
-  pagePath: string
-  mode: NavigationMode
-}
-
-interface RoutedPromptItem extends HomePromptItem {
   pagePath: string
   mode: NavigationMode
 }
@@ -73,23 +71,6 @@ const actionItems: RoutedActionItem[] = [
   },
 ]
 
-const promptItems: RoutedPromptItem[] = [
-  {
-    key: 'half-day',
-    label: '规划半日游路线',
-    helper: '现在出发，顺路串起热门点',
-    pagePath: '/pages/navigation/outdoor',
-    mode: 'switchTab',
-  },
-  {
-    key: 'food-route',
-    label: '推荐附近能去吃的地方',
-    helper: '按距离、热度和评价筛一轮',
-    pagePath: '/pages/discovery/food',
-    mode: 'navigateTo',
-  },
-]
-
 const tabItems: RoutedTabItem[] = [
   {
     key: 'home',
@@ -133,6 +114,19 @@ const {
   loadHotRanking,
 } = useHomeHotRanking(3)
 
+const {
+  recommendationRankingItems,
+  isLoading: recommendationLoading,
+  errorMessage: recommendationErrorMessage,
+  loadRecommendationRanking,
+  resetRecommendationRanking,
+} = useHomeRecommendationRanking(3, {
+  autoLoad: false,
+  onUnauthorized: () => {
+    currentUser.value = getCurrentUserFromStorage()
+  },
+})
+
 const displayName = computed(() => {
   const nickname = currentUser.value?.nickname?.trim()
   return nickname || '旅行者'
@@ -151,6 +145,7 @@ const headlineText = computed(() => {
 })
 
 const avatarText = computed(() => displayName.value.slice(0, 1).toUpperCase())
+const currentUserTags = computed(() => new Set(currentUser.value?.tag ?? []))
 
 const hotPreviewItems = computed<HomeHotPreviewItem[]>(() =>
   hotRankingItems.value.map((item, index) => ({
@@ -163,9 +158,36 @@ const hotPreviewItems = computed<HomeHotPreviewItem[]>(() =>
   })),
 )
 
+const recommendationItems = computed<HomeRecommendationPreviewItem[]>(() =>
+  recommendationRankingItems.value.map((item, index) => ({
+    id: item.id,
+    name: item.name,
+    description: item.description,
+    tags: item.tags.map<RecommendationTagChip>((tag) => ({
+      label: tag,
+      matched: currentUserTags.value.has(tag),
+    })),
+    initial: item.initial,
+    imageUrl: getSpotImageUrl(item.id),
+    badgeText: item.matchingTagCount > 0 ? `${item.matchingTagCount}项` : '热推',
+    accent: index % 2 === 0 ? 'warm' : 'cool',
+  })),
+)
+
 function refreshSessionState() {
   currentUser.value = getCurrentUserFromStorage()
   currentHour.value = new Date().getHours()
+}
+
+async function refreshRecommendationSection() {
+  refreshSessionState()
+  if (!currentUser.value) {
+    resetRecommendationRanking()
+    return
+  }
+
+  await loadRecommendationRanking()
+  currentUser.value = getCurrentUserFromStorage()
 }
 
 function openRoute(pagePath: string, mode: NavigationMode) {
@@ -194,6 +216,14 @@ function handleSecondaryAction() {
   uni.navigateTo({ url: '/pages/index/hot-ranking' })
 }
 
+function handleRecommendationViewMore() {
+  uni.navigateTo({ url: '/pages/index/recommendation-ranking' })
+}
+
+function retryRecommendationRanking() {
+  void refreshRecommendationSection()
+}
+
 function handleActionSelect(key: string) {
   const target = actionItems.find((item) => item.key === key)
   if (!target) {
@@ -203,25 +233,13 @@ function handleActionSelect(key: string) {
   openRoute(target.pagePath, target.mode)
 }
 
-function handlePromptSelect(key: string) {
-  const target = promptItems.find((item) => item.key === key)
-  if (!target) {
-    return
-  }
-
-  openRoute(target.pagePath, target.mode)
-}
-
-function handleVoiceClick() {
-  uni.switchTab({ url: '/pages/navigation/outdoor' })
-}
-
 function handleSendClick() {
-  uni.navigateTo({ url: '/pages/index/hot-ranking' })
+  uni.switchTab({ url: '/pages/navigation/outdoor' })
 }
 
 onShow(() => {
   refreshSessionState()
+  void refreshRecommendationSection()
 })
 </script>
 
@@ -232,7 +250,6 @@ onShow(() => {
 
     <view class="dashboard-shell">
       <HomeHeroPanel
-        eyebrow=""
         :greeting="greetingText"
         :title="headlineText"
         :avatar-text="avatarText"
@@ -254,10 +271,16 @@ onShow(() => {
           @view-more="handleSecondaryAction"
         />
 
+        <HomeRecommendationPreview
+          v-if="currentUser"
+          :items="recommendationItems"
+          :loading="recommendationLoading"
+          :error-message="recommendationErrorMessage"
+          @retry="retryRecommendationRanking"
+          @view-more="handleRecommendationViewMore"
+        />
+
         <HomeAiDock
-          :prompts="promptItems"
-          @prompt-select="handlePromptSelect"
-          @voice-click="handleVoiceClick"
           @send-click="handleSendClick"
         />
       </view>
@@ -318,20 +341,20 @@ onShow(() => {
   z-index: 1;
   height: 100vh;
   padding:
-    calc(var(--status-bar-height) + 20rpx)
-    24rpx
-    calc(154rpx + env(safe-area-inset-bottom));
+    calc(var(--status-bar-height) + 14rpx)
+    18rpx
+    calc(148rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 14rpx;
+  justify-content: flex-start;
+  gap: 10rpx;
   box-sizing: border-box;
 }
 
 .dashboard-lower {
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 </style>

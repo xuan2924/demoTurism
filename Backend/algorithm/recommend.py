@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import heapq
 from typing import TypedDict
 
 from sqlalchemy import select
@@ -15,6 +14,17 @@ class HotRankingSpot(TypedDict):
     ratingAvg: float
     ratingCount: int
     description: str
+
+
+class RecommendationRankingSpot(TypedDict):
+    id: int
+    name: str
+    initial: str
+    description: str
+    tags: list[str]
+    ratingAvg: float
+    ratingCount: int
+    matchingTagCount: int
 
 
 async def get_hot_ranking_spots(db: AsyncSession, top_k: int) -> list[HotRankingSpot]:
@@ -49,10 +59,65 @@ async def get_hot_spots(db: AsyncSession, top_k: int) -> list[str]:
     return [spot["name"] for spot in await get_hot_ranking_spots(db, top_k)]
 
 
+def _normalize_tags(raw_tags: object) -> list[str]:
+    if not isinstance(raw_tags, list):
+        return []
+    return [tag for tag in raw_tags if isinstance(tag, str)]
+
+
 def _count_matching_tags(spot_tags: object, user_tags: set[str]) -> int:
-    if not user_tags or not isinstance(spot_tags, list):
+    if not user_tags:
         return 0
-    return sum(1 for tag in spot_tags if isinstance(tag, str) and tag in user_tags)
+    return sum(1 for tag in _normalize_tags(spot_tags) if tag in user_tags)
+
+
+def _build_recommendation_sort_key(spot: RecommendationRankingSpot) -> tuple[float, float, float, int]:
+    rating_avg = float(spot["ratingAvg"] or 0)
+    rating_count = int(spot["ratingCount"] or 0)
+    popularity_score = rating_avg * rating_count
+    return (
+        float(spot["matchingTagCount"]),
+        popularity_score,
+        rating_avg,
+        -int(spot["id"]),
+    )
+
+
+async def get_recommend_ranking_spots(
+    db: AsyncSession,
+    user_tags: list[str] | None,
+    top_k: int,
+) -> list[RecommendationRankingSpot]:
+    stmt = select(
+        Navigation.id,
+        Navigation.name,
+        Navigation.initial,
+        Navigation.description,
+        Navigation.tag,
+        Navigation.rating_avg,
+        Navigation.rating_count,
+    )
+    result = await db.execute(stmt)
+
+    normalized_user_tags = {tag for tag in (user_tags or []) if isinstance(tag, str)}
+    ranked_spots: list[RecommendationRankingSpot] = []
+    for spot_id, name, initial, description, raw_tags, rating_avg, rating_count in result.all():
+        tags = _normalize_tags(raw_tags)
+        ranked_spots.append(
+            {
+                "id": int(spot_id),
+                "name": name,
+                "initial": initial,
+                "description": description,
+                "tags": tags,
+                "ratingAvg": float(rating_avg or 0),
+                "ratingCount": int(rating_count or 0),
+                "matchingTagCount": _count_matching_tags(tags, normalized_user_tags),
+            }
+        )
+
+    ranked_spots.sort(key=_build_recommendation_sort_key, reverse=True)
+    return ranked_spots[:top_k]
 
 
 async def get_recommended_spots(
@@ -60,18 +125,4 @@ async def get_recommended_spots(
     user_tags: list[str] | None,
     top_k: int,
 ) -> list[str]:
-    stmt = select(Navigation.name, Navigation.tag, Navigation.rating_avg)
-    result = await db.execute(stmt)
-
-    normalized_user_tags = {tag for tag in (user_tags or []) if isinstance(tag, str)}
-    ranked_spots = [
-        (
-            name,
-            _count_matching_tags(spot_tags, normalized_user_tags),
-            float(rating_avg or 0),
-        )
-        for name, spot_tags, rating_avg in result.all()
-    ]
-
-    top_spots = heapq.nlargest(top_k, ranked_spots, key=lambda item: (item[1], item[2]))
-    return [name for name, _, _ in top_spots]
+    return [spot["name"] for spot in await get_recommend_ranking_spots(db, user_tags, top_k)]

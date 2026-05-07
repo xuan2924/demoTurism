@@ -37,7 +37,7 @@ CREATE_TRIGGER_NAME_RE = re.compile(
     r"CREATE\s+TRIGGER\s+`([^`]+)`",
     re.IGNORECASE,
 )
-AUTO_INCREMENT_ID_TABLES = ("User", "TravelNote", "SpotReview", "Token")
+AUTO_INCREMENT_ID_TABLES = ("User", "TravelNote", "TravelNoteLike", "SpotReview", "Token")
 
 
 TAGS_CANDIDATES = [
@@ -109,6 +109,57 @@ SEED_TOKENS = [
         "expired_at": "2026-12-31 23:59:59",
         "revoked_at": "2026-05-05 21:00:00",
         "created_at": "2026-05-03 21:00:00",
+    },
+]
+
+SEED_TRAVEL_NOTE_LIKES = [
+    {
+        "id": 5001,
+        "travel_note_id": 1001,
+        "user_id": 2,
+        "created_at": "2026-05-01 20:00:00",
+    },
+    {
+        "id": 5002,
+        "travel_note_id": 1001,
+        "user_id": 3,
+        "created_at": "2026-05-02 08:00:00",
+    },
+    {
+        "id": 5003,
+        "travel_note_id": 1002,
+        "user_id": 1,
+        "created_at": "2026-05-02 21:00:00",
+    },
+    {
+        "id": 5004,
+        "travel_note_id": 1003,
+        "user_id": 1,
+        "created_at": "2026-05-03 21:00:00",
+    },
+    {
+        "id": 5005,
+        "travel_note_id": 1003,
+        "user_id": 2,
+        "created_at": "2026-05-03 22:00:00",
+    },
+    {
+        "id": 5006,
+        "travel_note_id": 1004,
+        "user_id": 2,
+        "created_at": "2026-05-04 18:00:00",
+    },
+    {
+        "id": 5007,
+        "travel_note_id": 1005,
+        "user_id": 3,
+        "created_at": "2026-05-04 20:30:00",
+    },
+    {
+        "id": 5008,
+        "travel_note_id": 1006,
+        "user_id": 1,
+        "created_at": "2026-05-05 19:10:00",
     },
 ]
 
@@ -971,17 +1022,52 @@ async def load_seed_tokens(db_url: str) -> int:
     return len(rows)
 
 
+async def load_seed_travel_note_likes(db_url: str) -> int:
+    rows = [
+        {
+            "id": item["id"],
+            "travel_note_id": item["travel_note_id"],
+            "user_id": item["user_id"],
+            "created_at": _parse_dt(item["created_at"]),
+        }
+        for item in SEED_TRAVEL_NOTE_LIKES
+    ]
+
+    db_engine = create_async_engine(db_url, echo=False)
+    async with db_engine.begin() as conn:
+        await conn.execute(
+            text(
+                """
+                INSERT INTO TravelNoteLike
+                  (id, travel_note_id, user_id, created_at)
+                VALUES
+                  (:id, :travel_note_id, :user_id, :created_at)
+                ON DUPLICATE KEY UPDATE
+                  travel_note_id = VALUES(travel_note_id),
+                  user_id = VALUES(user_id),
+                  created_at = VALUES(created_at)
+                """
+            ),
+            rows,
+        )
+
+    await db_engine.dispose()
+    return len(rows)
+
+
 async def main() -> None:
     server_url, db_url = _build_urls()
     await ensure_schema(server_url, db_url)
     n = await load_data(db_url)
     user_count = await load_test_users(db_url)
     note_count, review_count = await load_seed_travel_notes(db_url)
+    like_count = await load_seed_travel_note_likes(db_url)
     token_count = await load_seed_tokens(db_url)
     print(f"loaded navigation rows: {n}")
     print(f"loaded test users: {user_count}")
     print(f"loaded seed travel notes: {note_count}")
     print(f"loaded seed spot reviews: {review_count}")
+    print(f"loaded seed travel note likes: {like_count}")
     print(f"loaded seed tokens: {token_count}")
     print("test user credentials:")
     for user in TEST_USERS:

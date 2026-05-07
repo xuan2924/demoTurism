@@ -21,7 +21,7 @@ const previewItems = computed(() => props.items.slice(0, 3))
   <view class="ranking">
     <view class="ranking-head">
       <view class="ranking-copy">
-        <text class="ranking-title">热门景点</text>
+        <text class="ranking-title">景区热点榜</text>
       </view>
       <view class="ranking-more" @click="emit('view-more')">
         <text class="ranking-more-text">更多</text>
@@ -66,8 +66,8 @@ const previewItems = computed(() => props.items.slice(0, 3))
 
 <style scoped>
 .ranking {
-  padding: 20rpx;
-  border-radius: 26rpx;
+  padding: 18rpx;
+  border-radius: 28rpx;
   background: rgba(251, 253, 255, 0.98);
   box-shadow: 0 8rpx 20rpx rgba(115, 146, 190, 0.08);
   border: 1rpx solid rgba(210, 222, 242, 0.9);
@@ -88,27 +88,27 @@ const previewItems = computed(() => props.items.slice(0, 3))
 
 .ranking-title {
   margin-top: 0;
-  font-size: 36rpx;
+  font-size: 30rpx;
   color: #2f4f7f;
   font-weight: 700;
 }
 
 .ranking-more {
-  padding: 10rpx 14rpx;
+  padding: 8rpx 14rpx;
   border-radius: 999rpx;
   background: #eef4fd;
   flex-shrink: 0;
 }
 
 .ranking-more-text {
-  font-size: 20rpx;
+  font-size: 18rpx;
   color: #6d84a9;
   line-height: 1;
 }
 
 .ranking-state {
-  margin-top: 16rpx;
-  padding: 24rpx 22rpx;
+  margin-top: 12rpx;
+  padding: 20rpx 18rpx;
   border-radius: 28rpx;
   background: rgba(255, 255, 255, 0.82);
 }
@@ -119,37 +119,37 @@ const previewItems = computed(() => props.items.slice(0, 3))
 }
 
 .ranking-state-title {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #244a89;
   font-weight: 700;
 }
 
 .ranking-state-sub {
-  margin-top: 10rpx;
-  font-size: 20rpx;
+  margin-top: 8rpx;
+  font-size: 18rpx;
   line-height: 1.5;
   color: #657da5;
 }
 
 .ranking-retry {
-  margin-top: 16rpx;
+  margin-top: 14rpx;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12rpx 18rpx;
+  padding: 10rpx 16rpx;
   border-radius: 999rpx;
   background: #1f68d6;
 }
 
 .ranking-retry-text {
-  font-size: 18rpx;
+  font-size: 16rpx;
   font-weight: 700;
   color: #f4f9ff;
   line-height: 1;
 }
 
 .ranking-list {
-  margin-top: 12rpx;
+  margin-top: 10rpx;
   display: flex;
   flex-direction: column;
   gap: 8rpx;
@@ -157,17 +157,17 @@ const previewItems = computed(() => props.items.slice(0, 3))
 
 .ranking-row {
   display: grid;
-  grid-template-columns: 92rpx minmax(0, 1fr);
-  gap: 14rpx;
+  grid-template-columns: 84rpx minmax(0, 1fr);
+  gap: 12rpx;
   align-items: center;
-  padding: 14rpx;
-  border-radius: 20rpx;
+  padding: 12rpx;
+  border-radius: 18rpx;
   background: #f7faff;
 }
 
 .ranking-row-image {
-  width: 92rpx;
-  height: 92rpx;
+  width: 84rpx;
+  height: 84rpx;
   border-radius: 16rpx;
   background: #dfeaf8;
 }
@@ -191,7 +191,7 @@ const previewItems = computed(() => props.items.slice(0, 3))
 }
 
 .ranking-row-title {
-  font-size: 28rpx;
+  font-size: 24rpx;
   line-height: 1.25;
   color: #2f4f7f;
   font-weight: 700;
@@ -204,15 +204,15 @@ const previewItems = computed(() => props.items.slice(0, 3))
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: #eef4fd;
-  font-size: 18rpx;
+  font-size: 16rpx;
   line-height: 1.2;
   color: #5f7fb0;
   font-weight: 700;
 }
 
 .ranking-row-description {
-  margin-top: 6rpx;
-  font-size: 20rpx;
+  margin-top: 4rpx;
+  font-size: 18rpx;
   line-height: 1.35;
   color: #7387a6;
   white-space: nowrap;
@@ -221,8 +221,8 @@ const previewItems = computed(() => props.items.slice(0, 3))
 }
 
 .ranking-row-meta {
-  margin-top: 6rpx;
-  font-size: 20rpx;
+  margin-top: 4rpx;
+  font-size: 18rpx;
   line-height: 1.35;
   color: #8192aa;
 }

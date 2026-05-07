@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.dialects.mysql import MEDIUMBLOB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -77,3 +77,27 @@ class SpotReview(Base):
 
     def get_content_text(self) -> str:
         return decode_text_from_binary(self.content)
+
+
+class TravelNoteLike(Base):
+    __tablename__ = "TravelNoteLike"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    travel_note_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("TravelNote.id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("User.id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("travel_note_id", "user_id", name="uk_travel_note_like_note_user"),
+        Index("idx_travel_note_like_note", "travel_note_id"),
+        Index("idx_travel_note_like_user", "user_id"),
+        {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_0900_ai_ci"},
+    )

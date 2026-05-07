@@ -15,6 +15,17 @@ export interface HomeHotRankingItem {
   description: string
 }
 
+export interface RecommendationRankingApiItem {
+  id: number
+  name: string
+  initial: string
+  description: string
+  tags: string[]
+  ratingAvg: number
+  ratingCount: number
+  matchingTagCount: number
+}
+
 export interface CurrentSpotLocation {
   latitude: number
   longitude: number
@@ -62,6 +73,38 @@ export async function getHomeHotRanking(topK: number = 3): Promise<HomeHotRankin
   }
 
   return res.data
+}
+
+export async function getHomeRecommendationRanking(topK: number = 3): Promise<RecommendationRankingApiItem[]> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('请先登录')
+  }
+
+  const res = await new Promise<ApiResponse<RecommendationRankingApiItem[]>>((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl('/api/home/recommend-ranking'),
+      method: 'GET',
+      data: { topK },
+      header: { Authorization: token },
+      success: (response) => resolve(response.data as ApiResponse<RecommendationRankingApiItem[]>),
+      fail: () => reject(new Error('推荐榜加载失败')),
+    })
+  })
+
+  if (res.code === 401) {
+    clearAuthSession()
+    throw new Error('请先登录')
+  }
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '推荐榜加载失败')
+  }
+
+  return res.data.map((item) => ({
+    ...item,
+    tags: Array.isArray(item.tags) ? item.tags : [],
+  }))
 }
 
 export async function getRecommendedSpots(topK: number = 10): Promise<string[]> {

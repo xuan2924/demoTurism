@@ -82,7 +82,7 @@ function retryLoad() {
       </view>
     </view>
 
-    <scroll-view scroll-y class="list-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="list-scroll">
       <view v-if="isLoading && !hotRankingItems.length" class="state-card">
         <text class="state-title">榜单加载中</text>
         <text class="state-sub">正在整理城市里最受欢迎的景点。</text>
@@ -340,3 +340,4 @@ function retryLoad() {
   line-height: 1;
 }
 </style>
+

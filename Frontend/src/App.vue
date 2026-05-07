@@ -43,4 +43,28 @@ page {
 .uni-tabbar-bottom {
   display: none !important;
 }
+
+html,
+body,
+#app,
+page,
+.uni-page-wrapper,
+.uni-page-body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#app::-webkit-scrollbar,
+page::-webkit-scrollbar,
+.uni-page-wrapper::-webkit-scrollbar,
+.uni-page-body::-webkit-scrollbar,
+scroll-view::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent;
+}
 </style>

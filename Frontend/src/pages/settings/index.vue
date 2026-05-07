@@ -8,7 +8,7 @@
       <view class="placeholder"></view>
     </view>
 
-    <scroll-view scroll-y class="settings-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="settings-scroll">
       <view class="section">
         <text class="section-title">账号设置</text>
         <view class="setting-item" @click="navigateTo('profile')">
@@ -332,3 +332,4 @@ onShow(() => {
   height: 16rpx;
 }
 </style>
+

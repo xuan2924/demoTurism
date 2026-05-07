@@ -303,3 +303,39 @@
 - verification_run: `gh pr view 15 --repo xuan2924/demoTurism --json number,title,headRefName,baseRefName,author,mergeStateStatus,isDraft,url`; `git fetch origin master zjh`
 - next_step: 在 `zjh` 分支执行与 `origin/master` 的合并，列出具体冲突文件并逐个解决
 - blockers: `none`
+
+## 2026-05-07 20:11:49 +08:00
+
+- task: `diary recommendation feed planning`
+- current_state: `planned`
+- files_touched: `Docs/codex/plans/2026-05-07-diary-recommendation-feed-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `code inspection of Backend/crud/travel_notes.py, Backend/routers/travel_notes.py, Backend/model/user.py, Backend/model/travel_note.py, Frontend/src/utils/diary-note.ts, Frontend/src/pages/diary/index.vue, Frontend/src/pages/diary/detail.vue, Docs/api-spec.md`
+- next_step: 先更新 `Docs/api-spec.md` 的公开游记列表排序、分页和刷新约定，再进入后端实现
+- blockers: `none`
+
+## 2026-05-07 20:21:03 +08:00
+
+- task: `diary recommendation feed implementation`
+- current_state: `done`
+- files_touched: `Docs/api-spec.md`, `Docs/日记功能完成情况.md`, `Backend/crud/travel_notes.py`, `Backend/routers/travel_notes.py`, `Backend/test/test_travel_notes_api.py`, `Frontend/src/utils/diary-note.ts`, `Frontend/src/pages/diary/index.vue`, `Frontend/src/pages/diary/detail.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`, `Docs/codex/plans/2026-05-07-diary-recommendation-feed-plan.md`
+- verification_run: `python -m compileall Backend\crud\travel_notes.py Backend\routers\travel_notes.py`; `conda run -n trip python -m pytest Backend\test\test_travel_notes_api.py -q`; `conda run -n trip python -m pytest Backend\test\test_travel_notes_api.py Backend\test\test_home_api.py Backend\test\test_recommend.py -q`; `npm run build:h5`; `rg -n "未登录无法点赞|请先登录|reLaunch\(\{ url: '/pages/login/index'" Frontend\src\pages\diary Frontend\src\utils\diary-note.ts`
+- next_step: 手动在 H5 上验证匿名点赞提示、登录态排序变化与下拉刷新前插体验
+- blockers: `none`
+
+## 2026-05-07 21:29:26 +08:00
+
+- task: `db_init add 10 users and 40 diaries`
+- current_state: `done`
+- files_touched: `Database/db_init.py`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `python -m compileall Database\db_init.py`; `python Database\db_init.py`
+- next_step: 如需补充点赞热度分布，可继续扩展 `SEED_TRAVEL_NOTE_LIKES` 覆盖新加日记
+- blockers: `none`
+
+## 2026-05-07 22:05:00 +08:00
+
+- task: `global scrollbar hiding`
+- current_state: `done`
+- files_touched: `Frontend/src/App.vue`, `Frontend/src/pages/discovery/nearby.vue`, `Frontend/src/pages/discovery/nearby-detail.vue`, `Frontend/src/pages/discovery/food.vue`, `Frontend/src/pages/diary/index.vue`, `Frontend/src/pages/diary/detail.vue`, `Frontend/src/pages/diary/editor.vue`, `Frontend/src/pages/settings/index.vue`, `Frontend/src/pages/spot/select.vue`, `Frontend/src/pages/trip/index.vue`, `Frontend/src/pages/trip/detail.vue`, `Frontend/src/pages/navigation/indoor.vue`, `Frontend/src/pages/navigation/internal-select.vue`, `Frontend/src/pages/navigation/outdoor.vue`, `Frontend/src/pages/index/hot-ranking.vue`, `Frontend/src/pages/index/recommendation-ranking.vue`, `Frontend/src/pages/profile/interest-tags.vue`, `Frontend/src/components/diary/DiarySpotPickerSheet.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -UPn "<scroll-view(?![^>]*show-scrollbar=)" Frontend\src`; `npm run build:h5`; `npm run build:mp-weixin`
+- next_step: 若还需要视觉收口，可把双列瀑布流卡片宽度继续改成自适应，减少隐藏滚动条后不同内核的边距差异
+- blockers: `none`

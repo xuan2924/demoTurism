@@ -1267,7 +1267,7 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 #### 16. 获取公开游记列表
 
 - **接口地址**: `GET /api/travel-notes`
-- **接口说明**: 返回公开游记摘要列表，用于发现页“日记广场 / 日记 Feed 流”展示。该接口允许匿名访问；若请求头中携带有效 token，则会额外返回当前用户对应的 `likedByMe` 状态。
+- **接口说明**: 返回公开游记摘要列表，用于发现页“日记广场 / 日记 Feed 流”展示。该接口允许匿名访问；若请求头中携带有效 token，则会额外返回当前用户对应的 `likedByMe` 状态，并按个性化推荐规则排序。
 - **请求头**:
   - `Authorization: <token>`（可选）
 - **查询参数**:
@@ -1275,12 +1275,12 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 | 参数名 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | page | int | 否 | 页码，默认 `1` |
-| pageSize | int | 否 | 每页数量，默认 `10`，最大 `50` |
+| pageSize | int | 否 | 每页数量，默认 `20`，最大 `50` |
 
 - **请求示例**:
 
 ```http
-GET /api/travel-notes?page=1&pageSize=10
+GET /api/travel-notes?page=1&pageSize=20
 ```
 
 - **响应示例**:
@@ -1291,7 +1291,7 @@ GET /api/travel-notes?page=1&pageSize=10
   "message": "success",
   "data": {
     "page": 1,
-    "pageSize": 10,
+    "pageSize": 20,
     "total": 6,
     "items": [
       {
@@ -1313,7 +1313,10 @@ GET /api/travel-notes?page=1&pageSize=10
 ```
 
 - **补充约定**:
-  - 列表按 `createdAt desc, id desc` 排序。
+  - 已登录时，排序规则为：先按当前用户 `tag` 与游记作者 `tag` 的匹配数量倒序；若匹配数量相同，再按 `likeCount` 倒序；若仍相同，再按 `createdAt desc, id desc` 稳定排序。
+  - 未登录时，排序规则为：按 `likeCount` 倒序；若点赞数相同，再按 `createdAt desc, id desc` 稳定排序。
+  - 客户端首次加载和向下滚动加载均应使用 `pageSize=20`。
+  - 客户端下拉刷新应重新请求 `page=1&pageSize=20`，将未出现在当前本地列表中的条目前插到列表顶部，并用响应中的重叠条目更新本地点赞态等摘要字段。
   - 本接口返回摘要，不返回 `intro`、`outro` 或 `reviews`。
   - 未携带 `Authorization` 时，`likedByMe` 固定返回 `false`。
   - 发现页点击某一项后，应再调用 `GET /api/travel-notes/{noteId}` 获取整篇详情。

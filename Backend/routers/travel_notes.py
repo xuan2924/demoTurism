@@ -129,10 +129,12 @@ async def get_my_travel_notes(
 async def get_public_travel_notes(
     page: int = Query(1, gt=0),
     current_user: User | None = Depends(get_optional_current_user),
-    pageSize: int = Query(10, gt=0, le=50),
+    pageSize: int = Query(20, gt=0, le=50),
     db: AsyncSession = Depends(get_db),
 ):
-    data = await list_public_travel_notes(db, page, pageSize, current_user.id if current_user else None)
+    current_user_id = current_user.id if current_user else None
+    current_user_tags = current_user.tag if current_user else None
+    data = await list_public_travel_notes(db, page, pageSize, current_user_id, current_user_tags)
     return success_response(data=data)
 
 

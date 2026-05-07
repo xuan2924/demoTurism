@@ -58,7 +58,7 @@ TAGS_CANDIDATES = [
     "轻松随行",
 ]
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-TEST_USERS = [
+BASE_TEST_USERS = [
     {
         "id": 1,
         "phone": "13800138000",
@@ -84,6 +84,23 @@ TEST_USERS = [
         "visited_spots": [],
     },
 ]
+
+
+EXTRA_TEST_USERS = [
+    {"id": 4, "phone": "13610000004", "password": "seedpass04", "nickname": "旅行扩展用户04", "tag": ["自然风光", "美食探店"], "visited_spots": [3, 5]},
+    {"id": 5, "phone": "13610000005", "password": "seedpass05", "nickname": "旅行扩展用户05", "tag": ["人文历史", "购物逛街"], "visited_spots": [6, 7]},
+    {"id": 6, "phone": "13610000006", "password": "seedpass06", "nickname": "旅行扩展用户06", "tag": ["城市漫游", "运动健身"], "visited_spots": [15, 30]},
+    {"id": 7, "phone": "13610000007", "password": "seedpass07", "nickname": "旅行扩展用户07", "tag": ["休闲放松", "观光打卡"], "visited_spots": [32, 33]},
+    {"id": 8, "phone": "13610000008", "password": "seedpass08", "nickname": "旅行扩展用户08", "tag": ["亲子出游", "摄影出片"], "visited_spots": [38, 3]},
+    {"id": 9, "phone": "13610000009", "password": "seedpass09", "nickname": "旅行扩展用户09", "tag": ["美食探店", "学习参观"], "visited_spots": [5, 6]},
+    {"id": 10, "phone": "13610000010", "password": "seedpass10", "nickname": "旅行扩展用户10", "tag": ["购物逛街", "娱乐体验"], "visited_spots": [7, 15]},
+    {"id": 11, "phone": "13610000011", "password": "seedpass11", "nickname": "旅行扩展用户11", "tag": ["运动健身", "社交聚会"], "visited_spots": [30, 32]},
+    {"id": 12, "phone": "13610000012", "password": "seedpass12", "nickname": "旅行扩展用户12", "tag": ["观光打卡", "深度探索"], "visited_spots": [33, 38]},
+    {"id": 13, "phone": "13610000013", "password": "seedpass13", "nickname": "旅行扩展用户13", "tag": ["摄影出片", "轻松随行"], "visited_spots": [3, 15]},
+]
+
+
+TEST_USERS = BASE_TEST_USERS + EXTRA_TEST_USERS
 
 SEED_TOKENS = [
     {
@@ -162,6 +179,78 @@ SEED_TRAVEL_NOTE_LIKES = [
         "created_at": "2026-05-05 19:10:00",
     },
 ]
+
+EXTRA_SEED_TRAVEL_NOTE_LIKES = [
+    {"id": 6001, "travel_note_id": 1101, "user_id": 2, "created_at": "2026-05-06 09:20:00"},
+    {"id": 6002, "travel_note_id": 1102, "user_id": 3, "created_at": "2026-05-06 11:20:00"},
+    {"id": 6003, "travel_note_id": 1103, "user_id": 4, "created_at": "2026-05-06 13:20:00"},
+    {"id": 6004, "travel_note_id": 1104, "user_id": 5, "created_at": "2026-05-06 15:20:00"},
+    {"id": 6005, "travel_note_id": 1105, "user_id": 6, "created_at": "2026-05-06 17:20:00"},
+    {"id": 6006, "travel_note_id": 1106, "user_id": 7, "created_at": "2026-05-06 19:20:00"},
+    {"id": 6007, "travel_note_id": 1107, "user_id": 8, "created_at": "2026-05-06 21:20:00"},
+    {"id": 6008, "travel_note_id": 1108, "user_id": 9, "created_at": "2026-05-06 23:20:00"},
+    {"id": 6009, "travel_note_id": 1109, "user_id": 10, "created_at": "2026-05-07 01:20:00"},
+    {"id": 6010, "travel_note_id": 1110, "user_id": 11, "created_at": "2026-05-07 03:20:00"},
+    {"id": 6011, "travel_note_id": 1111, "user_id": 12, "created_at": "2026-05-07 05:20:00"},
+    {"id": 6012, "travel_note_id": 1112, "user_id": 13, "created_at": "2026-05-07 07:20:00"},
+    {"id": 6013, "travel_note_id": 1113, "user_id": 1, "created_at": "2026-05-07 09:20:00"},
+    {"id": 6014, "travel_note_id": 1114, "user_id": 2, "created_at": "2026-05-07 11:20:00"},
+    {"id": 6015, "travel_note_id": 1115, "user_id": 3, "created_at": "2026-05-07 13:20:00"},
+    {"id": 6016, "travel_note_id": 1116, "user_id": 4, "created_at": "2026-05-07 15:20:00"},
+    {"id": 6017, "travel_note_id": 1117, "user_id": 5, "created_at": "2026-05-07 17:20:00"},
+    {"id": 6018, "travel_note_id": 1118, "user_id": 6, "created_at": "2026-05-07 19:20:00"},
+    {"id": 6019, "travel_note_id": 1119, "user_id": 7, "created_at": "2026-05-07 21:20:00"},
+    {"id": 6020, "travel_note_id": 1120, "user_id": 8, "created_at": "2026-05-07 23:20:00"},
+    {"id": 6021, "travel_note_id": 1121, "user_id": 9, "created_at": "2026-05-08 01:20:00"},
+    {"id": 6022, "travel_note_id": 1122, "user_id": 10, "created_at": "2026-05-08 03:20:00"},
+    {"id": 6023, "travel_note_id": 1123, "user_id": 11, "created_at": "2026-05-08 05:20:00"},
+    {"id": 6024, "travel_note_id": 1124, "user_id": 12, "created_at": "2026-05-08 07:20:00"},
+    {"id": 6025, "travel_note_id": 1125, "user_id": 13, "created_at": "2026-05-08 09:20:00"},
+    {"id": 6026, "travel_note_id": 1126, "user_id": 1, "created_at": "2026-05-08 11:20:00"},
+    {"id": 6027, "travel_note_id": 1127, "user_id": 2, "created_at": "2026-05-08 13:20:00"},
+    {"id": 6028, "travel_note_id": 1128, "user_id": 3, "created_at": "2026-05-08 15:20:00"},
+    {"id": 6029, "travel_note_id": 1129, "user_id": 4, "created_at": "2026-05-08 17:20:00"},
+    {"id": 6030, "travel_note_id": 1130, "user_id": 5, "created_at": "2026-05-08 19:20:00"},
+    {"id": 6031, "travel_note_id": 1131, "user_id": 6, "created_at": "2026-05-08 21:20:00"},
+    {"id": 6032, "travel_note_id": 1132, "user_id": 7, "created_at": "2026-05-08 23:20:00"},
+    {"id": 6033, "travel_note_id": 1133, "user_id": 8, "created_at": "2026-05-09 01:20:00"},
+    {"id": 6034, "travel_note_id": 1134, "user_id": 9, "created_at": "2026-05-09 03:20:00"},
+    {"id": 6035, "travel_note_id": 1135, "user_id": 10, "created_at": "2026-05-09 05:20:00"},
+    {"id": 6036, "travel_note_id": 1136, "user_id": 11, "created_at": "2026-05-09 07:20:00"},
+    {"id": 6037, "travel_note_id": 1137, "user_id": 12, "created_at": "2026-05-09 09:20:00"},
+    {"id": 6038, "travel_note_id": 1138, "user_id": 13, "created_at": "2026-05-09 11:20:00"},
+    {"id": 6039, "travel_note_id": 1139, "user_id": 1, "created_at": "2026-05-09 13:20:00"},
+    {"id": 6040, "travel_note_id": 1140, "user_id": 2, "created_at": "2026-05-09 15:20:00"},
+]
+
+SEED_TRAVEL_NOTE_LIKES += EXTRA_SEED_TRAVEL_NOTE_LIKES
+
+EXTRA_BASE_TRAVEL_NOTE_LIKES = [
+    {"id": 6041, "travel_note_id": 1001, "user_id": 4, "created_at": "2026-05-02 09:00:00"},
+    {"id": 6042, "travel_note_id": 1001, "user_id": 5, "created_at": "2026-05-02 10:00:00"},
+    {"id": 6043, "travel_note_id": 1001, "user_id": 6, "created_at": "2026-05-02 11:00:00"},
+    {"id": 6044, "travel_note_id": 1001, "user_id": 7, "created_at": "2026-05-02 12:00:00"},
+    {"id": 6045, "travel_note_id": 1002, "user_id": 3, "created_at": "2026-05-03 09:00:00"},
+    {"id": 6046, "travel_note_id": 1002, "user_id": 4, "created_at": "2026-05-03 10:00:00"},
+    {"id": 6047, "travel_note_id": 1002, "user_id": 5, "created_at": "2026-05-03 11:00:00"},
+    {"id": 6048, "travel_note_id": 1002, "user_id": 6, "created_at": "2026-05-03 12:00:00"},
+    {"id": 6049, "travel_note_id": 1003, "user_id": 4, "created_at": "2026-05-04 09:00:00"},
+    {"id": 6050, "travel_note_id": 1003, "user_id": 5, "created_at": "2026-05-04 10:00:00"},
+    {"id": 6051, "travel_note_id": 1003, "user_id": 6, "created_at": "2026-05-04 11:00:00"},
+    {"id": 6052, "travel_note_id": 1003, "user_id": 7, "created_at": "2026-05-04 12:00:00"},
+    {"id": 6053, "travel_note_id": 1004, "user_id": 3, "created_at": "2026-05-05 09:00:00"},
+    {"id": 6054, "travel_note_id": 1004, "user_id": 4, "created_at": "2026-05-05 10:00:00"},
+    {"id": 6055, "travel_note_id": 1004, "user_id": 5, "created_at": "2026-05-05 11:00:00"},
+    {"id": 6056, "travel_note_id": 1005, "user_id": 1, "created_at": "2026-05-05 12:30:00"},
+    {"id": 6057, "travel_note_id": 1005, "user_id": 4, "created_at": "2026-05-05 13:30:00"},
+    {"id": 6058, "travel_note_id": 1005, "user_id": 5, "created_at": "2026-05-05 14:30:00"},
+    {"id": 6059, "travel_note_id": 1006, "user_id": 2, "created_at": "2026-05-05 15:30:00"},
+    {"id": 6060, "travel_note_id": 1006, "user_id": 4, "created_at": "2026-05-05 16:30:00"},
+    {"id": 6061, "travel_note_id": 1006, "user_id": 5, "created_at": "2026-05-05 17:30:00"},
+    {"id": 6062, "travel_note_id": 1006, "user_id": 6, "created_at": "2026-05-05 18:30:00"},
+]
+
+SEED_TRAVEL_NOTE_LIKES += EXTRA_BASE_TRAVEL_NOTE_LIKES
 
 SEED_TRAVEL_NOTES = [
     {
@@ -346,11 +435,942 @@ SEED_TRAVEL_NOTES = [
 ]
 
 
+
+
+
+EXTRA_SEED_TRAVEL_NOTES = [
+    {
+        "id": 1101,
+        "user_id": 1,
+        "title": "扩展游记01：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+        "intro": "这是一条扩展种子线路，编号01，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号01线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 08:00:00",
+        "reviews": [
+            {
+                "id": 3001,
+                "spot_id": 3,
+                "score": 4,
+                "content": "第01篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 08:40:00",
+                "updated_at": "2026-05-06 08:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1102,
+        "user_id": 2,
+        "title": "扩展游记02：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+        "intro": "这是一条扩展种子线路，编号02，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号02线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 10:00:00",
+        "reviews": [
+            {
+                "id": 3002,
+                "spot_id": 5,
+                "score": 4,
+                "content": "第02篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 10:40:00",
+                "updated_at": "2026-05-06 10:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1103,
+        "user_id": 3,
+        "title": "扩展游记03：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+        "intro": "这是一条扩展种子线路，编号03，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号03线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 12:00:00",
+        "reviews": [
+            {
+                "id": 3003,
+                "spot_id": 6,
+                "score": 4,
+                "content": "第03篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 12:40:00",
+                "updated_at": "2026-05-06 12:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1104,
+        "user_id": 4,
+        "title": "扩展游记04：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号04，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号04线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 14:00:00",
+        "reviews": [
+            {
+                "id": 3004,
+                "spot_id": 7,
+                "score": 4,
+                "content": "第04篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 14:40:00",
+                "updated_at": "2026-05-06 14:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1105,
+        "user_id": 5,
+        "title": "扩展游记05：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+        "intro": "这是一条扩展种子线路，编号05，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号05线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 16:00:00",
+        "reviews": [
+            {
+                "id": 3005,
+                "spot_id": 15,
+                "score": 4,
+                "content": "第05篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 16:40:00",
+                "updated_at": "2026-05-06 16:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1106,
+        "user_id": 6,
+        "title": "扩展游记06：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+        "intro": "这是一条扩展种子线路，编号06，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号06线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 18:00:00",
+        "reviews": [
+            {
+                "id": 3006,
+                "spot_id": 30,
+                "score": 4,
+                "content": "第06篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 18:40:00",
+                "updated_at": "2026-05-06 18:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1107,
+        "user_id": 7,
+        "title": "扩展游记07：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+        "intro": "这是一条扩展种子线路，编号07，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号07线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 20:00:00",
+        "reviews": [
+            {
+                "id": 3007,
+                "spot_id": 32,
+                "score": 4,
+                "content": "第07篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 20:40:00",
+                "updated_at": "2026-05-06 20:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1108,
+        "user_id": 8,
+        "title": "扩展游记08：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号08，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号08线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-06 22:00:00",
+        "reviews": [
+            {
+                "id": 3008,
+                "spot_id": 33,
+                "score": 4,
+                "content": "第08篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-06 22:40:00",
+                "updated_at": "2026-05-06 22:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1109,
+        "user_id": 9,
+        "title": "扩展游记09：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+        "intro": "这是一条扩展种子线路，编号09，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号09线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 00:00:00",
+        "reviews": [
+            {
+                "id": 3009,
+                "spot_id": 38,
+                "score": 4,
+                "content": "第09篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 00:40:00",
+                "updated_at": "2026-05-07 00:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1110,
+        "user_id": 10,
+        "title": "扩展游记10：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+        "intro": "这是一条扩展种子线路，编号10，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号10线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 02:00:00",
+        "reviews": [
+            {
+                "id": 3010,
+                "spot_id": 3,
+                "score": 4,
+                "content": "第10篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 02:40:00",
+                "updated_at": "2026-05-07 02:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1111,
+        "user_id": 11,
+        "title": "扩展游记11：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+        "intro": "这是一条扩展种子线路，编号11，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号11线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 04:00:00",
+        "reviews": [
+            {
+                "id": 3011,
+                "spot_id": 5,
+                "score": 4,
+                "content": "第11篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 04:40:00",
+                "updated_at": "2026-05-07 04:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1112,
+        "user_id": 12,
+        "title": "扩展游记12：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+        "intro": "这是一条扩展种子线路，编号12，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号12线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 06:00:00",
+        "reviews": [
+            {
+                "id": 3012,
+                "spot_id": 6,
+                "score": 4,
+                "content": "第12篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 06:40:00",
+                "updated_at": "2026-05-07 06:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1113,
+        "user_id": 13,
+        "title": "扩展游记13：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号13，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号13线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 08:00:00",
+        "reviews": [
+            {
+                "id": 3013,
+                "spot_id": 7,
+                "score": 4,
+                "content": "第13篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 08:40:00",
+                "updated_at": "2026-05-07 08:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1114,
+        "user_id": 1,
+        "title": "扩展游记14：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+        "intro": "这是一条扩展种子线路，编号14，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号14线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 10:00:00",
+        "reviews": [
+            {
+                "id": 3014,
+                "spot_id": 15,
+                "score": 4,
+                "content": "第14篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 10:40:00",
+                "updated_at": "2026-05-07 10:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1115,
+        "user_id": 2,
+        "title": "扩展游记15：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+        "intro": "这是一条扩展种子线路，编号15，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号15线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 12:00:00",
+        "reviews": [
+            {
+                "id": 3015,
+                "spot_id": 30,
+                "score": 4,
+                "content": "第15篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 12:40:00",
+                "updated_at": "2026-05-07 12:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1116,
+        "user_id": 3,
+        "title": "扩展游记16：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+        "intro": "这是一条扩展种子线路，编号16，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号16线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 14:00:00",
+        "reviews": [
+            {
+                "id": 3016,
+                "spot_id": 32,
+                "score": 4,
+                "content": "第16篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 14:40:00",
+                "updated_at": "2026-05-07 14:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1117,
+        "user_id": 4,
+        "title": "扩展游记17：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号17，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号17线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 16:00:00",
+        "reviews": [
+            {
+                "id": 3017,
+                "spot_id": 33,
+                "score": 4,
+                "content": "第17篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 16:40:00",
+                "updated_at": "2026-05-07 16:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1118,
+        "user_id": 5,
+        "title": "扩展游记18：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+        "intro": "这是一条扩展种子线路，编号18，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号18线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 18:00:00",
+        "reviews": [
+            {
+                "id": 3018,
+                "spot_id": 38,
+                "score": 4,
+                "content": "第18篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 18:40:00",
+                "updated_at": "2026-05-07 18:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1119,
+        "user_id": 6,
+        "title": "扩展游记19：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+        "intro": "这是一条扩展种子线路，编号19，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号19线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 20:00:00",
+        "reviews": [
+            {
+                "id": 3019,
+                "spot_id": 3,
+                "score": 4,
+                "content": "第19篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 20:40:00",
+                "updated_at": "2026-05-07 20:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1120,
+        "user_id": 7,
+        "title": "扩展游记20：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+        "intro": "这是一条扩展种子线路，编号20，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号20线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-07 22:00:00",
+        "reviews": [
+            {
+                "id": 3020,
+                "spot_id": 5,
+                "score": 4,
+                "content": "第20篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-07 22:40:00",
+                "updated_at": "2026-05-07 22:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1121,
+        "user_id": 8,
+        "title": "扩展游记21：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+        "intro": "这是一条扩展种子线路，编号21，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号21线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 00:00:00",
+        "reviews": [
+            {
+                "id": 3021,
+                "spot_id": 6,
+                "score": 4,
+                "content": "第21篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 00:40:00",
+                "updated_at": "2026-05-08 00:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1122,
+        "user_id": 9,
+        "title": "扩展游记22：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号22，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号22线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 02:00:00",
+        "reviews": [
+            {
+                "id": 3022,
+                "spot_id": 7,
+                "score": 4,
+                "content": "第22篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 02:40:00",
+                "updated_at": "2026-05-08 02:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1123,
+        "user_id": 10,
+        "title": "扩展游记23：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+        "intro": "这是一条扩展种子线路，编号23，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号23线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 04:00:00",
+        "reviews": [
+            {
+                "id": 3023,
+                "spot_id": 15,
+                "score": 4,
+                "content": "第23篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 04:40:00",
+                "updated_at": "2026-05-08 04:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1124,
+        "user_id": 11,
+        "title": "扩展游记24：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+        "intro": "这是一条扩展种子线路，编号24，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号24线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 06:00:00",
+        "reviews": [
+            {
+                "id": 3024,
+                "spot_id": 30,
+                "score": 4,
+                "content": "第24篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 06:40:00",
+                "updated_at": "2026-05-08 06:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1125,
+        "user_id": 12,
+        "title": "扩展游记25：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+        "intro": "这是一条扩展种子线路，编号25，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号25线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 08:00:00",
+        "reviews": [
+            {
+                "id": 3025,
+                "spot_id": 32,
+                "score": 4,
+                "content": "第25篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 08:40:00",
+                "updated_at": "2026-05-08 08:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1126,
+        "user_id": 13,
+        "title": "扩展游记26：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号26，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号26线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 10:00:00",
+        "reviews": [
+            {
+                "id": 3026,
+                "spot_id": 33,
+                "score": 4,
+                "content": "第26篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 10:40:00",
+                "updated_at": "2026-05-08 10:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1127,
+        "user_id": 1,
+        "title": "扩展游记27：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+        "intro": "这是一条扩展种子线路，编号27，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号27线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 12:00:00",
+        "reviews": [
+            {
+                "id": 3027,
+                "spot_id": 38,
+                "score": 4,
+                "content": "第27篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 12:40:00",
+                "updated_at": "2026-05-08 12:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1128,
+        "user_id": 2,
+        "title": "扩展游记28：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+        "intro": "这是一条扩展种子线路，编号28，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号28线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 14:00:00",
+        "reviews": [
+            {
+                "id": 3028,
+                "spot_id": 3,
+                "score": 4,
+                "content": "第28篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 14:40:00",
+                "updated_at": "2026-05-08 14:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1129,
+        "user_id": 3,
+        "title": "扩展游记29：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+        "intro": "这是一条扩展种子线路，编号29，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号29线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 16:00:00",
+        "reviews": [
+            {
+                "id": 3029,
+                "spot_id": 5,
+                "score": 4,
+                "content": "第29篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 16:40:00",
+                "updated_at": "2026-05-08 16:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1130,
+        "user_id": 4,
+        "title": "扩展游记30：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+        "intro": "这是一条扩展种子线路，编号30，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号30线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 18:00:00",
+        "reviews": [
+            {
+                "id": 3030,
+                "spot_id": 6,
+                "score": 4,
+                "content": "第30篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 18:40:00",
+                "updated_at": "2026-05-08 18:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1131,
+        "user_id": 5,
+        "title": "扩展游记31：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号31，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号31线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 20:00:00",
+        "reviews": [
+            {
+                "id": 3031,
+                "spot_id": 7,
+                "score": 4,
+                "content": "第31篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 20:40:00",
+                "updated_at": "2026-05-08 20:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1132,
+        "user_id": 6,
+        "title": "扩展游记32：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+        "intro": "这是一条扩展种子线路，编号32，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号32线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-08 22:00:00",
+        "reviews": [
+            {
+                "id": 3032,
+                "spot_id": 15,
+                "score": 4,
+                "content": "第32篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-08 22:40:00",
+                "updated_at": "2026-05-08 22:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1133,
+        "user_id": 7,
+        "title": "扩展游记33：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+        "intro": "这是一条扩展种子线路，编号33，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号33线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 00:00:00",
+        "reviews": [
+            {
+                "id": 3033,
+                "spot_id": 30,
+                "score": 4,
+                "content": "第33篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 00:40:00",
+                "updated_at": "2026-05-09 00:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1134,
+        "user_id": 8,
+        "title": "扩展游记34：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+        "intro": "这是一条扩展种子线路，编号34，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号34线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 02:00:00",
+        "reviews": [
+            {
+                "id": 3034,
+                "spot_id": 32,
+                "score": 4,
+                "content": "第34篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 02:40:00",
+                "updated_at": "2026-05-09 02:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1135,
+        "user_id": 9,
+        "title": "扩展游记35：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号35，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号35线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 04:00:00",
+        "reviews": [
+            {
+                "id": 3035,
+                "spot_id": 33,
+                "score": 4,
+                "content": "第35篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 04:40:00",
+                "updated_at": "2026-05-09 04:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1136,
+        "user_id": 10,
+        "title": "扩展游记36：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+        "intro": "这是一条扩展种子线路，编号36，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号36线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 06:00:00",
+        "reviews": [
+            {
+                "id": 3036,
+                "spot_id": 38,
+                "score": 4,
+                "content": "第36篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 06:40:00",
+                "updated_at": "2026-05-09 06:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1137,
+        "user_id": 11,
+        "title": "扩展游记37：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+        "intro": "这是一条扩展种子线路，编号37，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号37线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 08:00:00",
+        "reviews": [
+            {
+                "id": 3037,
+                "spot_id": 3,
+                "score": 4,
+                "content": "第37篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 08:40:00",
+                "updated_at": "2026-05-09 08:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1138,
+        "user_id": 12,
+        "title": "扩展游记38：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+        "intro": "这是一条扩展种子线路，编号38，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号38线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 10:00:00",
+        "reviews": [
+            {
+                "id": 3038,
+                "spot_id": 5,
+                "score": 4,
+                "content": "第38篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 10:40:00",
+                "updated_at": "2026-05-09 10:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1139,
+        "user_id": 13,
+        "title": "扩展游记39：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+        "intro": "这是一条扩展种子线路，编号39，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号39线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 12:00:00",
+        "reviews": [
+            {
+                "id": 3039,
+                "spot_id": 6,
+                "score": 4,
+                "content": "第39篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 12:40:00",
+                "updated_at": "2026-05-09 12:40:00",
+            }
+        ],
+    },
+    {
+        "id": 1140,
+        "user_id": 1,
+        "title": "扩展游记40：城市与景观半日线",
+        "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+        "intro": "这是一条扩展种子线路，编号40，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "outro": "编号40线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "created_at": "2026-05-09 14:00:00",
+        "reviews": [
+            {
+                "id": 3040,
+                "spot_id": 7,
+                "score": 4,
+                "content": "第40篇游记在该景点停留约1小时，现场视野和动线都比较友好，适合作为公开流测试数据。",
+                "images": [
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
+                ],
+                "display_order": 1,
+                "created_at": "2026-05-09 14:40:00",
+                "updated_at": "2026-05-09 14:40:00",
+            }
+        ],
+    }
+]
+
+SEED_TRAVEL_NOTES += EXTRA_SEED_TRAVEL_NOTES
+
 @dataclass(frozen=True)
 class ParsedCreateTable:
     name: str
     statement: str
     columns: dict[str, str]
+
+
+
 
 
 @dataclass(frozen=True)
@@ -359,6 +1379,9 @@ class ParsedSchema:
     create_tables: list[ParsedCreateTable]
     drop_trigger_statements: list[str]
     create_trigger_statements: list[str]
+
+
+
 
 
 @dataclass(frozen=True)
@@ -1078,4 +2101,9 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+
+
+
+
 

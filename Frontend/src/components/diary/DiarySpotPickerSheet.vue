@@ -61,7 +61,7 @@ function resetAndClose() {
         />
       </view>
 
-      <scroll-view scroll-y class="picker-list">
+      <scroll-view show-scrollbar="false" scroll-y class="picker-list">
         <view v-if="visibleSpots.length" class="picker-grid">
           <view
             v-for="spot in visibleSpots"
@@ -240,3 +240,4 @@ function resetAndClose() {
   color: #92a3b6;
 }
 </style>
+

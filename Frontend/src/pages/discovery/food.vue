@@ -17,7 +17,7 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="content-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
       <view class="category-tabs">
         <view
           class="category-item"
@@ -421,3 +421,4 @@ function goProfile() {
   color: #007AFF;
 }
 </style>
+

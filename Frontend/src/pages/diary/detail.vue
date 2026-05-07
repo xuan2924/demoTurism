@@ -4,7 +4,7 @@ import { onLoad } from '@dcloudio/uni-app'
 
 import DiaryDetailHero from '../../components/diary/DiaryDetailHero.vue'
 import DiarySpotSection from '../../components/diary/DiarySpotSection.vue'
-import { getCurrentUserFromStorage } from '../../utils/auth-api'
+import { getAuthToken, getCurrentUserFromStorage } from '../../utils/auth-api'
 import {
   buildTravelNoteDetailFromDraft,
   createSpotReviewDraft,
@@ -114,6 +114,13 @@ async function handleToggleLike() {
   if (!note.value || previewMode.value || likeSubmitting.value) {
     return
   }
+  if (!getAuthToken()) {
+    uni.showToast({
+      title: '未登录无法点赞',
+      icon: 'none',
+    })
+    return
+  }
 
   const current = note.value
   const previousLikedByMe = current.likedByMe
@@ -149,11 +156,6 @@ async function handleToggleLike() {
       title: message,
       icon: 'none',
     })
-    if (message === '请先登录') {
-      setTimeout(() => {
-        uni.reLaunch({ url: '/pages/login/index' })
-      }, 180)
-    }
   } finally {
     likeSubmitting.value = false
   }
@@ -194,7 +196,7 @@ onLoad((options) => {
 
 <template>
   <view class="page">
-    <scroll-view scroll-y class="page-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="page-scroll">
       <view class="page-shell">
         <DiaryDetailHero
           v-if="note"
@@ -313,3 +315,4 @@ onLoad((options) => {
   height: calc(24rpx + env(safe-area-inset-bottom));
 }
 </style>
+

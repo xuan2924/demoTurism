@@ -30,19 +30,19 @@ const emit = defineEmits<{
 .mosaic {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6rpx;
+  gap: 10rpx;
 }
 
 .mosaic-card {
   position: relative;
   overflow: hidden;
-  border-radius: 16rpx;
-  padding: 10rpx 10rpx 8rpx;
+  border-radius: 20rpx;
+  padding: 12rpx 10rpx 10rpx;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  min-height: 92rpx;
-  box-shadow: 0 8rpx 20rpx rgba(115, 146, 190, 0.08);
+  min-height: 116rpx;
+  box-shadow: 0 10rpx 24rpx rgba(97, 132, 180, 0.1);
   border: 1rpx solid rgba(210, 222, 242, 0.9);
 }
 
@@ -66,26 +66,27 @@ const emit = defineEmits<{
 
 .mosaic-eyebrow {
   display: block;
-  font-size: 10rpx;
-  letter-spacing: 1.2rpx;
+  font-size: 16rpx;
+  letter-spacing: 0;
   font-weight: 700;
   text-transform: uppercase;
   color: rgba(23, 66, 125, 0.66);
   text-align: center;
+  line-height: 1.2;
 }
 
 .mosaic-title {
   margin-top: 8rpx;
-  font-size: 26rpx;
-  line-height: 1.15;
+  font-size: 32rpx;
+  line-height: 1.2;
   color: #2f4f7f;
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
 }
 
 .mosaic-subtitle {
-  margin-top: 3rpx;
-  font-size: 14rpx;
+  margin-top: 4rpx;
+  font-size: 22rpx;
   line-height: 1.35;
   color: #7f8fa8;
   text-align: center;

@@ -84,7 +84,7 @@ onShow(() => {
       </view>
     </view>
 
-    <scroll-view class="page-body" scroll-y>
+    <scroll-view show-scrollbar="false" class="page-body" scroll-y>
       <view class="hero-card">
         <text class="hero-badge">偏好画像</text>
         <text class="hero-title">选择让系统更懂你的旅行标签</text>
@@ -472,3 +472,4 @@ onShow(() => {
   color: #ffffff;
 }
 </style>
+

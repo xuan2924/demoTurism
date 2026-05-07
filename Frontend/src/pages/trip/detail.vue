@@ -10,7 +10,7 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="content-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
       <!-- 行程封面 -->
       <view class="cover-area">
         <view class="cover-content">
@@ -369,3 +369,4 @@ onLoad((options) => {
 
 .content-bottom-space { height: calc(100rpx + env(safe-area-inset-bottom)); }
 </style>
+

@@ -17,7 +17,7 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="content-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
       <!-- 分类横向滚动 -->
       <scroll-view scroll-x class="category-scroll" enhanced show-scrollbar="false">
         <view class="category-row">
@@ -506,3 +506,4 @@ function goProfile() {
   color: #007AFF;
 }
 </style>
+

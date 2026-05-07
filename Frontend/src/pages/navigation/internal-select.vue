@@ -157,7 +157,7 @@ onMounted(() => {
       </view>
     </view>
 
-    <scroll-view
+    <scroll-view show-scrollbar="false"
       scroll-y
       class="scroll-area"
       :scroll-into-view="scrollIntoViewId"
@@ -472,3 +472,4 @@ onMounted(() => {
   color: #999;
 }
 </style>
+

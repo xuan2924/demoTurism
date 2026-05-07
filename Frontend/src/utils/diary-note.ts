@@ -30,6 +30,13 @@ export interface TravelNoteSummary {
   authorName: string
 }
 
+export interface TravelNotePage {
+  page: number
+  pageSize: number
+  total: number
+  items: TravelNoteSummary[]
+}
+
 export interface TravelNoteDetail {
   id: string
   title: string
@@ -106,6 +113,7 @@ interface UploadDiaryImageApi {
 }
 
 const DIARY_PREVIEW_KEY = 'diaryPreviewDraft'
+export const PUBLIC_TRAVEL_NOTES_PAGE_SIZE = 20
 
 function request<T>(
   path: string,
@@ -435,7 +443,10 @@ export async function fetchMyTravelNotes(page: number = 1, pageSize: number = 10
   }))
 }
 
-export async function fetchPublicTravelNotes(page: number = 1, pageSize: number = 10): Promise<TravelNoteSummary[]> {
+export async function fetchPublicTravelNotesPage(
+  page: number = 1,
+  pageSize: number = PUBLIC_TRAVEL_NOTES_PAGE_SIZE,
+): Promise<TravelNotePage> {
   const token = getOptionalToken()
   const res = await request<TravelNoteListApi>('/api/travel-notes', {
     method: 'GET',
@@ -448,7 +459,19 @@ export async function fetchPublicTravelNotes(page: number = 1, pageSize: number 
     throw new Error(res.message || '游记列表加载失败')
   }
 
-  return (res.data.items || []).map((item) => mapTravelNoteSummaryFromApi(item))
+  return {
+    page: res.data.page,
+    pageSize: res.data.pageSize,
+    total: res.data.total,
+    items: (res.data.items || []).map((item) => mapTravelNoteSummaryFromApi(item)),
+  }
+}
+
+export async function fetchPublicTravelNotes(
+  page: number = 1,
+  pageSize: number = PUBLIC_TRAVEL_NOTES_PAGE_SIZE,
+): Promise<TravelNoteSummary[]> {
+  return (await fetchPublicTravelNotesPage(page, pageSize)).items
 }
 
 export async function fetchTravelNoteDetail(noteId: string): Promise<TravelNoteDetail> {
@@ -475,7 +498,10 @@ export async function likeTravelNote(noteId: string): Promise<TravelNoteLikeStat
     throw new Error('游记不存在')
   }
 
-  const token = ensureToken()
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('未登录无法点赞')
+  }
   const res = await request<TravelNoteLikeStateApi>(`/api/travel-notes/${normalizedNoteId}/likes`, {
     method: 'POST',
     token,
@@ -494,7 +520,10 @@ export async function unlikeTravelNote(noteId: string): Promise<TravelNoteLikeSt
     throw new Error('游记不存在')
   }
 
-  const token = ensureToken()
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('未登录无法点赞')
+  }
   const res = await request<TravelNoteLikeStateApi>(`/api/travel-notes/${normalizedNoteId}/likes`, {
     method: 'DELETE',
     token,

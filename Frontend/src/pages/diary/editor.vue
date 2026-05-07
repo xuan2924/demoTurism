@@ -176,7 +176,7 @@ onUnload(() => {
 
     <DiaryEditorHeader :preview-disabled="!canPreview" @back="handleBack" @preview="handlePreview" />
 
-    <scroll-view scroll-y class="page-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="page-scroll">
       <view class="page-content">
         <DiaryMetaForm
           :title="editor.draft.title"
@@ -519,3 +519,4 @@ onUnload(() => {
   color: #ffffff;
 }
 </style>
+

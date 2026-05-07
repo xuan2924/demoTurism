@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import delete, desc, func, select, text
+from sqlalchemy import bindparam, case, delete, desc, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.model.navigation import Navigation
@@ -134,6 +134,51 @@ def _build_liked_note_subquery(current_user_id: int | None):
         .where(TravelNoteLike.user_id == current_user_id)
         .subquery()
     )
+
+
+def _normalize_tag_list(raw_tags: object) -> list[str]:
+    if not isinstance(raw_tags, list):
+        return []
+
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for tag in raw_tags:
+        if not isinstance(tag, str):
+            continue
+        value = tag.strip()
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        normalized.append(value)
+
+    return normalized
+
+
+def _build_author_tag_match_expression(current_user_tags: list[str] | None):
+    normalized_tags = _normalize_tag_list(current_user_tags)
+    if not normalized_tags:
+        return None
+
+    match_clauses = []
+    for index, tag in enumerate(normalized_tags):
+        tag_param = bindparam(f"current_user_tag_{index}", tag)
+        match_clauses.append(
+            case(
+                (
+                    func.json_contains(
+                        func.coalesce(User.tag, func.json_array()),
+                        func.json_quote(tag_param),
+                    ) == 1,
+                    1,
+                ),
+                else_=0,
+            )
+        )
+
+    match_sum = match_clauses[0]
+    for clause in match_clauses[1:]:
+        match_sum = match_sum + clause
+    return match_sum.label("matching_tag_count")
 
 
 def _validate_review_payloads(reviews: list[dict]) -> None:
@@ -269,6 +314,7 @@ async def list_public_travel_notes(
     page: int,
     page_size: int,
     current_user_id: int | None = None,
+    current_user_tags: list[str] | None = None,
 ) -> dict:
     total_result = await db.execute(select(func.count(TravelNote.id)))
     total = total_result.scalar_one()
@@ -276,25 +322,42 @@ async def list_public_travel_notes(
     spot_count_subquery = _build_spot_count_subquery()
     like_count_subquery = _build_like_count_subquery()
     liked_note_subquery = _build_liked_note_subquery(current_user_id)
+    matching_tag_expression = _build_author_tag_match_expression(current_user_tags)
+    like_count_expression = func.coalesce(like_count_subquery.c.like_count, 0).label("like_count")
+
+    select_columns = [
+        TravelNote.id,
+        TravelNote.title,
+        TravelNote.cover_image,
+        TravelNote.created_at,
+        User.id.label("author_user_id"),
+        User.nickname.label("author_nickname"),
+        func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
+        like_count_expression,
+    ]
+    if matching_tag_expression is not None:
+        select_columns.append(matching_tag_expression)
 
     stmt = (
-        select(
-            TravelNote.id,
-            TravelNote.title,
-            TravelNote.cover_image,
-            TravelNote.created_at,
-            User.id.label("author_user_id"),
-            User.nickname.label("author_nickname"),
-            func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
-            func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
-        )
+        select(*select_columns)
         .join(User, User.id == TravelNote.user_id)
         .outerjoin(spot_count_subquery, spot_count_subquery.c.travel_note_id == TravelNote.id)
         .outerjoin(like_count_subquery, like_count_subquery.c.travel_note_id == TravelNote.id)
-        .order_by(desc(TravelNote.created_at), desc(TravelNote.id))
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
+
+    order_by_columns = []
+    if matching_tag_expression is not None:
+        order_by_columns.append(matching_tag_expression.desc())
+    order_by_columns.extend(
+        [
+            like_count_expression.desc(),
+            desc(TravelNote.created_at),
+            desc(TravelNote.id),
+        ]
+    )
+    stmt = stmt.order_by(*order_by_columns)
 
     if liked_note_subquery is not None:
         stmt = stmt.add_columns(liked_note_subquery.c.liked_travel_note_id).outerjoin(

@@ -36,7 +36,7 @@
           </view>
         </view>
 
-        <scroll-view scroll-y class="path-list">
+        <scroll-view show-scrollbar="false" scroll-y class="path-list">
           <view class="path-row" v-for="item in pathList" :key="item.idx" :class="{ first: item.idx === 1 }">
             <view class="idx">{{ item.idx }}</view>
             <view class="path-main">
@@ -593,3 +593,4 @@ onBackPress(() => {
 }
 
 </style>
+

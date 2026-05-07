@@ -47,10 +47,10 @@ const emit = defineEmits<{
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 20rpx 20rpx 18rpx;
-  border-radius: 34rpx;
-  background: linear-gradient(180deg, #edf5ff 0%, #e7f1ff 100%);
-  box-shadow: 0 10rpx 24rpx rgba(115, 146, 190, 0.1);
+  padding: 20rpx 22rpx 22rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(180deg, #eef6ff 0%, #e8f2ff 100%);
+  box-shadow: 0 12rpx 28rpx rgba(87, 126, 182, 0.12);
   border: 1rpx solid rgba(202, 220, 244, 0.9);
 }
 
@@ -64,23 +64,23 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10rpx;
-  min-height: 58rpx;
+  gap: 14rpx;
+  min-height: 62rpx;
 }
 
 .hero-brand {
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 58rpx;
+  min-height: 62rpx;
 }
 
 .hero-brand-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 58rpx;
-  padding: 0 18rpx;
+  min-height: 58rpx;
+  padding: 0 22rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
@@ -89,24 +89,23 @@ const emit = defineEmits<{
 
 .hero-brand-chip-text {
   display: block;
-  font-size: 18rpx;
-  letter-spacing: 1rpx;
+  font-size: 21rpx;
+  letter-spacing: 0;
   color: #6d84a9;
-  font-weight: 600;
-  line-height: 58rpx;
-  transform: translateY(-2rpx);
+  font-weight: 700;
+  line-height: 1;
 }
 
 .hero-actions {
   display: flex;
   align-items: center;
-  gap: 10rpx;
-  min-height: 58rpx;
+  gap: 12rpx;
+  min-height: 62rpx;
 }
 
 .hero-search {
-  width: 58rpx;
-  height: 58rpx;
+  width: 62rpx;
+  height: 62rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
@@ -117,16 +116,16 @@ const emit = defineEmits<{
 
 .hero-search-icon {
   position: relative;
-  width: 24rpx;
-  height: 24rpx;
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .hero-search-circle {
   position: absolute;
   left: 0;
   top: 0;
-  width: 16rpx;
-  height: 16rpx;
+  width: 19rpx;
+  height: 19rpx;
   border: 3rpx solid #6d84a9;
   border-radius: 50%;
   box-sizing: border-box;
@@ -136,16 +135,16 @@ const emit = defineEmits<{
   position: absolute;
   right: 1rpx;
   bottom: 1rpx;
-  width: 4rpx;
-  height: 10rpx;
+  width: 5rpx;
+  height: 12rpx;
   border-radius: 999rpx;
   background: #6d84a9;
   transform: rotate(-45deg);
 }
 
 .hero-avatar {
-  width: 58rpx;
-  height: 58rpx;
+  width: 62rpx;
+  height: 62rpx;
   border-radius: 999rpx;
   background: linear-gradient(135deg, #5f93dc 0%, #2f68bb 100%);
   display: flex;
@@ -155,36 +154,37 @@ const emit = defineEmits<{
 }
 
 .hero-avatar-text {
-  font-size: 28rpx;
+  font-size: 32rpx;
   color: #f6fbff;
   font-weight: 700;
 }
 
 .hero-copy {
-  margin-top: 16rpx;
+  margin-top: 14rpx;
   display: flex;
   flex-direction: column;
 }
 
 .hero-greeting {
-  font-size: 26rpx;
+  font-size: 28rpx;
+  line-height: 1.35;
   color: #3f5f91;
 }
 
 .hero-title {
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   display: block;
-  font-size: 46rpx;
-  line-height: 1.06;
-  letter-spacing: -1rpx;
+  font-size: 48rpx;
+  line-height: 1.12;
+  letter-spacing: 0;
   color: #20385c;
-  font-weight: 700;
-  white-space: nowrap;
+  font-weight: 800;
+  white-space: normal;
 }
 
 .hero-subtitle {
   margin-top: 8rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   line-height: 1.45;
   color: #7286a8;
 }

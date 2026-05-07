@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <scroll-view scroll-y class="content-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
       <view class="scroll-inner">
       <view class="top-row">
         <view class="page-title">
@@ -349,3 +349,4 @@ function goDetail(item: TripCard) {
 }
 
 </style>
+

@@ -25,7 +25,7 @@
       </view>
 
       <view class="content-scroll-wrap">
-        <scroll-view scroll-y class="content-scroll">
+        <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
           <view class="content-scroll-inner">
             <OutdoorPlannerPanel
               :points="points"
@@ -1206,3 +1206,4 @@ onShow(() => {
   border-top-color: rgba(255, 255, 255, 0.96);
 }
 </style>
+

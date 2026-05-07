@@ -14,7 +14,7 @@ const emit = defineEmits<{
   (event: 'view-more'): void
 }>()
 
-const previewItems = computed(() => props.items.slice(0, 3))
+const previewItems = computed(() => props.items.slice(0, 4))
 </script>
 
 <template>
@@ -66,11 +66,17 @@ const previewItems = computed(() => props.items.slice(0, 3))
 
 <style scoped>
 .ranking {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   padding: 18rpx;
   border-radius: 28rpx;
   background: rgba(251, 253, 255, 0.98);
-  box-shadow: 0 8rpx 20rpx rgba(115, 146, 190, 0.08);
+  box-shadow: 0 10rpx 26rpx rgba(97, 132, 180, 0.1);
   border: 1rpx solid rgba(210, 222, 242, 0.9);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .ranking-head {
@@ -88,27 +94,32 @@ const previewItems = computed(() => props.items.slice(0, 3))
 
 .ranking-title {
   margin-top: 0;
-  font-size: 30rpx;
+  font-size: 34rpx;
+  line-height: 1.25;
   color: #2f4f7f;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .ranking-more {
-  padding: 8rpx 14rpx;
+  min-height: 48rpx;
+  padding: 0 18rpx;
   border-radius: 999rpx;
   background: #eef4fd;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ranking-more-text {
-  font-size: 18rpx;
+  font-size: 22rpx;
   color: #6d84a9;
   line-height: 1;
 }
 
 .ranking-state {
-  margin-top: 12rpx;
-  padding: 20rpx 18rpx;
+  margin-top: 16rpx;
+  padding: 24rpx 22rpx;
   border-radius: 28rpx;
   background: rgba(255, 255, 255, 0.82);
 }
@@ -119,56 +130,63 @@ const previewItems = computed(() => props.items.slice(0, 3))
 }
 
 .ranking-state-title {
-  font-size: 22rpx;
+  font-size: 28rpx;
+  line-height: 1.35;
   color: #244a89;
   font-weight: 700;
 }
 
 .ranking-state-sub {
   margin-top: 8rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   line-height: 1.5;
   color: #657da5;
 }
 
 .ranking-retry {
-  margin-top: 14rpx;
+  margin-top: 16rpx;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10rpx 16rpx;
+  min-height: 54rpx;
+  padding: 0 22rpx;
   border-radius: 999rpx;
   background: #1f68d6;
 }
 
 .ranking-retry-text {
-  font-size: 16rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #f4f9ff;
   line-height: 1;
 }
 
 .ranking-list {
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 6rpx;
+  flex: 1;
+  min-height: 0;
 }
 
 .ranking-row {
+  flex: 1 1 0;
   display: grid;
-  grid-template-columns: 84rpx minmax(0, 1fr);
+  grid-template-columns: 88rpx minmax(0, 1fr);
   gap: 12rpx;
   align-items: center;
-  padding: 12rpx;
+  padding: 8rpx 10rpx;
   border-radius: 18rpx;
   background: #f7faff;
+  min-height: 0;
+  box-sizing: border-box;
 }
 
 .ranking-row-image {
-  width: 84rpx;
-  height: 84rpx;
-  border-radius: 16rpx;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 18rpx;
   background: #dfeaf8;
 }
 
@@ -191,8 +209,8 @@ const previewItems = computed(() => props.items.slice(0, 3))
 }
 
 .ranking-row-title {
-  font-size: 24rpx;
-  line-height: 1.25;
+  font-size: 29rpx;
+  line-height: 1.28;
   color: #2f4f7f;
   font-weight: 700;
   min-width: 0;
@@ -201,28 +219,31 @@ const previewItems = computed(() => props.items.slice(0, 3))
 
 .ranking-row-rank {
   flex-shrink: 0;
-  padding: 4rpx 12rpx;
+  padding: 5rpx 12rpx;
   border-radius: 999rpx;
   background: #eef4fd;
-  font-size: 16rpx;
+  font-size: 20rpx;
   line-height: 1.2;
   color: #5f7fb0;
   font-weight: 700;
 }
 
 .ranking-row-description {
-  margin-top: 4rpx;
-  font-size: 18rpx;
-  line-height: 1.35;
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  line-height: 1.38;
   color: #7387a6;
-  white-space: nowrap;
+  white-space: normal;
+  display: -webkit-box;
   overflow: hidden;
   text-overflow: ellipsis;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
 }
 
 .ranking-row-meta {
-  margin-top: 4rpx;
-  font-size: 18rpx;
+  margin-top: 6rpx;
+  font-size: 22rpx;
   line-height: 1.35;
   color: #8192aa;
 }

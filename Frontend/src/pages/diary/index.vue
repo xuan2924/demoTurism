@@ -2,10 +2,11 @@
 import { computed, ref, shallowRef } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
-import { ensureAuthenticated, getCurrentUserFromStorage } from '../../utils/auth-api'
+import { ensureAuthenticated, getAuthToken, getCurrentUserFromStorage } from '../../utils/auth-api'
 import {
-  fetchPublicTravelNotes,
+  fetchPublicTravelNotesPage,
   likeTravelNote,
+  PUBLIC_TRAVEL_NOTES_PAGE_SIZE,
   unlikeTravelNote,
   type TravelNoteSummary,
 } from '../../utils/diary-note'
@@ -35,7 +36,14 @@ interface TabItem {
 
 const publishedCards = ref<DiaryCard[]>([])
 const loadingPublishedCards = shallowRef(false)
+const loadingMorePublishedCards = shallowRef(false)
+const refreshingPublishedCards = shallowRef(false)
 const emptyMessage = shallowRef('还没有公开游记')
+const currentPage = shallowRef(0)
+const totalPublishedCount = shallowRef(0)
+const hasMorePublishedCards = shallowRef(true)
+const initialFeedLoaded = shallowRef(false)
+const lastFeedToken = shallowRef(getAuthToken())
 
 const searchQuery = ref('')
 const searchActive = ref(false)
@@ -151,15 +159,116 @@ function patchCardLikeState(noteId: string, payload: { likeCount: number, likedB
   })
 }
 
-async function refreshPublishedCards() {
+function getLoadedNoteIds(): Set<string> {
+  const ids = new Set<string>()
+  publishedCards.value.forEach((card) => {
+    if (card.noteId) {
+      ids.add(card.noteId)
+    }
+  })
+  return ids
+}
+
+function patchExistingCards(notes: TravelNoteSummary[]): void {
+  if (!notes.length || !publishedCards.value.length) {
+    return
+  }
+
+  const updateMap = new Map<string, TravelNoteSummary>()
+  notes.forEach((note) => {
+    updateMap.set(note.id, note)
+  })
+
+  publishedCards.value = publishedCards.value.map((card, index) => {
+    if (!card.noteId) {
+      return card
+    }
+    const next = updateMap.get(card.noteId)
+    if (!next) {
+      return card
+    }
+
+    const rebuilt = buildPublishedCard(next, index)
+    return {
+      ...card,
+      title: rebuilt.title,
+      author: rebuilt.author,
+      authorInitial: rebuilt.authorInitial,
+      likeCount: rebuilt.likeCount,
+      likedByMe: rebuilt.likedByMe,
+      coverImage: rebuilt.coverImage,
+    }
+  })
+}
+
+function syncTopPageCards(notes: TravelNoteSummary[]): void {
+  if (!notes.length) {
+    return
+  }
+
+  const currentCardsByNoteId = new Map<string, DiaryCard>()
+  publishedCards.value.forEach((card) => {
+    if (card.noteId) {
+      currentCardsByNoteId.set(card.noteId, card)
+    }
+  })
+
+  const topNoteIds = new Set(notes.map((note) => note.id))
+  const nextTopCards = notes.map((note, index) => {
+    const rebuilt = buildPublishedCard(note, index)
+    const currentCard = currentCardsByNoteId.get(note.id)
+    if (!currentCard) {
+      return rebuilt
+    }
+
+    return {
+      ...currentCard,
+      title: rebuilt.title,
+      author: rebuilt.author,
+      authorInitial: rebuilt.authorInitial,
+      likeCount: rebuilt.likeCount,
+      likedByMe: rebuilt.likedByMe,
+      coverImage: rebuilt.coverImage,
+      coverHeight: rebuilt.coverHeight,
+    }
+  })
+
+  const remainingCards = publishedCards.value.filter((card) => !card.noteId || !topNoteIds.has(card.noteId))
+  publishedCards.value = [...nextTopCards, ...remainingCards]
+}
+
+function appendUniqueCards(notes: TravelNoteSummary[], startIndex: number): void {
+  const loadedIds = getLoadedNoteIds()
+  const nextCards = notes
+    .filter((note) => !loadedIds.has(note.id))
+    .map((note, index) => buildPublishedCard(note, startIndex + index))
+  if (!nextCards.length) {
+    return
+  }
+  publishedCards.value = [...publishedCards.value, ...nextCards]
+}
+
+async function loadInitialPublishedCards() {
+  if (loadingPublishedCards.value) {
+    return
+  }
+
   loadingPublishedCards.value = true
 
   try {
-    const notes = await fetchPublicTravelNotes()
-    publishedCards.value = notes.map((note, index) => buildPublishedCard(note, index))
-    emptyMessage.value = notes.length ? '' : '还没有公开游记'
+    const page = await fetchPublicTravelNotesPage(1, PUBLIC_TRAVEL_NOTES_PAGE_SIZE)
+    publishedCards.value = page.items.map((note, index) => buildPublishedCard(note, index))
+    currentPage.value = page.page
+    totalPublishedCount.value = page.total
+    hasMorePublishedCards.value = publishedCards.value.length < page.total
+    emptyMessage.value = page.items.length ? '' : '还没有公开游记'
+    initialFeedLoaded.value = true
+    lastFeedToken.value = getAuthToken()
   } catch (error) {
     publishedCards.value = []
+    currentPage.value = 0
+    totalPublishedCount.value = 0
+    hasMorePublishedCards.value = false
     const message = error instanceof Error ? error.message : '游记列表加载失败'
     emptyMessage.value = '游记列表加载失败'
     uni.showToast({
@@ -171,8 +280,71 @@ async function refreshPublishedCards() {
   }
 }
 
+async function loadMorePublishedCards() {
+  if (
+    loadingPublishedCards.value
+    || loadingMorePublishedCards.value
+    || refreshingPublishedCards.value
+    || !hasMorePublishedCards.value
+  ) {
+    return
+  }
+
+  loadingMorePublishedCards.value = true
+  try {
+    const nextPage = currentPage.value + 1
+    const page = await fetchPublicTravelNotesPage(nextPage, PUBLIC_TRAVEL_NOTES_PAGE_SIZE)
+    patchExistingCards(page.items)
+    appendUniqueCards(page.items, publishedCards.value.length)
+    currentPage.value = Math.max(currentPage.value, page.page)
+    totalPublishedCount.value = page.total
+    hasMorePublishedCards.value = publishedCards.value.length < page.total && page.items.length > 0
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '更多游记加载失败'
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+  } finally {
+    loadingMorePublishedCards.value = false
+  }
+}
+
+async function handlePullRefresh() {
+  if (refreshingPublishedCards.value) {
+    return
+  }
+
+  refreshingPublishedCards.value = true
+  try {
+    const page = await fetchPublicTravelNotesPage(1, PUBLIC_TRAVEL_NOTES_PAGE_SIZE)
+    syncTopPageCards(page.items)
+    totalPublishedCount.value = page.total
+    currentPage.value = Math.max(currentPage.value, page.page)
+    hasMorePublishedCards.value = publishedCards.value.length < page.total
+    emptyMessage.value = publishedCards.value.length ? '' : '还没有公开游记'
+    lastFeedToken.value = getAuthToken()
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '刷新游记失败'
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+  } finally {
+    refreshingPublishedCards.value = false
+    uni.stopPullDownRefresh()
+  }
+}
+
 async function handleToggleLike(item: DiaryCard) {
   if (!item.noteId || isLikeSubmitting(item.noteId)) {
+    return
+  }
+  if (!getAuthToken()) {
+    uni.showToast({
+      title: '未登录无法点赞',
+      icon: 'none',
+    })
     return
   }
 
@@ -210,11 +382,6 @@ async function handleToggleLike(item: DiaryCard) {
       title: message,
       icon: 'none',
     })
-    if (message === '请先登录') {
-      setTimeout(() => {
-        uni.reLaunch({ url: '/pages/login/index' })
-      }, 180)
-    }
   } finally {
     const nextMap = { ...likeSubmittingMap.value }
     delete nextMap[item.noteId]
@@ -267,7 +434,10 @@ function goMainTab(tab: TabItem) {
 }
 
 onShow(() => {
-  void refreshPublishedCards()
+  const currentToken = getAuthToken()
+  if (!initialFeedLoaded.value || currentToken !== lastFeedToken.value) {
+    void loadInitialPublishedCards()
+  }
 })
 </script>
 
@@ -323,7 +493,16 @@ onShow(() => {
       </view>
     </view>
 
-    <scroll-view scroll-y class="content-scroll">
+    <scroll-view
+      scroll-y
+      class="content-scroll"
+      :show-scrollbar="false"
+      lower-threshold="260"
+      refresher-enabled
+      :refresher-triggered="refreshingPublishedCards"
+      @refresherrefresh="handlePullRefresh"
+      @scrolltolower="loadMorePublishedCards"
+    >
       <view class="feed-shell">
         <view v-if="allCards.length" class="waterfall">
           <view class="waterfall-col">
@@ -407,6 +586,12 @@ onShow(() => {
           </view>
         </view>
 
+        <view v-if="allCards.length" class="feed-more-state">
+          <text class="feed-more-text">
+            {{ loadingMorePublishedCards ? '正在加载更多游记' : hasMorePublishedCards ? `继续下滑加载更多（共${totalPublishedCount}条）` : '已经到底了' }}
+          </text>
+        </view>
+
         <view class="content-bottom-space"></view>
       </view>
     </scroll-view>
@@ -422,6 +607,18 @@ onShow(() => {
 </template>
 
 <style scoped>
+:global(html),
+:global(body),
+:global(#app),
+:global(.uni-page-body) {
+  height: 100%;
+  overflow: hidden;
+}
+
+:global(body) {
+  margin: 0;
+}
+
 .page {
   --accent-color: #5aaee2;
   --accent-strong: #007aff;
@@ -673,6 +870,13 @@ onShow(() => {
   position: relative;
   z-index: 1;
   height: 100%;
+  scrollbar-width: none;
+}
+
+.content-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .feed-shell {
@@ -840,6 +1044,16 @@ onShow(() => {
 .empty-state-action-text {
   font-size: 24rpx;
   color: #ffffff;
+}
+
+.feed-more-state {
+  padding: 28rpx 0 12rpx;
+  text-align: center;
+}
+
+.feed-more-text {
+  font-size: 22rpx;
+  color: #7f8790;
 }
 
 .content-bottom-space {

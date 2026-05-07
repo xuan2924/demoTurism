@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 import pytest
 
@@ -24,13 +24,17 @@ def override_db_dependency():
     app.dependency_overrides.pop(get_db, None)
 
 
-def _make_user(user_id: int = 10001, nickname: str = "user-13800138000"):
+def _make_user(
+    user_id: int = 10001,
+    nickname: str = "user-13800138000",
+    tag: list[str] | None = None,
+):
     return SimpleNamespace(
         id=user_id,
         phone="13800138000",
         password="$2b$12$hashed",
         nickname=nickname,
-        tag=[],
+        tag=list(tag or []),
         visited_spots=[],
         last_login_at="2026-05-06T18:00:00Z",
     )
@@ -211,11 +215,31 @@ async def test_list_public_travel_notes_returns_author_summary():
     assert body["data"]["items"][0]["likedByMe"] is False
     assert "intro" not in body["data"]["items"][0]
     mock_list.assert_awaited_once()
+    assert mock_list.await_args.args == (ANY, 1, 10, None, None)
+
+
+@pytest.mark.asyncio
+async def test_list_public_travel_notes_defaults_page_size_to_twenty():
+    list_payload = {
+        "page": 1,
+        "pageSize": 20,
+        "total": 0,
+        "items": [],
+    }
+
+    with patch("Backend.routers.travel_notes.list_public_travel_notes", return_value=list_payload) as mock_list:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get("/api/travel-notes")
+
+    assert resp.status_code == 200
+    mock_list.assert_awaited_once()
+    assert mock_list.await_args.args == (ANY, 1, 20, None, None)
 
 
 @pytest.mark.asyncio
 async def test_list_public_travel_notes_with_auth_returns_liked_by_me():
-    current_user = _make_user()
+    current_user = _make_user(tag=["自然风光", "摄影出片"])
     list_payload = {
         "page": 1,
         "pageSize": 10,
@@ -243,7 +267,7 @@ async def test_list_public_travel_notes_with_auth_returns_liked_by_me():
             resp = await client.get(
                 "/api/travel-notes",
                 headers={"Authorization": "valid-token"},
-                params={"page": 1, "pageSize": 10},
+                params={"page": 1, "pageSize": 20},
             )
 
     assert resp.status_code == 200
@@ -251,6 +275,7 @@ async def test_list_public_travel_notes_with_auth_returns_liked_by_me():
     assert body["code"] == 200
     assert body["data"]["items"][0]["likedByMe"] is True
     mock_list.assert_awaited_once()
+    assert mock_list.await_args.args == (ANY, 1, 20, current_user.id, ["自然风光", "摄影出片"])
 
 
 @pytest.mark.asyncio

@@ -133,7 +133,7 @@ onShow(() => {
       </view>
     </view>
 
-    <scroll-view scroll-y class="list-scroll">
+    <scroll-view show-scrollbar="false" scroll-y class="list-scroll">
       <view v-if="needsLogin" class="state-card">
         <text class="state-title">登录后查看专属推荐榜</text>
         <text class="state-sub">推荐榜会按你的兴趣标签和景区热度动态排序。</text>
@@ -398,3 +398,4 @@ onShow(() => {
   line-height: 1;
 }
 </style>
+

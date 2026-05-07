@@ -37,6 +37,9 @@ const publishedCards = ref<DiaryCard[]>([])
 const loadingPublishedCards = shallowRef(false)
 const emptyMessage = shallowRef('还没有公开游记')
 
+const searchQuery = ref('')
+const searchActive = ref(false)
+
 const tabs: TabItem[] = [
   { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
   { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, path: '/pages/navigation/outdoor' },
@@ -49,7 +52,24 @@ const profileInitial = computed(() => {
   return (nickname && nickname.slice(0, 1)) || '旅'
 })
 
-const allCards = computed(() => [...publishedCards.value])
+const allCards = computed(() => {
+  if (!searchQuery.value) {
+    return [...publishedCards.value]
+  }
+  const q = searchQuery.value.toLowerCase()
+  return publishedCards.value.filter(
+    (card) =>
+      card.title.toLowerCase().includes(q) ||
+      card.author.toLowerCase().includes(q)
+  )
+})
+
+function toggleSearch() {
+  searchActive.value = !searchActive.value
+  if (!searchActive.value) {
+    searchQuery.value = ''
+  }
+}
 
 const waterfallColumns = computed(() => {
   const columns: [DiaryCard[], DiaryCard[]] = [[], []]
@@ -238,13 +258,6 @@ async function goEditor() {
   uni.navigateTo({ url: '/pages/diary/editor' })
 }
 
-function handleSearch() {
-  uni.showToast({
-    title: '搜索功能建设中',
-    icon: 'none',
-  })
-}
-
 function goMainTab(tab: TabItem) {
   if (tab.active) {
     return
@@ -265,11 +278,12 @@ onShow(() => {
 
     <view class="header-main">
       <view class="nav-content">
-        <view class="message-entry">
-          <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
+        <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })">
+          <text class="avatar-text">{{ profileInitial }}</text>
         </view>
 
-        <view class="switch-row">
+        <!-- Navbar 原有文字，会在搜索框展开时淡出 -->
+        <view class="switch-row" :class="{ 'nav-hidden': searchActive }">
           <view class="switch-tab" @click="switchTab('nearby')">
             <text class="switch-text muted">附近</text>
             <view class="switch-line placeholder"></view>
@@ -284,8 +298,27 @@ onShow(() => {
           </view>
         </view>
 
-        <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })">
-          <text class="avatar-text">{{ profileInitial }}</text>
+        <!-- 替换原有的 avatar 为右上角动作组和向左展开的搜索框 -->
+        <view class="header-actions">
+          <!-- 展开式输入框 -->
+          <view class="search-expansion" :class="{ 'is-expanded': searchActive }">
+            <input 
+              class="search-input" 
+              v-model="searchQuery" 
+              placeholder="搜索游记/用户" 
+              confirm-type="search" 
+            />
+          </view>
+
+          <!-- 搜索与折叠按钮 -->
+          <view class="action-btn" @click="toggleSearch">
+            <view class="search-icon-small" :class="{ 'search-close': searchActive }"></view>
+          </view>
+          
+          <!-- 加号按钮（当搜索激活时隐藏避免遮挡） -->
+          <view class="action-btn" @click="goEditor" v-if="!searchActive">
+             <view class="plus-icon-small"></view>
+          </view>
         </view>
       </view>
     </view>
@@ -378,16 +411,6 @@ onShow(() => {
       </view>
     </scroll-view>
 
-    <view class="floating-actions">
-      <view class="floating-action publish-action" @click="goEditor">
-        <view class="plus-icon"></view>
-      </view>
-      <view class="floating-divider"></view>
-      <view class="floating-action search-action" @click="handleSearch">
-        <view class="search-icon"></view>
-      </view>
-    </view>
-
     <view class="tabbar">
       <view class="tabbar-bg"></view>
       <view class="tab-item" :class="{ active: tab.active }" v-for="tab in tabs" :key="tab.text" @click="goMainTab(tab)">
@@ -453,8 +476,7 @@ onShow(() => {
 .nav-content {
   position: relative;
   height: 46px;
-  margin: 0 14rpx;
-  padding: 0 28rpx;
+  width: 100%;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -462,24 +484,27 @@ onShow(() => {
   background: var(--page-surface);
 }
 
-.message-entry {
+.avatar {
   position: absolute;
-  left: 28rpx;
+  left: 20rpx;
   top: 50%;
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 999rpx;
+  width: 74rpx;
+  height: 74rpx;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translateY(-50%);
   background: var(--page-surface);
-  box-shadow: 0 10rpx 28rpx rgba(15, 23, 42, 0.06);
+  border: 2rpx solid rgba(90, 174, 226, 0.26);
+  box-shadow: 0 12rpx 24rpx rgba(75, 122, 170, 0.18);
+  z-index: 10;
 }
 
-.message-icon {
-  width: 40rpx;
-  height: 40rpx;
+.avatar-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--accent-strong);
 }
 
 .switch-row {
@@ -487,6 +512,12 @@ onShow(() => {
   align-items: center;
   gap: 54rpx;
   white-space: nowrap;
+  transition: opacity 0.3s ease;
+}
+
+.switch-row.nav-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .switch-text {
@@ -529,27 +560,114 @@ onShow(() => {
   box-shadow: none;
 }
 
-.avatar {
+.header-actions {
   position: absolute;
-  right: 28rpx;
+  right: 20rpx;
   top: 50%;
-  width: 74rpx;
-  height: 74rpx;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.action-btn {
+  width: 64rpx;
+  height: 64rpx;
   border-radius: 50%;
+  background: var(--page-surface);
+  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(-50%);
-  background: var(--page-surface);
-  border: 2rpx solid rgba(90, 174, 226, 0.26);
-  box-shadow: 0 12rpx 24rpx rgba(75, 122, 170, 0.18);
+  border: 1rpx solid rgba(90, 174, 226, 0.2);
+  z-index: 2;
 }
 
-.avatar-text {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: var(--accent-strong);
+.search-expansion {
+  position: absolute;
+  right: 76rpx;
+  height: 64rpx;
+  width: 0;
+  background: #ffffff;
+  border-radius: 999rpx;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  z-index: 10;
 }
+
+.search-expansion.is-expanded {
+  width: 480rpx;
+  padding: 0 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(15, 23, 42, 0.06);
+  border: 1rpx solid rgba(0, 122, 255, 0.15);
+}
+
+.search-input {
+  width: 100%;
+  font-size: 26rpx;
+  color: #333;
+}
+
+.search-icon-small {
+  position: relative;
+  width: 28rpx;
+  height: 28rpx;
+  border: 4rpx solid #334155;
+  border-radius: 50%;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.search-icon-small::after {
+  content: '';
+  position: absolute;
+  right: -6rpx;
+  bottom: -6rpx;
+  width: 10rpx;
+  height: 4rpx;
+  border-radius: 4rpx;
+  background: #334155;
+  transform: rotate(45deg);
+  transition: all 0.3s ease;
+}
+
+.search-icon-small.search-close {
+  border-color: transparent;
+}
+.search-icon-small.search-close::before,
+.search-icon-small.search-close::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28rpx;
+  height: 4rpx;
+  background: #334155;
+  border-radius: 4rpx;
+}
+.search-icon-small.search-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.search-icon-small.search-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+.plus-icon-small {
+  position: relative;
+  width: 24rpx;
+  height: 24rpx;
+}
+.plus-icon-small::before,
+.plus-icon-small::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999rpx;
+  background: #334155;
+  transform: translate(-50%, -50%);
+}
+.plus-icon-small::before { width: 24rpx; height: 4rpx; }
+.plus-icon-small::after { width: 4rpx; height: 24rpx; }
 
 .content-scroll {
   position: relative;
@@ -726,95 +844,6 @@ onShow(() => {
 
 .content-bottom-space {
   height: 12rpx;
-}
-
-.floating-actions {
-  position: fixed;
-  right: 26rpx;
-  bottom: calc(186rpx + env(safe-area-inset-bottom));
-  z-index: 90;
-  height: 84rpx;
-  padding: 0 10rpx;
-  border-radius: 999rpx;
-  display: flex;
-  align-items: center;
-  gap: 6rpx;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18rpx);
-  border: 1rpx solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 18rpx 32rpx rgba(62, 144, 218, 0.18);
-}
-
-.floating-action {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.search-action {
-  background: rgba(90, 174, 226, 0.1);
-}
-
-.publish-action {
-  background: rgba(90, 174, 226, 0.1);
-}
-
-.floating-divider {
-  width: 1rpx;
-  height: 32rpx;
-  background: rgba(90, 174, 226, 0.24);
-}
-
-.search-icon {
-  position: relative;
-  width: 24rpx;
-  height: 24rpx;
-  border: 4rpx solid #4f98de;
-  border-radius: 50%;
-  box-sizing: border-box;
-}
-
-.search-icon::after {
-  content: '';
-  position: absolute;
-  right: -8rpx;
-  bottom: -7rpx;
-  width: 12rpx;
-  height: 4rpx;
-  border-radius: 999rpx;
-  background: #4f98de;
-  transform: rotate(45deg);
-  transform-origin: center;
-}
-
-.plus-icon {
-  position: relative;
-  width: 24rpx;
-  height: 24rpx;
-}
-
-.plus-icon::before,
-.plus-icon::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border-radius: 999rpx;
-  background: #4f98de;
-  transform: translate(-50%, -50%);
-}
-
-.plus-icon::before {
-  width: 24rpx;
-  height: 4rpx;
-}
-
-.plus-icon::after {
-  width: 4rpx;
-  height: 24rpx;
 }
 
 .tabbar {

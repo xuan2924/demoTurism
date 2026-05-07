@@ -9,10 +9,14 @@ interface Props {
   authorName: string
   createdAtLabel: string
   previewMode: boolean
+  likeCount: number
+  likedByMe: boolean
+  likeSubmitting?: boolean
 }
 
 interface Emits {
-  back: []
+  (e: 'back'): void
+  (e: 'toggle-like'): void
 }
 
 const props = defineProps<Props>()
@@ -39,9 +43,24 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
       <view class="hero-copy">
         <text class="hero-title">{{ title }}</text>
         <view class="hero-meta">
-          <text class="hero-meta-text">{{ authorName }}</text>
-          <text class="hero-meta-sep">·</text>
-          <text class="hero-meta-text">{{ createdAtLabel }}</text>
+          <view class="hero-meta-copy">
+            <text class="hero-meta-text">{{ authorName }}</text>
+            <text class="hero-meta-sep">·</text>
+            <text class="hero-meta-text">{{ createdAtLabel }}</text>
+          </view>
+          <view
+            v-if="!previewMode"
+            class="hero-like"
+            :class="{ active: likedByMe, disabled: likeSubmitting }"
+            @click.stop="emit('toggle-like')"
+          >
+            <image
+              class="hero-like-icon"
+              :src="likedByMe ? '/static/icons/heart-filled.svg' : '/static/icons/heart.svg'"
+              mode="aspectFit"
+            />
+            <text class="hero-like-text">{{ likeCount }}</text>
+          </view>
         </view>
       </view>
     </view>
@@ -133,6 +152,13 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
   margin-top: 16rpx;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.hero-meta-copy {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 10rpx;
 }
@@ -141,6 +167,31 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
 .hero-meta-sep {
   font-size: 24rpx;
   color: rgba(242, 248, 255, 0.94);
+  text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
+}
+
+.hero-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.hero-like.active {
+}
+
+.hero-like.disabled {
+  opacity: 0.72;
+}
+
+.hero-like-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.hero-like-text {
+  font-size: 22rpx;
+  color: rgba(248, 251, 255, 0.98);
   text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
 }
 </style>

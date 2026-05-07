@@ -9,12 +9,15 @@ import {
   buildTravelNoteDetailFromDraft,
   createSpotReviewDraft,
   fetchTravelNoteDetail,
+  likeTravelNote,
   loadDiaryPreviewDraft,
+  unlikeTravelNote,
   type TravelNoteDetail,
 } from '../../utils/diary-note'
 
 const note = shallowRef<TravelNoteDetail | null>(null)
 const previewMode = shallowRef(false)
+const likeSubmitting = shallowRef(false)
 
 const createdAtLabel = computed(() => {
   const createdAt = note.value?.createdAt
@@ -107,6 +110,55 @@ function buildLegacyNote(options: Record<string, string | undefined>): TravelNot
   )
 }
 
+async function handleToggleLike() {
+  if (!note.value || previewMode.value || likeSubmitting.value) {
+    return
+  }
+
+  const current = note.value
+  const previousLikedByMe = current.likedByMe
+  const previousLikeCount = current.likeCount
+  const nextLikedByMe = !previousLikedByMe
+  const nextLikeCount = Math.max(previousLikeCount + (nextLikedByMe ? 1 : -1), 0)
+
+  note.value = {
+    ...current,
+    likedByMe: nextLikedByMe,
+    likeCount: nextLikeCount,
+  }
+  likeSubmitting.value = true
+
+  try {
+    const nextState = nextLikedByMe
+      ? await likeTravelNote(current.id)
+      : await unlikeTravelNote(current.id)
+
+    note.value = {
+      ...current,
+      likedByMe: nextState.likedByMe,
+      likeCount: nextState.likeCount,
+    }
+  } catch (error) {
+    note.value = {
+      ...current,
+      likedByMe: previousLikedByMe,
+      likeCount: previousLikeCount,
+    }
+    const message = error instanceof Error ? error.message : '点赞操作失败'
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+    if (message === '请先登录') {
+      setTimeout(() => {
+        uni.reLaunch({ url: '/pages/login/index' })
+      }, 180)
+    }
+  } finally {
+    likeSubmitting.value = false
+  }
+}
+
 onLoad((options) => {
   const normalizedOptions = (options ?? {}) as Record<string, string | undefined>
 
@@ -151,7 +203,11 @@ onLoad((options) => {
           :author-name="note.authorName"
           :created-at-label="createdAtLabel"
           :preview-mode="previewMode"
+          :like-count="note.likeCount"
+          :liked-by-me="note.likedByMe"
+          :like-submitting="likeSubmitting"
           @back="goBack"
+          @toggle-like="handleToggleLike"
         />
 
         <view v-if="note" class="page-content">

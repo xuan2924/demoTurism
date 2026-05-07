@@ -11,12 +11,14 @@ from Backend.crud.travel_notes import (
     create_travel_note,
     delete_travel_note_for_user,
     get_travel_note_detail,
+    like_travel_note,
     list_public_travel_notes,
     list_spot_reviews,
     list_user_travel_notes,
+    unlike_travel_note,
 )
 from Backend.model.user import User
-from Backend.utils.auth import get_current_user
+from Backend.utils.auth import get_current_user, get_optional_current_user
 from Backend.utils.response import success_response
 from Backend.utils.travel_note_images import save_uploaded_travel_note_image
 
@@ -119,26 +121,52 @@ async def get_my_travel_notes(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    data = await list_user_travel_notes(db, current_user.id, page, pageSize)
+    data = await list_user_travel_notes(db, current_user.id, page, pageSize, current_user.id)
     return success_response(data=data)
 
 
 @router.get("/api/travel-notes")
 async def get_public_travel_notes(
     page: int = Query(1, gt=0),
+    current_user: User | None = Depends(get_optional_current_user),
     pageSize: int = Query(10, gt=0, le=50),
     db: AsyncSession = Depends(get_db),
 ):
-    data = await list_public_travel_notes(db, page, pageSize)
+    data = await list_public_travel_notes(db, page, pageSize, current_user.id if current_user else None)
     return success_response(data=data)
 
 
 @router.get("/api/travel-notes/{note_id}")
 async def get_note_detail(
     note_id: int = Path(..., gt=0),
+    current_user: User | None = Depends(get_optional_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    data = await get_travel_note_detail(db, note_id)
+    data = await get_travel_note_detail(db, note_id, current_user.id if current_user else None)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)
+
+
+@router.post("/api/travel-notes/{note_id}/likes")
+async def like_note(
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await like_travel_note(db, note_id, current_user)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)
+
+
+@router.delete("/api/travel-notes/{note_id}/likes")
+async def unlike_note(
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await unlike_travel_note(db, note_id, current_user)
     if data is None:
         raise HTTPException(status_code=404, detail="游记不存在")
     return success_response(data=data)

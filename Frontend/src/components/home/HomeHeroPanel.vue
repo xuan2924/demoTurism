@@ -1,8 +1,8 @@
 <script setup lang="ts">
 defineProps<{
-  eyebrow: string
   greeting: string
   title: string
+  subtitle?: string
   avatarText: string
 }>()
 
@@ -16,17 +16,19 @@ const emit = defineEmits<{
   <view class="hero">
     <view class="hero-topbar">
       <view class="hero-brand">
-        <text class="hero-brand-mark">旅</text>
-        <view class="hero-brand-copy">
-          <text class="hero-brand-name">旅行首页</text>
-          <text class="hero-brand-sub">今日推荐</text>
+        <view class="hero-brand-chip">
+          <text class="hero-brand-chip-text">TRAVEL DESK</text>
         </view>
       </view>
 
-      <view class="hero-utilities">
+      <view class="hero-actions">
         <view class="hero-search" @click="emit('search-click')">
-          <text class="hero-search-text">搜索景点</text>
+          <view class="hero-search-icon">
+            <view class="hero-search-circle"></view>
+            <view class="hero-search-handle"></view>
+          </view>
         </view>
+
         <view class="hero-avatar" @click="emit('avatar-click')">
           <text class="hero-avatar-text">{{ avatarText }}</text>
         </view>
@@ -34,9 +36,9 @@ const emit = defineEmits<{
     </view>
 
     <view class="hero-copy">
-      <text v-if="eyebrow" class="hero-eyebrow">{{ eyebrow }}</text>
       <text class="hero-greeting">{{ greeting }}</text>
       <text class="hero-title">{{ title }}</text>
+      <text v-if="subtitle" class="hero-subtitle">{{ subtitle }}</text>
     </view>
   </view>
 </template>
@@ -45,7 +47,7 @@ const emit = defineEmits<{
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 24rpx;
+  padding: 20rpx 20rpx 18rpx;
   border-radius: 34rpx;
   background: linear-gradient(180deg, #edf5ff 0%, #e7f1ff 100%);
   box-shadow: 0 10rpx 24rpx rgba(115, 146, 190, 0.1);
@@ -62,123 +64,128 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12rpx;
+  gap: 10rpx;
+  min-height: 58rpx;
 }
 
 .hero-brand {
   display: flex;
   align-items: center;
-  gap: 12rpx;
   min-width: 0;
+  min-height: 58rpx;
 }
 
-.hero-brand-mark {
-  width: 54rpx;
-  height: 54rpx;
-  border-radius: 18rpx;
-  background: #dceaff;
-  color: #3c6fbc;
-  font-size: 26rpx;
-  font-weight: 700;
-  line-height: 54rpx;
-  text-align: center;
-  box-shadow: none;
-}
-
-.hero-brand-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.hero-brand-name {
-  font-size: 22rpx;
-  letter-spacing: 1rpx;
-  color: #355f9f;
-  font-weight: 700;
-}
-
-.hero-brand-sub {
-  margin-top: 6rpx;
-  font-size: 20rpx;
-  color: #7b90b3;
-}
-
-.hero-utilities {
+.hero-brand-chip {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
+  height: 58rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
+  box-sizing: border-box;
+}
+
+.hero-brand-chip-text {
+  display: block;
+  font-size: 18rpx;
+  letter-spacing: 1rpx;
+  color: #6d84a9;
+  font-weight: 600;
+  line-height: 58rpx;
+  transform: translateY(-2rpx);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
   gap: 10rpx;
+  min-height: 58rpx;
 }
 
 .hero-search {
-  min-width: 0;
-  flex: 1;
-  max-width: 320rpx;
-  height: 52rpx;
-  padding: 0 18rpx;
+  width: 58rpx;
+  height: 58rpx;
   border-radius: 999rpx;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.hero-search-text {
-  max-width: 220rpx;
-  font-size: 22rpx;
-  color: #6d84a9;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.hero-search-icon {
+  position: relative;
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.hero-search-circle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16rpx;
+  height: 16rpx;
+  border: 3rpx solid #6d84a9;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.hero-search-handle {
+  position: absolute;
+  right: 1rpx;
+  bottom: 1rpx;
+  width: 4rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #6d84a9;
+  transform: rotate(-45deg);
 }
 
 .hero-avatar {
-  width: 52rpx;
-  height: 52rpx;
-  border-radius: 18rpx;
-  background: #ffffff;
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #5f93dc 0%, #2f68bb 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
   flex-shrink: 0;
 }
 
 .hero-avatar-text {
-  font-size: 24rpx;
-  color: #4f78b9;
+  font-size: 28rpx;
+  color: #f6fbff;
   font-weight: 700;
 }
 
 .hero-copy {
-  margin-top: 22rpx;
+  margin-top: 16rpx;
   display: flex;
   flex-direction: column;
 }
 
-.hero-eyebrow {
-  font-size: 20rpx;
-  letter-spacing: 2rpx;
-  color: #6284b7;
-  font-weight: 700;
-}
-
 .hero-greeting {
-  margin-top: 14rpx;
-  font-size: 32rpx;
+  font-size: 26rpx;
   color: #3f5f91;
 }
 
 .hero-title {
-  margin-top: 14rpx;
+  margin-top: 10rpx;
   display: block;
-  font-size: 42rpx;
-  line-height: 1.08;
+  font-size: 46rpx;
+  line-height: 1.06;
   letter-spacing: -1rpx;
   color: #20385c;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.hero-subtitle {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.45;
+  color: #7286a8;
 }
 </style>

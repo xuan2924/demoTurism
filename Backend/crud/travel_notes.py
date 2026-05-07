@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import desc, func, select
+from sqlalchemy import delete, desc, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.model.navigation import Navigation
-from Backend.model.travel_note import SpotReview, TravelNote
+from Backend.model.travel_note import SpotReview, TravelNote, TravelNoteLike
 from Backend.model.user import User
 
 
@@ -41,6 +41,8 @@ def _serialize_travel_note_detail(
     author_user_id: int,
     author_nickname: str,
     reviews: list[dict],
+    like_count: int,
+    liked_by_me: bool,
 ) -> dict:
     return {
         "id": note.id,
@@ -50,6 +52,8 @@ def _serialize_travel_note_detail(
         "intro": note.get_intro_text(),
         "outro": note.get_outro_text(),
         "createdAt": note.created_at,
+        "likeCount": like_count,
+        "likedByMe": liked_by_me,
         "reviews": reviews,
     }
 
@@ -61,6 +65,8 @@ def _serialize_travel_note_summary(
     cover_image: str | None,
     created_at: datetime,
     spot_count: int,
+    like_count: int,
+    liked_by_me: bool,
     author_user_id: int | None = None,
     author_nickname: str | None = None,
 ) -> dict:
@@ -70,6 +76,8 @@ def _serialize_travel_note_summary(
         "coverImage": cover_image,
         "spotCount": spot_count,
         "createdAt": created_at,
+        "likeCount": like_count,
+        "likedByMe": liked_by_me,
     }
     if author_user_id is not None and author_nickname is not None:
         payload["author"] = _serialize_author(author_user_id, author_nickname)
@@ -84,6 +92,48 @@ async def _load_spot_name_map(db: AsyncSession, spot_ids: list[int]) -> dict[int
         select(Navigation.id, Navigation.name).where(Navigation.id.in_(spot_ids))
     )
     return {row.id: row.name for row in result.all()}
+
+
+async def _travel_note_exists(db: AsyncSession, note_id: int) -> bool:
+    result = await db.execute(
+        select(TravelNote.id).where(TravelNote.id == note_id)
+    )
+    return result.scalar_one_or_none() is not None
+
+
+def _build_spot_count_subquery():
+    return (
+        select(
+            SpotReview.travel_note_id.label("travel_note_id"),
+            func.count(SpotReview.id).label("spot_count"),
+        )
+        .group_by(SpotReview.travel_note_id)
+        .subquery()
+    )
+
+
+def _build_like_count_subquery():
+    return (
+        select(
+            TravelNoteLike.travel_note_id.label("travel_note_id"),
+            func.count(TravelNoteLike.id).label("like_count"),
+        )
+        .group_by(TravelNoteLike.travel_note_id)
+        .subquery()
+    )
+
+
+def _build_liked_note_subquery(current_user_id: int | None):
+    if current_user_id is None:
+        return None
+
+    return (
+        select(
+            TravelNoteLike.travel_note_id.label("liked_travel_note_id"),
+        )
+        .where(TravelNoteLike.user_id == current_user_id)
+        .subquery()
+    )
 
 
 def _validate_review_payloads(reviews: list[dict]) -> None:
@@ -145,23 +195,26 @@ async def create_travel_note(db: AsyncSession, current_user: User, payload: dict
         author_user_id=current_user.id,
         author_nickname=current_user.nickname,
         reviews=serialized_reviews,
+        like_count=0,
+        liked_by_me=False,
     )
 
 
-async def list_user_travel_notes(db: AsyncSession, user_id: int, page: int, page_size: int) -> dict:
+async def list_user_travel_notes(
+    db: AsyncSession,
+    user_id: int,
+    page: int,
+    page_size: int,
+    current_user_id: int | None = None,
+) -> dict:
     total_result = await db.execute(
         select(func.count(TravelNote.id)).where(TravelNote.user_id == user_id)
     )
     total = total_result.scalar_one()
 
-    review_count_subquery = (
-        select(
-            SpotReview.travel_note_id.label("travel_note_id"),
-            func.count(SpotReview.id).label("spot_count"),
-        )
-        .group_by(SpotReview.travel_note_id)
-        .subquery()
-    )
+    spot_count_subquery = _build_spot_count_subquery()
+    like_count_subquery = _build_like_count_subquery()
+    liked_note_subquery = _build_liked_note_subquery(current_user_id)
 
     stmt = (
         select(
@@ -169,14 +222,23 @@ async def list_user_travel_notes(db: AsyncSession, user_id: int, page: int, page
             TravelNote.title,
             TravelNote.cover_image,
             TravelNote.created_at,
-            func.coalesce(review_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
         )
-        .outerjoin(review_count_subquery, review_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(spot_count_subquery, spot_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(like_count_subquery, like_count_subquery.c.travel_note_id == TravelNote.id)
         .where(TravelNote.user_id == user_id)
         .order_by(desc(TravelNote.created_at), desc(TravelNote.id))
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
+
+    if liked_note_subquery is not None:
+        stmt = stmt.add_columns(liked_note_subquery.c.liked_travel_note_id).outerjoin(
+            liked_note_subquery,
+            liked_note_subquery.c.liked_travel_note_id == TravelNote.id,
+        )
+
     result = await db.execute(stmt)
 
     items = [
@@ -186,6 +248,11 @@ async def list_user_travel_notes(db: AsyncSession, user_id: int, page: int, page
             cover_image=row.cover_image,
             created_at=row.created_at,
             spot_count=row.spot_count,
+            like_count=row.like_count,
+            liked_by_me=bool(
+                current_user_id is not None
+                and getattr(row, "liked_travel_note_id", None) is not None
+            ),
         )
         for row in result.all()
     ]
@@ -197,18 +264,18 @@ async def list_user_travel_notes(db: AsyncSession, user_id: int, page: int, page
     }
 
 
-async def list_public_travel_notes(db: AsyncSession, page: int, page_size: int) -> dict:
+async def list_public_travel_notes(
+    db: AsyncSession,
+    page: int,
+    page_size: int,
+    current_user_id: int | None = None,
+) -> dict:
     total_result = await db.execute(select(func.count(TravelNote.id)))
     total = total_result.scalar_one()
 
-    review_count_subquery = (
-        select(
-            SpotReview.travel_note_id.label("travel_note_id"),
-            func.count(SpotReview.id).label("spot_count"),
-        )
-        .group_by(SpotReview.travel_note_id)
-        .subquery()
-    )
+    spot_count_subquery = _build_spot_count_subquery()
+    like_count_subquery = _build_like_count_subquery()
+    liked_note_subquery = _build_liked_note_subquery(current_user_id)
 
     stmt = (
         select(
@@ -218,14 +285,23 @@ async def list_public_travel_notes(db: AsyncSession, page: int, page_size: int) 
             TravelNote.created_at,
             User.id.label("author_user_id"),
             User.nickname.label("author_nickname"),
-            func.coalesce(review_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
         )
         .join(User, User.id == TravelNote.user_id)
-        .outerjoin(review_count_subquery, review_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(spot_count_subquery, spot_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(like_count_subquery, like_count_subquery.c.travel_note_id == TravelNote.id)
         .order_by(desc(TravelNote.created_at), desc(TravelNote.id))
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
+
+    if liked_note_subquery is not None:
+        stmt = stmt.add_columns(liked_note_subquery.c.liked_travel_note_id).outerjoin(
+            liked_note_subquery,
+            liked_note_subquery.c.liked_travel_note_id == TravelNote.id,
+        )
+
     result = await db.execute(stmt)
 
     items = [
@@ -235,6 +311,11 @@ async def list_public_travel_notes(db: AsyncSession, page: int, page_size: int) 
             cover_image=row.cover_image,
             created_at=row.created_at,
             spot_count=row.spot_count,
+            like_count=row.like_count,
+            liked_by_me=bool(
+                current_user_id is not None
+                and getattr(row, "liked_travel_note_id", None) is not None
+            ),
             author_user_id=row.author_user_id,
             author_nickname=row.author_nickname,
         )
@@ -248,7 +329,11 @@ async def list_public_travel_notes(db: AsyncSession, page: int, page_size: int) 
     }
 
 
-async def get_travel_note_detail(db: AsyncSession, note_id: int) -> dict | None:
+async def get_travel_note_detail(
+    db: AsyncSession,
+    note_id: int,
+    current_user_id: int | None = None,
+) -> dict | None:
     note_result = await db.execute(
         select(TravelNote, User.id.label("author_user_id"), User.nickname.label("author_nickname"))
         .join(User, User.id == TravelNote.user_id)
@@ -268,12 +353,83 @@ async def get_travel_note_detail(db: AsyncSession, note_id: int) -> dict | None:
         _serialize_spot_review(review_row.SpotReview, review_row.spot_name)
         for review_row in review_result.all()
     ]
+
+    like_state = await get_travel_note_like_state(db, note_id, current_user_id, check_note_exists=False)
     return _serialize_travel_note_detail(
         row.TravelNote,
         author_user_id=row.author_user_id,
         author_nickname=row.author_nickname,
         reviews=reviews,
+        like_count=like_state["likeCount"],
+        liked_by_me=like_state["likedByMe"],
     )
+
+
+async def get_travel_note_like_state(
+    db: AsyncSession,
+    note_id: int,
+    current_user_id: int | None = None,
+    *,
+    check_note_exists: bool = True,
+) -> dict | None:
+    if check_note_exists and not await _travel_note_exists(db, note_id):
+        return None
+
+    like_count_result = await db.execute(
+        select(func.count(TravelNoteLike.id)).where(TravelNoteLike.travel_note_id == note_id)
+    )
+    like_count = int(like_count_result.scalar_one())
+
+    liked_by_me = False
+    if current_user_id is not None:
+        liked_result = await db.execute(
+            select(TravelNoteLike.id).where(
+                TravelNoteLike.travel_note_id == note_id,
+                TravelNoteLike.user_id == current_user_id,
+            )
+        )
+        liked_by_me = liked_result.scalar_one_or_none() is not None
+
+    return {
+        "noteId": note_id,
+        "likeCount": like_count,
+        "likedByMe": liked_by_me,
+    }
+
+
+async def like_travel_note(db: AsyncSession, note_id: int, current_user: User) -> dict | None:
+    if not await _travel_note_exists(db, note_id):
+        return None
+
+    await db.execute(
+        text(
+            """
+            INSERT IGNORE INTO TravelNoteLike (travel_note_id, user_id, created_at)
+            VALUES (:travel_note_id, :user_id, :created_at)
+            """
+        ),
+        {
+            "travel_note_id": note_id,
+            "user_id": current_user.id,
+            "created_at": _utcnow_naive(),
+        },
+    )
+    await db.flush()
+    return await get_travel_note_like_state(db, note_id, current_user.id, check_note_exists=False)
+
+
+async def unlike_travel_note(db: AsyncSession, note_id: int, current_user: User) -> dict | None:
+    if not await _travel_note_exists(db, note_id):
+        return None
+
+    await db.execute(
+        delete(TravelNoteLike).where(
+            TravelNoteLike.travel_note_id == note_id,
+            TravelNoteLike.user_id == current_user.id,
+        )
+    )
+    await db.flush()
+    return await get_travel_note_like_state(db, note_id, current_user.id, check_note_exists=False)
 
 
 async def list_spot_reviews(db: AsyncSession, spot_id: int, page: int, page_size: int) -> dict | None:

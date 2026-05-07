@@ -137,6 +137,65 @@ GET /api/home/hot-ranking?topK=3
   - `description` 用于榜单卡片或详情扩展展示；若前端当前版面有限，可只展示部分字段。
   - `topK` 超上限（> 500）按 400 处理。
 
+#### 2. 获取首页景区推荐榜
+
+- **接口地址**: `GET /api/home/recommend-ranking`
+- **接口说明**: 返回当前登录用户的首页“景区推荐榜”预览区和独立“景区推荐榜”页面共用的推荐榜列表。接口仅对登录用户开放。排序规则为：先按景区 `tags` 与当前用户兴趣标签 `tag` 的命中数量倒序排序；若命中数量相同，再按 `rating_avg * rating_count` 倒序排序；若仍相同，再按 `rating_avg` 倒序排序。
+- **请求头**:
+  - `Authorization: <token>`
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| topK | int | 否 | 3 | 返回条目数，上限 500 |
+
+- **请求示例**:
+
+```
+GET /api/home/recommend-ranking?topK=3
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "id": 23,
+      "name": "颐和园",
+      "initial": "Y",
+      "description": "皇家园林",
+      "tags": ["自然风光", "摄影出片"],
+      "ratingAvg": 4.9,
+      "ratingCount": 12840,
+      "matchingTagCount": 2
+    },
+    {
+      "id": 169,
+      "name": "北京大学",
+      "initial": "B",
+      "description": "校园漫游",
+      "tags": ["学习参观", "城市漫游"],
+      "ratingAvg": 4.8,
+      "ratingCount": 6210,
+      "matchingTagCount": 1
+    }
+  ]
+}
+```
+
+- **备注**:
+  - 数组顺序即推荐榜展示顺序（推荐度 desc）。
+  - 首页通常请求 `topK=3`；独立推荐榜页可请求更大的 `topK` 以展示完整榜单。
+  - 首页推荐榜仅在用户已登录时显示；未登录时前端不展示该模块，也不调用本接口。
+  - 独立推荐榜页也复用本接口；当用户未登录、token 无效、token 已过期或已注销时返回 `401`。
+  - 当前用户没有任何兴趣标签时，所有景区的 `matchingTagCount` 视为 `0`，此时榜单退化为按 `rating_avg * rating_count` 倒序排序。
+  - 前端可直接使用 `id` 拼接 `/api/spots/{spot_id}/image` 作为榜单封面图地址。
+  - `topK` 超上限（> 500）按 `400` 处理。
+
 ### 景点地图模块
 
 #### 1. 获取景点 OSM 数据
@@ -255,7 +314,7 @@ GET /api/spots/hot?topK=10
 #### 2.1 获取推荐景点列表
 
 - **接口地址**: `GET /api/spots/recommend`
-- **接口说明**: 返回当前登录用户在外部景点选择页使用的推荐景点列表。推荐规则为优先按景点 `tag` 与当前用户兴趣标签 `tag` 的命中数量倒序排序；若命中数量相同，则按 `rating_avg` 倒序排序，并只返回前 `topK` 条。
+- **接口说明**: 返回当前登录用户在外部景点选择页使用的推荐景点列表。推荐规则为优先按景点 `tag` 与当前用户兴趣标签 `tag` 的命中数量倒序排序；若命中数量相同，则按 `rating_avg * rating_count` 倒序排序；若仍相同，再按 `rating_avg` 倒序排序，并只返回前 `topK` 条。
 - **请求头**:
   - `Authorization: <token>`
 - **请求参数**:
@@ -287,7 +346,7 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 
 - **备注**:
   - 仅登录用户可调用；未传 `Authorization`、token 无效、token 已过期或已注销时返回 `401`。
-  - 当当前用户尚未设置任何兴趣标签时，所有景点的标签命中数都视为 `0`，此时按 `rating_avg` 倒序返回前 `topK` 条。
+  - 当当前用户尚未设置任何兴趣标签时，所有景点的标签命中数都视为 `0`，此时按 `rating_avg * rating_count` 倒序返回前 `topK` 条。
   - 前端“推荐景点”区域仅在用户已登录时展示；未登录时不展示该区域，也不调用本接口。
   - `topK` 超出上限（> 50）按 `400` 处理。
 
@@ -1013,6 +1072,7 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 - 每个 `reviews[i]` 都必须由用户手动指定 `spotId`；服务端不会根据文本、图片、轨迹或定位自动抓取、自动匹配景点。
 - 一篇游记可绑定任意多个景点段落；同一篇游记内同一个 `spotId` 只允许出现一次。
 - 景点公共点评区直接复用 `SpotReview` 作为内容源；整篇游记详情按 `displayOrder` 顺序串联展示。
+- 游记点赞使用独立关系表维护；列表和详情对外统一返回 `likeCount` 与 `likedByMe`。
 - 本期不提供服务端草稿箱能力；`POST /api/auth/me/travel-notes` 成功即视为正式发布，不存在 `/drafts`、`saveDraft`、`publishDraft` 等接口。
 - 删除游记为真删除：删除 `TravelNote` 后同时级联删除其全部 `SpotReview`，不会进入回收站。
 
@@ -1143,6 +1203,8 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
     "intro": "这篇攻略按真实行走顺序写，从早晨的校门开始，中午转去山脊，傍晚再把节奏收回院落。",
     "outro": "整条路线不长，但节奏完整，适合第一次来北京想把层次走出来的人。",
     "createdAt": "2026-05-06T18:20:00Z",
+    "likeCount": 0,
+    "likedByMe": false,
     "reviews": [
       {
         "id": 9001,
@@ -1205,7 +1267,9 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 #### 16. 获取公开游记列表
 
 - **接口地址**: `GET /api/travel-notes`
-- **接口说明**: 返回公开游记摘要列表，用于发现页“日记广场 / 日记 Feed 流”展示。该接口不要求登录。
+- **接口说明**: 返回公开游记摘要列表，用于发现页“日记广场 / 日记 Feed 流”展示。该接口允许匿名访问；若请求头中携带有效 token，则会额外返回当前用户对应的 `likedByMe` 状态。
+- **请求头**:
+  - `Authorization: <token>`（可选）
 - **查询参数**:
 
 | 参数名 | 类型 | 必填 | 说明 |
@@ -1235,6 +1299,8 @@ GET /api/travel-notes?page=1&pageSize=10
         "title": "西安老城从塔下走回城里",
         "coverImage": "https://example.com/xian.jpg",
         "spotCount": 1,
+        "likeCount": 8,
+        "likedByMe": true,
         "createdAt": "2026-05-05T10:30:00Z",
         "author": {
           "userId": 3,
@@ -1249,6 +1315,7 @@ GET /api/travel-notes?page=1&pageSize=10
 - **补充约定**:
   - 列表按 `createdAt desc, id desc` 排序。
   - 本接口返回摘要，不返回 `intro`、`outro` 或 `reviews`。
+  - 未携带 `Authorization` 时，`likedByMe` 固定返回 `false`。
   - 发现页点击某一项后，应再调用 `GET /api/travel-notes/{noteId}` 获取整篇详情。
 
 - **错误码**:
@@ -1256,6 +1323,7 @@ GET /api/travel-notes?page=1&pageSize=10
 | code | 触发条件 |
 |------|----------|
 | 400 | `page` / `pageSize` 非法，或 `pageSize > 50` |
+| 401 | 传入了无效、过期或已注销的 `Authorization` token |
 | 500 | 查询公开游记列表失败 |
 
 #### 17. 获取当前登录用户游记列表
@@ -1294,6 +1362,8 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
         "title": "北京一日慢行：从校门到长城再到院落",
         "coverImage": "/comment-img/20260506182000-10001-1.jpg",
         "spotCount": 2,
+        "likeCount": 5,
+        "likedByMe": true,
         "createdAt": "2026-05-06T18:20:00Z"
       },
       {
@@ -1301,6 +1371,8 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
         "title": "苏州园林半日线：先走水边再看厅堂",
         "coverImage": "/comment-img/20260505101200-10001-1.jpg",
         "spotCount": 3,
+        "likeCount": 2,
+        "likedByMe": false,
         "createdAt": "2026-05-05T10:12:00Z"
       }
     ]
@@ -1323,7 +1395,9 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 #### 18. 获取游记详情
 
 - **接口地址**: `GET /api/travel-notes/{noteId}`
-- **接口说明**: 返回单篇游记的完整攻略内容。个人主页查看整文、景点公共点评区回跳整文，都使用本接口。
+- **接口说明**: 返回单篇游记的完整攻略内容。个人主页查看整文、景点公共点评区回跳整文，都使用本接口。该接口允许匿名访问；若请求头中携带有效 token，则会额外返回当前用户对应的 `likedByMe` 状态。
+- **请求头**:
+  - `Authorization: <token>`（可选）
 - **路径参数**:
 
 | 参数名 | 类型 | 必填 | 说明 |
@@ -1353,6 +1427,8 @@ GET /api/travel-notes/3001
     "intro": "这篇攻略按真实行走顺序写，从早晨的校门开始，中午转去山脊，傍晚再把节奏收回院落。",
     "outro": "整条路线不长，但节奏完整，适合第一次来北京想把层次走出来的人。",
     "createdAt": "2026-05-06T18:20:00Z",
+    "likeCount": 5,
+    "likedByMe": true,
     "reviews": [
       {
         "id": 9001,
@@ -1389,16 +1465,102 @@ GET /api/travel-notes/3001
 - **补充约定**:
   - 服务端需按 `reviews[].displayOrder asc` 返回段落，保证整篇游记在个人主页和公共跳转页都保持同一阅读顺序。
   - `reviews[]` 中每一段都只对应一个景点，因此前端可以直接按段渲染“景点标题 + 评分 + 文本 + 图片”。
+  - 未携带 `Authorization` 时，`likedByMe` 固定返回 `false`。
 
 - **错误码**:
 
 | code | 触发条件 |
 |------|----------|
 | 400 | `noteId` 非正整数 |
+| 401 | 传入了无效、过期或已注销的 `Authorization` token |
 | 404 | `noteId` 不存在 |
 | 500 | 查询游记详情失败 |
 
-#### 19. 获取景点公共点评区列表
+#### 19. 点赞游记
+
+- **接口地址**: `POST /api/travel-notes/{noteId}/likes`
+- **接口说明**: 为指定游记点赞。接口幂等；若当前用户已经点过赞，再次调用仍返回成功和当前最新点赞状态。
+- **请求头**:
+  - `Authorization: <token>`
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| noteId | int | 是 | 游记 id |
+
+- **请求示例**:
+
+```http
+POST /api/travel-notes/3001/likes
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "noteId": 3001,
+    "likeCount": 6,
+    "likedByMe": true
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `noteId` 非正整数 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 404 | `noteId` 不存在 |
+| 500 | 点赞失败 |
+
+#### 20. 取消点赞游记
+
+- **接口地址**: `DELETE /api/travel-notes/{noteId}/likes`
+- **接口说明**: 取消对指定游记的点赞。接口幂等；若当前用户原本未点赞，再次调用仍返回成功和当前最新点赞状态。
+- **请求头**:
+  - `Authorization: <token>`
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| noteId | int | 是 | 游记 id |
+
+- **请求示例**:
+
+```http
+DELETE /api/travel-notes/3001/likes
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "noteId": 3001,
+    "likeCount": 5,
+    "likedByMe": false
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `noteId` 非正整数 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 404 | `noteId` 不存在 |
+| 500 | 取消点赞失败 |
+
+#### 21. 获取景点公共点评区列表
 
 - **接口地址**: `GET /api/spots/{spotId}/reviews`
 - **接口说明**: 返回某个景点公共点评区内的游记拆分段落列表。每一项都对应某篇游记里该景点的唯一段落，并携带回跳整篇攻略所需信息。
@@ -1469,7 +1631,7 @@ GET /api/spots/102/reviews?page=1&pageSize=10
 | 404 | `spotId` 不存在 |
 | 500 | 查询景点公共点评区失败 |
 
-#### 20. 删除当前登录用户游记
+#### 22. 删除当前登录用户游记
 
 - **接口地址**: `DELETE /api/auth/me/travel-notes/{noteId}`
 - **接口说明**: 删除当前登录用户自己发布的一篇游记。删除为真删除，会同时删除该游记下全部景点段落。

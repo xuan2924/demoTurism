@@ -1,13 +1,12 @@
 ## Current State
 
-- task: `diary editor add-review and outro ordering`
+- task: `pr #15 conflict resolution`
 - state: `done`
 - owner: `Codex`
-- updated_at: `2026-05-06 22:14:00 +08:00`
+- updated_at: `2026-05-07 16:45:50 +08:00`
 
 ### Notes
 
-- 编辑页当前顺序为“导语 -> 景点段落列表 -> 添加景点段落入口 -> 结语”，满足“先把景点补完，再写结语”。
-- “添加景点段落”入口已经恢复到滚动内容区，位于景点段落列表和结语之间；底部固定栏里的快捷入口仍然保留。
-- 这次恢复的是前端交互入口和顺序，没有后端接口或数据库变更，因此不需要同步 `Docs/api-spec.md`。
-- 已运行 `npm run build:h5`，当前前端构建通过。
+- 已在本地 `zjh` 分支吸收 `origin/master`，并将重叠冲突块统一收敛到保留日记点赞能力的版本。
+- 受影响的后端游记 CRUD / router / schema、前端日记列表与详情页、以及 API 文档均已清理冲突标记。
+- 验证已通过：`conda run -n trip python -m pytest Backend\\test\\test_travel_notes_api.py Backend\\test\\test_home_api.py Backend\\test\\test_recommend.py -q` 与 `npm run build:h5`。

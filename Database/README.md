@@ -7,6 +7,7 @@
 - `Navigation`：景点基础信息表
 - `User`：用户表
 - `TravelNote`：游记表，存游记元信息以及页级文案
+- `TravelNoteLike`：游记点赞关系表
 - `SpotReview`：景点评价表，是游记按景点拆分后的正文来源
 - `Token`：登录令牌表
 
@@ -21,6 +22,7 @@
 - `SpotReview.images` 使用 JSON 数组存储该段图片地址
 - `TravelNote.intro` 存游记导语
 - `TravelNote.outro` 存游记结语
+- 游记点赞使用独立关系表 `TravelNoteLike`，不在 `TravelNote` 上冗余持久化点赞计数
 
 哈夫曼存储规则如下：
 
@@ -125,6 +127,30 @@
 
 - `TravelNote` 不存景点正文段落
 - `intro` 和 `outro` 使用哈夫曼二进制信封存储
+
+## TravelNoteLike
+
+| 字段名 | 类型 | NULL | 默认值 | 约束 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| id | BIGINT | NOT NULL | AUTO_INCREMENT | PRIMARY KEY | 点赞记录 id |
+| travel_note_id | BIGINT | NOT NULL |  | FOREIGN KEY | 被点赞游记 id |
+| user_id | BIGINT | NOT NULL |  | FOREIGN KEY | 点赞用户 id |
+| created_at | DATETIME | NOT NULL | CURRENT_TIMESTAMP |  | 点赞时间 |
+
+约束和索引：
+
+- `travel_note_id` 关联 `TravelNote.id`
+- `user_id` 关联 `User.id`
+- 删除游记时级联删除其全部点赞记录
+- 删除用户时级联删除其全部点赞记录
+- `uk_travel_note_like_note_user (travel_note_id, user_id)`：同一用户对同一篇游记最多只能点赞一次
+- `idx_travel_note_like_note (travel_note_id)`：用于统计某篇游记点赞数
+- `idx_travel_note_like_user (user_id)`：为后续“我点赞过的游记”查询预留
+
+说明：
+
+- 点赞状态由 `TravelNoteLike` 实时聚合，接口层对外返回 `likeCount` 和 `likedByMe`
+- 当前不在 `TravelNote` 表上增加冗余 `like_count` 持久化字段
 
 ## SpotReview
 

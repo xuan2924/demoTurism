@@ -1,5 +1,14 @@
 # Codex Handoff Log
 
+## 2026-05-07 16:45:50 +08:00
+
+- task: `pr #15 conflict resolution`
+- current_state: `done`
+- files_touched: `Backend/crud/travel_notes.py`, `Backend/model/__init__.py`, `Backend/model/travel_note.py`, `Backend/routers/travel_notes.py`, `Backend/test/test_travel_notes_api.py`, `Database/README.md`, `Database/db_init.py`, `Database/schema.sql`, `Docs/api-spec.md`, `Docs/codex/plans/2026-05-07-pr15-conflict-resolution-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`, `Frontend/src/components/diary/DiaryDetailHero.vue`, `Frontend/src/pages/diary/detail.vue`, `Frontend/src/pages/diary/index.vue`, `Frontend/src/utils/diary-note.ts`
+- verification_run: `conda run -n trip python -m pytest Backend\\test\\test_travel_notes_api.py Backend\\test\\test_home_api.py Backend\\test\\test_recommend.py -q`; `npm run build:h5`; `rg -n "^(<<<<<<<|=======|>>>>>>>)" Backend Database Docs Frontend`
+- next_step: 推送当前 `zjh` 分支，更新 PR `#15`，再到 GitHub 确认冲突状态已清除
+- blockers: `none`
+
 ## 2026-05-07 12:32:00 +08:00
 
 - task: `diary like feature implementation`
@@ -285,4 +294,12 @@
 - files_touched: `Frontend/src/components/home/HomeHeroPanel.vue`, `docs/codex/current-state.md`, `docs/codex/handoff-log.md`
 - verification_run: `npm run build:h5`
 - next_step: Refresh `http://localhost:3002/#/` and confirm the `TRAVEL DESK` label no longer looks bottom-stuck inside the capsule.
+- blockers: `none`
+## 2026-05-07 16:41:18 +08:00
+
+- task: `pr #15 conflict resolution`
+- current_state: `in_progress`
+- files_touched: `Docs/codex/plans/2026-05-07-pr15-conflict-resolution-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `gh pr view 15 --repo xuan2924/demoTurism --json number,title,headRefName,baseRefName,author,mergeStateStatus,isDraft,url`; `git fetch origin master zjh`
+- next_step: 在 `zjh` 分支执行与 `origin/master` 的合并，列出具体冲突文件并逐个解决
 - blockers: `none`

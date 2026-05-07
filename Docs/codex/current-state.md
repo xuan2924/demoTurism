@@ -1,17 +1,25 @@
 ## Current State
 
-- task: `global scrollbar hiding`
+- task: `homepage ranking carousel`
 - state: `done`
 - owner: `Codex`
-- updated_at: `2026-05-07 22:05:00 +08:00`
+- updated_at: `2026-05-07 22:18:30 +08:00`
 
 ### Notes
 
-- 在 `Frontend/src/App.vue` 增加了全局隐藏可见滚动条样式，覆盖 H5 容器和 WebKit/Firefox 滚动条表现。
-- 已给项目内所有 `scroll-view` 补充 `show-scrollbar="false"`，覆盖微信小程序等组件自绘滚动条场景。
-- 现有页面滚动、下拉刷新和触底加载逻辑未变，仅隐藏可见滚动条。
-- 已通过 `npm run build:h5` 和 `npm run build:mp-weixin` 验证。
+- 已将热点榜和推荐榜放入首页横向 `scroll-view`，卡片宽度小于屏幕内容区，保留下一张卡片露出提示。
+- 首页容器恢复为固定视口高度和 `overflow: hidden`，页面本身不再依赖上下滚动查看两个榜单。
+- 横滑容器已从 uni `scroll-view` 改为 H5 原生横向滚动容器，并补充鼠标拖拽与滚轮横移处理。
+- 首页热点榜和推荐榜预览数量从 3 条改为 4 条。
+- 4 行景点现在在榜单卡片内等高分配，字号和行距回调到更可读状态，并用榜单区域填满 AI 助手上方空间。
+- 根据反馈继续收紧景点条目之间的距离：榜单列表 gap 保持 `6rpx`，行最小高度为 `96rpx`。
+- 行内文字间距已恢复：摘要/评分 margin 回到 `6rpx`，摘要 line-height 回到 `1.38`。
+- 根据标注反馈，景点条目恢复为 `flex: 1 1 0` 在榜单内部均分高度。
+- 外层横滑榜单大框从填满剩余空间改为固定 `540rpx` 高度，避免大框过高。
+- 榜单景点标题字重从 `800` 调为 `700`，只影响热点榜/推荐榜条目标题。
+- 本轮只改双榜布局与相关样式，未改功能入口、数据加载、路由跳转或登录态规则。
+- 按用户明确要求，本轮不再执行构建。
 
 ### Plan
 
-- `Docs/codex/plans/2026-05-07-diary-recommendation-feed-plan.md`
+- `Docs/codex/plans/2026-05-07-homepage-ranking-carousel-plan.md`

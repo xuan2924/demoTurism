@@ -201,6 +201,42 @@ function patchExistingCards(notes: TravelNoteSummary[]): void {
   })
 }
 
+function syncTopPageCards(notes: TravelNoteSummary[]): void {
+  if (!notes.length) {
+    return
+  }
+
+  const currentCardsByNoteId = new Map<string, DiaryCard>()
+  publishedCards.value.forEach((card) => {
+    if (card.noteId) {
+      currentCardsByNoteId.set(card.noteId, card)
+    }
+  })
+
+  const topNoteIds = new Set(notes.map((note) => note.id))
+  const nextTopCards = notes.map((note, index) => {
+    const rebuilt = buildPublishedCard(note, index)
+    const currentCard = currentCardsByNoteId.get(note.id)
+    if (!currentCard) {
+      return rebuilt
+    }
+
+    return {
+      ...currentCard,
+      title: rebuilt.title,
+      author: rebuilt.author,
+      authorInitial: rebuilt.authorInitial,
+      likeCount: rebuilt.likeCount,
+      likedByMe: rebuilt.likedByMe,
+      coverImage: rebuilt.coverImage,
+      coverHeight: rebuilt.coverHeight,
+    }
+  })
+
+  const remainingCards = publishedCards.value.filter((card) => !card.noteId || !topNoteIds.has(card.noteId))
+  publishedCards.value = [...nextTopCards, ...remainingCards]
+}
+
 function appendUniqueCards(notes: TravelNoteSummary[], startIndex: number): void {
   const loadedIds = getLoadedNoteIds()
   const nextCards = notes
@@ -210,17 +246,6 @@ function appendUniqueCards(notes: TravelNoteSummary[], startIndex: number): void
     return
   }
   publishedCards.value = [...publishedCards.value, ...nextCards]
-}
-
-function prependUniqueCards(notes: TravelNoteSummary[]): void {
-  const loadedIds = getLoadedNoteIds()
-  const nextCards = notes
-    .filter((note) => !loadedIds.has(note.id))
-    .map((note, index) => buildPublishedCard(note, index))
-  if (!nextCards.length) {
-    return
-  }
-  publishedCards.value = [...nextCards, ...publishedCards.value]
 }
 
 async function loadInitialPublishedCards() {
@@ -293,12 +318,9 @@ async function handlePullRefresh() {
   refreshingPublishedCards.value = true
   try {
     const page = await fetchPublicTravelNotesPage(1, PUBLIC_TRAVEL_NOTES_PAGE_SIZE)
-    patchExistingCards(page.items)
-    prependUniqueCards(page.items)
+    syncTopPageCards(page.items)
     totalPublishedCount.value = page.total
-    if (!publishedCards.value.length) {
-      currentPage.value = page.page
-    }
+    currentPage.value = Math.max(currentPage.value, page.page)
     hasMorePublishedCards.value = publishedCards.value.length < page.total
     emptyMessage.value = publishedCards.value.length ? '' : '还没有公开游记'
     lastFeedToken.value = getAuthToken()

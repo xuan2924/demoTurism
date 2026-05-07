@@ -339,3 +339,102 @@
 - verification_run: `rg -UPn "<scroll-view(?![^>]*show-scrollbar=)" Frontend\src`; `npm run build:h5`; `npm run build:mp-weixin`
 - next_step: 若还需要视觉收口，可把双列瀑布流卡片宽度继续改成自适应，减少隐藏滚动条后不同内核的边距差异
 - blockers: `none`
+
+## 2026-05-07 21:43:44 +08:00
+
+- task: `homepage mobile readable ui refactor`
+- current_state: `planned`
+- files_touched: `Docs/codex/plans/2026-05-07-homepage-mobile-readable-ui-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `inspected Frontend package.json, pages/index/index.vue, components/home/HomeHeroPanel.vue, HomeActionMosaic.vue, HomeHotRankingPreview.vue, HomeRecommendationPreview.vue, HomeAiDock.vue, HomeTabBar.vue`
+- next_step: 调整首页组件样式，放大手机端关键文字并避免放大后重叠或截断
+- blockers: `none`
+
+## 2026-05-07 21:50:49 +08:00
+
+- task: `homepage mobile readable ui refactor`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHeroPanel.vue`, `Frontend/src/components/home/HomeActionMosaic.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/home/HomeAiDock.vue`, `Frontend/src/components/home/HomeTabBar.vue`, `Docs/codex/plans/2026-05-07-homepage-mobile-readable-ui-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`, `.learnings/ERRORS.md`
+- verification_run: `npm run build:h5` passed before user said `不用构建了`; `git diff --stat`; stopped temporary H5 dev server on port 5173
+- next_step: 手动在手机端或 H5 移动视口确认首页放大后的滚动体验和榜单行密度
+- blockers: `none`
+
+## 2026-05-07 21:56:16 +08:00
+
+- task: `homepage ranking carousel`
+- current_state: `in_progress`
+- files_touched: `Docs/codex/plans/2026-05-07-homepage-ranking-carousel-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `read user screenshot/request; inspected current git status`
+- next_step: 将首页热点榜和推荐榜包进横向滑动容器，并把首页恢复为固定视口高度
+- blockers: `none`
+
+## 2026-05-07 21:59:20 +08:00
+
+- task: `homepage ranking carousel`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHeroPanel.vue`, `Frontend/src/components/home/HomeActionMosaic.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Frontend/src/components/home/HomeAiDock.vue`, `Docs/codex/plans/2026-05-07-homepage-ranking-carousel-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "ranking-carousel|ranking-track|ranking-slide|overflow-y|scroll-x|HomeHotRankingPreview|HomeRecommendationPreview" Frontend\src\pages\index\index.vue`; `git diff --stat`; no build run per user instruction
+- next_step: 在手机端手动左右滑动榜单，确认热点榜与推荐榜切换手感、相邻卡片露出宽度和首屏高度
+- blockers: `none`
+
+## 2026-05-07 22:03:10 +08:00
+
+- task: `homepage ranking carousel polish`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "useHomeHotRanking\(4\)|useHomeRecommendationRanking\(4|slice\(0, 4\)|rankingScrollLeft|@mousedown|height: 528rpx|min-height: 92rpx" Frontend\src\pages\index\index.vue Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; `git diff --stat`; no build run
+- next_step: 在当前 H5 页面刷新后用鼠标拖拽双榜，确认热点榜/推荐榜顶部对齐、可拖动、每榜显示 4 个景点且下半部分不再空旷
+- blockers: `none`
+
+## 2026-05-07 22:07:17 +08:00
+
+- task: `homepage ranking carousel density and drag fix`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "scroll-view|rankingScrollLeft|handleRankingWheel|overflow-x: auto|flex: 1 1 0|min-height: 112rpx|font-size: 29rpx|slice\(0, 4\)|useHomeHotRanking\(4\)|useHomeRecommendationRanking\(4" Frontend\src\pages\index\index.vue Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; `git diff --stat`; no build run
+- next_step: 在当前 H5 页面刷新后验证：鼠标按住拖动和滚轮都能横移，4 行景点等高，文字/行距更舒展，榜单填满 AI 助手上方区域
+- blockers: `none`
+
+## 2026-05-07 22:09:31 +08:00
+
+- task: `homepage ranking row spacing tighten`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "margin-top: 8rpx|gap: 6rpx|min-height: 96rpx|line-height: 1.28|margin-top: 3rpx" Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; `git diff -- Frontend/src/components/home/HomeHotRankingPreview.vue Frontend/src/components/home/HomeRecommendationPreview.vue`; no build run
+- next_step: 刷新 H5 首页，确认 4 行景点之间距离更紧凑但文字仍清楚
+- blockers: `none`
+
+## 2026-05-07 22:10:50 +08:00
+
+- task: `homepage ranking text spacing restore`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "margin-top: 6rpx|line-height: 1.38|line-height: 1.35|recommendation-meta|gap: 6rpx|min-height: 96rpx" Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; no build run
+- next_step: 刷新 H5 首页，确认景点条目之间更紧凑，但每条内部文字间距恢复为舒展状态
+- blockers: `none`
+
+## 2026-05-07 22:12:34 +08:00
+
+- task: `homepage ranking item gap fix`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "flex: 0 0 auto|min-height: 0|padding: 6rpx 10rpx|gap: 6rpx|margin-top: 6rpx|line-height: 1.38" Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; no build run
+- next_step: 刷新 H5 首页，确认景点条目间距变小，行内文字间距仍保持恢复后的状态
+- blockers: `none`
+
+## 2026-05-07 22:14:48 +08:00
+
+- task: `homepage ranking frame height adjust`
+- current_state: `done`
+- files_touched: `Frontend/src/pages/index/index.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "height: 540rpx|flex: 0 0 540rpx|flex: 1 1 0|padding: 8rpx 10rpx|min-height: 0" Frontend\src\pages\index\index.vue Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; no build run
+- next_step: 刷新 H5 首页，确认条目均分高度但榜单大框不再过高
+- blockers: `none`
+
+## 2026-05-07 22:18:30 +08:00
+
+- task: `homepage ranking title weight`
+- current_state: `done`
+- files_touched: `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `rg -n "ranking-row-title|recommendation-name|font-weight: 700|font-weight: 800" Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; no build run
+- next_step: 刷新 H5 首页，确认景点名称字重更轻但仍清晰
+- blockers: `none`

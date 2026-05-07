@@ -34,6 +34,9 @@ interface RoutedTabItem extends HomeTabItem {
 
 const currentUser = ref<AuthUserInfo | null>(getCurrentUserFromStorage())
 const currentHour = shallowRef(new Date().getHours())
+const isRankingDragging = shallowRef(false)
+const rankingDragStartX = shallowRef(0)
+const rankingDragStartScrollLeft = shallowRef(0)
 
 const actionItems: RoutedActionItem[] = [
   {
@@ -112,7 +115,7 @@ const {
   errorMessage,
   formatRatingSummary,
   loadHotRanking,
-} = useHomeHotRanking(3)
+} = useHomeHotRanking(4)
 
 const {
   recommendationRankingItems,
@@ -120,7 +123,7 @@ const {
   errorMessage: recommendationErrorMessage,
   loadRecommendationRanking,
   resetRecommendationRanking,
-} = useHomeRecommendationRanking(3, {
+} = useHomeRecommendationRanking(4, {
   autoLoad: false,
   onUnauthorized: () => {
     currentUser.value = getCurrentUserFromStorage()
@@ -237,6 +240,60 @@ function handleSendClick() {
   uni.switchTab({ url: '/pages/navigation/outdoor' })
 }
 
+function getRankingScroller(event: MouseEvent | WheelEvent): HTMLElement | null {
+  return event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+}
+
+function handleRankingMouseDown(event: MouseEvent) {
+  if (event.button !== 0) {
+    return
+  }
+
+  const scroller = getRankingScroller(event)
+  if (!scroller) {
+    return
+  }
+
+  isRankingDragging.value = true
+  rankingDragStartX.value = event.pageX
+  rankingDragStartScrollLeft.value = scroller.scrollLeft
+  event.preventDefault()
+}
+
+function handleRankingMouseMove(event: MouseEvent) {
+  if (!isRankingDragging.value) {
+    return
+  }
+
+  const scroller = getRankingScroller(event)
+  if (!scroller) {
+    return
+  }
+
+  const deltaX = event.pageX - rankingDragStartX.value
+  scroller.scrollLeft = Math.max(0, rankingDragStartScrollLeft.value - deltaX)
+  event.preventDefault()
+}
+
+function handleRankingWheel(event: WheelEvent) {
+  const scroller = getRankingScroller(event)
+  if (!scroller) {
+    return
+  }
+
+  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+  if (delta === 0) {
+    return
+  }
+
+  scroller.scrollLeft += delta
+  event.preventDefault()
+}
+
+function stopRankingMouseDrag() {
+  isRankingDragging.value = false
+}
+
 onShow(() => {
   refreshSessionState()
   void refreshRecommendationSection()
@@ -263,22 +320,37 @@ onShow(() => {
       />
 
       <view class="dashboard-lower">
-        <HomeHotRankingPreview
-          :items="hotPreviewItems"
-          :loading="isLoading"
-          :error-message="errorMessage"
-          @retry="loadHotRanking"
-          @view-more="handleSecondaryAction"
-        />
+        <view
+          class="ranking-carousel"
+          :class="{ 'is-dragging': isRankingDragging }"
+          @mousedown="handleRankingMouseDown"
+          @mousemove="handleRankingMouseMove"
+          @mouseup="stopRankingMouseDrag"
+          @mouseleave="stopRankingMouseDrag"
+          @wheel="handleRankingWheel"
+        >
+          <view class="ranking-track">
+            <view class="ranking-slide">
+              <HomeHotRankingPreview
+                :items="hotPreviewItems"
+                :loading="isLoading"
+                :error-message="errorMessage"
+                @retry="loadHotRanking"
+                @view-more="handleSecondaryAction"
+              />
+            </view>
 
-        <HomeRecommendationPreview
-          v-if="currentUser"
-          :items="recommendationItems"
-          :loading="recommendationLoading"
-          :error-message="recommendationErrorMessage"
-          @retry="retryRecommendationRanking"
-          @view-more="handleRecommendationViewMore"
-        />
+            <view v-if="currentUser" class="ranking-slide">
+              <HomeRecommendationPreview
+                :items="recommendationItems"
+                :loading="recommendationLoading"
+                :error-message="recommendationErrorMessage"
+                @retry="retryRecommendationRanking"
+                @view-more="handleRecommendationViewMore"
+              />
+            </view>
+          </view>
+        </view>
 
         <HomeAiDock
           @send-click="handleSendClick"
@@ -311,7 +383,7 @@ onShow(() => {
   --home-muted: #7a8eaf;
   position: relative;
   height: 100vh;
-  background: #f5f8fd;
+  background: linear-gradient(180deg, #f1f7ff 0%, #f8fbff 58%, #f3f7fc 100%);
   overflow: hidden;
 }
 
@@ -341,20 +413,63 @@ onShow(() => {
   z-index: 1;
   height: 100vh;
   padding:
-    calc(var(--status-bar-height) + 14rpx)
-    18rpx
-    calc(148rpx + env(safe-area-inset-bottom));
+    calc(var(--status-bar-height) + 16rpx)
+    22rpx
+    calc(154rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 10rpx;
+  gap: 12rpx;
   box-sizing: border-box;
 }
 
 .dashboard-lower {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 10rpx;
+}
+
+.ranking-carousel {
+  width: 100%;
+  height: 800rpx;
+  flex: 0 0 800rpx;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.ranking-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.ranking-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.ranking-track {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 18rpx;
+  height: 100%;
+  padding-right: 96rpx;
+  box-sizing: border-box;
+}
+
+.ranking-slide {
+  width: 608rpx;
+  height: 100%;
+  flex: 0 0 608rpx;
+  display: flex;
+  align-items: flex-start;
+  white-space: normal;
 }
 
 </style>

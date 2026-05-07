@@ -34,10 +34,10 @@ defineProps<{
 <style scoped>
 .tabbar {
   position: fixed;
-  left: 45rpx;
-  right: 45rpx;
-  bottom: calc(40rpx + env(safe-area-inset-bottom));
-  height: 100rpx;
+  left: 28rpx;
+  right: 28rpx;
+  bottom: calc(28rpx + env(safe-area-inset-bottom));
+  height: 112rpx;
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -57,12 +57,12 @@ defineProps<{
   position: relative;
   z-index: 1;
   flex: 1;
-  height: 100rpx;
+  height: 112rpx;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 4rpx;
+  gap: 6rpx;
 }
 
 .tab-item.active::before {
@@ -79,16 +79,16 @@ defineProps<{
 .tab-icon {
   position: relative;
   z-index: 1;
-  width: 44rpx;
-  height: 44rpx;
+  width: 48rpx;
+  height: 48rpx;
 }
 
 .tab-text {
   position: relative;
   z-index: 1;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1;
-  font-weight: 500;
+  font-weight: 600;
   color: #8a8a8a;
   white-space: nowrap;
 }

@@ -32,3 +32,8 @@ Backend/config/.env
 
 
 .worktrees/
+
+# Local tool state / editor config
+.learnings/
+.superpowers/
+.vscode/

@@ -92,6 +92,10 @@ function goLogin() {
   uni.reLaunch({ url: '/pages/login/index' })
 }
 
+function openSpotDetail(spotId: number) {
+  uni.navigateTo({ url: `/pages/spot/detail?spotId=${spotId}` })
+}
+
 onShow(() => {
   void refreshRecommendationRanking()
 })
@@ -161,11 +165,16 @@ onShow(() => {
       </view>
 
       <view v-else class="list-stack">
-        <RecommendationRankingCard
+        <view
           v-for="item in filteredItems"
           :key="item.id"
-          :item="item"
-        />
+          class="list-card-shell"
+          @click="openSpotDetail(item.id)"
+        >
+          <RecommendationRankingCard
+            :item="item"
+          />
+        </view>
       </view>
     </scroll-view>
   </view>
@@ -357,6 +366,10 @@ onShow(() => {
   flex-direction: column;
   gap: 20rpx;
   padding-bottom: 72rpx;
+}
+
+.list-card-shell {
+  cursor: pointer;
 }
 
 .state-card {

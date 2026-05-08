@@ -12,6 +12,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: 'retry'): void
   (event: 'view-more'): void
+  (event: 'open-detail', spotId: number): void
 }>()
 
 const previewItems = computed(() => props.items.slice(0, 4))
@@ -48,7 +49,12 @@ const previewItems = computed(() => props.items.slice(0, 4))
 
     <template v-else>
       <view class="ranking-list">
-        <view v-for="item in previewItems" :key="item.id" class="ranking-row">
+        <view
+          v-for="item in previewItems"
+          :key="item.id"
+          class="ranking-row"
+          @click="emit('open-detail', item.id)"
+        >
           <image class="ranking-row-image" :src="item.imageUrl" mode="aspectFill" />
           <view class="ranking-row-copy">
             <view class="ranking-row-head">
@@ -181,6 +187,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   background: #f7faff;
   min-height: 0;
   box-sizing: border-box;
+  cursor: pointer;
 }
 
 .ranking-row-image {

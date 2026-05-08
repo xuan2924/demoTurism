@@ -434,6 +434,61 @@ GET /api/spots/23/image
   - 前端可先调用 `/api/spots/all` 获取景点 `id`，再拼接 `/api/spots/{spot_id}/image` 作为图片地址。
   - 当前仅支持 `.jpg` 文件，不再自动匹配 `.jpeg`、`.png`、`.webp` 等其他扩展名。
 
+#### 3.2 获取景区详情
+
+- **接口地址**: `GET /api/spots/{spotId}/detail`
+- **接口说明**: 返回单个景区详情页所需的摘要信息，供前端展示景区图片、名称、标签、评分和评论数量。地图区域仍通过 `/api/spots/osm?name=` 获取 OSM 原始数据，评论区仍通过 `/api/spots/{spotId}/reviews` 获取。
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| spotId | int | 是 | 景区主键 `id`，与 `/api/spots/all` 返回的 `id` 一致 |
+
+- **请求示例**:
+
+```
+GET /api/spots/23/detail
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": 23,
+    "name": "颐和园",
+    "initial": "Y",
+    "description": "皇家园林",
+    "tags": ["自然风光", "摄影出片"],
+    "ratingAvg": 4.9,
+    "ratingCount": 12840,
+    "imageUrl": "/api/spots/23/image"
+  }
+}
+```
+
+- **失败响应示例**（景区不存在）:
+
+```json
+{
+  "code": 404,
+  "message": "景区不存在",
+  "data": null
+}
+```
+
+- **备注**:
+  - 本接口只返回详情页首屏摘要，不内联 OSM 大图数据，也不内联评论列表。
+  - `imageUrl` 固定返回相对路径 `/api/spots/{spotId}/image`，前端可直接拼接后端基地址后用于 `<image>` / `<img>`。
+  - `tags` 来自 `Navigation.tag`，当底层数据异常或非数组时，接口层按空数组 `[]` 返回。
+  - `ratingAvg` 为数值型平均分，`ratingCount` 为数值型评论数，均可直接用于前端展示。
+  - 推荐的详情页数据拉取顺序为：
+    - 先调本接口获取标题、封面、标签、评分；
+    - 再用响应中的 `name` 调 `/api/spots/osm?name=` 渲染顶部静态地图；
+    - 再调 `/api/spots/{spotId}/reviews?page=1&pageSize=10` 渲染评论区。
+
 #### 4. 获取距离最近的景点
 
 - **接口地址**: `GET /api/spots/nearest`

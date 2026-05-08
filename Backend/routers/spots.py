@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path as ApiPath
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +10,7 @@ from Backend.algorithm.recommend import get_hot_spots, get_recommended_spots
 from Backend.config.db_config import get_db
 from Backend.crud.navigation import (
     get_all_spots,
+    get_spot_detail,
     load_navigation_json_by_id,
     load_navigation_id_by_name,
     get_nearest_spot,
@@ -64,6 +65,17 @@ async def get_recommend(
 async def get_all(db: AsyncSession = Depends(get_db)):
     rows = await get_all_spots(db)
     return success_response(data=[{"id": spot_id, "name": n, "initial": i} for spot_id, n, i in rows])
+
+
+@router.get("/{spot_id}/detail")
+async def get_detail(
+    spot_id: int = ApiPath(..., gt=0),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await get_spot_detail(db, spot_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="景区不存在")
+    return success_response(data=data)
 
 
 @router.get("/{spot_id}/image")

@@ -33,6 +33,39 @@ async def get_all_spots(db: AsyncSession) -> list[tuple[int, str, str]]:
     result = await db.execute(stmt)
     return [(row.id, row.name, row.initial) for row in result.all()]
 
+
+def _normalize_navigation_tags(raw_tags: object) -> list[str]:
+    if not isinstance(raw_tags, list):
+        return []
+    return [tag for tag in raw_tags if isinstance(tag, str)]
+
+
+async def get_spot_detail(db: AsyncSession, spot_id: int) -> Optional[dict]:
+    stmt = select(
+        Navigation.id,
+        Navigation.name,
+        Navigation.initial,
+        Navigation.description,
+        Navigation.tag,
+        Navigation.rating_avg,
+        Navigation.rating_count,
+    ).where(Navigation.id == spot_id)
+    result = await db.execute(stmt)
+    row = result.one_or_none()
+    if row is None:
+        return None
+
+    return {
+        "id": int(row.id),
+        "name": row.name,
+        "initial": row.initial,
+        "description": row.description,
+        "tags": _normalize_navigation_tags(row.tag),
+        "ratingAvg": float(row.rating_avg or 0),
+        "ratingCount": int(row.rating_count or 0),
+        "imageUrl": f"/api/spots/{int(row.id)}/image",
+    }
+
 _spot_centers_cache = None
 _spot_location_profiles_cache = None
 

@@ -223,6 +223,10 @@ function handleRecommendationViewMore() {
   uni.navigateTo({ url: '/pages/index/recommendation-ranking' })
 }
 
+function openSpotDetail(spotId: number) {
+  uni.navigateTo({ url: `/pages/spot/detail?spotId=${spotId}` })
+}
+
 function retryRecommendationRanking() {
   void refreshRecommendationSection()
 }
@@ -337,6 +341,7 @@ onShow(() => {
                 :error-message="errorMessage"
                 @retry="loadHotRanking"
                 @view-more="handleSecondaryAction"
+                @open-detail="openSpotDetail"
               />
             </view>
 
@@ -347,6 +352,7 @@ onShow(() => {
                 :error-message="recommendationErrorMessage"
                 @retry="retryRecommendationRanking"
                 @view-more="handleRecommendationViewMore"
+                @open-detail="openSpotDetail"
               />
             </view>
           </view>

@@ -438,3 +438,84 @@
 - verification_run: `rg -n "ranking-row-title|recommendation-name|font-weight: 700|font-weight: 800" Frontend\src\components\home\HomeHotRankingPreview.vue Frontend\src\components\home\HomeRecommendationPreview.vue`; no build run
 - next_step: 刷新 H5 首页，确认景点名称字重更轻但仍清晰
 - blockers: `none`
+
+## 2026-05-08 10:01:17 +08:00
+
+- task: `scenic spot detail page`
+- current_state: `planned`
+- files_touched: `Docs/codex/plans/2026-05-08-scenic-spot-detail-page-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `inspected repo structure, existing API docs, FastAPI routers/tests, Navigation schema/model/crud, frontend pages.json, spot-api, osm renderer, ranking/detail page patterns; wrote plan only`
+- next_step: 等用户确认后，从 `Docs/api-spec.md` 开始执行 API 文档更新，然后按计划进入后端测试/实现与前端实现/构建验证
+- blockers: `waiting for user approval to start implementation`
+
+## 2026-05-08 10:09:42 +08:00
+
+- task: `scenic spot detail page`
+- current_state: `in_progress`
+- files_touched: `Docs/codex/plans/2026-05-08-scenic-spot-detail-page-plan.md`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `confirmed conda env 'trip' exists via 'conda env list'; verified 'conda run -n trip python --version' and 'conda run -n trip python -m pip show python-multipart'`
+- next_step: 后续所有 Python / pytest 验证改走 `conda run -n trip ...`，继续完成前端详情页实现并在该环境下补跑后端测试
+- blockers: `none`
+
+## 2026-05-08 10:18:24 +08:00
+
+- task: `scenic spot detail page`
+- current_state: `done`
+- files_touched: `Docs/api-spec.md`, `Backend/crud/navigation.py`, `Backend/routers/spots.py`, `Backend/test/test_spots_api.py`, `Frontend/src/utils/spot-api.ts`, `Frontend/src/composables/useSpotDetail.ts`, `Frontend/src/components/spot/SpotStaticMap.vue`, `Frontend/src/components/spot/SpotSummaryCard.vue`, `Frontend/src/components/spot/SpotReviewCard.vue`, `Frontend/src/components/spot/SpotReviewFeed.vue`, `Frontend/src/pages/spot/detail.vue`, `Frontend/src/pages.json`, `Frontend/src/pages/index/index.vue`, `Frontend/src/pages/index/hot-ranking.vue`, `Frontend/src/pages/index/recommendation-ranking.vue`, `Frontend/src/components/home/HomeHotRankingPreview.vue`, `Frontend/src/components/home/HomeRecommendationPreview.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `conda run -n trip python -m pytest Backend/test/test_home_api.py Backend/test/test_recommend.py Backend/test/test_spots_api.py Backend/test/test_travel_notes_api.py -q`; `npm run build:h5`
+- next_step: 如需继续，可在真实 H5 运行态手动检查详情页地图静态交互、评论滚动手感和从榜单进入详情的视觉细节
+- blockers: `none`
+
+## 2026-05-08 10:22:31 +08:00
+
+- task: `scenic spot detail page blue theme`
+- current_state: `done`
+- files_touched: `Frontend/src/components/spot/SpotStaticMap.vue`, `Frontend/src/components/spot/SpotSummaryCard.vue`, `Frontend/src/components/spot/SpotReviewCard.vue`, `Frontend/src/components/spot/SpotReviewFeed.vue`, `Frontend/src/pages/spot/detail.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 如果需要更细的蓝色层级，还可以继续调深浅、强调色和 hover/active 反馈，但当前主题已统一为蓝色
+- blockers: `none`
+
+## 2026-05-08 10:36:22 +08:00
+
+- task: `scenic spot detail page review feedback`
+- current_state: `done`
+- files_touched: `Frontend/src/components/spot/SpotSummaryCard.vue`, `Frontend/src/components/spot/SpotStaticMap.vue`, `Frontend/src/pages/spot/detail.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `npm run build:h5`
+- next_step: 刷新 H5 详情页，重点确认 1) 用户兴趣标签命中项是否为黄色 2) 摘要卡标题字重是否回落且为苹方系 3) 左上标题字重是否更轻但字体未变 4) 北邮地图是否聚焦到校园主区域而非城区级视野
+- blockers: `none`
+
+## 2026-05-08 10:40:32 +08:00
+
+- task: `scenic spot detail page minor polish and map correction`
+- current_state: `done`
+- files_touched: `Frontend/src/components/spot/SpotSummaryCard.vue`, `Frontend/src/components/spot/SpotReviewFeed.vue`, `Frontend/src/components/spot/SpotStaticMap.vue`, `Frontend/src/pages/spot/detail.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `none by design; per shared rule, small changes do not attempt build by default`
+- next_step: 刷新当前详情页，重点确认 1) 顶部两个胶囊颜色是否变浅且不再压住标题 2) 封面左下角首字母是否消失 3) 评论副标题和底部胶囊是否移除 4) 景区标题字号是否更合适 5) `spotId=1` 地图是否回到北邮主校区而非沙河校区
+- blockers: `none`
+
+## 2026-05-08 10:42:11 +08:00
+
+- task: `spot detail map header center align`
+- current_state: `done`
+- files_touched: `Frontend/src/components/spot/SpotStaticMap.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `none by design; per shared rule, small changes do not attempt build by default`
+- next_step: 刷新当前详情页，确认 1) `SCENIC REGION` 与景区名是否位于顶部居中 2) 评论副标题是否随最新前端刷新消失
+- blockers: `none`
+
+## 2026-05-08 10:43:27 +08:00
+
+- task: `spot detail map header top-center position`
+- current_state: `done`
+- files_touched: `Frontend/src/components/spot/SpotStaticMap.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `none by design; per shared rule, small changes do not attempt build by default`
+- next_step: 刷新当前详情页，确认地图头部是否已经落在返回按钮和 DETAIL 胶囊之间的顶部中间位置
+- blockers: `none`
+
+## 2026-05-08 10:44:11 +08:00
+
+- task: `spot detail map header overlap fix`
+- current_state: `done`
+- files_touched: `Frontend/src/components/spot/SpotStaticMap.vue`, `Docs/codex/current-state.md`, `Docs/codex/handoff-log.md`
+- verification_run: `none by design; per shared rule, small changes do not attempt build by default`
+- next_step: 刷新当前详情页，确认顶部居中标题与地图区域之间是否已无重叠
+- blockers: `none`

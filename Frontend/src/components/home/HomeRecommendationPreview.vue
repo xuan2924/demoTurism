@@ -12,6 +12,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: 'retry'): void
   (event: 'view-more'): void
+  (event: 'open-detail', spotId: number): void
 }>()
 
 const previewItems = computed(() => props.items.slice(0, 4))
@@ -49,6 +50,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
         v-for="item in previewItems"
         :key="item.id"
         class="recommendation-row"
+        @click="emit('open-detail', item.id)"
       >
         <view class="recommendation-thumb" :class="[`is-${item.accent ?? 'warm'}`]">
           <image class="recommendation-thumb-image" :src="item.imageUrl" mode="aspectFill" />
@@ -187,6 +189,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   background: #f7faff;
   min-height: 0;
   box-sizing: border-box;
+  cursor: pointer;
 }
 
 .recommendation-thumb {

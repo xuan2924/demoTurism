@@ -107,6 +107,58 @@ async def test_spot_image_returns_file(tmp_path: Path):
 
 
 @pytest.mark.asyncio
+async def test_spot_detail_returns_metadata():
+    transport = ASGITransport(app=app)
+    row = {
+        "id": 23,
+        "name": "颐和园",
+        "initial": "Y",
+        "description": "皇家园林",
+        "tags": ["自然风光", "摄影出片"],
+        "ratingAvg": 4.9,
+        "ratingCount": 12840,
+        "imageUrl": "/api/spots/23/image",
+    }
+
+    with patch("Backend.routers.spots.get_spot_detail", return_value=row):
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get("/api/spots/23/detail")
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"] == row
+
+
+@pytest.mark.asyncio
+async def test_spot_detail_not_found_returns_404_with_envelope():
+    transport = ASGITransport(app=app)
+
+    with patch("Backend.routers.spots.get_spot_detail", return_value=None):
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get("/api/spots/999999/detail")
+
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert body["message"] == "景区不存在"
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_spot_detail_invalid_id_returns_400_with_envelope():
+    transport = ASGITransport(app=app)
+
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.get("/api/spots/0/detail")
+
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["code"] == 400
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
 async def test_spot_image_not_found_returns_404_with_envelope():
     transport = ASGITransport(app=app)
 

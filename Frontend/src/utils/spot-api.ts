@@ -26,6 +26,43 @@ export interface RecommendationRankingApiItem {
   matchingTagCount: number
 }
 
+export interface SpotDetail {
+  id: number
+  name: string
+  initial: string
+  description: string
+  tags: string[]
+  ratingAvg: number
+  ratingCount: number
+  imageUrl: string
+}
+
+export interface SpotReviewAuthor {
+  userId: number
+  nickname: string
+}
+
+export interface SpotReviewItem {
+  id: number
+  travelNoteId: number
+  travelNoteTitle: string
+  travelNoteCoverImage: string
+  author: SpotReviewAuthor
+  score: number
+  content: string
+  images: string[]
+  displayOrder: number
+  createdAt: string
+}
+
+export interface SpotReviewPage {
+  spotId: number
+  page: number
+  pageSize: number
+  total: number
+  items: SpotReviewItem[]
+}
+
 export interface CurrentSpotLocation {
   latitude: number
   longitude: number
@@ -36,6 +73,40 @@ export interface ApiResponse<T = unknown> {
   code: number
   message: string
   data: T | null
+}
+
+interface SpotReviewItemApi {
+  id: number
+  travelNoteId: number
+  travelNoteTitle: string
+  travelNoteCoverImage: string
+  author: SpotReviewAuthor
+  score: number
+  content: string
+  images: string[]
+  displayOrder: number
+  createdAt: string
+}
+
+interface SpotReviewPageApi {
+  spotId: number
+  page: number
+  pageSize: number
+  total: number
+  items: SpotReviewItemApi[]
+}
+
+function resolveSpotMediaUrl(path: string): string {
+  if (!path) {
+    return ''
+  }
+  if (/^https?:\/\//.test(path)) {
+    return path
+  }
+  if (path.startsWith('/')) {
+    return buildApiUrl(path)
+  }
+  return path
 }
 
 export async function getHotSpots(topK: number = 10): Promise<string[]> {
@@ -155,6 +226,59 @@ export async function getAllSpots(): Promise<SpotItem[]> {
 
 export function getSpotImageUrl(spotId: number): string {
   return buildApiUrl(`/api/spots/${spotId}/image`)
+}
+
+export async function fetchSpotDetail(spotId: number): Promise<SpotDetail> {
+  const res = await new Promise<ApiResponse<SpotDetail>>((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl(`/api/spots/${spotId}/detail`),
+      method: 'GET',
+      success: (response) => resolve(response.data as ApiResponse<SpotDetail>),
+      fail: () => reject(new Error('景区详情加载失败')),
+    })
+  })
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '景区详情加载失败')
+  }
+
+  return {
+    ...res.data,
+    tags: Array.isArray(res.data.tags) ? res.data.tags : [],
+    imageUrl: resolveSpotMediaUrl(res.data.imageUrl),
+  }
+}
+
+export async function fetchSpotReviewsPage(
+  spotId: number,
+  page: number = 1,
+  pageSize: number = 10,
+): Promise<SpotReviewPage> {
+  const res = await new Promise<ApiResponse<SpotReviewPageApi>>((resolve, reject) => {
+    uni.request({
+      url: buildApiUrl(`/api/spots/${spotId}/reviews`),
+      method: 'GET',
+      data: { page, pageSize },
+      success: (response) => resolve(response.data as ApiResponse<SpotReviewPageApi>),
+      fail: () => reject(new Error('景区评论加载失败')),
+    })
+  })
+
+  if (res.code !== 200 || !res.data) {
+    throw new Error(res.message || '景区评论加载失败')
+  }
+
+  return {
+    spotId: res.data.spotId,
+    page: res.data.page,
+    pageSize: res.data.pageSize,
+    total: res.data.total,
+    items: (res.data.items || []).map((item) => ({
+      ...item,
+      travelNoteCoverImage: resolveSpotMediaUrl(item.travelNoteCoverImage),
+      images: Array.isArray(item.images) ? item.images.map((image) => resolveSpotMediaUrl(image)) : [],
+    })),
+  }
 }
 
 export async function getNearestSpot(lat: number, lon: number): Promise<string> {

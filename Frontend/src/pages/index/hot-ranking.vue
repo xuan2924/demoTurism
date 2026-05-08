@@ -44,6 +44,10 @@ function clearKeyword() {
 function retryLoad() {
   void loadHotRanking()
 }
+
+function openSpotDetail(spotId: number) {
+  uni.navigateTo({ url: `/pages/spot/detail?spotId=${spotId}` })
+}
 </script>
 
 <template>
@@ -102,12 +106,17 @@ function retryLoad() {
       </view>
 
       <view v-else class="list-stack">
-        <HotRankingCard
+        <view
           v-for="(item, index) in filteredItems"
           :key="item.id"
-          :item="item"
-          :rank="index + 1"
-        />
+          class="list-card-shell"
+          @click="openSpotDetail(item.id)"
+        >
+          <HotRankingCard
+            :item="item"
+            :rank="index + 1"
+          />
+        </view>
       </view>
     </scroll-view>
   </view>
@@ -299,6 +308,10 @@ function retryLoad() {
   flex-direction: column;
   gap: 20rpx;
   padding-bottom: 72rpx;
+}
+
+.list-card-shell {
+  cursor: pointer;
 }
 
 .state-card {

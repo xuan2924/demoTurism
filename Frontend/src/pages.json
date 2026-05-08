@@ -79,6 +79,13 @@
 			}
 		},
 		{
+			"path": "pages/spot/detail",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#F2F0E7"
+			}
+		},
+		{
 			"path": "pages/navigation/internal-select",
 			"style": {
 				"navigationStyle": "custom",

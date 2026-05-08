@@ -66,6 +66,10 @@ import NavigationSceneSwitch from '../../components/navigation/NavigationSceneSw
 import OutdoorPathList from '../../components/navigation/OutdoorPathList.vue'
 import OutdoorPlannerPanel from '../../components/navigation/OutdoorPlannerPanel.vue'
 import OutdoorRouteSummary from '../../components/navigation/OutdoorRouteSummary.vue'
+import {
+  applyNavigationDestinationToPoints,
+  normalizeNavigationDestination,
+} from '../../utils/navigation-destination'
 import type {
   NavigationScene,
   NavigationTabItem,
@@ -1028,9 +1032,14 @@ onShow(() => {
   }
 
   const navDestination = uni.getStorageSync('navDestination')
-  if (navDestination?.name) {
+  const pendingNavigationDestination = normalizeNavigationDestination(navDestination)
+  if (pendingNavigationDestination) {
     uni.removeStorageSync('navDestination')
-    uni.showToast({ title: `目的地：${navDestination.name}`, icon: 'none' })
+    points.value = applyNavigationDestinationToPoints(points.value, pendingNavigationDestination)
+    resetRouteResult()
+    uni.showToast({ title: `终点：${pendingNavigationDestination.name}`, icon: 'none' })
+  } else if (navDestination) {
+    uni.removeStorageSync('navDestination')
   }
 
   nextTick(() => {
@@ -1206,4 +1215,3 @@ onShow(() => {
   border-top-color: rgba(255, 255, 255, 0.96);
 }
 </style>
-

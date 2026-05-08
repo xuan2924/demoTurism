@@ -52,6 +52,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import { normalizeNavigationDestination } from '../../utils/navigation-destination'
 
 interface NearbySpot {
   id: string
@@ -88,12 +89,13 @@ function goBack() {
 }
 
 function startNavigation() {
-  // Store the destination info for outdoor page to pick up
-  uni.setStorageSync('navDestination', {
-    name: spotData.value.name,
-    address: spotData.value.address
-  })
-  // Navigate to outdoor navigation page
+  const destination = normalizeNavigationDestination(spotData.value)
+  if (!destination) {
+    uni.showToast({ title: '地点数据不完整', icon: 'none' })
+    return
+  }
+
+  uni.setStorageSync('navDestination', destination)
   uni.switchTab({ url: '/pages/navigation/outdoor' })
 }
 
@@ -280,4 +282,3 @@ onLoad((options) => {
 
 .content-bottom-space { height: calc(100rpx + env(safe-area-inset-bottom)); }
 </style>
-

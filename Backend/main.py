@@ -38,4 +38,12 @@ app.mount("/comment-img", StaticFiles(directory=str(COMMENT_IMAGE_DIR)), name="c
 
 @app.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {
+        "code": 200,
+        "msg": "ok",
+        "data": {
+            "message": "欢迎使用个性化旅游系统API",
+            "version": "1.0.0",
+            "docs": "/docs",
+        },
+    }

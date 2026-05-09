@@ -7,6 +7,7 @@ from starlette.middleware.cors import CORSMiddleware
 from .routers import auth, router as route_router
 from .routers import food
 from .routers import home
+from .routers import indoor
 from .routers import spots
 from .routers import travel_notes
 from .utils.exception_handlers import register_exception_handlers
@@ -28,6 +29,7 @@ app.add_middleware(
 app.include_router(spots.router, prefix="/api/spots", tags=["spots"])
 app.include_router(home.router, prefix="/api/home", tags=["home"])
 app.include_router(food.router, prefix="/api/food", tags=["food"])
+app.include_router(indoor.router, prefix="/api/indoor", tags=["indoor"])
 app.include_router(route_router.router, prefix="/api/route", tags=["route"])
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(travel_notes.router, tags=["travel-notes"])

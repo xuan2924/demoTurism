@@ -1,0 +1,57 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:31:45Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 13413784,
+      "members": [
+        {
+          "type": "node",
+          "ref": 3473112207,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8480148926,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 8480148689,
+          "role": "stop"
+        }
+      ],
+      "tags": {
+        "name": "国防科技大学",
+        "name:en": "Guofangkejidaxue",
+        "name:zh-Hant": "國防科技大學",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3473112207,
+      "lat": 31.8428986,
+      "lon": 117.2257438
+    },
+    {
+      "type": "node",
+      "id": 8480148689,
+      "lat": 31.8428998,
+      "lon": 117.2258238
+    },
+    {
+      "type": "node",
+      "id": 8480148926,
+      "lat": 31.8428973,
+      "lon": 117.2256609
+    }
+  ]
+}

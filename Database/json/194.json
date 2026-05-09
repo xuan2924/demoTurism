@@ -1,0 +1,57 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:31:45Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 832499669,
+      "nodes": [
+        7772407579,
+        7772407580,
+        7772407581,
+        7772407582,
+        7772407579
+      ],
+      "tags": {
+        "area": "yes",
+        "artwork_type": "sculpture",
+        "layer": "2",
+        "material": "stone",
+        "name": "北京化工大学",
+        "name:zh": "北京化工大学",
+        "name:zh-Hans": "北京化工大学",
+        "name:zh-Hant": "北京化工大學",
+        "tourism": "artwork"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7772407579,
+      "lat": 40.2458819,
+      "lon": 116.1439932
+    },
+    {
+      "type": "node",
+      "id": 7772407580,
+      "lat": 40.245852,
+      "lon": 116.1439909
+    },
+    {
+      "type": "node",
+      "id": 7772407581,
+      "lat": 40.2458442,
+      "lon": 116.1441634
+    },
+    {
+      "type": "node",
+      "id": 7772407582,
+      "lat": 40.2458742,
+      "lon": 116.1441657
+    }
+  ]
+}

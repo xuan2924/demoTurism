@@ -1,0 +1,67 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:57:23Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 19458273,
+      "members": [
+        {
+          "type": "node",
+          "ref": 13070210371,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 13070210374,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 13070210373,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 13070210372,
+          "role": "platform"
+        }
+      ],
+      "tags": {
+        "name": "泰山",
+        "name:zh": "泰山",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13070210371,
+      "lat": 30.4254625,
+      "lon": 120.1992837
+    },
+    {
+      "type": "node",
+      "id": 13070210372,
+      "lat": 30.4255874,
+      "lon": 120.1990798
+    },
+    {
+      "type": "node",
+      "id": 13070210373,
+      "lat": 30.4255397,
+      "lon": 120.1990833
+    },
+    {
+      "type": "node",
+      "id": 13070210374,
+      "lat": 30.4255027,
+      "lon": 120.199292
+    }
+  ]
+}

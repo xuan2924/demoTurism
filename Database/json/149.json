@@ -1,0 +1,70 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:36:45Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 5344385171,
+      "lat": 31.2414942,
+      "lon": 121.4968171,
+      "tags": {
+        "bus": "yes",
+        "name": "东方明珠广播电视塔",
+        "name:zh": "东方明珠广播电视塔",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12025294839,
+      "lat": 31.2415289,
+      "lon": 121.4967325,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "东方明珠广播电视塔",
+        "name:zh": "东方明珠广播电视塔",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 17788939,
+      "members": [
+        {
+          "type": "node",
+          "ref": 5344385171,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 12025294839,
+          "role": "platform"
+        }
+      ],
+      "tags": {
+        "name": "东方明珠广播电视塔",
+        "name:zh": "东方明珠广播电视塔",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5344385171,
+      "lat": 31.2414942,
+      "lon": 121.4968171
+    },
+    {
+      "type": "node",
+      "id": 12025294839,
+      "lat": 31.2415289,
+      "lon": 121.4967325
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:34:45Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 14166069,
+      "members": [
+        {
+          "type": "node",
+          "ref": 8378840676,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 7666490743,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 9759323070,
+          "role": "stop"
+        }
+      ],
+      "tags": {
+        "name": "中南大学",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7666490743,
+      "lat": 28.1578368,
+      "lon": 112.9322974
+    },
+    {
+      "type": "node",
+      "id": 8378840676,
+      "lat": 28.1578316,
+      "lon": 112.9323562
+    },
+    {
+      "type": "node",
+      "id": 9759323070,
+      "lat": 28.1578891,
+      "lon": 112.9322074
+    }
+  ]
+}

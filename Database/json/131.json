@@ -1,0 +1,3493 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:28:14Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 294122490,
+      "lat": 39.947986,
+      "lon": 116.4115386,
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "name:ru": "Юнхэгун",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes",
+        "wikidata": "Q5976347",
+        "wikipedia": "zh:雍和宫站"
+      }
+    },
+    {
+      "type": "node",
+      "id": 339094371,
+      "lat": 39.9469736,
+      "lon": 116.4102421,
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes",
+        "wikidata": "Q5976347",
+        "wikipedia": "zh:雍和宫站"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1349202038,
+      "lat": 39.9478727,
+      "lon": 116.4115476,
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "name:ru": "Юнхэгун",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes",
+        "wikidata": "Q5976347",
+        "wikipedia": "zh:雍和宫站"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1357810270,
+      "lat": 39.9469688,
+      "lon": 116.4100754,
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes",
+        "wikidata": "Q5976347",
+        "wikipedia": "zh:雍和宫站"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4636458090,
+      "lat": 39.9441966,
+      "lon": 116.4112112,
+      "tags": {
+        "amenity": "toilets",
+        "check_date": "2025-04-14",
+        "check_date:wheelchair": "2025-04-14",
+        "fee": "no",
+        "wheelchair": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5166623321,
+      "lat": 39.9436675,
+      "lon": 116.4110473,
+      "tags": {
+        "name": "照壁",
+        "tourism": "attraction"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5305505987,
+      "lat": 39.9469713,
+      "lon": 116.4101645,
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "name:ru": "Храм Юнхэ",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "station",
+        "railway": "station",
+        "station": "subway",
+        "subway": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q5976347",
+        "wikipedia": "zh:雍和宫站"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5305505988,
+      "lat": 39.9479275,
+      "lon": 116.4115432,
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "name:ru": "Юнхэгун",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "station",
+        "railway": "station",
+        "station": "subway",
+        "subway": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q5976347",
+        "wikipedia": "zh:雍和宫站"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9673878275,
+      "lat": 39.9467511,
+      "lon": 116.4104243,
+      "tags": {
+        "bus": "yes",
+        "name": "雍和宫",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9673878276,
+      "lat": 39.9467513,
+      "lon": 116.4104703,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "雍和宫",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9673878277,
+      "lat": 39.9467662,
+      "lon": 116.4102796,
+      "tags": {
+        "bus": "yes",
+        "name": "雍和宫",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "stop_position"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9673878278,
+      "lat": 39.9467667,
+      "lon": 116.4101994,
+      "tags": {
+        "bus": "yes",
+        "highway": "bus_stop",
+        "name": "雍和宫",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "public_transport": "platform"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13663981185,
+      "lat": 39.9472366,
+      "lon": 116.4105673,
+      "tags": {
+        "amenity": "toilets"
+      }
+    },
+    {
+      "type": "way",
+      "id": 24825312,
+      "nodes": [
+        269699737,
+        9417040043,
+        9950902582,
+        9417040042,
+        3875623801,
+        3875623799,
+        1875211320,
+        1875211416,
+        3875623796,
+        3875623813,
+        3875623812,
+        9950902583,
+        9950902584,
+        3875623792,
+        269699738,
+        9417228752,
+        9417228755,
+        269699739,
+        3875623793,
+        3812452938,
+        6813740385,
+        3812452937,
+        3875623780,
+        3875623809,
+        3875623806,
+        1875211350,
+        9417228749,
+        9950902587,
+        9417228750,
+        269699740,
+        1875211343,
+        3875623760,
+        3875623759,
+        1875211412,
+        6813713199,
+        9950902593,
+        9950902588,
+        9950902592,
+        6813713200,
+        9950902594,
+        1875211387,
+        3875623829,
+        3875623828,
+        1875211375,
+        269699737
+      ],
+      "tags": {
+        "addr:city": "北京",
+        "alt_name:en": "Yonghegong Lama Temple;YongHe Lama Temple;Yonghe Palace;Yonghe Lamasery",
+        "amenity": "place_of_worship",
+        "denomination": "gelug",
+        "fee": "￥25",
+        "name": "雍和宫",
+        "name:bo": "དགའ་ལྡན་བྱིན་ཆགས་གླང་།",
+        "name:en": "Lama Temple",
+        "name:es": "Templo de los Lama",
+        "name:ko": "옹화궁",
+        "name:mn": "ᠨᠠᠶᠢᠷᠠᠯᠲᠣ ᠨᠠᠶᠢᠷᠠᠮᠳᠠᠬᠣ ᠰᠦᠮ᠎ᠡ᠃",
+        "name:mnc": "ᡥᡡᠸᠠᠯᡳᠶᠠᠰᡠᠨ ᡥᡡᠸᠠᠯᡳᠶᠠᡴᠠ ᡤᡠᠩ᠉",
+        "name:th": "วัดลามะ",
+        "name:zh": "雍和宫",
+        "name:zh-Hans": "雍和宫",
+        "name:zh-Hant": "雍和宮",
+        "name:zh-Latn-pinyin": "Yōnghé Gōng",
+        "opening_hours": "Mo-Su 09:00-16:00",
+        "phone": "+86 10 8419 1906",
+        "religion": "buddhist",
+        "tourism": "attraction",
+        "website": "http://www.yonghegong.cn/",
+        "wikidata": "Q692723",
+        "wikimedia_commons": "Category:Yonghe Temple",
+        "wikipedia": "zh:雍和宫"
+      }
+    },
+    {
+      "type": "way",
+      "id": 34104279,
+      "nodes": [
+        9417040035,
+        269700894
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053582,
+      "nodes": [
+        1875211399,
+        1875211392,
+        3812452876,
+        3812452877,
+        3875623810,
+        1875211377,
+        3875623865,
+        1875211280,
+        3875623805,
+        3812452890,
+        3812452891,
+        1875211399
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "雍和门",
+        "name:zh": "雍和门",
+        "name:zh-Hans": "雍和门",
+        "name:zh-Hant": "雍和門"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053584,
+      "nodes": [
+        1875211318,
+        1875211322,
+        1875211384,
+        1875211310,
+        1875211318
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "大雄宝殿",
+        "name:zh": "大雄宝殿",
+        "name:zh-Hans": "大雄宝殿",
+        "name:zh-Hant": "大雄寶殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053585,
+      "nodes": [
+        1875211335,
+        1875211316,
+        3812452904,
+        3812452908,
+        1875211379,
+        1875211324,
+        3812452900,
+        3812452901,
+        1875211335
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "永佑殿",
+        "name:en": "Yongyou Hall",
+        "name:zh": "永佑殿",
+        "name:zh-Hans": "永佑殿",
+        "name:zh-Hant": "永佑殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053586,
+      "nodes": [
+        1875211389,
+        1875211402,
+        1875211381,
+        3812452906,
+        1875211305,
+        1875211389
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "东配殿",
+        "name:en": "East Side Hall",
+        "name:zh": "东配殿",
+        "name:zh-Hans": "东配殿",
+        "name:zh-Hant": "東配殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053587,
+      "nodes": [
+        1875211328,
+        1875211356,
+        1875211338,
+        1875211340,
+        1875211328
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "御碑亭",
+        "name:zh": "御碑亭",
+        "name:zh-Hans": "御碑亭",
+        "name:zh-Hant": "御碑亭"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053588,
+      "nodes": [
+        1875211313,
+        1875211287,
+        3812452917,
+        3812452924,
+        1875211307,
+        1875211395,
+        3812452913,
+        3812452914,
+        1875211313
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "万福阁",
+        "name:zh": "万福阁",
+        "name:zh-Hans": "万福阁",
+        "name:zh-Hant": "萬福閣"
+      }
+    },
+    {
+      "type": "way",
+      "id": 177053589,
+      "nodes": [
+        1875211346,
+        1875211408,
+        3812452898,
+        3812452903,
+        1875211284,
+        1875211405,
+        1875211346
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "西配殿",
+        "name:en": "West Side Hall",
+        "name:zh": "西配殿",
+        "name:zh-Hans": "西配殿",
+        "name:zh-Hant": "西配殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843151,
+      "nodes": [
+        3812452877,
+        9951213554,
+        3812452878,
+        3812452879,
+        3812452880,
+        3812452881,
+        9951213553,
+        3812452876,
+        3812452877
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843152,
+      "nodes": [
+        3812452880,
+        3812452882,
+        3875623778,
+        3812452883,
+        3812452884,
+        3812452879,
+        3812452880
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "密宗殿",
+        "name:en": "Esoteric Hall",
+        "name:zh": "密宗殿",
+        "name:zh-Hans": "密宗殿",
+        "name:zh-Hant": "密宗殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843153,
+      "nodes": [
+        3812452885,
+        3875623804,
+        3812452886,
+        3812452887,
+        3812452888,
+        3812452893,
+        3812452885
+      ],
+      "tags": {
+        "building": "yes",
+        "layer": "1",
+        "name": "讲经殿",
+        "name:en": "Esoteric Hall",
+        "name:zh": "讲经殿",
+        "name:zh-Hans": "讲经殿",
+        "name:zh-Hant": "講經殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843154,
+      "nodes": [
+        3812452885,
+        3812452889,
+        9951213552,
+        3812452890,
+        3812452891,
+        9951213551,
+        3812452892,
+        3812452893,
+        3812452885
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843155,
+      "nodes": [
+        3812452894,
+        3875623811,
+        3875623814,
+        3812452895,
+        3812452896,
+        3812452897,
+        3812452894
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "时轮殿",
+        "name:en": "Shilun Hall",
+        "name:zh": "时轮殿",
+        "name:zh-Hans": "时轮殿",
+        "name:zh-Hant": "時輪殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843156,
+      "nodes": [
+        3812452898,
+        3812452899,
+        9951213556,
+        3812452900,
+        3812452901,
+        9951213557,
+        3812452902,
+        3812452903,
+        3812452898
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843157,
+      "nodes": [
+        3812452904,
+        13663994944,
+        3812452905,
+        3812452906,
+        1875211381,
+        3812452907,
+        13663994945,
+        3812452908,
+        3812452904
+      ],
+      "tags": {
+        "building": "yes",
+        "layer": "1"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843158,
+      "nodes": [
+        3812452909,
+        3812452910,
+        3812452911,
+        3812452912,
+        3812452913,
+        3812452914,
+        3812452915,
+        3812452916,
+        3812452909
+      ],
+      "tags": {
+        "building": "yes",
+        "layer": "1",
+        "name": "延绥阁",
+        "name:zh": "延绥阁",
+        "name:zh-Hans": "延绥阁",
+        "name:zh-Hant": "延绥阁"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843159,
+      "nodes": [
+        3812452917,
+        3812452918,
+        3812452919,
+        3812452920,
+        9417040045,
+        3812452922,
+        3812452923,
+        3812452924,
+        3812452917
+      ],
+      "tags": {
+        "building": "yes",
+        "layer": "1",
+        "name": "永康阁",
+        "name:zh": "永康阁",
+        "name:zh-Hans": "永康阁",
+        "name:zh-Hant": "永康閣"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843160,
+      "nodes": [
+        3812452925,
+        3812452926,
+        3812452927,
+        3812452928,
+        3812452929,
+        3812452930,
+        3812452931,
+        3812452932,
+        3812452933,
+        3812452934,
+        3812452935,
+        3812452936,
+        3812452925
+      ],
+      "tags": {
+        "building": "yes",
+        "layer": "1",
+        "name": "法轮殿",
+        "name:en": "Falun Hall",
+        "name:zh": "法轮殿",
+        "name:zh-Hans": "法轮殿",
+        "name:zh-Hant": "法輪殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843161,
+      "nodes": [
+        3812452940,
+        3812452935,
+        3812452934,
+        3812452937,
+        6813740385,
+        3812452940
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "班禅楼",
+        "name:en": "Panchen Building",
+        "name:zh": "班禅楼",
+        "name:zh-Hans": "班禅楼",
+        "name:zh-Hant": "班禪樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 377843162,
+      "nodes": [
+        3812452928,
+        3875623786,
+        3812452941,
+        3812452942,
+        3812452929,
+        3812452928
+      ],
+      "tags": {
+        "building": "yes",
+        "layer": "1",
+        "name": "戒台楼",
+        "name:en": "Jietai Building",
+        "name:zh": "戒台楼",
+        "name:zh-Hans": "戒台楼",
+        "name:zh-Hant": "戒台樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269047,
+      "nodes": [
+        3875623453,
+        9950902590,
+        3875623454,
+        9417040034,
+        3875623455,
+        9950902589,
+        3875623456,
+        9417040035,
+        3875623453
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269048,
+      "nodes": [
+        3875623757,
+        3875623758,
+        3875623759,
+        3875623760,
+        3875623757
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "法物流通处",
+        "shop": "gift"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269049,
+      "nodes": [
+        3875623761,
+        3875623762,
+        3875623763,
+        3875623764,
+        3875623765,
+        3875623766,
+        3875623767,
+        3875623768,
+        3875623761
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "西八角碑亭",
+        "name:zh": "西八角碑亭",
+        "name:zh-Hans": "西八角碑亭",
+        "name:zh-Hant": "西八角碑亭"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269050,
+      "nodes": [
+        3875623769,
+        3875623770,
+        3875623771,
+        3875623772,
+        3875623773,
+        3875623774,
+        3875623775,
+        3875623776,
+        3875623769
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "东八角碑亭",
+        "name:en": "East Stele Pavilion",
+        "name:zh": "东八角碑亭",
+        "name:zh-Hans": "东八角碑亭",
+        "name:zh-Hant": "東八角碑亭"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269051,
+      "nodes": [
+        3875623777,
+        3875623778,
+        3812452883,
+        3875623779,
+        3875623780,
+        3875623781,
+        3875623782,
+        3875623783,
+        3875623777
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "药师殿",
+        "name:en": "Medicine Hall",
+        "name:zh": "药师殿",
+        "name:zh-Hans": "药师殿",
+        "name:zh-Hant": "藥師殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269052,
+      "nodes": [
+        3812452941,
+        3875623784,
+        3875623785,
+        3875623786,
+        3812452941
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "雅曼达嘎楼",
+        "name:zh": "雅木达嘎楼",
+        "name:zh-Hans": "雅木达嘎楼",
+        "name:zh-Hant": "雅木達嘎樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269055,
+      "nodes": [
+        3875623795,
+        3875623796,
+        1875211416,
+        3875623797,
+        3875623798,
+        3875623795
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269056,
+      "nodes": [
+        1875211416,
+        9950902595,
+        3875623799,
+        1875211320,
+        3875623797,
+        1875211416
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269057,
+      "nodes": [
+        1875211320,
+        3875623799,
+        3875623801,
+        3875623802,
+        3875623803,
+        3812452889,
+        3875623804,
+        3875623798,
+        3875623797,
+        1875211320
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269059,
+      "nodes": [
+        3875623806,
+        1875211350,
+        3875623808,
+        3875623809,
+        3875623806
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269061,
+      "nodes": [
+        3875623811,
+        3875623812,
+        3875623813,
+        3875623814,
+        3875623811
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269062,
+      "nodes": [
+        3875623816,
+        9417040036,
+        3875623817,
+        269700894,
+        3875623818,
+        9417040037,
+        3875623819,
+        3875623866,
+        3875623816
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269063,
+      "nodes": [
+        3875623820,
+        3875623821,
+        3875623822,
+        3875623823,
+        3875623820
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "钟楼",
+        "name:en": "Bell Tower",
+        "name:zh": "钟楼",
+        "name:zh-Hans": "钟楼",
+        "name:zh-Hant": "鐘樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269064,
+      "nodes": [
+        3875623824,
+        3875623825,
+        3875623826,
+        3875623827,
+        3875623824
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "鼓楼",
+        "name:en": "Drum Tower",
+        "name:zh": "鼓楼",
+        "name:zh-Hans": "鼓楼",
+        "name:zh-Hant": "鼓樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269065,
+      "nodes": [
+        3875623828,
+        3875623829,
+        3875623830,
+        3875623831,
+        3875623828
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "法物流通处",
+        "name:zh": "法物流通处",
+        "name:zh-Hans": "法物流通处",
+        "name:zh-Hant": "法物流通處",
+        "shop": "gift"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269070,
+      "nodes": [
+        3875623849,
+        3875623850,
+        3875623851,
+        3875623852,
+        3875623849
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269071,
+      "nodes": [
+        3875623858,
+        9950902606,
+        3923468364,
+        9417040038,
+        9417040039,
+        3875623860,
+        9417040041,
+        9417040040,
+        9950902591,
+        9950902593,
+        3875623859
+      ],
+      "tags": {
+        "highway": "service",
+        "service": "parking_aisle"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269072,
+      "nodes": [
+        3875623860,
+        3875623856
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 384269073,
+      "nodes": [
+        3875623861,
+        3875623862,
+        3875623863,
+        3875623864,
+        3875623861
+      ],
+      "tags": {
+        "building": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 727049729,
+      "nodes": [
+        3812452940,
+        6813740385,
+        3812452938,
+        9417040044,
+        3812452940
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "昭佛楼",
+        "name:zh": "昭佛楼",
+        "name:zh-Hans": "昭佛楼",
+        "name:zh-Hant": "昭佛樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021026317,
+      "nodes": [
+        3875623856,
+        9417040034
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021026318,
+      "nodes": [
+        9417040034,
+        9417040035
+      ],
+      "tags": {
+        "highway": "footway",
+        "layer": "-1",
+        "tunnel": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021026321,
+      "nodes": [
+        3875623866,
+        9950902586,
+        10991274060,
+        3875623865
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021026322,
+      "nodes": [
+        269700894,
+        3875623866
+      ],
+      "tags": {
+        "highway": "footway",
+        "layer": "-1",
+        "surface": "paving_stones",
+        "tunnel": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021040698,
+      "nodes": [
+        3875623792,
+        9417228751,
+        9417228752,
+        269699738,
+        3875623792
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "西顺山楼",
+        "name:zh": "西顺山楼",
+        "name:zh-Hans": "西顺山楼",
+        "name:zh-Hant": "西順山樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021040699,
+      "nodes": [
+        9417228751,
+        9417228753,
+        9417228754,
+        9417228756,
+        9417228755,
+        9417228752,
+        9417228751
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "绥成殿",
+        "name:zh": "绥成殿",
+        "name:zh-Hans": "绥成殿",
+        "name:zh-Hant": "綏成殿"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1021040700,
+      "nodes": [
+        9417228756,
+        3875623793,
+        269699739,
+        9417228755,
+        9417228756
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "东顺山楼",
+        "name:zh": "东顺山楼",
+        "name:zh-Hans": "东顺山楼",
+        "name:zh-Hant": "東順山樓"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086001487,
+      "nodes": [
+        9950902585,
+        9950902603,
+        9950902582,
+        9950902586,
+        9950902587
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037361,
+      "nodes": [
+        9951213524,
+        9951213564,
+        9951213525
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037362,
+      "nodes": [
+        9951213526,
+        9951213524,
+        10801286476,
+        9951213527
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037363,
+      "nodes": [
+        9951213528,
+        10801286477,
+        9951213525,
+        9951213531
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037364,
+      "nodes": [
+        9951213530,
+        9951213566,
+        9950902584,
+        9951213529
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037365,
+      "nodes": [
+        9951213531,
+        9951213530
+      ],
+      "tags": {
+        "highway": "steps"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037366,
+      "nodes": [
+        9951213538,
+        9951213541,
+        9951213532,
+        9951213555
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037367,
+      "nodes": [
+        9951213534,
+        9951213535,
+        9951213536,
+        9951213537,
+        9951213534
+      ],
+      "tags": {
+        "building": "yes",
+        "name": "法物流通处",
+        "name:zh": "法物流通处",
+        "name:zh-Hans": "法物流通处",
+        "name:zh-Hant": "法物流通處"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037368,
+      "nodes": [
+        9951213539,
+        9951213533,
+        9951213558
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037369,
+      "nodes": [
+        9951213541,
+        9951213542
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037370,
+      "nodes": [
+        9951213553,
+        13663994946,
+        9951213543,
+        9951213542,
+        9951213544,
+        9951213551
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037373,
+      "nodes": [
+        9951213552,
+        9951213545,
+        10991274060,
+        9951213550
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037374,
+      "nodes": [
+        9951213551,
+        9951213552
+      ],
+      "tags": {
+        "highway": "footway",
+        "tunnel": "building_passage"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037375,
+      "nodes": [
+        9951213550,
+        9951213554
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037376,
+      "nodes": [
+        9951213554,
+        9951213553
+      ],
+      "tags": {
+        "highway": "footway",
+        "tunnel": "building_passage"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037377,
+      "nodes": [
+        9951213555,
+        9951213533
+      ],
+      "tags": {
+        "handrail": "yes",
+        "highway": "steps",
+        "incline": "up"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037378,
+      "nodes": [
+        9951213556,
+        9951213557
+      ],
+      "tags": {
+        "highway": "footway",
+        "tunnel": "building_passage"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037379,
+      "nodes": [
+        9951213556,
+        9951213558
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037380,
+      "nodes": [
+        9951213559,
+        9951213557
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037381,
+      "nodes": [
+        9951213559,
+        9951213560,
+        9951213563
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037382,
+      "nodes": [
+        9951213524,
+        9951213559
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1086037383,
+      "nodes": [
+        9951213564,
+        9951213565,
+        9951213566
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1161295869,
+      "nodes": [
+        9951213563,
+        10801286476
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1161295870,
+      "nodes": [
+        10801286477,
+        10801286476
+      ],
+      "tags": {
+        "highway": "footway"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1161295871,
+      "nodes": [
+        9951213538,
+        10801286478,
+        10801286479,
+        10801286480,
+        13663994945
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1161295872,
+      "nodes": [
+        9951213543,
+        9951213538
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1490903371,
+      "nodes": [
+        13663994944,
+        9951213560
+      ],
+      "tags": {
+        "highway": "footway",
+        "surface": "paving_stones"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1490903372,
+      "nodes": [
+        13663994945,
+        13663994944
+      ],
+      "tags": {
+        "highway": "footway",
+        "layer": "-1",
+        "surface": "paving_stones",
+        "tunnel": "yes"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 1650485,
+      "members": [
+        {
+          "type": "node",
+          "ref": 1363488715,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 1363488717,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 1195696910,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 294122490,
+          "role": "stop"
+        },
+        {
+          "type": "way",
+          "ref": 120302932,
+          "role": "platform"
+        },
+        {
+          "type": "way",
+          "ref": 120302926,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 1349202038,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 5305505988,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple (Line 2)",
+        "name:zh": "雍和宫",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 7842107,
+      "members": [
+        {
+          "type": "node",
+          "ref": 5305505987,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 1357810270,
+          "role": "stop"
+        },
+        {
+          "type": "way",
+          "ref": 121241954,
+          "role": "platform"
+        },
+        {
+          "type": "way",
+          "ref": 121241948,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 339094371,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 1363488717,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 2000101264,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 3832049259,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple (Line 5)",
+        "name:zh": "雍和宫",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 7842111,
+      "members": [
+        {
+          "type": "relation",
+          "ref": 1650485,
+          "role": ""
+        },
+        {
+          "type": "relation",
+          "ref": 7842107,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "雍和宫",
+        "name:en": "Yonghegong Lama Temple",
+        "public_transport": "stop_area_group",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 14050642,
+      "members": [
+        {
+          "type": "node",
+          "ref": 9673878277,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 9673878275,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 9673878276,
+          "role": "platform"
+        },
+        {
+          "type": "node",
+          "ref": 9673878278,
+          "role": "platform"
+        }
+      ],
+      "tags": {
+        "name": "雍和宫",
+        "name:zh": "雍和宫",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 269699737,
+      "lat": 39.9454636,
+      "lon": 116.4104663
+    },
+    {
+      "type": "node",
+      "id": 269699740,
+      "lat": 39.9454829,
+      "lon": 116.4115494
+    },
+    {
+      "type": "node",
+      "id": 269700894,
+      "lat": 39.9454485,
+      "lon": 116.4109957
+    },
+    {
+      "type": "node",
+      "id": 339094371,
+      "lat": 39.9469736,
+      "lon": 116.4102421
+    },
+    {
+      "type": "node",
+      "id": 1357810186,
+      "lat": 39.9463397,
+      "lon": 116.4101346
+    },
+    {
+      "type": "node",
+      "id": 1357810187,
+      "lat": 39.9463435,
+      "lon": 116.4102456
+    },
+    {
+      "type": "node",
+      "id": 1357810270,
+      "lat": 39.9469688,
+      "lon": 116.4100754
+    },
+    {
+      "type": "node",
+      "id": 1875211280,
+      "lat": 39.9458893,
+      "lon": 116.4108392
+    },
+    {
+      "type": "node",
+      "id": 1875211284,
+      "lat": 39.9467371,
+      "lon": 116.410735
+    },
+    {
+      "type": "node",
+      "id": 1875211287,
+      "lat": 39.947458,
+      "lon": 116.411142
+    },
+    {
+      "type": "node",
+      "id": 1875211305,
+      "lat": 39.9467534,
+      "lon": 116.4111964
+    },
+    {
+      "type": "node",
+      "id": 1875211307,
+      "lat": 39.9472341,
+      "lon": 116.4111486
+    },
+    {
+      "type": "node",
+      "id": 1875211310,
+      "lat": 39.9463394,
+      "lon": 116.4111842
+    },
+    {
+      "type": "node",
+      "id": 1875211313,
+      "lat": 39.9474517,
+      "lon": 116.4107753
+    },
+    {
+      "type": "node",
+      "id": 1875211316,
+      "lat": 39.9467295,
+      "lon": 116.4110983
+    },
+    {
+      "type": "node",
+      "id": 1875211318,
+      "lat": 39.9463337,
+      "lon": 116.4107754
+    },
+    {
+      "type": "node",
+      "id": 1875211320,
+      "lat": 39.9459949,
+      "lon": 116.4105328
+    },
+    {
+      "type": "node",
+      "id": 1875211322,
+      "lat": 39.946506,
+      "lon": 116.4107713
+    },
+    {
+      "type": "node",
+      "id": 1875211324,
+      "lat": 39.9466031,
+      "lon": 116.4108329
+    },
+    {
+      "type": "node",
+      "id": 1875211328,
+      "lat": 39.9462142,
+      "lon": 116.4109117
+    },
+    {
+      "type": "node",
+      "id": 1875211335,
+      "lat": 39.9467259,
+      "lon": 116.4108301
+    },
+    {
+      "type": "node",
+      "id": 1875211338,
+      "lat": 39.946129,
+      "lon": 116.4110468
+    },
+    {
+      "type": "node",
+      "id": 1875211340,
+      "lat": 39.9461268,
+      "lon": 116.4109142
+    },
+    {
+      "type": "node",
+      "id": 1875211343,
+      "lat": 39.9454756,
+      "lon": 116.4112122
+    },
+    {
+      "type": "node",
+      "id": 1875211346,
+      "lat": 39.9469236,
+      "lon": 116.4105991
+    },
+    {
+      "type": "node",
+      "id": 1875211350,
+      "lat": 39.9459409,
+      "lon": 116.411536
+    },
+    {
+      "type": "node",
+      "id": 1875211356,
+      "lat": 39.9462164,
+      "lon": 116.4110443
+    },
+    {
+      "type": "node",
+      "id": 1875211375,
+      "lat": 39.9454694,
+      "lon": 116.410778
+    },
+    {
+      "type": "node",
+      "id": 1875211377,
+      "lat": 39.9458929,
+      "lon": 116.4111389
+    },
+    {
+      "type": "node",
+      "id": 1875211379,
+      "lat": 39.9466066,
+      "lon": 116.4111011
+    },
+    {
+      "type": "node",
+      "id": 1875211381,
+      "lat": 39.9467559,
+      "lon": 116.411323
+    },
+    {
+      "type": "node",
+      "id": 1875211384,
+      "lat": 39.9465117,
+      "lon": 116.4111802
+    },
+    {
+      "type": "node",
+      "id": 1875211387,
+      "lat": 39.9440499,
+      "lon": 116.4108066
+    },
+    {
+      "type": "node",
+      "id": 1875211389,
+      "lat": 39.9469384,
+      "lon": 116.4111887
+    },
+    {
+      "type": "node",
+      "id": 1875211392,
+      "lat": 39.9460367,
+      "lon": 116.411136
+    },
+    {
+      "type": "node",
+      "id": 1875211395,
+      "lat": 39.9472278,
+      "lon": 116.4107819
+    },
+    {
+      "type": "node",
+      "id": 1875211399,
+      "lat": 39.9460332,
+      "lon": 116.4108363
+    },
+    {
+      "type": "node",
+      "id": 1875211402,
+      "lat": 39.9469415,
+      "lon": 116.4113164
+    },
+    {
+      "type": "node",
+      "id": 1875211405,
+      "lat": 39.9469227,
+      "lon": 116.4107371
+    },
+    {
+      "type": "node",
+      "id": 1875211408,
+      "lat": 39.946738,
+      "lon": 116.410597
+    },
+    {
+      "type": "node",
+      "id": 1875211412,
+      "lat": 39.9440562,
+      "lon": 116.4112636
+    },
+    {
+      "type": "node",
+      "id": 1875211416,
+      "lat": 39.9461465,
+      "lon": 116.4105307
+    },
+    {
+      "type": "node",
+      "id": 2000101264,
+      "lat": 39.9474114,
+      "lon": 116.4091265
+    },
+    {
+      "type": "node",
+      "id": 3812452876,
+      "lat": 39.946025,
+      "lon": 116.4111363
+    },
+    {
+      "type": "node",
+      "id": 3812452877,
+      "lat": 39.9459602,
+      "lon": 116.4111376
+    },
+    {
+      "type": "node",
+      "id": 3812452878,
+      "lat": 39.9459602,
+      "lon": 116.4113407
+    },
+    {
+      "type": "node",
+      "id": 3812452879,
+      "lat": 39.9460631,
+      "lon": 116.4113421
+    },
+    {
+      "type": "node",
+      "id": 3812452880,
+      "lat": 39.9460608,
+      "lon": 116.4112024
+    },
+    {
+      "type": "node",
+      "id": 3812452881,
+      "lat": 39.946025,
+      "lon": 116.4112066
+    },
+    {
+      "type": "node",
+      "id": 3812452882,
+      "lat": 39.9463173,
+      "lon": 116.4111954
+    },
+    {
+      "type": "node",
+      "id": 3812452883,
+      "lat": 39.9463176,
+      "lon": 116.4113513
+    },
+    {
+      "type": "node",
+      "id": 3812452884,
+      "lat": 39.9460633,
+      "lon": 116.4113552
+    },
+    {
+      "type": "node",
+      "id": 3812452885,
+      "lat": 39.9460477,
+      "lon": 116.4106193
+    },
+    {
+      "type": "node",
+      "id": 3812452886,
+      "lat": 39.9463032,
+      "lon": 116.4106131
+    },
+    {
+      "type": "node",
+      "id": 3812452887,
+      "lat": 39.9463052,
+      "lon": 116.4107526
+    },
+    {
+      "type": "node",
+      "id": 3812452888,
+      "lat": 39.9460496,
+      "lon": 116.4107587
+    },
+    {
+      "type": "node",
+      "id": 3812452889,
+      "lat": 39.9459561,
+      "lon": 116.4106232
+    },
+    {
+      "type": "node",
+      "id": 3812452890,
+      "lat": 39.9459541,
+      "lon": 116.4108379
+    },
+    {
+      "type": "node",
+      "id": 3812452891,
+      "lat": 39.9460168,
+      "lon": 116.4108367
+    },
+    {
+      "type": "node",
+      "id": 3812452892,
+      "lat": 39.9460188,
+      "lon": 116.4107252
+    },
+    {
+      "type": "node",
+      "id": 3812452893,
+      "lat": 39.9460492,
+      "lon": 116.4107252
+    },
+    {
+      "type": "node",
+      "id": 3812452894,
+      "lat": 39.9465902,
+      "lon": 116.4106102
+    },
+    {
+      "type": "node",
+      "id": 3812452895,
+      "lat": 39.9464272,
+      "lon": 116.4106141
+    },
+    {
+      "type": "node",
+      "id": 3812452896,
+      "lat": 39.9464288,
+      "lon": 116.4107281
+    },
+    {
+      "type": "node",
+      "id": 3812452897,
+      "lat": 39.9465918,
+      "lon": 116.4107241
+    },
+    {
+      "type": "node",
+      "id": 3812452898,
+      "lat": 39.9467374,
+      "lon": 116.4106134
+    },
+    {
+      "type": "node",
+      "id": 3812452899,
+      "lat": 39.9466286,
+      "lon": 116.4106142
+    },
+    {
+      "type": "node",
+      "id": 3812452900,
+      "lat": 39.9466295,
+      "lon": 116.4108316
+    },
+    {
+      "type": "node",
+      "id": 3812452901,
+      "lat": 39.946708,
+      "lon": 116.4108311
+    },
+    {
+      "type": "node",
+      "id": 3812452902,
+      "lat": 39.9467075,
+      "lon": 116.4107045
+    },
+    {
+      "type": "node",
+      "id": 3812452903,
+      "lat": 39.9467378,
+      "lon": 116.4107043
+    },
+    {
+      "type": "node",
+      "id": 3812452904,
+      "lat": 39.946711,
+      "lon": 116.4110987
+    },
+    {
+      "type": "node",
+      "id": 3812452905,
+      "lat": 39.9467126,
+      "lon": 116.4112152
+    },
+    {
+      "type": "node",
+      "id": 3812452906,
+      "lat": 39.9467544,
+      "lon": 116.4112143
+    },
+    {
+      "type": "node",
+      "id": 3812452907,
+      "lat": 39.9466404,
+      "lon": 116.4113257
+    },
+    {
+      "type": "node",
+      "id": 3812452908,
+      "lat": 39.9466373,
+      "lon": 116.4111004
+    },
+    {
+      "type": "node",
+      "id": 3812452909,
+      "lat": 39.9473756,
+      "lon": 116.4105969
+    },
+    {
+      "type": "node",
+      "id": 3812452910,
+      "lat": 39.9472707,
+      "lon": 116.4105999
+    },
+    {
+      "type": "node",
+      "id": 3812452911,
+      "lat": 39.947273,
+      "lon": 116.4107402
+    },
+    {
+      "type": "node",
+      "id": 3812452912,
+      "lat": 39.9472983,
+      "lon": 116.4107395
+    },
+    {
+      "type": "node",
+      "id": 3812452913,
+      "lat": 39.9472989,
+      "lon": 116.4107797
+    },
+    {
+      "type": "node",
+      "id": 3812452914,
+      "lat": 39.9473544,
+      "lon": 116.4107782
+    },
+    {
+      "type": "node",
+      "id": 3812452915,
+      "lat": 39.9473536,
+      "lon": 116.4107322
+    },
+    {
+      "type": "node",
+      "id": 3812452916,
+      "lat": 39.9473778,
+      "lon": 116.4107316
+    },
+    {
+      "type": "node",
+      "id": 3812452917,
+      "lat": 39.9473674,
+      "lon": 116.4111465
+    },
+    {
+      "type": "node",
+      "id": 3812452918,
+      "lat": 39.9473674,
+      "lon": 116.411175
+    },
+    {
+      "type": "node",
+      "id": 3812452919,
+      "lat": 39.9473881,
+      "lon": 116.411175
+    },
+    {
+      "type": "node",
+      "id": 3812452920,
+      "lat": 39.9473881,
+      "lon": 116.4113156
+    },
+    {
+      "type": "node",
+      "id": 3812452922,
+      "lat": 39.9472863,
+      "lon": 116.411175
+    },
+    {
+      "type": "node",
+      "id": 3812452923,
+      "lat": 39.9473052,
+      "lon": 116.411175
+    },
+    {
+      "type": "node",
+      "id": 3812452924,
+      "lat": 39.9473052,
+      "lon": 116.4111465
+    },
+    {
+      "type": "node",
+      "id": 3812452925,
+      "lat": 39.9471525,
+      "lon": 116.4111217
+    },
+    {
+      "type": "node",
+      "id": 3812452926,
+      "lat": 39.9471473,
+      "lon": 116.4108065
+    },
+    {
+      "type": "node",
+      "id": 3812452927,
+      "lat": 39.9471063,
+      "lon": 116.4108076
+    },
+    {
+      "type": "node",
+      "id": 3812452928,
+      "lat": 39.9471053,
+      "lon": 116.4107477
+    },
+    {
+      "type": "node",
+      "id": 3812452929,
+      "lat": 39.9469437,
+      "lon": 116.4107523
+    },
+    {
+      "type": "node",
+      "id": 3812452930,
+      "lat": 39.9469446,
+      "lon": 116.4108032
+    },
+    {
+      "type": "node",
+      "id": 3812452931,
+      "lat": 39.9468862,
+      "lon": 116.4108048
+    },
+    {
+      "type": "node",
+      "id": 3812452932,
+      "lat": 39.9468913,
+      "lon": 116.4111105
+    },
+    {
+      "type": "node",
+      "id": 3812452933,
+      "lat": 39.9469399,
+      "lon": 116.4111091
+    },
+    {
+      "type": "node",
+      "id": 3812452934,
+      "lat": 39.946941,
+      "lon": 116.4111717
+    },
+    {
+      "type": "node",
+      "id": 3812452935,
+      "lat": 39.9471141,
+      "lon": 116.4111668
+    },
+    {
+      "type": "node",
+      "id": 3812452936,
+      "lat": 39.9471134,
+      "lon": 116.4111228
+    },
+    {
+      "type": "node",
+      "id": 3812452937,
+      "lat": 39.9469458,
+      "lon": 116.4114025
+    },
+    {
+      "type": "node",
+      "id": 3812452938,
+      "lat": 39.9472778,
+      "lon": 116.4113954
+    },
+    {
+      "type": "node",
+      "id": 3812452940,
+      "lat": 39.9471155,
+      "lon": 116.4113012
+    },
+    {
+      "type": "node",
+      "id": 3812452941,
+      "lat": 39.9471018,
+      "lon": 116.4105241
+    },
+    {
+      "type": "node",
+      "id": 3812452942,
+      "lat": 39.9469388,
+      "lon": 116.4105295
+    },
+    {
+      "type": "node",
+      "id": 3832049259,
+      "lat": 39.9461007,
+      "lon": 116.4104872
+    },
+    {
+      "type": "node",
+      "id": 3875623453,
+      "lat": 39.944069,
+      "lon": 116.41096
+    },
+    {
+      "type": "node",
+      "id": 3875623454,
+      "lat": 39.9440402,
+      "lon": 116.4109604
+    },
+    {
+      "type": "node",
+      "id": 3875623455,
+      "lat": 39.9440415,
+      "lon": 116.4111127
+    },
+    {
+      "type": "node",
+      "id": 3875623456,
+      "lat": 39.9440703,
+      "lon": 116.4111123
+    },
+    {
+      "type": "node",
+      "id": 3875623757,
+      "lat": 39.9454373,
+      "lon": 116.4111267
+    },
+    {
+      "type": "node",
+      "id": 3875623758,
+      "lat": 39.9451768,
+      "lon": 116.4111326
+    },
+    {
+      "type": "node",
+      "id": 3875623759,
+      "lat": 39.9451779,
+      "lon": 116.4112197
+    },
+    {
+      "type": "node",
+      "id": 3875623760,
+      "lat": 39.9454385,
+      "lon": 116.4112138
+    },
+    {
+      "type": "node",
+      "id": 3875623761,
+      "lat": 39.9458506,
+      "lon": 116.4106193
+    },
+    {
+      "type": "node",
+      "id": 3875623762,
+      "lat": 39.9458091,
+      "lon": 116.4106202
+    },
+    {
+      "type": "node",
+      "id": 3875623763,
+      "lat": 39.945786,
+      "lon": 116.410653
+    },
+    {
+      "type": "node",
+      "id": 3875623764,
+      "lat": 39.9457869,
+      "lon": 116.4107012
+    },
+    {
+      "type": "node",
+      "id": 3875623765,
+      "lat": 39.9458086,
+      "lon": 116.4107315
+    },
+    {
+      "type": "node",
+      "id": 3875623766,
+      "lat": 39.9458506,
+      "lon": 116.4107305
+    },
+    {
+      "type": "node",
+      "id": 3875623767,
+      "lat": 39.9458754,
+      "lon": 116.4107013
+    },
+    {
+      "type": "node",
+      "id": 3875623768,
+      "lat": 39.9458752,
+      "lon": 116.4106545
+    },
+    {
+      "type": "node",
+      "id": 3875623769,
+      "lat": 39.9458606,
+      "lon": 116.4112406
+    },
+    {
+      "type": "node",
+      "id": 3875623770,
+      "lat": 39.9458223,
+      "lon": 116.4112407
+    },
+    {
+      "type": "node",
+      "id": 3875623771,
+      "lat": 39.9457982,
+      "lon": 116.4112712
+    },
+    {
+      "type": "node",
+      "id": 3875623772,
+      "lat": 39.9457987,
+      "lon": 116.4113248
+    },
+    {
+      "type": "node",
+      "id": 3875623773,
+      "lat": 39.9458213,
+      "lon": 116.4113591
+    },
+    {
+      "type": "node",
+      "id": 3875623774,
+      "lat": 39.9458609,
+      "lon": 116.4113573
+    },
+    {
+      "type": "node",
+      "id": 3875623775,
+      "lat": 39.9458873,
+      "lon": 116.4113238
+    },
+    {
+      "type": "node",
+      "id": 3875623776,
+      "lat": 39.9458873,
+      "lon": 116.411273
+    },
+    {
+      "type": "node",
+      "id": 3875623777,
+      "lat": 39.9465921,
+      "lon": 116.4112253
+    },
+    {
+      "type": "node",
+      "id": 3875623778,
+      "lat": 39.9463163,
+      "lon": 116.41123
+    },
+    {
+      "type": "node",
+      "id": 3875623779,
+      "lat": 39.9463752,
+      "lon": 116.4113504
+    },
+    {
+      "type": "node",
+      "id": 3875623780,
+      "lat": 39.9463758,
+      "lon": 116.4114149
+    },
+    {
+      "type": "node",
+      "id": 3875623781,
+      "lat": 39.9465594,
+      "lon": 116.4114117
+    },
+    {
+      "type": "node",
+      "id": 3875623782,
+      "lat": 39.9465587,
+      "lon": 116.4113365
+    },
+    {
+      "type": "node",
+      "id": 3875623783,
+      "lat": 39.9465933,
+      "lon": 116.411336
+    },
+    {
+      "type": "node",
+      "id": 3875623784,
+      "lat": 39.9472496,
+      "lon": 116.4105181
+    },
+    {
+      "type": "node",
+      "id": 3875623785,
+      "lat": 39.9472516,
+      "lon": 116.4106127
+    },
+    {
+      "type": "node",
+      "id": 3875623786,
+      "lat": 39.9471042,
+      "lon": 116.4106194
+    },
+    {
+      "type": "node",
+      "id": 3875623795,
+      "lat": 39.9464178,
+      "lon": 116.4106055
+    },
+    {
+      "type": "node",
+      "id": 3875623796,
+      "lat": 39.9464188,
+      "lon": 116.4105264
+    },
+    {
+      "type": "node",
+      "id": 3875623797,
+      "lat": 39.94611,
+      "lon": 116.4105312
+    },
+    {
+      "type": "node",
+      "id": 3875623798,
+      "lat": 39.9461121,
+      "lon": 116.4106077
+    },
+    {
+      "type": "node",
+      "id": 3875623799,
+      "lat": 39.9459942,
+      "lon": 116.4104504
+    },
+    {
+      "type": "node",
+      "id": 3875623801,
+      "lat": 39.9459325,
+      "lon": 116.4104535
+    },
+    {
+      "type": "node",
+      "id": 3875623802,
+      "lat": 39.9459335,
+      "lon": 116.4105411
+    },
+    {
+      "type": "node",
+      "id": 3875623803,
+      "lat": 39.9459592,
+      "lon": 116.4105411
+    },
+    {
+      "type": "node",
+      "id": 3875623804,
+      "lat": 39.9461124,
+      "lon": 116.4106177
+    },
+    {
+      "type": "node",
+      "id": 3875623805,
+      "lat": 39.9459335,
+      "lon": 116.4108383
+    },
+    {
+      "type": "node",
+      "id": 3875623806,
+      "lat": 39.9461587,
+      "lon": 116.4115297
+    },
+    {
+      "type": "node",
+      "id": 3875623808,
+      "lat": 39.9459404,
+      "lon": 116.4114218
+    },
+    {
+      "type": "node",
+      "id": 3875623809,
+      "lat": 39.9461583,
+      "lon": 116.4114213
+    },
+    {
+      "type": "node",
+      "id": 3875623810,
+      "lat": 39.9459345,
+      "lon": 116.4111381
+    },
+    {
+      "type": "node",
+      "id": 3875623811,
+      "lat": 39.9465504,
+      "lon": 116.4106112
+    },
+    {
+      "type": "node",
+      "id": 3875623812,
+      "lat": 39.9465515,
+      "lon": 116.4105231
+    },
+    {
+      "type": "node",
+      "id": 3875623813,
+      "lat": 39.9464455,
+      "lon": 116.4105257
+    },
+    {
+      "type": "node",
+      "id": 3875623814,
+      "lat": 39.9464476,
+      "lon": 116.4106136
+    },
+    {
+      "type": "node",
+      "id": 3875623816,
+      "lat": 39.9454864,
+      "lon": 116.4109447
+    },
+    {
+      "type": "node",
+      "id": 3875623817,
+      "lat": 39.9454478,
+      "lon": 116.4109456
+    },
+    {
+      "type": "node",
+      "id": 3875623818,
+      "lat": 39.9454492,
+      "lon": 116.4110495
+    },
+    {
+      "type": "node",
+      "id": 3875623819,
+      "lat": 39.9454877,
+      "lon": 116.4110486
+    },
+    {
+      "type": "node",
+      "id": 3875623820,
+      "lat": 39.9456229,
+      "lon": 116.4112144
+    },
+    {
+      "type": "node",
+      "id": 3875623821,
+      "lat": 39.9455212,
+      "lon": 116.4112169
+    },
+    {
+      "type": "node",
+      "id": 3875623822,
+      "lat": 39.9455233,
+      "lon": 116.4113658
+    },
+    {
+      "type": "node",
+      "id": 3875623823,
+      "lat": 39.9456251,
+      "lon": 116.4113633
+    },
+    {
+      "type": "node",
+      "id": 3875623824,
+      "lat": 39.9456182,
+      "lon": 116.4106144
+    },
+    {
+      "type": "node",
+      "id": 3875623825,
+      "lat": 39.9455087,
+      "lon": 116.4106173
+    },
+    {
+      "type": "node",
+      "id": 3875623826,
+      "lat": 39.9455111,
+      "lon": 116.4107635
+    },
+    {
+      "type": "node",
+      "id": 3875623827,
+      "lat": 39.9456206,
+      "lon": 116.4107605
+    },
+    {
+      "type": "node",
+      "id": 3875623828,
+      "lat": 39.9454242,
+      "lon": 116.4107776
+    },
+    {
+      "type": "node",
+      "id": 3875623829,
+      "lat": 39.9451605,
+      "lon": 116.4107787
+    },
+    {
+      "type": "node",
+      "id": 3875623830,
+      "lat": 39.9451607,
+      "lon": 116.4108853
+    },
+    {
+      "type": "node",
+      "id": 3875623831,
+      "lat": 39.9454245,
+      "lon": 116.4108843
+    },
+    {
+      "type": "node",
+      "id": 3875623849,
+      "lat": 39.9440121,
+      "lon": 116.4112342
+    },
+    {
+      "type": "node",
+      "id": 3875623850,
+      "lat": 39.9439586,
+      "lon": 116.4112348
+    },
+    {
+      "type": "node",
+      "id": 3875623851,
+      "lat": 39.9439602,
+      "lon": 116.4114561
+    },
+    {
+      "type": "node",
+      "id": 3875623852,
+      "lat": 39.9440136,
+      "lon": 116.4114554
+    },
+    {
+      "type": "node",
+      "id": 3875623856,
+      "lat": 39.9439394,
+      "lon": 116.4110427
+    },
+    {
+      "type": "node",
+      "id": 3875623858,
+      "lat": 39.9437997,
+      "lon": 116.4104499
+    },
+    {
+      "type": "node",
+      "id": 3875623859,
+      "lat": 39.9438195,
+      "lon": 116.411489
+    },
+    {
+      "type": "node",
+      "id": 3875623860,
+      "lat": 39.9438702,
+      "lon": 116.4110448
+    },
+    {
+      "type": "node",
+      "id": 3875623861,
+      "lat": 39.944224,
+      "lon": 116.411171
+    },
+    {
+      "type": "node",
+      "id": 3875623862,
+      "lat": 39.9440816,
+      "lon": 116.4111753
+    },
+    {
+      "type": "node",
+      "id": 3875623863,
+      "lat": 39.9440829,
+      "lon": 116.4112504
+    },
+    {
+      "type": "node",
+      "id": 3875623864,
+      "lat": 39.9442253,
+      "lon": 116.4112461
+    },
+    {
+      "type": "node",
+      "id": 3875623865,
+      "lat": 39.9458911,
+      "lon": 116.410993
+    },
+    {
+      "type": "node",
+      "id": 3875623866,
+      "lat": 39.945487,
+      "lon": 116.4109944
+    },
+    {
+      "type": "node",
+      "id": 3923468364,
+      "lat": 39.943804,
+      "lon": 116.4106546
+    },
+    {
+      "type": "node",
+      "id": 5305505987,
+      "lat": 39.9469713,
+      "lon": 116.4101645
+    },
+    {
+      "type": "node",
+      "id": 6813713199,
+      "lat": 39.9440602,
+      "lon": 116.4114993
+    },
+    {
+      "type": "node",
+      "id": 6813713200,
+      "lat": 39.9439249,
+      "lon": 116.4105483
+    },
+    {
+      "type": "node",
+      "id": 6813740385,
+      "lat": 39.9471161,
+      "lon": 116.411399
+    },
+    {
+      "type": "node",
+      "id": 9417040034,
+      "lat": 39.9440409,
+      "lon": 116.4110396
+    },
+    {
+      "type": "node",
+      "id": 9417040035,
+      "lat": 39.9440697,
+      "lon": 116.4110386
+    },
+    {
+      "type": "node",
+      "id": 9417040036,
+      "lat": 39.9454716,
+      "lon": 116.410945
+    },
+    {
+      "type": "node",
+      "id": 9417040037,
+      "lat": 39.9454739,
+      "lon": 116.4110489
+    },
+    {
+      "type": "node",
+      "id": 9417040038,
+      "lat": 39.9438048,
+      "lon": 116.4107294
+    },
+    {
+      "type": "node",
+      "id": 9417040039,
+      "lat": 39.9438627,
+      "lon": 116.4107276
+    },
+    {
+      "type": "node",
+      "id": 9417040040,
+      "lat": 39.9438177,
+      "lon": 116.4113123
+    },
+    {
+      "type": "node",
+      "id": 9417040041,
+      "lat": 39.9438718,
+      "lon": 116.41131
+    },
+    {
+      "type": "node",
+      "id": 9417040042,
+      "lat": 39.9457723,
+      "lon": 116.4104579
+    },
+    {
+      "type": "node",
+      "id": 9417040043,
+      "lat": 39.9456757,
+      "lon": 116.4104605
+    },
+    {
+      "type": "node",
+      "id": 9417040044,
+      "lat": 39.9472766,
+      "lon": 116.4112982
+    },
+    {
+      "type": "node",
+      "id": 9417040045,
+      "lat": 39.9472863,
+      "lon": 116.4113156
+    },
+    {
+      "type": "node",
+      "id": 9417228749,
+      "lat": 39.9457885,
+      "lon": 116.4115405
+    },
+    {
+      "type": "node",
+      "id": 9417228750,
+      "lat": 39.9456909,
+      "lon": 116.4115433
+    },
+    {
+      "type": "node",
+      "id": 9673878275,
+      "lat": 39.9467511,
+      "lon": 116.4104243
+    },
+    {
+      "type": "node",
+      "id": 9673878276,
+      "lat": 39.9467513,
+      "lon": 116.4104703
+    },
+    {
+      "type": "node",
+      "id": 9673878277,
+      "lat": 39.9467662,
+      "lon": 116.4102796
+    },
+    {
+      "type": "node",
+      "id": 9673878278,
+      "lat": 39.9467667,
+      "lon": 116.4101994
+    },
+    {
+      "type": "node",
+      "id": 9950902582,
+      "lat": 39.9457273,
+      "lon": 116.4104591
+    },
+    {
+      "type": "node",
+      "id": 9950902583,
+      "lat": 39.9474537,
+      "lon": 116.4105001
+    },
+    {
+      "type": "node",
+      "id": 9950902585,
+      "lat": 39.9457261,
+      "lon": 116.4103641
+    },
+    {
+      "type": "node",
+      "id": 9950902586,
+      "lat": 39.945734,
+      "lon": 116.4109935
+    },
+    {
+      "type": "node",
+      "id": 9950902587,
+      "lat": 39.9457409,
+      "lon": 116.4115419
+    },
+    {
+      "type": "node",
+      "id": 9950902588,
+      "lat": 39.943655,
+      "lon": 116.4114613
+    },
+    {
+      "type": "node",
+      "id": 9950902589,
+      "lat": 39.9440552,
+      "lon": 116.4111125
+    },
+    {
+      "type": "node",
+      "id": 9950902590,
+      "lat": 39.9440526,
+      "lon": 116.4109602
+    },
+    {
+      "type": "node",
+      "id": 9950902591,
+      "lat": 39.9438196,
+      "lon": 116.4114028
+    },
+    {
+      "type": "node",
+      "id": 9950902592,
+      "lat": 39.9436398,
+      "lon": 116.4105714
+    },
+    {
+      "type": "node",
+      "id": 9950902593,
+      "lat": 39.9438196,
+      "lon": 116.4114665
+    },
+    {
+      "type": "node",
+      "id": 9950902594,
+      "lat": 39.9439457,
+      "lon": 116.4108328
+    },
+    {
+      "type": "node",
+      "id": 9950902595,
+      "lat": 39.9461458,
+      "lon": 116.4104483
+    },
+    {
+      "type": "node",
+      "id": 9950902603,
+      "lat": 39.945727,
+      "lon": 116.4104347
+    },
+    {
+      "type": "node",
+      "id": 9950902606,
+      "lat": 39.9438038,
+      "lon": 116.4105064
+    },
+    {
+      "type": "node",
+      "id": 9951213524,
+      "lat": 39.9471969,
+      "lon": 116.4107603
+    },
+    {
+      "type": "node",
+      "id": 9951213526,
+      "lat": 39.9471949,
+      "lon": 116.4106659
+    },
+    {
+      "type": "node",
+      "id": 9951213527,
+      "lat": 39.9472041,
+      "lon": 116.4112616
+    },
+    {
+      "type": "node",
+      "id": 9951213532,
+      "lat": 39.9463229,
+      "lon": 116.4107552
+    },
+    {
+      "type": "node",
+      "id": 9951213533,
+      "lat": 39.9466124,
+      "lon": 116.4107514
+    },
+    {
+      "type": "node",
+      "id": 9951213534,
+      "lat": 39.946414,
+      "lon": 116.4106226
+    },
+    {
+      "type": "node",
+      "id": 9951213535,
+      "lat": 39.9463128,
+      "lon": 116.4106253
+    },
+    {
+      "type": "node",
+      "id": 9951213536,
+      "lat": 39.9463138,
+      "lon": 116.4107173
+    },
+    {
+      "type": "node",
+      "id": 9951213537,
+      "lat": 39.9464161,
+      "lon": 116.4107147
+    },
+    {
+      "type": "node",
+      "id": 9951213538,
+      "lat": 39.9463285,
+      "lon": 116.4111319
+    },
+    {
+      "type": "node",
+      "id": 9951213539,
+      "lat": 39.9466103,
+      "lon": 116.4106048
+    },
+    {
+      "type": "node",
+      "id": 9951213541,
+      "lat": 39.9463234,
+      "lon": 116.41085
+    },
+    {
+      "type": "node",
+      "id": 9951213542,
+      "lat": 39.9460677,
+      "lon": 116.4108484
+    },
+    {
+      "type": "node",
+      "id": 9951213543,
+      "lat": 39.9460712,
+      "lon": 116.4111358
+    },
+    {
+      "type": "node",
+      "id": 9951213544,
+      "lat": 39.9460671,
+      "lon": 116.4107817
+    },
+    {
+      "type": "node",
+      "id": 9951213545,
+      "lat": 39.9458407,
+      "lon": 116.4107843
+    },
+    {
+      "type": "node",
+      "id": 9951213550,
+      "lat": 39.9458433,
+      "lon": 116.4111777
+    },
+    {
+      "type": "node",
+      "id": 9951213551,
+      "lat": 39.9460178,
+      "lon": 116.4107817
+    },
+    {
+      "type": "node",
+      "id": 9951213552,
+      "lat": 39.9459546,
+      "lon": 116.4107823
+    },
+    {
+      "type": "node",
+      "id": 9951213553,
+      "lat": 39.946025,
+      "lon": 116.411176
+    },
+    {
+      "type": "node",
+      "id": 9951213554,
+      "lat": 39.9459602,
+      "lon": 116.411176
+    },
+    {
+      "type": "node",
+      "id": 9951213555,
+      "lat": 39.9465681,
+      "lon": 116.410752
+    },
+    {
+      "type": "node",
+      "id": 9951213556,
+      "lat": 39.9466296,
+      "lon": 116.4107834
+    },
+    {
+      "type": "node",
+      "id": 9951213557,
+      "lat": 39.9467078,
+      "lon": 116.4107795
+    },
+    {
+      "type": "node",
+      "id": 9951213558,
+      "lat": 39.9466133,
+      "lon": 116.4107842
+    },
+    {
+      "type": "node",
+      "id": 9951213559,
+      "lat": 39.9467477,
+      "lon": 116.4107775
+    },
+    {
+      "type": "node",
+      "id": 9951213560,
+      "lat": 39.9467515,
+      "lon": 116.411166
+    },
+    {
+      "type": "node",
+      "id": 9951213563,
+      "lat": 39.9468992,
+      "lon": 116.4111621
+    },
+    {
+      "type": "node",
+      "id": 9951213564,
+      "lat": 39.9472667,
+      "lon": 116.4107589
+    },
+    {
+      "type": "node",
+      "id": 9951213565,
+      "lat": 39.9472643,
+      "lon": 116.4105674
+    },
+    {
+      "type": "node",
+      "id": 10801286476,
+      "lat": 39.9472027,
+      "lon": 116.4111609
+    },
+    {
+      "type": "node",
+      "id": 10801286478,
+      "lat": 39.9463279,
+      "lon": 116.4111995
+    },
+    {
+      "type": "node",
+      "id": 10801286479,
+      "lat": 39.946614,
+      "lon": 116.4111988
+    },
+    {
+      "type": "node",
+      "id": 10801286480,
+      "lat": 39.9466144,
+      "lon": 116.4111718
+    },
+    {
+      "type": "node",
+      "id": 10991274060,
+      "lat": 39.9458421,
+      "lon": 116.4109932
+    },
+    {
+      "type": "node",
+      "id": 13663994944,
+      "lat": 39.9467132,
+      "lon": 116.4111678
+    },
+    {
+      "type": "node",
+      "id": 13663994945,
+      "lat": 39.9466383,
+      "lon": 116.4111709
+    },
+    {
+      "type": "node",
+      "id": 13663994946,
+      "lat": 39.9460711,
+      "lon": 116.4111743
+    },
+    {
+      "type": "node",
+      "id": 269699738,
+      "lat": 39.9475907,
+      "lon": 116.4104972
+    },
+    {
+      "type": "node",
+      "id": 269699739,
+      "lat": 39.9475993,
+      "lon": 116.4113895
+    },
+    {
+      "type": "node",
+      "id": 294122490,
+      "lat": 39.947986,
+      "lon": 116.4115386
+    },
+    {
+      "type": "node",
+      "id": 1195696910,
+      "lat": 39.948202,
+      "lon": 116.4106272
+    },
+    {
+      "type": "node",
+      "id": 1349201982,
+      "lat": 39.9479473,
+      "lon": 116.410779
+    },
+    {
+      "type": "node",
+      "id": 1349202038,
+      "lat": 39.9478727,
+      "lon": 116.4115476
+    },
+    {
+      "type": "node",
+      "id": 1349202045,
+      "lat": 39.947867,
+      "lon": 116.410786
+    },
+    {
+      "type": "node",
+      "id": 1357810189,
+      "lat": 39.9475991,
+      "lon": 116.4100743
+    },
+    {
+      "type": "node",
+      "id": 1357810191,
+      "lat": 39.9476028,
+      "lon": 116.4101851
+    },
+    {
+      "type": "node",
+      "id": 1363488715,
+      "lat": 39.9476519,
+      "lon": 116.4107869
+    },
+    {
+      "type": "node",
+      "id": 3875623792,
+      "lat": 39.9475139,
+      "lon": 116.4104986
+    },
+    {
+      "type": "node",
+      "id": 3875623793,
+      "lat": 39.9475247,
+      "lon": 116.4113905
+    },
+    {
+      "type": "node",
+      "id": 5305505988,
+      "lat": 39.9479275,
+      "lon": 116.4115432
+    },
+    {
+      "type": "node",
+      "id": 9417228751,
+      "lat": 39.9475169,
+      "lon": 116.4107768
+    },
+    {
+      "type": "node",
+      "id": 9417228752,
+      "lat": 39.9475937,
+      "lon": 116.4107755
+    },
+    {
+      "type": "node",
+      "id": 9417228753,
+      "lat": 39.9475075,
+      "lon": 116.4107769
+    },
+    {
+      "type": "node",
+      "id": 9417228754,
+      "lat": 39.9475109,
+      "lon": 116.4111342
+    },
+    {
+      "type": "node",
+      "id": 9417228755,
+      "lat": 39.9475971,
+      "lon": 116.4111328
+    },
+    {
+      "type": "node",
+      "id": 9417228756,
+      "lat": 39.9475226,
+      "lon": 116.411134
+    },
+    {
+      "type": "node",
+      "id": 9950902584,
+      "lat": 39.9474821,
+      "lon": 116.4104993
+    },
+    {
+      "type": "node",
+      "id": 9951213525,
+      "lat": 39.9474842,
+      "lon": 116.4107547
+    },
+    {
+      "type": "node",
+      "id": 9951213528,
+      "lat": 39.9474879,
+      "lon": 116.4112
+    },
+    {
+      "type": "node",
+      "id": 9951213529,
+      "lat": 39.9474818,
+      "lon": 116.4104652
+    },
+    {
+      "type": "node",
+      "id": 9951213530,
+      "lat": 39.9474832,
+      "lon": 116.410627
+    },
+    {
+      "type": "node",
+      "id": 9951213531,
+      "lat": 39.9474837,
+      "lon": 116.4106909
+    },
+    {
+      "type": "node",
+      "id": 9951213566,
+      "lat": 39.9474827,
+      "lon": 116.4105635
+    },
+    {
+      "type": "node",
+      "id": 10801286477,
+      "lat": 39.9474875,
+      "lon": 116.4111542
+    },
+    {
+      "type": "node",
+      "id": 1349201976,
+      "lat": 39.947913,
+      "lon": 116.412308
+    },
+    {
+      "type": "node",
+      "id": 1349202060,
+      "lat": 39.9479953,
+      "lon": 116.4122991
+    },
+    {
+      "type": "node",
+      "id": 1363488717,
+      "lat": 39.9475512,
+      "lon": 116.4122738
+    },
+    {
+      "type": "way",
+      "id": 120302926,
+      "nodes": [
+        1349202045,
+        1349201976
+      ]
+    },
+    {
+      "type": "way",
+      "id": 120302932,
+      "nodes": [
+        1349202060,
+        1349201982
+      ]
+    },
+    {
+      "type": "way",
+      "id": 121241948,
+      "nodes": [
+        1357810191,
+        1357810187
+      ]
+    },
+    {
+      "type": "way",
+      "id": 121241954,
+      "nodes": [
+        1357810189,
+        1357810186
+      ]
+    }
+  ]
+}

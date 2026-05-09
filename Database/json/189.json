@@ -1,0 +1,297 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:31:45Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 7171518644,
+      "lat": 34.2426386,
+      "lon": 108.9060794,
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "network": "西安地铁",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9429850165,
+      "lat": 34.2426981,
+      "lon": 108.9060628,
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "network": "西安地铁",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9429850166,
+      "lat": 34.2424755,
+      "lon": 108.905326,
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "name:zh-Latn-pinyin": "Xibeigongyedaxue",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9429850167,
+      "lat": 34.2424726,
+      "lon": 108.9054464,
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "name:zh-Latn-pinyin": "Xibeigongyedaxue",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9441977539,
+      "lat": 34.24247,
+      "lon": 108.9053867,
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "name:zh-Latn-pinyin": "Xibeigongyedaxue",
+        "public_transport": "station",
+        "railway": "station",
+        "station": "subway",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 13039993,
+      "members": [
+        {
+          "type": "node",
+          "ref": 9441977539,
+          "role": "station"
+        },
+        {
+          "type": "node",
+          "ref": 9429850165,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 7171518644,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 8968330416,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8968337819,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8968337818,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8968337817,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8968330415,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "network": "西安地铁",
+        "operator": "西安市轨道交通集团有限公司",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 13709551,
+      "members": [
+        {
+          "type": "node",
+          "ref": 9429850166,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 9429850167,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 9441977539,
+          "role": "station"
+        },
+        {
+          "type": "way",
+          "ref": 1035324576,
+          "role": "platform"
+        }
+      ],
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "network": "西安地铁",
+        "operator": "西安市轨道交通集团有限公司",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 13709553,
+      "members": [
+        {
+          "type": "relation",
+          "ref": 13709551,
+          "role": ""
+        },
+        {
+          "type": "relation",
+          "ref": 13039993,
+          "role": ""
+        }
+      ],
+      "tags": {
+        "name": "西北工业大学",
+        "name:en": "Northwestern Polytechnical University",
+        "name:zh": "西北工业大学",
+        "network": "西安地铁",
+        "operator": "西安市轨道交通集团有限公司",
+        "public_transport": "stop_area_group",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7171518644,
+      "lat": 34.2426386,
+      "lon": 108.9060794
+    },
+    {
+      "type": "node",
+      "id": 8968330415,
+      "lat": 34.2441236,
+      "lon": 108.9058265
+    },
+    {
+      "type": "node",
+      "id": 8968330416,
+      "lat": 34.243122,
+      "lon": 108.9050692
+    },
+    {
+      "type": "node",
+      "id": 8968337817,
+      "lat": 34.2430237,
+      "lon": 108.9067542
+    },
+    {
+      "type": "node",
+      "id": 8968337818,
+      "lat": 34.2423134,
+      "lon": 108.9066856
+    },
+    {
+      "type": "node",
+      "id": 8968337819,
+      "lat": 34.2417181,
+      "lon": 108.905986
+    },
+    {
+      "type": "node",
+      "id": 9429850165,
+      "lat": 34.2426981,
+      "lon": 108.9060628
+    },
+    {
+      "type": "node",
+      "id": 9429850166,
+      "lat": 34.2424755,
+      "lon": 108.905326
+    },
+    {
+      "type": "node",
+      "id": 9429850167,
+      "lat": 34.2424726,
+      "lon": 108.9054464
+    },
+    {
+      "type": "node",
+      "id": 9441977539,
+      "lat": 34.24247,
+      "lon": 108.9053867
+    },
+    {
+      "type": "node",
+      "id": 9536838786,
+      "lat": 34.2427846,
+      "lon": 108.9053704
+    },
+    {
+      "type": "node",
+      "id": 9536838787,
+      "lat": 34.2427825,
+      "lon": 108.9054337
+    },
+    {
+      "type": "node",
+      "id": 9536838788,
+      "lat": 34.2421568,
+      "lon": 108.9054037
+    },
+    {
+      "type": "node",
+      "id": 9536838789,
+      "lat": 34.2421588,
+      "lon": 108.9053406
+    },
+    {
+      "type": "way",
+      "id": 1035324576,
+      "nodes": [
+        9536838786,
+        9536838787,
+        9536838788,
+        9536838789,
+        9536838786
+      ]
+    }
+  ]
+}

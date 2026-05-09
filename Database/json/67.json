@@ -1,0 +1,24 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-03-27T22:46:24Z",
+    "timestamp_areas_base": "2026-03-27T02:12:03Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 9202090132,
+      "lat": 27.9247488,
+      "lon": 112.5236705,
+      "tags": {
+        "name": "韶山",
+        "name:en": "Shaoshan",
+        "public_transport": "station",
+        "railway": "station",
+        "wikipedia": "zh:韶山站"
+      }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:59:30Z",
+    "timestamp_areas_base": "2026-04-20T09:57:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 11767650,
+      "members": [
+        {
+          "type": "way",
+          "ref": 860356151,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 8018570850,
+          "role": "entrance"
+        },
+        {
+          "type": "node",
+          "ref": 8018570849,
+          "role": "entrance"
+        },
+        {
+          "type": "node",
+          "ref": 8018570855,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 8018570856,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 9164951627,
+          "role": "station"
+        }
+      ],
+      "tags": {
+        "name": "九华山",
+        "name:zh": "九华山",
+        "name:zh-Hans": "九华山",
+        "name:zh-Hant": "九華山",
+        "public_transport": "stop_area",
+        "type": "public_transport"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8018570845,
+      "lat": 32.0596405,
+      "lon": 118.799835
+    },
+    {
+      "type": "node",
+      "id": 8018570846,
+      "lat": 32.0594793,
+      "lon": 118.8016899
+    },
+    {
+      "type": "node",
+      "id": 8018570847,
+      "lat": 32.0592583,
+      "lon": 118.8016631
+    },
+    {
+      "type": "node",
+      "id": 8018570848,
+      "lat": 32.0594198,
+      "lon": 118.7998082
+    },
+    {
+      "type": "node",
+      "id": 8018570849,
+      "lat": 32.059843,
+      "lon": 118.8000577
+    },
+    {
+      "type": "node",
+      "id": 8018570850,
+      "lat": 32.0596721,
+      "lon": 118.8010009
+    },
+    {
+      "type": "node",
+      "id": 8018570851,
+      "lat": 32.059601,
+      "lon": 118.8002896
+    },
+    {
+      "type": "node",
+      "id": 8018570853,
+      "lat": 32.0595634,
+      "lon": 118.800727
+    },
+    {
+      "type": "node",
+      "id": 8018570855,
+      "lat": 32.0595292,
+      "lon": 118.8006317
+    },
+    {
+      "type": "node",
+      "id": 8018570856,
+      "lat": 32.0593836,
+      "lon": 118.8006187
+    },
+    {
+      "type": "node",
+      "id": 9164951627,
+      "lat": 32.0594559,
+      "lon": 118.8007151
+    },
+    {
+      "type": "way",
+      "id": 860356151,
+      "nodes": [
+        8018570845,
+        8018570851,
+        8018570853,
+        8018570846,
+        8018570847,
+        8018570848,
+        8018570845
+      ]
+    }
+  ]
+}

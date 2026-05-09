@@ -1,0 +1,26 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:37:51Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 12076308918,
+      "lat": 29.5601078,
+      "lon": 106.5733671,
+      "tags": {
+        "alt_name": "解放碑中央商务区",
+        "alt_name:en": "Jiefangbei Central Business District",
+        "name": "解放碑",
+        "name:en": "Jiefangbei",
+        "place": "quarter",
+        "wikidata": "Q13564560",
+        "wikipedia": "zh:解放碑中央商务区"
+      }
+    }
+  ]
+}

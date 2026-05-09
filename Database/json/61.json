@@ -1,0 +1,171 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-21T03:22:13Z",
+    "timestamp_areas_base": "2026-04-20T23:22:42Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 10291003161,
+      "lat": 42.4605171,
+      "lon": 128.1219234,
+      "tags": {
+        "alt_name": "长白山站;长白山火车站;Changbaishan Railway Station",
+        "name": "长白山",
+        "name:en": "Changbaishan",
+        "name:ko": "장백산",
+        "name:ko-Hani": "長白山",
+        "name:zh": "长白山",
+        "name:zh-Hans": "长白山",
+        "name:zh-Hant": "長白山",
+        "operator": "中国铁路沈阳局集团有限公司 通化车务段",
+        "railway": "station",
+        "railway:ref": "64090",
+        "wikidata": "Q108177311",
+        "wikipedia": "zh:长白山站"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1312559606,
+      "nodes": [
+        12149172579,
+        12149172580,
+        12149172581,
+        12149172582,
+        12149172583,
+        12149172584,
+        12149172585,
+        12149172586,
+        12149172587,
+        12149172588,
+        12149172589,
+        12149172590,
+        12149172591,
+        12149172592,
+        12149172595,
+        12149172593,
+        12149172594,
+        12149172579
+      ],
+      "tags": {
+        "addr:city": "延边朝鲜族自治州",
+        "addr:district": "安图县",
+        "addr:housenumber": "1",
+        "addr:province": "吉林省",
+        "addr:street": "枫林路",
+        "building": "train_station",
+        "building:levels": "4",
+        "layer": "1",
+        "name": "长白山站",
+        "operator": "中国铁路",
+        "start_date": "2021-12-24"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12149172579,
+      "lat": 42.4604575,
+      "lon": 128.1206454
+    },
+    {
+      "type": "node",
+      "id": 12149172580,
+      "lat": 42.4596501,
+      "lon": 128.1215627
+    },
+    {
+      "type": "node",
+      "id": 12149172581,
+      "lat": 42.459476,
+      "lon": 128.1214447
+    },
+    {
+      "type": "node",
+      "id": 12149172582,
+      "lat": 42.4593929,
+      "lon": 128.1213589
+    },
+    {
+      "type": "node",
+      "id": 12149172583,
+      "lat": 42.4591436,
+      "lon": 128.1216378
+    },
+    {
+      "type": "node",
+      "id": 12149172584,
+      "lat": 42.4594839,
+      "lon": 128.1219543
+    },
+    {
+      "type": "node",
+      "id": 12149172585,
+      "lat": 42.4596581,
+      "lon": 128.1221528
+    },
+    {
+      "type": "node",
+      "id": 12149172586,
+      "lat": 42.4598559,
+      "lon": 128.1224318
+    },
+    {
+      "type": "node",
+      "id": 12149172587,
+      "lat": 42.4600538,
+      "lon": 128.122759
+    },
+    {
+      "type": "node",
+      "id": 12149172594,
+      "lat": 42.4614667,
+      "lon": 128.122303
+    },
+    {
+      "type": "node",
+      "id": 12149172588,
+      "lat": 42.4601725,
+      "lon": 128.1230004
+    },
+    {
+      "type": "node",
+      "id": 12149172589,
+      "lat": 42.4602873,
+      "lon": 128.1232633
+    },
+    {
+      "type": "node",
+      "id": 12149172590,
+      "lat": 42.4603823,
+      "lon": 128.1234778
+    },
+    {
+      "type": "node",
+      "id": 12149172591,
+      "lat": 42.4604812,
+      "lon": 128.1238694
+    },
+    {
+      "type": "node",
+      "id": 12149172592,
+      "lat": 42.4607226,
+      "lon": 128.1236066
+    },
+    {
+      "type": "node",
+      "id": 12149172593,
+      "lat": 42.4606514,
+      "lon": 128.1232203
+    },
+    {
+      "type": "node",
+      "id": 12149172595,
+      "lat": 42.4606762,
+      "lon": 128.1234135
+    }
+  ]
+}

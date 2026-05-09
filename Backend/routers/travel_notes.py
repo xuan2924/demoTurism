@@ -1,0 +1,199 @@
+from __future__ import annotations
+
+from typing import Literal
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Query, UploadFile
+from pydantic import BaseModel, Field, StrictStr
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from Backend.config.db_config import get_db
+from Backend.crud.travel_notes import (
+    create_travel_note,
+    delete_travel_note_for_user,
+    get_travel_note_detail,
+    like_travel_note,
+    list_public_travel_notes,
+    list_spot_reviews,
+    list_user_travel_notes,
+    unlike_travel_note,
+)
+from Backend.model.user import User
+from Backend.utils.auth import get_current_user, get_optional_current_user
+from Backend.utils.response import success_response
+from Backend.utils.travel_note_images import save_uploaded_travel_note_image
+
+router = APIRouter()
+
+
+class TravelNoteReviewReq(BaseModel):
+    spotId: int = Field(gt=0)
+    score: int = Field(ge=1, le=5)
+    content: StrictStr
+    images: list[StrictStr] = Field(default_factory=list, max_length=9)
+    displayOrder: int = Field(gt=0)
+
+
+class TravelNoteCreateReq(BaseModel):
+    title: StrictStr = Field(min_length=1, max_length=100)
+    coverImage: StrictStr = Field(min_length=1, max_length=255)
+    intro: StrictStr = Field(min_length=1)
+    outro: StrictStr = Field(min_length=1)
+    reviews: list[TravelNoteReviewReq] = Field(min_length=1)
+
+
+def _normalize_non_empty(value: str, field_name: str) -> str:
+    normalized = value.strip()
+    if not normalized:
+        raise HTTPException(status_code=400, detail=f"{field_name} 不能为空")
+    return normalized
+
+
+def _validate_create_request(req: TravelNoteCreateReq) -> dict:
+    title = _normalize_non_empty(req.title, "title")
+    cover_image = _normalize_non_empty(req.coverImage, "coverImage")
+    intro = _normalize_non_empty(req.intro, "intro")
+    outro = _normalize_non_empty(req.outro, "outro")
+
+    reviews = []
+    seen_spot_ids: set[int] = set()
+    seen_display_orders: set[int] = set()
+    for review in req.reviews:
+        content = _normalize_non_empty(review.content, "review.content")
+        if review.spotId in seen_spot_ids:
+            raise HTTPException(status_code=409, detail="同一篇游记内同一景点只能添加一次")
+        if review.displayOrder in seen_display_orders:
+            raise HTTPException(status_code=400, detail="displayOrder 不能重复")
+        seen_spot_ids.add(review.spotId)
+        seen_display_orders.add(review.displayOrder)
+        reviews.append(
+            {
+                "spotId": review.spotId,
+                "score": review.score,
+                "content": content,
+                "images": list(review.images),
+                "displayOrder": review.displayOrder,
+            }
+        )
+
+    return {
+        "title": title,
+        "coverImage": cover_image,
+        "intro": intro,
+        "outro": outro,
+        "reviews": reviews,
+    }
+
+
+@router.post("/api/travel-notes/images")
+async def upload_travel_note_image(
+    current_user: User = Depends(get_current_user),
+    file: UploadFile = File(...),
+    usage: Literal["cover", "review"] | None = Form(None),
+):
+    try:
+        url = await save_uploaded_travel_note_image(file, user_id=current_user.id, usage=usage)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return success_response(data={"url": url})
+
+
+@router.post("/api/auth/me/travel-notes")
+async def create_my_travel_note(
+    req: TravelNoteCreateReq,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        data = await create_travel_note(db, current_user, _validate_create_request(req))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return success_response(data=data)
+
+
+@router.get("/api/auth/me/travel-notes")
+async def get_my_travel_notes(
+    page: int = Query(1, gt=0),
+    pageSize: int = Query(10, gt=0, le=50),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await list_user_travel_notes(db, current_user.id, page, pageSize, current_user.id)
+    return success_response(data=data)
+
+
+@router.get("/api/travel-notes")
+async def get_public_travel_notes(
+    page: int = Query(1, gt=0),
+    current_user: User | None = Depends(get_optional_current_user),
+    pageSize: int = Query(20, gt=0, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    current_user_id = current_user.id if current_user else None
+    current_user_tags = current_user.tag if current_user else None
+    data = await list_public_travel_notes(db, page, pageSize, current_user_id, current_user_tags)
+    return success_response(data=data)
+
+
+@router.get("/api/travel-notes/{note_id}")
+async def get_note_detail(
+    note_id: int = Path(..., gt=0),
+    current_user: User | None = Depends(get_optional_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await get_travel_note_detail(db, note_id, current_user.id if current_user else None)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)
+
+
+@router.post("/api/travel-notes/{note_id}/likes")
+async def like_note(
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await like_travel_note(db, note_id, current_user)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)
+
+
+@router.delete("/api/travel-notes/{note_id}/likes")
+async def unlike_note(
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await unlike_travel_note(db, note_id, current_user)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)
+
+
+@router.get("/api/spots/{spot_id}/reviews")
+async def get_spot_review_list(
+    spot_id: int = Path(..., gt=0),
+    page: int = Query(1, gt=0),
+    pageSize: int = Query(10, gt=0, le=50),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await list_spot_reviews(db, spot_id, page, pageSize)
+    if data is None:
+        raise HTTPException(status_code=404, detail="景点不存在")
+    return success_response(data=data)
+
+
+@router.delete("/api/auth/me/travel-notes/{note_id}")
+async def delete_my_travel_note(
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await delete_travel_note_for_user(db, current_user.id, note_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)

@@ -1,0 +1,136 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-04-20T17:35:44Z",
+    "timestamp_areas_base": "2026-04-20T09:26:15Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 6168960113,
+      "lat": 29.5699611,
+      "lon": 106.4595301,
+      "tags": {
+        "name": "重庆大学",
+        "name:en": "Chongqing University",
+        "network": "重庆轨道交通",
+        "network:en": "Chongqing Rail Transit",
+        "network:short": "CRT",
+        "network:wikidata": "Q1190894",
+        "network:zh": "重庆轨道交通",
+        "old_name": "沙正街",
+        "old_name:en": "Shazhengjie",
+        "operator": "重庆轨道交通运营有限公司",
+        "operator:wikidata": "Q136485962",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "0/07",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10180144507,
+      "lat": 29.5699522,
+      "lon": 106.4596103,
+      "tags": {
+        "alt_name:en": "Shazhengjie",
+        "name": "重庆大学",
+        "name:en": "Chongqing University",
+        "network": "重庆轨道交通",
+        "network:en": "Chongqing Rail Transit",
+        "network:short": "CRT",
+        "network:wikidata": "Q1190894",
+        "network:zh": "重庆轨道交通",
+        "old_name": "沙正街",
+        "operator": "重庆轨道交通运营有限公司",
+        "operator:wikidata": "Q136485962",
+        "public_transport": "station",
+        "railway": "station",
+        "station": "subway",
+        "subway": "yes",
+        "wikidata": "Q60675570"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10180144516,
+      "lat": 29.5699576,
+      "lon": 106.4596907,
+      "tags": {
+        "name": "重庆大学",
+        "name:en": "Chongqing University",
+        "network": "重庆轨道交通",
+        "network:en": "Chongqing Rail Transit",
+        "network:short": "CRT",
+        "network:wikidata": "Q1190894",
+        "network:zh": "重庆轨道交通",
+        "old_name": "沙正街",
+        "old_name:en": "Shazhengjie",
+        "operator": "重庆轨道交通运营有限公司",
+        "operator:wikidata": "Q136485962",
+        "public_transport": "stop_position",
+        "railway": "stop",
+        "ref": "0/07",
+        "subway": "yes"
+      }
+    },
+    {
+      "type": "relation",
+      "id": 14883526,
+      "members": [
+        {
+          "type": "node",
+          "ref": 10180144507,
+          "role": ""
+        },
+        {
+          "type": "node",
+          "ref": 10180144516,
+          "role": "stop"
+        },
+        {
+          "type": "node",
+          "ref": 6168960113,
+          "role": "stop"
+        }
+      ],
+      "tags": {
+        "name": "重庆大学",
+        "name:en": "Chongqing University",
+        "name:zh": "重庆大学",
+        "network": "重庆轨道交通",
+        "network:en": "Chongqing Rail Transit",
+        "network:short": "CRT",
+        "network:wikidata": "Q1190894",
+        "network:zh": "重庆轨道交通",
+        "operator": "重庆轨道交通运营有限公司",
+        "operator:wikidata": "Q136485962",
+        "public_transport": "stop_area",
+        "public_transport:version": "2",
+        "type": "public_transport",
+        "wikidata": "Q60675570"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6168960113,
+      "lat": 29.5699611,
+      "lon": 106.4595301
+    },
+    {
+      "type": "node",
+      "id": 10180144507,
+      "lat": 29.5699522,
+      "lon": 106.4596103
+    },
+    {
+      "type": "node",
+      "id": 10180144516,
+      "lat": 29.5699576,
+      "lon": 106.4596907
+    }
+  ]
+}

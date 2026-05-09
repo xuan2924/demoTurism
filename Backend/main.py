@@ -1,0 +1,37 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.cors import CORSMiddleware
+
+from .routers import auth, router as route_router
+from .routers import home
+from .routers import spots
+from .routers import travel_notes
+from .utils.exception_handlers import register_exception_handlers
+
+app = FastAPI()
+COMMENT_IMAGE_DIR = Path(__file__).resolve().parents[1] / "Database" / "comment-img"
+COMMENT_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+register_exception_handlers(app)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(spots.router, prefix="/api/spots", tags=["spots"])
+app.include_router(home.router, prefix="/api/home", tags=["home"])
+app.include_router(route_router.router, prefix="/api/route", tags=["route"])
+app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+app.include_router(travel_notes.router, tags=["travel-notes"])
+app.mount("/comment-img", StaticFiles(directory=str(COMMENT_IMAGE_DIR)), name="comment-img")
+
+
+@app.get("/")
+async def root():
+    return {"message": "Hello World"}

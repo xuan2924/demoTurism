@@ -48,7 +48,17 @@ def _floor_sort_key(floor: str) -> tuple[int, str]:
     return 9999, floor
 
 
+def _edge_incidence(raw: dict) -> dict[int, list[int]]:
+    incidence: dict[int, list[int]] = {}
+    for edge in raw.get("edges", []):
+        edge_id = edge["id"]
+        incidence.setdefault(edge["start_node"], []).append(edge_id)
+        incidence.setdefault(edge["end_node"], []).append(edge_id)
+    return {node_id: sorted(edge_ids) for node_id, edge_ids in incidence.items()}
+
+
 def _normalized_nodes(raw: dict) -> list[dict]:
+    incidence = _edge_incidence(raw)
     nodes = []
     for node in raw.get("nodes", []):
         nodes.append({
@@ -58,7 +68,7 @@ def _normalized_nodes(raw: dict) -> list[dict]:
             "floor": node["floor"],
             "lat": node["latitude"],
             "lon": node["longitude"],
-            "connectedEdgeIds": list(node.get("connected_edges", [])),
+            "connectedEdgeIds": incidence.get(node["id"], []),
         })
     return nodes
 

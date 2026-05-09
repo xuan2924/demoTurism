@@ -27,7 +27,23 @@ def test_default_building_map_contains_floors_nodes_and_edges():
     assert len(indoor_map["edges"]) == 35
     assert indoor_map["nodes"][0]["lat"] == pytest.approx(39.924045)
     assert indoor_map["nodes"][0]["lon"] == pytest.approx(116.518429)
-    assert indoor_map["nodes"][0]["connectedEdgeIds"] == [0]
+    assert indoor_map["nodes"][0]["connectedEdgeIds"] == [0, 32, 34]
+
+
+def test_node_connected_edge_ids_are_derived_from_returned_edges():
+    indoor_map = get_indoor_map("default")
+    incidence: dict[int, list[int]] = {}
+
+    for edge in indoor_map["edges"]:
+        incidence.setdefault(edge["startNode"], []).append(edge["id"])
+        incidence.setdefault(edge["endNode"], []).append(edge["id"])
+
+    for node in indoor_map["nodes"]:
+        assert sorted(node["connectedEdgeIds"]) == sorted(incidence.get(node["id"], []))
+
+    nodes_by_id = {node["id"]: node for node in indoor_map["nodes"]}
+    assert nodes_by_id[0]["connectedEdgeIds"] == [0, 32, 34]
+    assert nodes_by_id[10]["connectedEdgeIds"] == [11, 32, 33]
 
 
 def test_same_floor_distance_route_uses_shortest_path():

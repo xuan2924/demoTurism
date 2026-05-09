@@ -21,6 +21,7 @@ def test_default_building_map_contains_floors_nodes_and_edges():
     indoor_map = get_indoor_map("default")
 
     assert indoor_map["buildingId"] == "default"
+    assert indoor_map["buildingName"] == "默认室内建筑"
     assert indoor_map["floors"] == ["1L", "2L", "3L"]
     assert len(indoor_map["nodes"]) == 31
     assert len(indoor_map["edges"]) == 35

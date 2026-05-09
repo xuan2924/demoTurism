@@ -34,17 +34,7 @@ def _repo_root() -> Path:
 
 
 def _indoor_json_path() -> Path:
-    path = _repo_root() / "Data" / "indoor" / "indoor.json"
-    if path.exists():
-        return path
-
-    # The local data file is currently untracked; isolated git worktrees may not
-    # contain it even though the parent checkout does.
-    for parent in _repo_root().parents:
-        candidate = parent / "Data" / "indoor" / "indoor.json"
-        if candidate.exists():
-            return candidate
-    return path
+    return _repo_root() / "Data" / "indoor" / "indoor.json"
 
 
 def _load_raw_map() -> dict:
@@ -110,7 +100,7 @@ def get_indoor_map(building_id: str) -> dict:
     nodes = _normalized_nodes(raw)
     return {
         "buildingId": BUILDING_ID,
-        "name": BUILDING_NAME,
+        "buildingName": BUILDING_NAME,
         "floors": _floors(nodes),
         "nodes": nodes,
         "edges": _normalized_edges(raw),

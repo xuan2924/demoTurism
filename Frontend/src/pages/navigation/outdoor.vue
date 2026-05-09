@@ -724,7 +724,17 @@ async function loadSpotOsm(name: string) {
 function initLeafletMap() {
   if (leafletMap) return
 
-  leafletMap = L.map('leaflet-map', {
+  const container = document.getElementById('leaflet-map') as (HTMLElement & { _leaflet_id?: number }) | null
+  if (!container) return
+
+  // In uni-app H5, page caching can preserve the DOM node after route switches.
+  // Clear Leaflet's internal marker so the container can be safely re-initialized.
+  if (container._leaflet_id) {
+    container.innerHTML = ''
+    delete container._leaflet_id
+  }
+
+  leafletMap = L.map(container, {
     zoomControl: false,
     attributionControl: true,
   })
@@ -992,6 +1002,12 @@ onBeforeUnmount(() => {
     }
     leafletMap.remove()
     leafletMap = null
+  }
+
+  const container = document.getElementById('leaflet-map') as (HTMLElement & { _leaflet_id?: number }) | null
+  if (container?._leaflet_id) {
+    container.innerHTML = ''
+    delete container._leaflet_id
   }
 
   osmLayer = null

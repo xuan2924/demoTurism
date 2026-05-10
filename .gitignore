@@ -1,7 +1,9 @@
 # IDE / editor
 .idea/
+.qoder/
 .vscode/
 .cursor/
+*.iml
 *.suo
 *.ntvs*
 *.njsproj
@@ -69,5 +71,10 @@ pyproject.toml
 .worktrees/
 
 # Local tool state / editor config
+.claude/
+.codex-run/
 .learnings/**
+.playwright-mcp/
+.pytest-local/
+.pytest-tmp/
 .superpowers/**

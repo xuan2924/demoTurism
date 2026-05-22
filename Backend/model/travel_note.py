@@ -57,6 +57,13 @@ class SpotReview(Base):
         ForeignKey("Navigation.id", onupdate="CASCADE", ondelete="RESTRICT"),
         nullable=False,
     )
+    navigation_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("Navigation.id", onupdate="CASCADE", ondelete="RESTRICT"),
+        nullable=True,
+    )
+    internal_point_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    internal_point_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     score: Mapped[int] = mapped_column(Integer, nullable=False)
     content: Mapped[bytes] = mapped_column(MEDIUMBLOB, nullable=False)
     images: Mapped[object] = mapped_column(JSON, nullable=False)
@@ -65,7 +72,7 @@ class SpotReview(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
     __table_args__ = (
-        UniqueConstraint("travel_note_id", "spot_id", name="uk_note_spot"),
+        UniqueConstraint("travel_note_id", "spot_id", "internal_point_id", name="uk_note_spot_internal"),
         UniqueConstraint("travel_note_id", "display_order", name="uk_note_order"),
         CheckConstraint("`display_order` > 0", name="ck_spot_review_display_order_positive"),
         CheckConstraint("`score` >= 1 AND `score` <= 5", name="ck_spot_review_score_range"),

@@ -5,6 +5,9 @@ export interface SpotReviewDraft {
   localId: string
   spotId: number | null
   spotName: string
+  navigationId?: number | null
+  internalPointId?: number | null
+  internalPointName?: string
   score: number | null
   content: string
   images: string[]
@@ -65,6 +68,9 @@ interface TravelNoteReviewApi {
   id: number
   spotId: number
   spotName: string
+  navigationId?: number | null
+  internalPointId?: number | null
+  internalPointName?: string | null
   score: number
   content: string
   images: string[]
@@ -113,6 +119,7 @@ interface UploadDiaryImageApi {
 }
 
 const DIARY_PREVIEW_KEY = 'diaryPreviewDraft'
+const DIARY_TRIP_DRAFT_KEY = 'diaryTripDraft'
 export const PUBLIC_TRAVEL_NOTES_PAGE_SIZE = 20
 
 function request<T>(
@@ -178,6 +185,9 @@ function resolveDiaryMediaUrl(path: string): string {
 function normalizeReview(review: SpotReviewDraft): SpotReviewDraft {
   return {
     ...review,
+    navigationId: review.navigationId ?? null,
+    internalPointId: review.internalPointId ?? null,
+    internalPointName: review.internalPointName || '',
     score: normalizeScore(review.score),
     images: Array.isArray(review.images) ? [...review.images] : [],
   }
@@ -205,6 +215,9 @@ export function createSpotReviewDraft(displayOrder: number): SpotReviewDraft {
     localId: createLocalId('review'),
     spotId: null,
     spotName: '',
+    navigationId: null,
+    internalPointId: null,
+    internalPointName: '',
     score: null,
     content: '',
     images: [],
@@ -278,11 +291,48 @@ export function clearDiaryPreviewDraft(): void {
   }
 }
 
+export function saveDiaryTripDraft(draft: TravelNoteDraft): void {
+  try {
+    uni.setStorageSync(DIARY_TRIP_DRAFT_KEY, cloneTravelNoteDraft(draft))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadDiaryTripDraft(): TravelNoteDraft | null {
+  try {
+    const value = uni.getStorageSync(DIARY_TRIP_DRAFT_KEY) as TravelNoteDraft | null
+    if (
+      !value
+      || typeof value.title !== 'string'
+      || typeof value.intro !== 'string'
+      || typeof value.outro !== 'string'
+      || !Array.isArray(value.reviews)
+    ) {
+      return null
+    }
+    return cloneTravelNoteDraft(value)
+  } catch {
+    return null
+  }
+}
+
+export function clearDiaryTripDraft(): void {
+  try {
+    uni.removeStorageSync(DIARY_TRIP_DRAFT_KEY)
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function mapTravelNoteReviewFromApi(review: TravelNoteReviewApi): SpotReviewDraft {
   return {
     localId: `review-${review.id}`,
     spotId: review.spotId,
     spotName: review.spotName,
+    navigationId: review.navigationId ?? review.spotId,
+    internalPointId: review.internalPointId ?? null,
+    internalPointName: review.internalPointName ?? '',
     score: normalizeScore(review.score),
     content: review.content,
     images: (review.images || []).map((image) => resolveDiaryMediaUrl(image)),
@@ -408,6 +458,9 @@ export async function publishDiaryNote(draft: TravelNoteDraft): Promise<TravelNo
       outro: uploadedDraft.outro.trim(),
       reviews: uploadedDraft.reviews.map((review) => ({
         spotId: review.spotId,
+        navigationId: review.navigationId ?? review.spotId,
+        internalPointId: review.internalPointId ?? undefined,
+        internalPointName: review.internalPointName || undefined,
         score: review.score,
         content: review.content.trim(),
         images: [...review.images],

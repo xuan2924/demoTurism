@@ -274,6 +274,16 @@ export function useDiaryEditor() {
     return cloneTravelNoteDraft(draft)
   }
 
+  function replaceDraft(nextDraft: TravelNoteDraft): void {
+    const clonedDraft = cloneTravelNoteDraft(nextDraft)
+    draft.title = clonedDraft.title
+    draft.coverImage = clonedDraft.coverImage
+    draft.intro = clonedDraft.intro
+    draft.outro = clonedDraft.outro
+    draft.reviews.splice(0, draft.reviews.length, ...clonedDraft.reviews)
+    normalizeDisplayOrder()
+  }
+
   function setPublishing(value: boolean) {
     isPublishing.value = value
   }
@@ -304,6 +314,7 @@ export function useDiaryEditor() {
     selectSpotForTarget,
     validateBeforePreview,
     createDraftSnapshot,
+    replaceDraft,
     setPublishing,
   }
 }

@@ -146,6 +146,73 @@ async def test_create_travel_note_returns_detail_payload():
 
 
 @pytest.mark.asyncio
+async def test_create_travel_note_accepts_internal_point_metadata():
+    current_user = _make_user()
+    created_note = {
+        "id": 3002,
+        "author": {"userId": 10001, "nickname": "user-13800138000"},
+        "title": "同济路线日记",
+        "coverImage": "/comment-img/cover.jpg",
+        "intro": "Intro",
+        "outro": "Outro",
+        "createdAt": "2026-05-22T18:20:00Z",
+        "reviews": [
+            {
+                "id": 9101,
+                "spotId": 169,
+                "spotName": "同济大学",
+                "navigationId": 169,
+                "internalPointId": 1001,
+                "internalPointName": "校门",
+                "score": 5,
+                "content": "First section",
+                "images": [],
+                "displayOrder": 1,
+                "createdAt": "2026-05-22T18:20:00Z",
+                "updatedAt": "2026-05-22T18:20:00Z",
+            }
+        ],
+    }
+    payload = {
+        "title": "同济路线日记",
+        "coverImage": "/comment-img/cover.jpg",
+        "intro": "Intro",
+        "outro": "Outro",
+        "reviews": [
+            {
+                "spotId": 169,
+                "navigationId": 169,
+                "internalPointId": 1001,
+                "internalPointName": "校门",
+                "score": 5,
+                "content": "First section",
+                "images": [],
+                "displayOrder": 1,
+            }
+        ],
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.create_travel_note", return_value=created_note) as mock_create,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/auth/me/travel-notes",
+                headers={"Authorization": "valid-token"},
+                json=payload,
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["data"]["reviews"][0]["internalPointName"] == "校门"
+    review_payload = mock_create.await_args.args[2]["reviews"][0]
+    assert review_payload["navigationId"] == 169
+    assert review_payload["internalPointId"] == 1001
+
+
+@pytest.mark.asyncio
 async def test_list_my_travel_notes_omits_intro():
     current_user = _make_user()
     list_payload = {

@@ -1,3 +1,153 @@
+<script setup lang="ts">
+import { computed, ref, shallowRef } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+
+import {
+  deleteTrip,
+  fetchTripDetail,
+  updateTripStopCheckIn,
+  type TripDetail,
+  type TripStop,
+} from '../../utils/trip-api'
+import { saveDiaryTripDraft, type TravelNoteDraft } from '../../utils/diary-note'
+
+const tripId = shallowRef(0)
+const trip = ref<TripDetail | null>(null)
+const loading = shallowRef(false)
+const updatingStopId = shallowRef<number | null>(null)
+
+const checkedStops = computed(() => trip.value?.stops.filter((stop) => stop.checkedIn) || [])
+const progressText = computed(() => {
+  if (!trip.value) return '0/0'
+  return `${checkedStops.value.length}/${trip.value.stops.length}`
+})
+
+function goBack() {
+  uni.navigateBack()
+}
+
+function formatDistance(distance: number | null) {
+  if (typeof distance !== 'number') return '未计算距离'
+  if (distance >= 1000) return `${(distance / 1000).toFixed(1)} km`
+  return `${distance} m`
+}
+
+function formatDuration(duration: number | null) {
+  if (typeof duration !== 'number') return '未计算时间'
+  if (duration < 60) return '<1 分钟'
+  return `${Math.round(duration / 60)} 分钟`
+}
+
+async function loadTrip() {
+  if (!tripId.value) return
+  loading.value = true
+  try {
+    trip.value = await fetchTripDetail(tripId.value)
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : '行程加载失败', icon: 'none' })
+  } finally {
+    loading.value = false
+  }
+}
+
+async function toggleStop(stop: TripStop) {
+  if (!trip.value || updatingStopId.value) return
+  updatingStopId.value = stop.id
+  try {
+    const updatedStop = await updateTripStopCheckIn(trip.value.id, stop.id, !stop.checkedIn)
+    const index = trip.value.stops.findIndex((item) => item.id === stop.id)
+    if (index >= 0) {
+      trip.value.stops[index] = updatedStop
+    }
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : '打卡失败', icon: 'none' })
+  } finally {
+    updatingStopId.value = null
+  }
+}
+
+function startNavigation(stop?: TripStop) {
+  if (!trip.value) return
+  const selectedStops = stop ? [stop] : trip.value.stops
+  if (!selectedStops.length) {
+    uni.showToast({ title: '行程没有参观点', icon: 'none' })
+    return
+  }
+  uni.setStorageSync('selectedSpot', trip.value.spotName)
+  uni.setStorageSync('forceNavigationMapRefresh', true)
+  uni.setStorageSync('pendingTripRoute', {
+    stops: selectedStops.map((item) => ({
+      id: item.internalPointId,
+      name: item.internalPointName,
+    })),
+  })
+  uni.switchTab({ url: '/pages/navigation/outdoor' })
+}
+
+function buildDiaryDraft(): TravelNoteDraft | null {
+  if (!trip.value) return null
+  const stops = checkedStops.value
+  if (!stops.length) {
+    return null
+  }
+
+  return {
+    title: '',
+    coverImage: '',
+    intro: '',
+    outro: '',
+    reviews: stops.map((stop, index) => ({
+      localId: `trip-${trip.value!.id}-${stop.id}`,
+      spotId: trip.value!.spotId,
+      spotName: trip.value!.spotName,
+      navigationId: trip.value!.spotId,
+      internalPointId: stop.internalPointId,
+      internalPointName: stop.internalPointName,
+      score: null,
+      content: '',
+      images: [],
+      displayOrder: index + 1,
+    })),
+  }
+}
+
+function generateDiary() {
+  const draft = buildDiaryDraft()
+  if (!draft) {
+    uni.showToast({ title: '请先打卡至少 1 个参观点', icon: 'none' })
+    return
+  }
+  saveDiaryTripDraft(draft)
+  uni.navigateTo({ url: '/pages/diary/editor?source=trip' })
+}
+
+function confirmDelete() {
+  if (!trip.value) return
+  uni.showModal({
+    title: '删除行程',
+    content: '删除后不会影响已经发布的游记。',
+    confirmText: '删除',
+    success: async (res) => {
+      if (!res.confirm || !trip.value) return
+      try {
+        await deleteTrip(trip.value.id)
+        uni.showToast({ title: '行程已删除', icon: 'none' })
+        setTimeout(() => {
+          uni.navigateBack()
+        }, 180)
+      } catch (error) {
+        uni.showToast({ title: error instanceof Error ? error.message : '删除失败', icon: 'none' })
+      }
+    },
+  })
+}
+
+onLoad((options) => {
+  tripId.value = Number.parseInt(String(options.tripId || ''), 10) || 0
+  void loadTrip()
+})
+</script>
+
 <template>
   <view class="page">
     <view class="header-main">
@@ -6,59 +156,74 @@
           <image class="back-icon" src="/static/icons/chevron-down.svg" mode="aspectFit" style="transform: rotate(90deg);" />
         </view>
         <text class="nav-title">行程详情</text>
-        <view class="nav-right"></view>
+        <view class="delete-btn" @click="confirmDelete">
+          <text class="delete-text">删除</text>
+        </view>
       </view>
     </view>
 
     <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
-      <!-- 行程封面 -->
-      <view class="cover-area">
-        <view class="cover-content">
-          <text class="trip-title">{{ tripData.title }}</text>
-          <view class="trip-stats">
-            <view class="stat-item">
-              <text class="stat-value">{{ tripData.days }}</text>
-              <text class="stat-label">行程天数</text>
-            </view>
-            <view class="stat-divider"></view>
-            <view class="stat-item">
-              <text class="stat-value">{{ tripData.spots }}</text>
-              <text class="stat-label">包含地点</text>
-            </view>
-          </view>
-        </view>
+      <view v-if="loading" class="empty-state">
+        <text class="empty-title">行程加载中</text>
       </view>
 
-      <!-- 日期概览 -->
-      <view class="day-list">
-        <view class="day-item" v-for="(day, index) in dayList" :key="index">
-          <view class="day-header">
-            <text class="day-number">Day {{ index + 1 }}</text>
-            <text class="day-date">{{ day.date }}</text>
-          </view>
-          <view class="spot-list">
-            <view class="spot-item" v-for="(spot, sIndex) in day.spots" :key="sIndex">
-              <view class="spot-marker">
-                <view class="marker-dot"></view>
-                <view class="marker-line" v-if="sIndex < day.spots.length - 1"></view>
+      <template v-else-if="trip">
+        <view class="cover-area">
+          <view class="cover-content">
+            <text class="trip-title">{{ trip.title }}</text>
+            <text class="trip-subtitle">{{ trip.spotName }} · {{ progressText }} 已打卡</text>
+            <view class="trip-stats">
+              <view class="stat-item">
+                <text class="stat-value">{{ formatDistance(trip.totalDistance) }}</text>
+                <text class="stat-label">总距离</text>
               </view>
-              <view class="spot-content">
-                <text class="spot-name">{{ spot.name }}</text>
-                <text class="spot-time">{{ spot.time }}</text>
+              <view class="stat-divider"></view>
+              <view class="stat-item">
+                <text class="stat-value">{{ formatDuration(trip.totalDuration) }}</text>
+                <text class="stat-label">预计时间</text>
               </view>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 操作按钮 -->
-      <view class="action-section">
-        <view class="action-btn primary">
-          <text class="action-text">开始导航</text>
+        <view class="stop-list">
+          <view class="stop-item" v-for="(stop, index) in trip.stops" :key="stop.id">
+            <view class="stop-marker">
+              <view class="marker-dot" :class="{ 'marker-dot-checked': stop.checkedIn }">
+                <text class="marker-text">{{ stop.checkedIn ? '✓' : index + 1 }}</text>
+              </view>
+              <view class="marker-line" v-if="index < trip.stops.length - 1"></view>
+            </view>
+            <view class="stop-content">
+              <view class="stop-card">
+                <view class="stop-copy" @click="startNavigation(stop)">
+                  <text class="stop-name">{{ stop.internalPointName }}</text>
+                  <text class="stop-meta">{{ stop.checkedIn ? '已打卡' : '未打卡' }}</text>
+                </view>
+                <view
+                  class="check-btn"
+                  :class="{ 'check-btn-active': stop.checkedIn }"
+                  @click="toggleStop(stop)"
+                >
+                  <text class="check-text">{{ updatingStopId === stop.id ? '...' : (stop.checkedIn ? '取消' : '打卡') }}</text>
+                </view>
+              </view>
+            </view>
+          </view>
         </view>
-        <view class="action-btn secondary">
-          <text class="action-text">编辑行程</text>
+
+        <view class="action-section">
+          <view class="action-btn secondary" @click="startNavigation()">
+            <text class="action-text action-text-secondary">开始导航</text>
+          </view>
+          <view class="action-btn primary" @click="generateDiary">
+            <text class="action-text">生成日记</text>
+          </view>
         </view>
+      </template>
+
+      <view v-else class="empty-state">
+        <text class="empty-title">行程不存在</text>
       </view>
 
       <view class="content-bottom-space"></view>
@@ -66,80 +231,12 @@
   </view>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-
-interface TripData {
-  title: string
-  days: string
-  spots: string
-}
-
-interface DaySpot {
-  name: string
-  time: string
-}
-
-interface DayPlan {
-  date: string
-  spots: DaySpot[]
-}
-
-const tripData = ref<TripData>({
-  title: '',
-  days: '',
-  spots: ''
-})
-
-const dayList = ref<DayPlan[]>([
-  {
-    date: '2024年3月15日',
-    spots: [
-      { name: '天安门广场', time: '09:00' },
-      { name: '故宫博物院', time: '10:30' },
-      { name: '景山公园', time: '14:00' }
-    ]
-  },
-  {
-    date: '2024年3月16日',
-    spots: [
-      { name: '八达岭长城', time: '08:00' },
-      { name: '十三陵', time: '13:00' }
-    ]
-  },
-  {
-    date: '2024年3月17日',
-    spots: [
-      { name: '颐和园', time: '09:00' },
-      { name: '圆明园遗址公园', time: '12:00' },
-      { name: '北京大学', time: '15:00' }
-    ]
-  }
-])
-
-function goBack() {
-  uni.navigateBack()
-}
-
-onLoad((options) => {
-  if (options.data) {
-    try {
-      const parsed = JSON.parse(decodeURIComponent(options.data))
-      tripData.value = parsed
-    } catch (e) {
-      console.error('解析行程数据失败', e)
-    }
-  }
-})
-</script>
-
 <style scoped>
 .page {
   position: relative;
   height: 100vh;
   overflow: hidden;
-  background: #E7EDF1;
+  background: #e7edf1;
 }
 
 .header-main {
@@ -165,14 +262,31 @@ onLoad((options) => {
   justify-content: center;
 }
 
-.back-btn {
+.back-btn,
+.delete-btn {
   position: absolute;
-  left: 32rpx;
-  width: 44rpx;
-  height: 44rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.back-btn {
+  left: 32rpx;
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.delete-btn {
+  right: 32rpx;
+  height: 52rpx;
+  padding: 0 18rpx;
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.delete-text {
+  font-size: 24rpx;
+  color: #9a5b5b;
 }
 
 .back-icon {
@@ -186,13 +300,6 @@ onLoad((options) => {
   color: #333;
 }
 
-.nav-right {
-  position: absolute;
-  right: 32rpx;
-  width: 44rpx;
-  height: 44rpx;
-}
-
 .content-scroll {
   position: relative;
   z-index: 1;
@@ -201,9 +308,8 @@ onLoad((options) => {
 }
 
 .cover-area {
-  height: 340rpx;
-  background: linear-gradient(135deg, #D0E4F5 0%, #B8DAF5 50%, #9ED0F5 100%);
-  position: relative;
+  min-height: 330rpx;
+  background: linear-gradient(135deg, #d0e4f5 0%, #b8daf5 50%, #9ed0f5 100%);
   display: flex;
   align-items: flex-end;
   padding: 32rpx;
@@ -211,17 +317,25 @@ onLoad((options) => {
 }
 
 .trip-title {
-  font-size: 44rpx;
+  font-size: 42rpx;
   font-weight: 700;
-  color: #333;
+  color: #253447;
   display: block;
+  line-height: 1.25;
+}
+
+.trip-subtitle {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: #476173;
 }
 
 .trip-stats {
   display: flex;
   align-items: center;
   gap: 32rpx;
-  margin-top: 20rpx;
+  margin-top: 24rpx;
 }
 
 .stat-item {
@@ -231,103 +345,125 @@ onLoad((options) => {
 }
 
 .stat-value {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #253447;
 }
 
 .stat-label {
   font-size: 22rpx;
-  color: #666;
+  color: #5e7284;
 }
 
 .stat-divider {
   width: 2rpx;
-  height: 40rpx;
+  height: 42rpx;
   background: rgba(0, 122, 255, 0.2);
 }
 
-.day-list {
-  padding: 32rpx 45rpx;
+.stop-list {
+  padding: 34rpx 45rpx 18rpx;
 }
 
-.day-item {
-  background: #FFFFFF;
-  border-radius: 16rpx;
-  padding: 28rpx;
-  margin-bottom: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
-}
-
-.day-header {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  margin-bottom: 24rpx;
-  padding-bottom: 20rpx;
-  border-bottom: 2rpx solid #E7EDF1;
-}
-
-.day-number {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #007AFF;
-}
-
-.day-date {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.spot-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.spot-item {
+.stop-item {
   display: flex;
   gap: 20rpx;
 }
 
-.spot-marker {
+.stop-marker {
+  width: 50rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 24rpx;
 }
 
 .marker-dot {
-  width: 16rpx;
-  height: 16rpx;
+  width: 42rpx;
+  height: 42rpx;
   border-radius: 50%;
-  background: #007AFF;
+  background: #d8e4ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+}
+
+.marker-dot-checked {
+  background: #007aff;
+}
+
+.marker-text {
+  font-size: 20rpx;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .marker-line {
   width: 2rpx;
   flex: 1;
-  min-height: 40rpx;
-  background: #E7EDF1;
+  min-height: 50rpx;
+  background: #cad6e1;
 }
 
-.spot-content {
+.stop-content {
   flex: 1;
+  min-width: 0;
   padding-bottom: 24rpx;
 }
 
-.spot-name {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #333;
-  display: block;
+.stop-card {
+  min-height: 108rpx;
+  padding: 22rpx;
+  border-radius: 16rpx;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
 }
 
-.spot-time {
-  font-size: 22rpx;
-  color: #666;
-  margin-top: 4rpx;
+.stop-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-name {
   display: block;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #26384b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stop-meta {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: #718294;
+}
+
+.check-btn {
+  width: 96rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: #eef4fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.check-btn-active {
+  background: #e5f3ff;
+}
+
+.check-text {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #007aff;
 }
 
 .action-section {
@@ -346,27 +482,37 @@ onLoad((options) => {
 }
 
 .action-btn.primary {
-  background: #007AFF;
+  background: #007aff;
 }
 
 .action-btn.secondary {
-  background: #FFFFFF;
-  border: 2rpx solid #E7EDF1;
+  background: #ffffff;
 }
 
 .action-text {
   font-size: 30rpx;
-  font-weight: 600;
+  font-weight: 700;
+  color: #ffffff;
 }
 
-.action-btn.primary .action-text {
-  color: #FFFFFF;
+.action-text-secondary {
+  color: #007aff;
 }
 
-.action-btn.secondary .action-text {
-  color: #007AFF;
+.empty-state {
+  margin: 180rpx 45rpx 0;
+  padding: 60rpx 32rpx;
+  border-radius: 16rpx;
+  background: #ffffff;
+  text-align: center;
 }
 
-.content-bottom-space { height: calc(100rpx + env(safe-area-inset-bottom)); }
+.empty-title {
+  font-size: 30rpx;
+  color: #516274;
+}
+
+.content-bottom-space {
+  height: calc(100rpx + env(safe-area-inset-bottom));
+}
 </style>
-

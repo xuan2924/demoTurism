@@ -1,104 +1,278 @@
-<template>
-  <view class="page">
-    <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
-      <view class="scroll-inner">
-      <view class="top-row">
-        <view class="page-title">
-          <text class="title-text">我的行程</text>
-          <text class="subtitle-text">规划您的完美旅行</text>
-        </view>
-        <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
-      </view>
-
-      <view class="trip-list">
-        <view class="trip-card" v-for="(item, index) in tripCards" :key="index" @click="goDetail(item)">
-          <view class="card-left">
-            <text class="trip-title">{{ item.title }}</text>
-            <view class="trip-tags">
-              <view class="tag">
-                <text class="tag-text">{{ item.days }}</text>
-              </view>
-              <view class="tag">
-                <text class="tag-text">{{ item.spots }}</text>
-              </view>
-            </view>
-            <view class="card-footer">
-              <text class="view-detail">查看详情 →</text>
-            </view>
-          </view>
-          <view class="card-right">
-            <view class="trip-image"></view>
-          </view>
-        </view>
-      </view>
-
-      <view class="ai-section">
-        <view class="ai-card">
-          <view class="ai-content">
-            <text class="ai-title">AI智能规划</text>
-            <text class="ai-desc">告诉AI您的旅行偏好，自动生成专属行程</text>
-          </view>
-          <view class="ai-actions">
-            <view class="ai-btn"><image class="ai-svg" src="/static/icons/mic.svg" mode="aspectFit" /></view>
-            <view class="ai-btn primary"><image class="ai-svg" src="/static/icons/send.svg" mode="aspectFit" /></view>
-          </view>
-        </view>
-      </view>
-
-      <view class="bottom-space"></view>
-      </view>
-    </scroll-view>
-
-    <view class="tabbar">
-      <view class="tabbar-bg"></view>
-      <view class="tab-item" :class="{ active: tab.active }" v-for="tab in tabs" :key="tab.text">
-        <image class="tab-icon" :src="tab.active ? tab.iconActive : tab.icon" mode="aspectFit" />
-        <text class="tab-text" :class="{ active: tab.active }">{{ tab.text }}</text>
-      </view>
-    </view>
-
-  </view>
-</template>
-
 <script setup lang="ts">
-interface TripCard {
-  title: string
-  days: string
-  spots: string
-}
+import { computed, ref, shallowRef } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+
+import { createTrip, fetchMyTrips, type TripSummary } from '../../utils/trip-api'
+import { ensureAuthenticated } from '../../utils/auth-api'
+import { getAllSpots, type SpotItem } from '../../utils/spot-api'
+import { getInternalSpots, type InternalSpotItem } from '../../utils/internal-spot'
+import type { OverpassJson } from '../../utils/osm-render'
+
+type FilterKey = 'all' | 'planned' | 'active' | 'completed'
 
 interface TabItem {
   text: string
   icon: string
   iconActive: string
   active: boolean
+  path: string
 }
 
-const tripCards: TripCard[] = [
-  { title: '北京三日深度游', days: '3天2晚', spots: '8个景点' },
-  { title: '京郊周末放松', days: '2天1晚', spots: '5个景点' },
-  { title: '文化探索之旅', days: '5天4晚', spots: '12个景点' },
-]
+const trips = ref<TripSummary[]>([])
+const allSpots = ref<SpotItem[]>([])
+const internalSpots = ref<InternalSpotItem[]>([])
+const selectedStops = ref<InternalSpotItem[]>([])
+const loading = shallowRef(false)
+const creating = shallowRef(false)
+const filterKey = shallowRef<FilterKey>('all')
+const selectedSpotName = shallowRef('')
 
 const tabs: TabItem[] = [
-  { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false },
-  { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false },
-  { text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: true },
-  { text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: false },
+  { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
+  { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, path: '/pages/navigation/outdoor' },
+  { text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: true, path: '/pages/trip/index' },
+  { text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: false, path: '/pages/diary/index' },
 ]
 
-function goDetail(item: TripCard) {
-  uni.navigateTo({
-    url: `/pages/trip/detail?data=${encodeURIComponent(JSON.stringify(item))}`
-  })
+const filters: { key: FilterKey; label: string }[] = [
+  { key: 'all', label: '全部' },
+  { key: 'planned', label: '计划中' },
+  { key: 'active', label: '进行中' },
+  { key: 'completed', label: '已完成' },
+]
+
+const filteredTrips = computed(() => {
+  if (filterKey.value === 'all') {
+    return trips.value
+  }
+  return trips.value.filter((trip) => trip.status === filterKey.value)
+})
+
+const currentSpot = computed(() =>
+  allSpots.value.find((spot) => spot.name === selectedSpotName.value) || null,
+)
+
+const selectedStopIds = computed(() => new Set(selectedStops.value.map((stop) => stop.id)))
+const suggestedStops = computed(() => internalSpots.value.slice(0, 12))
+
+function statusLabel(status: TripSummary['status']) {
+  if (status === 'active') return '进行中'
+  if (status === 'completed') return '已完成'
+  return '计划中'
 }
+
+function sourceLabel(source: TripSummary['source']) {
+  return source === 'navigation' ? '导航保存' : '手动创建'
+}
+
+function formatDistance(distance: number | null) {
+  if (typeof distance !== 'number') return '未计算距离'
+  if (distance >= 1000) return `${(distance / 1000).toFixed(1)} km`
+  return `${distance} m`
+}
+
+function formatDuration(duration: number | null) {
+  if (typeof duration !== 'number') return '未计算时间'
+  if (duration < 60) return '<1 分钟'
+  return `${Math.round(duration / 60)} 分钟`
+}
+
+function redirectToLogin() {
+  uni.showToast({ title: '请先登录', icon: 'none' })
+  setTimeout(() => {
+    uni.reLaunch({ url: '/pages/login/index' })
+  }, 180)
+}
+
+async function loadTrips() {
+  try {
+    loading.value = true
+    await ensureAuthenticated()
+    const [tripPage, spots] = await Promise.all([
+      fetchMyTrips(1, 30),
+      getAllSpots(),
+    ])
+    trips.value = tripPage.items
+    allSpots.value = spots
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('登录')) {
+      redirectToLogin()
+      return
+    }
+    uni.showToast({ title: error instanceof Error ? error.message : '行程加载失败', icon: 'none' })
+  } finally {
+    loading.value = false
+  }
+}
+
+function loadManualSpotContext() {
+  selectedSpotName.value = uni.getStorageSync('selectedSpot') || ''
+  selectedStops.value = []
+
+  const osm = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
+  const cachedSpotName = uni.getStorageSync('currentOsmSpotName')
+  if (!selectedSpotName.value || cachedSpotName !== selectedSpotName.value || !osm?.elements?.length) {
+    internalSpots.value = []
+    return
+  }
+  internalSpots.value = getInternalSpots(osm)
+}
+
+function toggleStop(stop: InternalSpotItem) {
+  if (selectedStopIds.value.has(stop.id)) {
+    selectedStops.value = selectedStops.value.filter((item) => item.id !== stop.id)
+    return
+  }
+  selectedStops.value = [...selectedStops.value, stop]
+}
+
+async function handleCreateManualTrip() {
+  if (creating.value) return
+  if (!currentSpot.value) {
+    uni.showToast({ title: '请先在导航页选择景区', icon: 'none' })
+    return
+  }
+  if (!selectedStops.value.length) {
+    uni.showToast({ title: '请至少选择 1 个参观点', icon: 'none' })
+    return
+  }
+
+  creating.value = true
+  try {
+    const detail = await createTrip({
+      title: `${selectedSpotName.value}自定义行程`,
+      spotId: currentSpot.value.id,
+      spotName: selectedSpotName.value,
+      source: 'manual',
+      stops: selectedStops.value.map((stop, index) => ({
+        internalPointId: stop.id,
+        internalPointName: stop.name,
+        displayOrder: index + 1,
+      })),
+    })
+    uni.showToast({ title: '行程已创建', icon: 'none' })
+    selectedStops.value = []
+    await loadTrips()
+    uni.navigateTo({ url: `/pages/trip/detail?tripId=${detail.id}` })
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : '创建失败', icon: 'none' })
+  } finally {
+    creating.value = false
+  }
+}
+
+function goDetail(item: TripSummary) {
+  uni.navigateTo({ url: `/pages/trip/detail?tripId=${item.id}` })
+}
+
+function switchTab(path: string) {
+  if (path === '/pages/trip/index') return
+  uni.switchTab({ url: path })
+}
+
+onShow(() => {
+  loadManualSpotContext()
+  void loadTrips()
+})
 </script>
+
+<template>
+  <view class="page">
+    <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
+      <view class="scroll-inner">
+        <view class="top-row">
+          <view class="page-title">
+            <text class="title-text">我的行程</text>
+            <text class="subtitle-text">保存参观点顺序，游完直接写日记</text>
+          </view>
+          <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })"></view>
+        </view>
+
+        <view class="quick-card">
+          <view class="quick-head">
+            <view>
+              <text class="quick-title">手动创建行程</text>
+              <text class="quick-desc">{{ selectedSpotName || '先在导航页选择一个景区/校园' }}</text>
+            </view>
+            <view class="quick-action" @click="handleCreateManualTrip">
+              <text class="quick-action-text">{{ creating ? '创建中' : '创建' }}</text>
+            </view>
+          </view>
+
+          <view v-if="suggestedStops.length" class="stop-picker">
+            <view
+              v-for="stop in suggestedStops"
+              :key="stop.id"
+              class="stop-chip"
+              :class="{ 'stop-chip-active': selectedStopIds.has(stop.id) }"
+              @click="toggleStop(stop)"
+            >
+              <text class="stop-chip-text">{{ stop.name }}</text>
+            </view>
+          </view>
+          <view v-else class="empty-inline">
+            <text class="empty-inline-text">当前没有可用的内部点位缓存，先去导航页加载地图</text>
+          </view>
+        </view>
+
+        <view class="filter-row">
+          <view
+            v-for="item in filters"
+            :key="item.key"
+            class="filter-chip"
+            :class="{ 'filter-chip-active': filterKey === item.key }"
+            @click="filterKey = item.key"
+          >
+            <text class="filter-text" :class="{ 'filter-text-active': filterKey === item.key }">{{ item.label }}</text>
+          </view>
+        </view>
+
+        <view class="trip-list">
+          <view v-if="loading" class="empty-card">
+            <text class="empty-title">行程加载中</text>
+          </view>
+
+          <view v-else-if="!filteredTrips.length" class="empty-card">
+            <text class="empty-title">还没有行程</text>
+            <text class="empty-desc">从导航页保存路线，或在上方选择参观点创建</text>
+          </view>
+
+          <view class="trip-card" v-for="item in filteredTrips" :key="item.id" @click="goDetail(item)">
+            <view class="card-main">
+              <view class="card-head">
+                <text class="trip-title">{{ item.title }}</text>
+                <text class="status-pill">{{ statusLabel(item.status) }}</text>
+              </view>
+              <text class="trip-spot">{{ item.spotName }} · {{ sourceLabel(item.source) }}</text>
+              <view class="metric-row">
+                <text class="metric-text">{{ item.checkedInCount }}/{{ item.stopCount }} 已打卡</text>
+                <text class="metric-text">{{ formatDistance(item.totalDistance) }}</text>
+                <text class="metric-text">{{ formatDuration(item.totalDuration) }}</text>
+              </view>
+            </view>
+            <text class="detail-arrow">›</text>
+          </view>
+        </view>
+
+        <view class="bottom-space"></view>
+      </view>
+    </scroll-view>
+
+    <view class="tabbar">
+      <view class="tabbar-bg"></view>
+      <view class="tab-item" :class="{ active: tab.active }" v-for="tab in tabs" :key="tab.text" @click="switchTab(tab.path)">
+        <image class="tab-icon" :src="tab.active ? tab.iconActive : tab.icon" mode="aspectFit" />
+        <text class="tab-text" :class="{ active: tab.active }">{{ tab.text }}</text>
+      </view>
+    </view>
+  </view>
+</template>
 
 <style scoped>
 .page {
   position: relative;
   height: 100vh;
-  background: #E7EDF1;
+  background: #e7edf1;
 }
 
 .content-scroll {
@@ -122,19 +296,18 @@ function goDetail(item: TripCard) {
 .page-title {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 6rpx;
 }
 
 .title-text {
   font-size: 48rpx;
   font-weight: 700;
-  color: #333;
-  letter-spacing: 1rpx;
+  color: #253447;
 }
 
 .subtitle-text {
-  font-size: 26rpx;
-  color: #8A8A8A;
+  font-size: 25rpx;
+  color: #7f8d9e;
 }
 
 .avatar {
@@ -144,139 +317,213 @@ function goDetail(item: TripCard) {
   border: 3rpx solid #a7d6ff;
   box-sizing: border-box;
   background: radial-gradient(circle at 35% 30%, #d9f4ff 0%, #89d7ff 68%, #5ab7f5 100%);
-  box-shadow: 0 4rpx 12rpx rgba(140, 215, 255, 0.3);
+}
+
+.quick-card,
+.empty-card,
+.trip-card {
+  border-radius: 16rpx;
+  background: #ffffff;
+  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
+}
+
+.quick-card {
+  margin: 34rpx 45rpx 0;
+  padding: 28rpx;
+}
+
+.quick-head,
+.card-head,
+.metric-row,
+.filter-row {
+  display: flex;
+  align-items: center;
+}
+
+.quick-head {
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.quick-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #253447;
+}
+
+.quick-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #7b8797;
+}
+
+.quick-action {
+  width: 112rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #007aff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quick-action-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.stop-picker {
+  margin-top: 24rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.stop-chip,
+.filter-chip {
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stop-chip {
+  max-width: 100%;
+  min-height: 58rpx;
+  padding: 0 20rpx;
+  background: #eef4fa;
+}
+
+.stop-chip-active {
+  background: #d9edff;
+}
+
+.stop-chip-text {
+  font-size: 23rpx;
+  color: #365979;
+}
+
+.empty-inline {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border-radius: 12rpx;
+  background: #f3f6f9;
+}
+
+.empty-inline-text,
+.empty-desc {
+  font-size: 24rpx;
+  color: #7b8797;
+}
+
+.filter-row {
+  margin: 30rpx 45rpx 0;
+  gap: 14rpx;
+}
+
+.filter-chip {
+  height: 62rpx;
+  padding: 0 24rpx;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.filter-chip-active {
+  background: #007aff;
+}
+
+.filter-text {
+  font-size: 24rpx;
+  color: #6f7f90;
+}
+
+.filter-text-active {
+  color: #ffffff;
 }
 
 .trip-list {
-  margin: 40rpx 45rpx 0;
+  margin: 26rpx 45rpx 0;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 22rpx;
+}
+
+.empty-card {
+  padding: 52rpx 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2e4155;
 }
 
 .trip-card {
-  width: 100%;
-  min-height: 240rpx;
-  border-radius: 16rpx;
-  background: #FFFFFF;
-  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
-  display: flex;
-  overflow: hidden;
-}
-
-.card-left {
-  flex: 1;
-  padding: 32rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.trip-title {
-  font-size: 36rpx;
-  font-weight: 600;
-  color: #333;
-  line-height: 1.3;
-}
-
-.trip-tags {
-  display: flex;
-  gap: 12rpx;
-  margin-top: 16rpx;
-}
-
-.tag {
-  padding: 8rpx 16rpx;
-  background: #E7EDF1;
-  border-radius: 20rpx;
-}
-
-.tag-text {
-  font-size: 22rpx;
-  color: #007AFF;
-  font-weight: 500;
-}
-
-.card-footer {
-  margin-top: 16rpx;
-}
-
-.view-detail {
-  font-size: 26rpx;
-  color: #007AFF;
-  font-weight: 500;
-}
-
-.card-right {
-  width: 200rpx;
-  padding: 20rpx;
+  min-height: 180rpx;
+  padding: 28rpx;
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 20rpx;
 }
 
-.trip-image {
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 16rpx;
-  background: linear-gradient(135deg, #E7EDF1 0%, #D0E4F5 50%, #B8DAF5 100%);
-}
-
-.ai-section {
-  margin: 40rpx 45rpx 0;
-}
-
-.ai-card {
-  background: #FFFFFF;
-  border-radius: 16rpx;
-  padding: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.ai-content {
+.card-main {
   flex: 1;
+  min-width: 0;
 }
 
-.ai-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333;
-  display: block;
-}
-
-.ai-desc {
-  font-size: 24rpx;
-  color: #8A8A8A;
-  margin-top: 8rpx;
-  display: block;
-  line-height: 1.4;
-}
-
-.ai-actions {
-  display: flex;
+.card-head {
+  justify-content: space-between;
   gap: 16rpx;
 }
 
-.ai-btn {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 50%;
-  background: #E7EDF1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.trip-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #253447;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.ai-btn.primary {
-  background: #007AFF;
+.status-pill {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #e5f3ff;
+  font-size: 22rpx;
+  color: #007aff;
+  flex-shrink: 0;
 }
 
-.ai-svg {
-  width: 32rpx;
-  height: 32rpx;
+.trip-spot {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #6f7f90;
+}
+
+.metric-row {
+  margin-top: 18rpx;
+  gap: 14rpx;
+  flex-wrap: wrap;
+}
+
+.metric-text {
+  font-size: 22rpx;
+  color: #3d6388;
+}
+
+.detail-arrow {
+  font-size: 52rpx;
+  color: #9eb0c2;
 }
 
 .bottom-space {
@@ -324,7 +571,7 @@ function goDetail(item: TripCard) {
   top: 6rpx;
   bottom: 6rpx;
   border-radius: 999rpx;
-  background: #E5F3FF;
+  background: #e5f3ff;
 }
 
 .tab-icon {
@@ -340,13 +587,11 @@ function goDetail(item: TripCard) {
   font-size: 20rpx;
   line-height: 1;
   font-weight: 500;
-  color: #8A8A8A;
+  color: #8a8a8a;
   white-space: nowrap;
 }
 
 .tab-text.active {
-  color: #007AFF;
+  color: #007aff;
 }
-
 </style>
-

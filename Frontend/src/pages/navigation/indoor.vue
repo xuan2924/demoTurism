@@ -572,7 +572,13 @@ function initLeafletMap() {
   leafletMap = L.map('indoor-leaflet-map', {
     zoomControl: false,
     attributionControl: false,
+    preferCanvas: true,
+    zoomSnap: 0.25,
   })
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 20,
+    opacity: 0.72,
+  }).addTo(leafletMap)
   leafletMap.setView(DEFAULT_CENTER, 19)
 }
 // #endif
@@ -643,13 +649,16 @@ onBackPress(() => {
   flex: 0 0 48%;
   min-height: 420rpx;
   overflow: hidden;
-  background: #dce6df;
+  background:
+    linear-gradient(180deg, rgba(244, 248, 252, 0.6), rgba(229, 237, 247, 0.4)),
+    #e8eef5;
 }
 
 .leaflet-map {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background: #e8eef5;
 }
 
 .map-texture {
@@ -1099,9 +1108,9 @@ onBackPress(() => {
   max-width: 128px;
   padding: 4px 8px 4px 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(203, 213, 225, 0.86);
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(190, 203, 221, 0.88);
+  box-shadow: 0 7px 16px rgba(30, 41, 59, 0.13);
   color: #1f2937;
   font-size: 11px;
   line-height: 1.1;
@@ -1150,12 +1159,12 @@ onBackPress(() => {
   align-items: center;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #ef4444;
+  background: #dc2626;
   color: #ffffff;
   font-size: 11px;
   line-height: 1;
   font-weight: 700;
-  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.24);
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.26);
   pointer-events: none;
 }
 
@@ -1165,7 +1174,7 @@ onBackPress(() => {
   max-width: 148px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(17, 24, 39, 0.92);
   color: #ffffff;
   font-size: 11px;
   line-height: 1;
@@ -1173,7 +1182,7 @@ onBackPress(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.24);
   pointer-events: none;
 }
 

@@ -7,6 +7,7 @@ export type TripStatus = 'planned' | 'active' | 'completed'
 
 export interface TripStop {
   id: number
+  segmentId?: number | null
   internalPointId: number
   internalPointName: string
   displayOrder: number
@@ -29,9 +30,18 @@ export interface TripSummary {
   updatedAt: string
 }
 
+export interface TripSegment {
+  id: number | null
+  spotId: number
+  spotName: string
+  displayOrder: number
+  stops: TripStop[]
+}
+
 export interface TripDetail extends Omit<TripSummary, 'stopCount' | 'checkedInCount'> {
   spotId: number
   stops: TripStop[]
+  segments?: TripSegment[]
 }
 
 export interface TripPage {
@@ -49,13 +59,19 @@ export interface TripStopCreateInput {
 
 export interface TripCreateInput {
   title: string
-  spotId: number
-  spotName: string
+  spotId?: number
+  spotName?: string
   source: TripSource
   strategy?: TripStrategy | null
   totalDistance?: number | null
   totalDuration?: number | null
-  stops: TripStopCreateInput[]
+  stops?: TripStopCreateInput[]
+  segments?: Array<{
+    spotId: number
+    spotName: string
+    displayOrder: number
+    stops: TripStopCreateInput[]
+  }>
 }
 
 function ensureToken(): string {
@@ -109,6 +125,7 @@ export async function createTrip(input: TripCreateInput): Promise<TripDetail> {
       totalDistance: input.totalDistance ?? undefined,
       totalDuration: input.totalDuration ?? undefined,
       stops: input.stops,
+      segments: input.segments,
     },
   })
   return assertData(res, '行程保存失败')

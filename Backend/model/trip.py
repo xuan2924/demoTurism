@@ -41,6 +41,34 @@ class Trip(Base):
     )
 
 
+class TripSegment(Base):
+    __tablename__ = "TripSegment"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    trip_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("Trip.id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=False,
+    )
+    spot_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("Navigation.id", onupdate="CASCADE", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    spot_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    display_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("trip_id", "display_order", name="uk_trip_segment_order"),
+        Index("idx_trip_segment_trip_order", "trip_id", "display_order"),
+        Index("idx_trip_segment_spot", "spot_id"),
+        CheckConstraint("`display_order` > 0", name="ck_trip_segment_display_order_positive"),
+        {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_0900_ai_ci"},
+    )
+
+
 class TripStop(Base):
     __tablename__ = "TripStop"
 
@@ -49,6 +77,11 @@ class TripStop(Base):
         BigInteger,
         ForeignKey("Trip.id", onupdate="CASCADE", ondelete="CASCADE"),
         nullable=False,
+    )
+    segment_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        ForeignKey("TripSegment.id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=True,
     )
     internal_point_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     internal_point_name: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -59,9 +92,10 @@ class TripStop(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
     __table_args__ = (
-        UniqueConstraint("trip_id", "internal_point_id", name="uk_trip_stop_internal_point"),
-        UniqueConstraint("trip_id", "display_order", name="uk_trip_stop_order"),
+        UniqueConstraint("segment_id", "internal_point_id", name="uk_trip_stop_segment_internal_point"),
+        UniqueConstraint("segment_id", "display_order", name="uk_trip_stop_segment_order"),
         Index("idx_trip_stop_trip_order", "trip_id", "display_order"),
+        Index("idx_trip_stop_segment_order", "segment_id", "display_order"),
         CheckConstraint("`display_order` > 0", name="ck_trip_stop_display_order_positive"),
         {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_0900_ai_ci"},
     )

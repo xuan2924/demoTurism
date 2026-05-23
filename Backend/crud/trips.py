@@ -6,7 +6,7 @@ from sqlalchemy import case, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.model.navigation import Navigation
-from Backend.model.trip import Trip, TripStop
+from Backend.model.trip import Trip, TripSegment, TripStop
 
 
 def _utcnow_naive() -> datetime:
@@ -16,6 +16,7 @@ def _utcnow_naive() -> datetime:
 def _serialize_stop(stop: TripStop) -> dict:
     return {
         "id": stop.id,
+        "segmentId": stop.segment_id,
         "internalPointId": stop.internal_point_id,
         "internalPointName": stop.internal_point_name,
         "displayOrder": stop.display_order,
@@ -24,7 +25,43 @@ def _serialize_stop(stop: TripStop) -> dict:
     }
 
 
-def _serialize_detail(trip: Trip, spot_name: str, stops: list[TripStop]) -> dict:
+def _serialize_segment(segment: TripSegment, stops: list[TripStop]) -> dict:
+    return {
+        "id": segment.id,
+        "spotId": segment.spot_id,
+        "spotName": segment.spot_name,
+        "displayOrder": segment.display_order,
+        "stops": [_serialize_stop(stop) for stop in sorted(stops, key=lambda item: item.display_order)],
+    }
+
+
+def _serialize_detail(
+    trip: Trip,
+    spot_name: str,
+    stops: list[TripStop],
+    segments: list[TripSegment] | None = None,
+) -> dict:
+    ordered_stops = sorted(stops, key=lambda item: (item.display_order, item.id or 0))
+    ordered_segments = sorted(segments or [], key=lambda item: (item.display_order, item.id or 0))
+    stops_by_segment: dict[int | None, list[TripStop]] = {}
+    for stop in ordered_stops:
+        stops_by_segment.setdefault(stop.segment_id, []).append(stop)
+
+    serialized_segments = [
+        _serialize_segment(segment, stops_by_segment.get(segment.id, []))
+        for segment in ordered_segments
+    ]
+    if not serialized_segments and ordered_stops:
+        serialized_segments = [
+            {
+                "id": None,
+                "spotId": trip.spot_id,
+                "spotName": spot_name,
+                "displayOrder": 1,
+                "stops": [_serialize_stop(stop) for stop in ordered_stops],
+            }
+        ]
+
     return {
         "id": trip.id,
         "title": trip.title,
@@ -37,7 +74,8 @@ def _serialize_detail(trip: Trip, spot_name: str, stops: list[TripStop]) -> dict
         "totalDuration": trip.total_duration,
         "createdAt": trip.created_at,
         "updatedAt": trip.updated_at,
-        "stops": [_serialize_stop(stop) for stop in sorted(stops, key=lambda item: item.display_order)],
+        "stops": [_serialize_stop(stop) for stop in ordered_stops],
+        "segments": serialized_segments,
     }
 
 
@@ -76,17 +114,48 @@ def _validate_stops(stops: list[dict]) -> None:
         raise ValueError("displayOrder 不能重复")
 
 
-async def create_trip(db: AsyncSession, user_id: int, payload: dict) -> dict:
-    stops_payload = list(payload["stops"])
-    _validate_stops(stops_payload)
+def _normalize_segments(payload: dict) -> list[dict]:
+    segments = payload.get("segments")
+    if segments:
+        return list(segments)
+    return [
+        {
+            "spotId": payload["spotId"],
+            "spotName": payload["spotName"],
+            "displayOrder": 1,
+            "stops": list(payload["stops"]),
+        }
+    ]
 
-    if not await _navigation_exists(db, payload["spotId"]):
-        raise LookupError("景区不存在")
+
+def _validate_segments(segments: list[dict]) -> None:
+    if not segments:
+        raise ValueError("请至少添加一个景区段")
+
+    display_orders = [segment["displayOrder"] for segment in segments]
+    if len(set(display_orders)) != len(display_orders):
+        raise ValueError("景区段 displayOrder 不能重复")
+
+    for segment in segments:
+        stops = list(segment["stops"])
+        if stops:
+            _validate_stops(stops)
+
+
+async def create_trip(db: AsyncSession, user_id: int, payload: dict) -> dict:
+    segments_payload = _normalize_segments(payload)
+    _validate_segments(segments_payload)
+
+    for segment_payload in segments_payload:
+        if not await _navigation_exists(db, segment_payload["spotId"]):
+            raise LookupError("景区不存在")
+
+    first_segment = min(segments_payload, key=lambda item: item["displayOrder"])
 
     now = _utcnow_naive()
     trip = Trip(
         user_id=user_id,
-        spot_id=payload["spotId"],
+        spot_id=first_segment["spotId"],
         title=payload["title"].strip(),
         source=payload["source"],
         strategy=payload.get("strategy"),
@@ -99,23 +168,38 @@ async def create_trip(db: AsyncSession, user_id: int, payload: dict) -> dict:
     db.add(trip)
     await db.flush()
 
+    segments: list[TripSegment] = []
     stops: list[TripStop] = []
-    for stop_payload in sorted(stops_payload, key=lambda item: item["displayOrder"]):
-        stop = TripStop(
+    for segment_payload in sorted(segments_payload, key=lambda item: item["displayOrder"]):
+        segment = TripSegment(
             trip_id=trip.id,
-            internal_point_id=stop_payload["internalPointId"],
-            internal_point_name=stop_payload["internalPointName"].strip(),
-            display_order=stop_payload["displayOrder"],
-            checked_in=False,
-            checked_in_at=None,
+            spot_id=segment_payload["spotId"],
+            spot_name=segment_payload["spotName"].strip(),
+            display_order=segment_payload["displayOrder"],
             created_at=now,
             updated_at=now,
         )
-        db.add(stop)
-        stops.append(stop)
+        db.add(segment)
+        segments.append(segment)
+        await db.flush()
+
+        for stop_payload in sorted(segment_payload["stops"], key=lambda item: item["displayOrder"]):
+            stop = TripStop(
+                trip_id=trip.id,
+                segment_id=segment.id,
+                internal_point_id=stop_payload["internalPointId"],
+                internal_point_name=stop_payload["internalPointName"].strip(),
+                display_order=stop_payload["displayOrder"],
+                checked_in=False,
+                checked_in_at=None,
+                created_at=now,
+                updated_at=now,
+            )
+            db.add(stop)
+            stops.append(stop)
 
     await db.flush()
-    return _serialize_detail(trip, payload["spotName"].strip(), stops)
+    return _serialize_detail(trip, first_segment["spotName"].strip(), stops, segments)
 
 
 async def list_user_trips(db: AsyncSession, user_id: int, page: int, page_size: int) -> dict:
@@ -178,7 +262,17 @@ async def get_trip_detail_for_user(db: AsyncSession, trip_id: int, user_id: int)
         .where(TripStop.trip_id == trip_id)
         .order_by(TripStop.display_order.asc(), TripStop.id.asc())
     )
-    return _serialize_detail(row.Trip, row.spot_name, list(stops_result.scalars().all()))
+    segments_result = await db.execute(
+        select(TripSegment)
+        .where(TripSegment.trip_id == trip_id)
+        .order_by(TripSegment.display_order.asc(), TripSegment.id.asc())
+    )
+    return _serialize_detail(
+        row.Trip,
+        row.spot_name,
+        list(stops_result.scalars().all()),
+        list(segments_result.scalars().all()),
+    )
 
 
 async def update_trip_stop_checkin(

@@ -225,9 +225,33 @@ CREATE TABLE IF NOT EXISTS `Trip` (
   CHECK (`total_duration` IS NULL OR `total_duration` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS `TripSegment` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `trip_id` BIGINT NOT NULL,
+  `spot_id` BIGINT NOT NULL,
+  `spot_name` VARCHAR(100) NOT NULL,
+  `display_order` INT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_trip_segment_order` (`trip_id`, `display_order`),
+  KEY `idx_trip_segment_trip_order` (`trip_id`, `display_order`),
+  KEY `idx_trip_segment_spot` (`spot_id`),
+  CONSTRAINT `fk_trip_segment_trip_id`
+    FOREIGN KEY (`trip_id`) REFERENCES `Trip`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_trip_segment_spot_id`
+    FOREIGN KEY (`spot_id`) REFERENCES `Navigation`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+  CHECK (`display_order` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE IF NOT EXISTS `TripStop` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `trip_id` BIGINT NOT NULL,
+  `segment_id` BIGINT NULL DEFAULT NULL,
   `internal_point_id` BIGINT NOT NULL,
   `internal_point_name` VARCHAR(100) NOT NULL,
   `display_order` INT NOT NULL,
@@ -236,11 +260,16 @@ CREATE TABLE IF NOT EXISTS `TripStop` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_trip_stop_internal_point` (`trip_id`, `internal_point_id`),
-  UNIQUE KEY `uk_trip_stop_order` (`trip_id`, `display_order`),
+  UNIQUE KEY `uk_trip_stop_segment_internal_point` (`segment_id`, `internal_point_id`),
+  UNIQUE KEY `uk_trip_stop_segment_order` (`segment_id`, `display_order`),
   KEY `idx_trip_stop_trip_order` (`trip_id`, `display_order`),
+  KEY `idx_trip_stop_segment_order` (`segment_id`, `display_order`),
   CONSTRAINT `fk_trip_stop_trip_id`
     FOREIGN KEY (`trip_id`) REFERENCES `Trip`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_trip_stop_segment_id`
+    FOREIGN KEY (`segment_id`) REFERENCES `TripSegment`(`id`)
     ON UPDATE CASCADE
     ON DELETE CASCADE,
   CHECK (`display_order` > 0)

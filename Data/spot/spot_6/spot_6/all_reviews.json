@@ -1,0 +1,191 @@
+{
+    "counts": 10,
+    "reviews": [
+        {
+            "id": 0,
+            "name": "匿名用户",
+            "user_id": 6,
+            "content": "非常棒的体验，但是相较于天津的海河游船，体验感还是有点差距的，不过还是值得一坐的，期间还有吹笛的小舟伴随左右，到九眼桥就返航了，回来之后还有锦江码头的大电影👌",
+            "time": "2024-09-05",
+            "score": 4.9,
+            "score_count": 8,
+            "visited_time": 584,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_5.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_6.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_7.jpg",
+                "data/scenic_spots/spot_6/reviews/review_0/images/0_8.jpg"
+            ]
+        },
+        {
+            "id": 1,
+            "name": "走南闯北的away",
+            "user_id": 40,
+            "content": "码头的文化氛围很足，拍照相当出片，河道两侧的动画墙给了点惊喜，晚上的九眼桥还是好看的。\n相比珠江夜游和珠澳夜游，锦江夜游总体还是有点拉胯，只能说，来都来了。",
+            "time": "2023-12-05",
+            "score": 2.6,
+            "score_count": 6,
+            "visited_time": 697,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_1/images/1_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_1/images/1_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_1/images/1_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_1/images/1_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_1/images/1_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_1/images/1_5.jpg"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "205****593",
+            "user_id": 67,
+            "content": "游船很值得去一下，感觉很好。夜景很漂亮，要早点去呦，去晚了排队。边上拍照很好看，树上好多灯笼和字。古香古色的，坐船边上好多小吃，还有些带熊猫的头饰，手机包包等等。",
+            "time": "2024-05-25",
+            "score": 1.1,
+            "score_count": 8,
+            "visited_time": 615,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_5.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_6.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_7.jpg",
+                "data/scenic_spots/spot_6/reviews/review_2/images/2_8.jpg"
+            ]
+        },
+        {
+            "id": 3,
+            "name": "游侠半仙",
+            "user_id": 112,
+            "content": "在天府之国四川成都锦江上，东门码头，开行了游船，东门码头至安顺廊桥，往返。日场游船、14点至17点，票价60元。夜场游船，19点至22点，票价120元。\n【景色】锦江美！\n【趣味】了解休闲之都！\n【性价比】高！",
+            "time": "2022-07-23",
+            "score": 1.9,
+            "score_count": 6,
+            "visited_time": 260,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_3/images/3_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_3/images/3_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_3/images/3_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_3/images/3_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_3/images/3_4.jpg"
+            ]
+        },
+        {
+            "id": 4,
+            "name": "走南闯北的away",
+            "user_id": 143,
+            "content": "码头的文化氛围很足，拍照相当出片，河道两侧的动画墙给了点惊喜，晚上的九眼桥还是好看的。\n相比珠江夜游和珠澳夜游，锦江夜游总体还是有点拉胯，只能说，来都来了。",
+            "time": "2023-12-05",
+            "score": 3.8,
+            "score_count": 7,
+            "visited_time": 914,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_4/images/4_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_4/images/4_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_4/images/4_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_4/images/4_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_4/images/4_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_4/images/4_5.jpg"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "Jinneyชอบเที่ยวจีน",
+            "user_id": 168,
+            "content": "去过两次,冬天和夏天去。建议冬天去最好去吃成都火锅味道很独特。美味到光线开口,每天都可以吃和熊猫。",
+            "time": "2025-03-04",
+            "score": 4.7,
+            "score_count": 10,
+            "visited_time": 835,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_5/images/5_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_5/images/5_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_5/images/5_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_5/images/5_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_5/images/5_4.jpg"
+            ]
+        },
+        {
+            "id": 6,
+            "name": "AnaTravels94",
+            "user_id": 193,
+            "content": "风景很棒,天气也柔和,即使在冬天。我建议你买点零食,沿着河边散步,但乘船也会是个很棒的主意!",
+            "time": "2025-02-10",
+            "score": 1.9,
+            "score_count": 9,
+            "visited_time": 960,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_6/images/6_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_6/images/6_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_6/images/6_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_6/images/6_3.jpg"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Nomad’s Diary",
+            "user_id": 214,
+            "content": "锦江大桥(也被称为锦江大桥)是成都的亮点之一,完美融合了历史和现代的美丽。这座桥横跨了锦江,这条河流过城市的重要河流。也是整个人的热门摄影点。当地人和游客",
+            "time": "2024-12-24",
+            "score": 1.5,
+            "score_count": 10,
+            "visited_time": 119,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_7/images/7_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_7/images/7_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_7/images/7_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_7/images/7_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_7/images/7_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_7/images/7_5.jpg"
+            ]
+        },
+        {
+            "id": 8,
+            "name": "匿名用户",
+            "user_id": 243,
+            "content": "成都值得慢慢游玩，锦江夜游就是一个在晚上很好的放松项目。晚上7点半开始登船，全程半小时左右，只要不下雨，买普通票价的船票就可以了（每条船都有蓬顶的）。携程或*团上买的电子票记得一定要在码头售票处改换纸质船票，要持票登船的。船不多，排队的人比较多，建议提前半小时去排队，大概21:15分就停止排队了。江边有很大一个茶馆，下船后和朋友家人去喝壶茶吃点瓜子，吹着晚风看着周围的江景和灯景，偷得浮生半日闲！",
+            "time": "2024-06-03",
+            "score": 2.8,
+            "score_count": 9,
+            "visited_time": 419,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_8/images/8_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_8/images/8_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_8/images/8_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_8/images/8_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_8/images/8_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_8/images/8_5.jpg"
+            ]
+        },
+        {
+            "id": 9,
+            "name": "皮卡丘dudu",
+            "user_id": 292,
+            "content": "锦江夜游非常值得坐船游览，门市价全票118，部分群体优惠价88，全程来回半小时，六点半开始排队，七点天黑发船，住在春熙路附近的人可以走路过去，很多路线可以步行到达，25分钟左右可以到达码头，坐车过去差不多时间",
+            "time": "2024-02-27",
+            "score": 1.8,
+            "score_count": 10,
+            "visited_time": 668,
+            "img_list": [
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_0.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_1.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_2.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_3.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_4.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_5.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_6.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_7.jpg",
+                "data/scenic_spots/spot_6/reviews/review_9/images/9_8.jpg"
+            ]
+        }
+    ],
+    "spot_id": 6
+}

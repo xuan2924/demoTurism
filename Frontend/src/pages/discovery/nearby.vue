@@ -99,7 +99,7 @@
             <text class="nearby-address">{{ item.address }}</text>
           </view>
           <view class="nearby-action">
-            <view class="nav-btn">
+            <view class="nav-btn" @click.stop="goDetail(item)">
               <image class="nav-icon" src="/static/icons/nav.svg" mode="aspectFit" />
               <text class="nav-text">导航</text>
             </view>
@@ -506,4 +506,3 @@ function goProfile() {
   color: #007AFF;
 }
 </style>
-

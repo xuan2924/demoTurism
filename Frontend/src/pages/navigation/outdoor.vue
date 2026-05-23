@@ -44,6 +44,14 @@
               :duration="formatTime(routeResult?.totalDuration)"
             />
 
+            <view v-if="routeResult" class="save-trip-card" @click="saveCurrentRouteToTrip">
+              <view class="save-trip-copy">
+                <text class="save-trip-title">保存到我的行程</text>
+                <text class="save-trip-desc">记录参观点顺序，游完可一键生成日记段落</text>
+              </view>
+              <text class="save-trip-action">{{ savingTrip ? '保存中' : '保存' }}</text>
+            </view>
+
             <OutdoorPathList :items="pathList" />
           </view>
         </scroll-view>
@@ -66,6 +74,10 @@ import NavigationSceneSwitch from '../../components/navigation/NavigationSceneSw
 import OutdoorPathList from '../../components/navigation/OutdoorPathList.vue'
 import OutdoorPlannerPanel from '../../components/navigation/OutdoorPlannerPanel.vue'
 import OutdoorRouteSummary from '../../components/navigation/OutdoorRouteSummary.vue'
+import {
+  applyNavigationDestinationToPoints,
+  normalizeNavigationDestination,
+} from '../../utils/navigation-destination'
 import type {
   NavigationScene,
   NavigationTabItem,
@@ -83,6 +95,8 @@ import { requestRoute, type RouteRequest, type RouteResponse, type RouteStep, va
 import { buildOsmIndexes, buildOrderMarkers } from '../../utils/route-render'
 import { renderOsm, type OverpassJson } from '../../utils/osm-render'
 // #endif
+import { createTrip } from '../../utils/trip-api'
+import { getAllSpots } from '../../utils/spot-api'
 
 const systemInfo = uni.getSystemInfoSync()
 const pageInstance = getCurrentInstance()
@@ -106,6 +120,7 @@ const points = ref<RoutePoint[]>([
 ])
 const idToName = ref<Map<number, string>>(new Map())
 const routeResult = ref<RouteResponse | null>(null)
+const savingTrip = shallowRef(false)
 
 const navigationTabs: NavigationTabItem[] = [
   { key: 'home', label: '首页', icon: '/static/icons/home.svg', url: '/pages/index/index' },
@@ -113,6 +128,15 @@ const navigationTabs: NavigationTabItem[] = [
   { key: 'trip', label: '我的行程', icon: '/static/icons/trip.svg', url: '/pages/trip/index' },
   { key: 'discovery', label: '发现', icon: '/static/icons/location.svg', url: '/pages/diary/index' },
 ]
+
+interface PendingTripRouteStop {
+  id: number
+  name: string
+}
+
+interface PendingTripRoute {
+  stops: PendingTripRouteStop[]
+}
 
 let isDragging = false
 let startY = 0
@@ -278,6 +302,70 @@ function resetNavigationSelection() {
   ]
   idToName.value = new Map()
   resetRouteResult()
+}
+
+function normalizePendingTripRoute(value: unknown): PendingTripRoute | null {
+  if (!value || typeof value !== 'object') return null
+  const stops = (value as { stops?: unknown }).stops
+  if (!Array.isArray(stops) || stops.length === 0) return null
+
+  const normalizedStops = stops
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null
+      const source = item as Record<string, unknown>
+      const id = typeof source.id === 'number' ? source.id : Number(source.id)
+      const name = typeof source.name === 'string' ? source.name.trim() : ''
+      if (!Number.isFinite(id) || id <= 0 || !name) return null
+      return { id, name }
+    })
+    .filter((item): item is PendingTripRouteStop => item !== null)
+    .filter((item, index, array) => array.findIndex((target) => target.id === item.id) === index)
+
+  return normalizedStops.length ? { stops: normalizedStops } : null
+}
+
+function applyPendingTripRoute(route: PendingTripRoute) {
+  const stops = route.stops
+  if (stops.length === 1) {
+    points.value = [
+      { name: '选择起点', closable: false, role: 'origin' },
+      {
+        id: stops[0].id,
+        name: stops[0].name,
+        closable: false,
+        role: 'destination',
+      },
+    ]
+  } else {
+    const origin = stops[0]
+    const destination = stops[stops.length - 1]
+    const waypoints = stops.slice(1, -1).slice(0, MAX_WAYPOINTS)
+    points.value = [
+      {
+        id: origin.id,
+        name: origin.name,
+        closable: false,
+        role: 'origin',
+      },
+      ...waypoints.map((item, index) => ({
+        id: item.id,
+        name: item.name,
+        closable: true,
+        role: 'waypoint' as const,
+        index,
+      })),
+      {
+        id: destination.id,
+        name: destination.name,
+        closable: false,
+        role: 'destination',
+      },
+    ]
+  }
+
+  idToName.value = new Map(stops.map((item) => [item.id, item.name]))
+  resetRouteResult()
+  debouncedCalculateRoute()
 }
 
 function syncWaypointIndexes() {
@@ -593,6 +681,58 @@ async function calculateRoute() {
   // #endif
 }
 
+async function saveCurrentRouteToTrip() {
+  if (savingTrip.value) return
+  if (!routeResult.value || !selectedSpotName.value) {
+    uni.showToast({ title: '请先规划路线', icon: 'none' })
+    return
+  }
+
+  const stops = routeResult.value.order
+    .map((id, index) => ({
+      internalPointId: id,
+      internalPointName: idToName.value.get(id) || `地点${id}`,
+      displayOrder: index + 1,
+    }))
+    .filter((stop, index, array) =>
+      array.findIndex((item) => item.internalPointId === stop.internalPointId) === index,
+    )
+
+  if (!stops.length) {
+    uni.showToast({ title: '路线没有可保存的参观点', icon: 'none' })
+    return
+  }
+
+  savingTrip.value = true
+  try {
+    const spots = await getAllSpots()
+    const spot = spots.find((item) => item.name === selectedSpotName.value)
+    if (!spot) {
+      throw new Error('当前景区信息不存在')
+    }
+
+    const detail = await createTrip({
+      title: `${selectedSpotName.value}路线行程`,
+      spotId: spot.id,
+      spotName: selectedSpotName.value,
+      source: 'navigation',
+      strategy: strategyType.value,
+      totalDistance: routeResult.value.totalDistance,
+      totalDuration: routeResult.value.totalDuration,
+      stops,
+    })
+
+    uni.showToast({ title: '已保存到行程', icon: 'none' })
+    setTimeout(() => {
+      uni.navigateTo({ url: `/pages/trip/detail?tripId=${detail.id}` })
+    }, 200)
+  } catch (error) {
+    uni.showToast({ title: error instanceof Error ? error.message : '保存失败', icon: 'none' })
+  } finally {
+    savingTrip.value = false
+  }
+}
+
 // #ifdef H5 || APP-PLUS
 const TIANANMEN: [number, number] = [39.9055, 116.3976]
 const DEFAULT_ZOOM = 15
@@ -720,7 +860,17 @@ async function loadSpotOsm(name: string) {
 function initLeafletMap() {
   if (leafletMap) return
 
-  leafletMap = L.map('leaflet-map', {
+  const container = document.getElementById('leaflet-map') as (HTMLElement & { _leaflet_id?: number }) | null
+  if (!container) return
+
+  // In uni-app H5, page caching can preserve the DOM node after route switches.
+  // Clear Leaflet's internal marker so the container can be safely re-initialized.
+  if (container._leaflet_id) {
+    container.innerHTML = ''
+    delete container._leaflet_id
+  }
+
+  leafletMap = L.map(container, {
     zoomControl: false,
     attributionControl: true,
   })
@@ -990,6 +1140,12 @@ onBeforeUnmount(() => {
     leafletMap = null
   }
 
+  const container = document.getElementById('leaflet-map') as (HTMLElement & { _leaflet_id?: number }) | null
+  if (container?._leaflet_id) {
+    container.innerHTML = ''
+    delete container._leaflet_id
+  }
+
   osmLayer = null
   routeLayer = null
   locationMarker = null
@@ -1009,6 +1165,11 @@ function getCurrentLocation() {
 
 onShow(() => {
   const storedSpotName = uni.getStorageSync('selectedSpot') || ''
+  const forceMapRefresh = Boolean(uni.getStorageSync('forceNavigationMapRefresh'))
+  if (forceMapRefresh) {
+    uni.removeStorageSync('forceNavigationMapRefresh')
+  }
+
   if (selectedSpotName.value && storedSpotName !== selectedSpotName.value) {
     resetNavigationSelection()
   }
@@ -1017,20 +1178,32 @@ onShow(() => {
   // #ifdef H5 || APP-PLUS
   if (!storedSpotName) {
     resetToTiananmen()
+  } else if (forceMapRefresh || !osmLayer) {
+    loadSpotOsm(storedSpotName)
   }
   tryRegisterListener()
   // #endif
 
   const pendingSelection = uni.getStorageSync('pendingSpotSelection')
-  if (pendingSelection) {
+  const pendingTripRoute = normalizePendingTripRoute(uni.getStorageSync('pendingTripRoute'))
+  if (pendingTripRoute) {
+    uni.removeStorageSync('pendingTripRoute')
+    uni.removeStorageSync('pendingSpotSelection')
+    applyPendingTripRoute(pendingTripRoute)
+  } else if (pendingSelection) {
     uni.removeStorageSync('pendingSpotSelection')
     handleSpotSelected(pendingSelection)
   }
 
   const navDestination = uni.getStorageSync('navDestination')
-  if (navDestination?.name) {
+  const pendingNavigationDestination = normalizeNavigationDestination(navDestination)
+  if (pendingNavigationDestination) {
     uni.removeStorageSync('navDestination')
-    uni.showToast({ title: `目的地：${navDestination.name}`, icon: 'none' })
+    points.value = applyNavigationDestinationToPoints(points.value, pendingNavigationDestination)
+    resetRouteResult()
+    uni.showToast({ title: `终点：${pendingNavigationDestination.name}`, icon: 'none' })
+  } else if (navDestination) {
+    uni.removeStorageSync('navDestination')
   }
 
   nextTick(() => {
@@ -1191,6 +1364,52 @@ onShow(() => {
   min-height: 100%;
 }
 
+.save-trip-card {
+  min-height: 104rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(58, 95, 150, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.save-trip-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.save-trip-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #21344d;
+}
+
+.save-trip-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #73869c;
+  line-height: 1.35;
+}
+
+.save-trip-action {
+  width: 104rpx;
+  height: 58rpx;
+  border-radius: 16rpx;
+  background: #007aff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
 :deep(.route-stop-label) {
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(195, 203, 214, 0.9);
@@ -1206,4 +1425,3 @@ onShow(() => {
   border-top-color: rgba(255, 255, 255, 0.96);
 }
 </style>
-

@@ -36,6 +36,13 @@
 			}
 		},
 		{
+			"path": "pages/navigation/indoor-select",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#FFFFFF"
+			}
+		},
+		{
 			"path": "pages/trip/index",
 			"style": {
 				"navigationStyle": "custom",

@@ -1,0 +1,167 @@
+{
+    "counts": 10,
+    "reviews": [
+        {
+            "id": 0,
+            "name": "M24****0763",
+            "user_id": 9,
+            "content": "要选三公里以上的才有环海，环海的景是真的美，价格也是真的贵。\n只不过两人才起飞，一个人不太好组队，等了好长时间，幸亏春节期间人多",
+            "time": "2023-02-02",
+            "score": 1.6,
+            "score_count": 10,
+            "visited_time": 45,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_2.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_3.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_4.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_5.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_6.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_7.jpg",
+                "data/scenic_spots/spot_10/reviews/review_0/images/0_8.jpg"
+            ]
+        },
+        {
+            "id": 1,
+            "name": "M49****793",
+            "user_id": 46,
+            "content": "飞机上特别美，远眺海景的方式很棒，可以俯瞰整个凤凰岛，例如标志性的建筑，海上的石油钻井平台，海上的游轮等等，还可以约在飞机上拍短视频，推荐大家！",
+            "time": "2024-02-15",
+            "score": 1.1,
+            "score_count": 6,
+            "visited_time": 885,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_2.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_3.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_4.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_5.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_6.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_7.jpg",
+                "data/scenic_spots/spot_10/reviews/review_1/images/1_8.jpg"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "旅行生活体验",
+            "user_id": 72,
+            "content": "凤凰岛直升机基地能让人俯瞰三亚的美丽风光。\n \n飞行体验独特，感受从空中俯瞰的震撼。\n \n是一种难忘的经历。\n \n总的来说，这是一个很有特色的旅游项目。",
+            "time": "2024-12-13",
+            "score": 2.9,
+            "score_count": 4,
+            "visited_time": 881,
+            "img_list": []
+        },
+        {
+            "id": 3,
+            "name": "M27****4631",
+            "user_id": 74,
+            "content": "今天是在三亚的最后一个天，晚上住的海洋之星酒店离着凤凰岛直升机基地特别近，今天的行程就安排了直升机体验跟出海帆船，直升机体验拍了好多照片，200块钱打包收了摄影师很专业，紧接着去出海帆船，今天安排的接待人员是小丁很细心，还有我们可爱的黄船长，整个行程真的超级开心整个一个包船，总结自由行太适合了吃的好住的好，玩得好",
+            "time": "2021-11-25",
+            "score": 1.5,
+            "score_count": 6,
+            "visited_time": 37,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_3/images/3_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_3/images/3_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_3/images/3_2.jpg",
+                "data/scenic_spots/spot_10/reviews/review_3/images/3_3.jpg",
+                "data/scenic_spots/spot_10/reviews/review_3/images/3_4.jpg"
+            ]
+        },
+        {
+            "id": 4,
+            "name": "tra.cra49",
+            "user_id": 97,
+            "content": "凤凰岛直升机基地提供了一个难忘和令人振奋的方式从上面看到三亚,使其成为参观该地区的人推荐的活动。",
+            "time": "2025-02-25",
+            "score": 1.2,
+            "score_count": 6,
+            "visited_time": 577,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_4/images/4_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_4/images/4_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_4/images/4_2.jpg"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "匿名用户",
+            "user_id": 111,
+            "content": "选的六公里航线，航行时间大概三四分钟，海上飞一圈很新奇的体验，上飞机前有给拍照的，可以自选20元一张，不过拍照的不是乘坐的飞机，是专门供游客摆拍的飞机，拍的照片都非常好看，就打个包都要了。真正乘坐飞机时几乎没时间拍照，上机需排队等候，前面游客下机时候可以在飞机前抓拍几张，不能长时间在飞机前拍照，自己拍的也没摄影师拍的好看，喜欢照相的可以先去拍几张照片留念。",
+            "time": "2025-01-22",
+            "score": 4.7,
+            "score_count": 8,
+            "visited_time": 557,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_5/images/5_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_5/images/5_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_5/images/5_2.jpg",
+                "data/scenic_spots/spot_10/reviews/review_5/images/5_3.jpg",
+                "data/scenic_spots/spot_10/reviews/review_5/images/5_4.jpg",
+                "data/scenic_spots/spot_10/reviews/review_5/images/5_5.jpg"
+            ]
+        },
+        {
+            "id": 6,
+            "name": "Pro traveler",
+            "user_id": 140,
+            "content": "如此兴奋的时刻。我窒息了这次旅行。我的肾上腺素如此如此充分!!! \n非常感谢trip.com🫶🏻🫶🏻。 \n\n从直升机上看到大海绝对令人惊叹。",
+            "time": "2025-03-14",
+            "score": 1.8,
+            "score_count": 7,
+            "visited_time": 237,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_6/images/6_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_6/images/6_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_6/images/6_2.jpg"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "无悔菩提心",
+            "user_id": 147,
+            "content": "短暂的体验，留下了深深的印象，很快∽直升机∽上去∽下来，跟坐✈️飞机差不多，直升机∽快点，✈️飞机起飞因有跑道∽慢一点！",
+            "time": "2022-11-19",
+            "score": 1.8,
+            "score_count": 10,
+            "visited_time": 690,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_7/images/7_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_7/images/7_1.jpg"
+            ]
+        },
+        {
+            "id": 8,
+            "name": "M25****8853",
+            "user_id": 164,
+            "content": "体验感很好 价格偏高 不够刺激 体验69或者99那种就够了\n双人3.5公里飞行940 视频398 照片20×9合计180\n总计1520 视频照片自行选择要不要",
+            "time": "2023-01-04",
+            "score": 1.7,
+            "score_count": 10,
+            "visited_time": 33,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_8/images/8_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_8/images/8_1.jpg"
+            ]
+        },
+        {
+            "id": 9,
+            "name": "Eketiko",
+            "user_id": 175,
+            "content": "如果您步行前往凤凰岛,您将在桥后右手边看到直升机基地。体验取决于您想要尝试飞行的持续时间和区域。",
+            "time": "2025-03-18",
+            "score": 4.6,
+            "score_count": 5,
+            "visited_time": 32,
+            "img_list": [
+                "data/scenic_spots/spot_10/reviews/review_9/images/9_0.jpg",
+                "data/scenic_spots/spot_10/reviews/review_9/images/9_1.jpg",
+                "data/scenic_spots/spot_10/reviews/review_9/images/9_2.jpg"
+            ]
+        }
+    ],
+    "spot_id": 10
+}

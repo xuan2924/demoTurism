@@ -1734,3 +1734,53 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 | 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
 | 404 | `noteId` 不存在，或该游记不属于当前用户 |
 | 500 | 删除游记失败 |
+
+### 行程模块
+
+本模块用于保存景区/校园内部参观点顺序，和实时导航解耦。`Trip.spotId` 绑定外层 `Navigation.id`，`TripStop.internalPointId` 保存该景区 OSM 内部点位 ID。
+
+#### 23. 创建我的行程
+
+- **接口地址**: `POST /api/auth/me/trips`
+- **请求头**: `Authorization: <token>`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| title | string | 是 | 行程标题 |
+| spotId | number | 是 | 外层景区/校园 ID |
+| spotName | string | 是 | 外层景区/校园名称 |
+| source | string | 是 | `navigation` 或 `manual` |
+| strategy | string | 否 | `distance` / `time` / `transport` |
+| totalDistance | number | 否 | 路线总距离，单位米 |
+| totalDuration | number | 否 | 路线总耗时，单位秒 |
+| stops | object[] | 是 | 内部参观点，至少 1 个 |
+
+`stops[]` 字段：`internalPointId`、`internalPointName`、`displayOrder`。
+
+#### 24. 查询我的行程列表
+
+- **接口地址**: `GET /api/auth/me/trips?page=1&pageSize=10`
+- **请求头**: `Authorization: <token>`
+- **返回**: 分页行程摘要，包含 `stopCount`、`checkedInCount`、`status`、`source`、`strategy`、`totalDistance`、`totalDuration`。
+
+#### 25. 查询行程详情
+
+- **接口地址**: `GET /api/auth/me/trips/{tripId}`
+- **请求头**: `Authorization: <token>`
+- **返回**: 行程基础信息和按 `displayOrder` 排序的 `stops`。
+
+#### 26. 更新行程点打卡状态
+
+- **接口地址**: `PATCH /api/auth/me/trips/{tripId}/stops/{stopId}`
+- **请求头**: `Authorization: <token>`
+- **请求体**:
+
+```json
+{ "checkedIn": true }
+```
+
+#### 27. 删除我的行程
+
+- **接口地址**: `DELETE /api/auth/me/trips/{tripId}`
+- **请求头**: `Authorization: <token>`

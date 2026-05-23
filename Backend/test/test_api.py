@@ -96,6 +96,94 @@ async def test_route_spot_not_found_returns_404_with_envelope():
 
 
 @pytest.mark.asyncio
+async def test_indoor_buildings_returns_default_building_with_envelope():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.get("/api/indoor/buildings")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["message"] == "success"
+    assert body["data"] == [{
+        "id": "default",
+        "name": "默认室内建筑",
+        "floors": ["1L", "2L", "3L"],
+    }]
+
+
+@pytest.mark.asyncio
+async def test_indoor_map_unknown_building_returns_404_with_envelope():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.get("/api/indoor/buildings/unknown/map")
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_indoor_route_success_returns_shortest_distance_route():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post(
+            "/api/route/indoor",
+            json={
+                "buildingId": "default",
+                "origin": 1,
+                "destination": 5,
+                "waypoints": [],
+                "strategy": "distance",
+            },
+        )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["order"] == [1, 5]
+    assert body["data"]["segments"][0]["nodeIds"] == [1, 2, 4, 5]
+
+
+@pytest.mark.asyncio
+async def test_indoor_route_waypoints_too_many_returns_400_with_envelope():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post(
+            "/api/route/indoor",
+            json={
+                "buildingId": "default",
+                "origin": 1,
+                "destination": 5,
+                "waypoints": [1, 2, 3, 4, 5, 6],
+                "strategy": "distance",
+            },
+        )
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["code"] == 400
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_indoor_route_unknown_node_returns_404_with_envelope():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post(
+            "/api/route/indoor",
+            json={
+                "buildingId": "default",
+                "origin": 999,
+                "destination": 5,
+                "waypoints": [],
+                "strategy": "distance",
+            },
+        )
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
 async def test_spots_osm_not_found_returns_404_with_envelope():
     transport = ASGITransport(app=app)
     with patch("Backend.routers.spots.load_navigation_id_by_name", return_value=None):

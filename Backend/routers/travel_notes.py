@@ -27,6 +27,9 @@ router = APIRouter()
 
 class TravelNoteReviewReq(BaseModel):
     spotId: int = Field(gt=0)
+    navigationId: int | None = Field(default=None, gt=0)
+    internalPointId: int | None = Field(default=None, gt=0)
+    internalPointName: StrictStr | None = Field(default=None, max_length=100)
     score: int = Field(ge=1, le=5)
     content: StrictStr
     images: list[StrictStr] = Field(default_factory=list, max_length=9)
@@ -56,18 +59,33 @@ def _validate_create_request(req: TravelNoteCreateReq) -> dict:
 
     reviews = []
     seen_spot_ids: set[int] = set()
+    seen_internal_keys: set[tuple[int, int]] = set()
     seen_display_orders: set[int] = set()
     for review in req.reviews:
         content = _normalize_non_empty(review.content, "review.content")
-        if review.spotId in seen_spot_ids:
+        internal_point_name = None
+        if review.internalPointName is not None:
+            internal_point_name = _normalize_non_empty(review.internalPointName, "internalPointName")
+        if review.internalPointId is not None and internal_point_name is None:
+            raise HTTPException(status_code=400, detail="internalPointName 不能为空")
+        internal_key = (review.navigationId or review.spotId, review.internalPointId or 0)
+        if review.internalPointId is not None and internal_key in seen_internal_keys:
+            raise HTTPException(status_code=409, detail="同一篇游记内同一内部点位只能添加一次")
+        if review.internalPointId is None and review.spotId in seen_spot_ids:
             raise HTTPException(status_code=409, detail="同一篇游记内同一景点只能添加一次")
         if review.displayOrder in seen_display_orders:
             raise HTTPException(status_code=400, detail="displayOrder 不能重复")
-        seen_spot_ids.add(review.spotId)
+        if review.internalPointId is None:
+            seen_spot_ids.add(review.spotId)
+        else:
+            seen_internal_keys.add(internal_key)
         seen_display_orders.add(review.displayOrder)
         reviews.append(
             {
                 "spotId": review.spotId,
+                "navigationId": review.navigationId,
+                "internalPointId": review.internalPointId,
+                "internalPointName": internal_point_name,
                 "score": review.score,
                 "content": content,
                 "images": list(review.images),

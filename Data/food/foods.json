@@ -1,0 +1,1121 @@
+[
+    {
+        "id":  "food_001",
+        "name":  "老北京炸酱面",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "京味小吃",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂二楼",
+        "popularity":  2850,
+        "rating":  4.8,
+        "ratingCount":  909,
+        "distanceMeters":  167,
+        "description":  "正宗老北京风味炸酱面，面条劲道，酱香浓郁。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  18,
+        "price":  "18元",
+        "location":  "学一食堂二楼",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "京味小吃"
+                 ],
+        "keywords":  [
+                         "京味小吃",
+                         "学一食堂",
+                         "学一食堂二楼"
+                     ]
+    },
+    {
+        "id":  "food_002",
+        "name":  "麻辣香锅",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "学二食堂",
+        "window":  "学二食堂一楼",
+        "popularity":  3200,
+        "rating":  4.9,
+        "ratingCount":  1036,
+        "distanceMeters":  214,
+        "description":  "川味麻辣香锅，配菜丰富，麻辣鲜香。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  25,
+        "price":  "25元",
+        "location":  "学二食堂一楼",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "学二食堂",
+                         "学二食堂一楼",
+                         "重口味"
+                     ]
+    },
+    {
+        "id":  "food_003",
+        "name":  "意大利面",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  1890,
+        "rating":  4.6,
+        "ratingCount":  645,
+        "distanceMeters":  261,
+        "description":  "经典意大利面条，番茄肉酱浓郁。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  22,
+        "price":  "22元",
+        "location":  "西餐厅",
+        "signature":  true,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园西餐厅",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_004",
+        "name":  "宫保鸡丁",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "家常中餐",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂一楼",
+        "popularity":  2650,
+        "rating":  4.9,
+        "ratingCount":  900,
+        "distanceMeters":  308,
+        "description":  "经典川菜，鸡肉嫩滑，花生香脆。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  20,
+        "price":  "20元",
+        "location":  "学一食堂一楼",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "家常中餐"
+                 ],
+        "keywords":  [
+                         "家常中餐",
+                         "学一食堂",
+                         "学一食堂一楼"
+                     ]
+    },
+    {
+        "id":  "food_005",
+        "name":  "汉堡套餐",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园快餐店",
+        "window":  "快餐店窗口",
+        "popularity":  2100,
+        "rating":  4.6,
+        "ratingCount":  746,
+        "distanceMeters":  355,
+        "description":  "美式汉堡配薯条和可乐，分量足。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  28,
+        "price":  "28元",
+        "location":  "快餐店",
+        "signature":  true,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园快餐店",
+                         "快餐店窗口"
+                     ]
+    },
+    {
+        "id":  "food_006",
+        "name":  "红烧肉",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "家常中餐",
+        "restaurant":  "学二食堂",
+        "window":  "学二食堂二楼",
+        "popularity":  3100,
+        "rating":  4.9,
+        "ratingCount":  1077,
+        "distanceMeters":  402,
+        "description":  "传统红烧肉，肥瘦相间，入口即化。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  24,
+        "price":  "24元",
+        "location":  "学二食堂二楼",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "家常中餐"
+                 ],
+        "keywords":  [
+                         "家常中餐",
+                         "学二食堂",
+                         "学二食堂二楼"
+                     ]
+    },
+    {
+        "id":  "food_007",
+        "name":  "凯撒沙拉",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  1650,
+        "rating":  4.6,
+        "ratingCount":  516,
+        "distanceMeters":  449,
+        "description":  "新鲜蔬菜配凯撒酱，健康美味。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  16,
+        "price":  "16元",
+        "location":  "西餐厅",
+        "signature":  true,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "校园西餐厅",
+                         "清爽轻食",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_008",
+        "name":  "水煮鱼",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "风味美食街",
+        "window":  "川菜窗口",
+        "popularity":  2950,
+        "rating":  4.9,
+        "ratingCount":  940,
+        "distanceMeters":  496,
+        "description":  "四川特色水煮鱼，鱼肉鲜嫩，汤汁麻辣。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  32,
+        "price":  "32元",
+        "location":  "川菜窗口",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "风味美食街",
+                         "川菜窗口",
+                         "重口味"
+                     ]
+    },
+    {
+        "id":  "food_009",
+        "name":  "牛排套餐",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  2400,
+        "rating":  4.8,
+        "ratingCount":  786,
+        "distanceMeters":  543,
+        "description":  "嫩煎牛排配土豆泥和蔬菜。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  45,
+        "price":  "45元",
+        "location":  "西餐厅",
+        "signature":  true,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园西餐厅",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_010",
+        "name":  "糖醋里脊",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "家常中餐",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂二楼",
+        "popularity":  2750,
+        "rating":  4.8,
+        "ratingCount":  913,
+        "distanceMeters":  590,
+        "description":  "酸甜可口的糖醋里脊，外酥内嫩。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  22,
+        "price":  "22元",
+        "location":  "学一食堂二楼",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "家常中餐"
+                 ],
+        "keywords":  [
+                         "家常中餐",
+                         "学一食堂",
+                         "学一食堂二楼"
+                     ]
+    },
+    {
+        "id":  "food_011",
+        "name":  "披萨",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  2200,
+        "rating":  4.7,
+        "ratingCount":  760,
+        "distanceMeters":  637,
+        "description":  "意式薄底披萨，芝士浓郁。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  35,
+        "price":  "35元",
+        "location":  "西餐厅",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园西餐厅",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_012",
+        "name":  "麻婆豆腐",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "风味美食街",
+        "window":  "川菜窗口",
+        "popularity":  2300,
+        "rating":  4.7,
+        "ratingCount":  809,
+        "distanceMeters":  684,
+        "description":  "经典川菜，豆腐嫩滑，麻辣鲜香。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  15,
+        "price":  "15元",
+        "location":  "川菜窗口",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "风味美食街",
+                         "川菜窗口",
+                         "重口味",
+                         "高性价比"
+                     ]
+    },
+    {
+        "id":  "food_013",
+        "name":  "三明治",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园快餐店",
+        "window":  "快餐店窗口",
+        "popularity":  1800,
+        "rating":  4.6,
+        "ratingCount":  670,
+        "distanceMeters":  731,
+        "description":  "新鲜蔬菜和火腿制作的三明治。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  12,
+        "price":  "12元",
+        "location":  "快餐店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园快餐店",
+                         "清爽轻食",
+                         "早餐友好",
+                         "高性价比",
+                         "快餐店窗口"
+                     ]
+    },
+    {
+        "id":  "food_014",
+        "name":  "回锅肉",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "风味美食街",
+        "window":  "川菜窗口",
+        "popularity":  2850,
+        "rating":  4.9,
+        "ratingCount":  891,
+        "distanceMeters":  778,
+        "description":  "四川传统回锅肉，肥瘦相间，香辣下饭。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  26,
+        "price":  "26元",
+        "location":  "川菜窗口",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "风味美食街",
+                         "川菜窗口",
+                         "重口味"
+                     ]
+    },
+    {
+        "id":  "food_015",
+        "name":  "意式焗饭",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  1950,
+        "rating":  4.6,
+        "ratingCount":  627,
+        "distanceMeters":  825,
+        "description":  "芝士焗饭，香浓可口。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  24,
+        "price":  "24元",
+        "location":  "西餐厅",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园西餐厅",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_016",
+        "name":  "鱼香肉丝",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "学二食堂",
+        "window":  "学二食堂一楼",
+        "popularity":  2600,
+        "rating":  4.7,
+        "ratingCount":  848,
+        "distanceMeters":  872,
+        "description":  "经典川菜，酸甜微辣，下饭神器。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  18,
+        "price":  "18元",
+        "location":  "学二食堂一楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "学二食堂",
+                         "学二食堂一楼"
+                     ]
+    },
+    {
+        "id":  "food_017",
+        "name":  "炸鸡翅",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园快餐店",
+        "window":  "快餐店窗口",
+        "popularity":  2350,
+        "rating":  4.7,
+        "ratingCount":  788,
+        "distanceMeters":  159,
+        "description":  "香脆炸鸡翅，外酥内嫩。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  20,
+        "price":  "20元",
+        "location":  "快餐店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园快餐店",
+                         "快餐店窗口"
+                     ]
+    },
+    {
+        "id":  "food_018",
+        "name":  "蒜蓉西兰花",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "家常中餐",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂一楼",
+        "popularity":  1750,
+        "rating":  4.6,
+        "ratingCount":  619,
+        "distanceMeters":  206,
+        "description":  "清爽素菜，营养健康。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  12,
+        "price":  "12元",
+        "location":  "学一食堂一楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "家常中餐"
+                 ],
+        "keywords":  [
+                         "家常中餐",
+                         "学一食堂",
+                         "学一食堂一楼",
+                         "清爽轻食",
+                         "高性价比"
+                     ]
+    },
+    {
+        "id":  "food_019",
+        "name":  "奶昔",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "清凉饮品店",
+        "window":  "饮品店窗口",
+        "popularity":  1600,
+        "rating":  4.6,
+        "ratingCount":  590,
+        "distanceMeters":  253,
+        "description":  "浓郁香草奶昔，口感顺滑。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  15,
+        "price":  "15元",
+        "location":  "饮品店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "清凉饮品店",
+                         "休息补给",
+                         "高性价比",
+                         "饮品店窗口"
+                     ]
+    },
+    {
+        "id":  "food_020",
+        "name":  "土豆丝",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "京味小吃",
+        "restaurant":  "学二食堂",
+        "window":  "学二食堂二楼",
+        "popularity":  2100,
+        "rating":  4.6,
+        "ratingCount":  764,
+        "distanceMeters":  300,
+        "description":  "酸辣土豆丝，爽脆开胃。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  10,
+        "price":  "10元",
+        "location":  "学二食堂二楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "京味小吃"
+                 ],
+        "keywords":  [
+                         "京味小吃",
+                         "学二食堂",
+                         "学二食堂二楼",
+                         "重口味",
+                         "高性价比"
+                     ]
+    },
+    {
+        "id":  "food_021",
+        "name":  "芝士蛋糕",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "甜品小站",
+        "window":  "甜品店窗口",
+        "popularity":  1850,
+        "rating":  4.6,
+        "ratingCount":  578,
+        "distanceMeters":  347,
+        "description":  "免烤芝士蛋糕，口感丝滑。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  18,
+        "price":  "18元",
+        "location":  "甜品店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "甜品小站",
+                         "休息补给",
+                         "甜品店窗口"
+                     ]
+    },
+    {
+        "id":  "food_022",
+        "name":  "小笼包",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "京味小吃",
+        "restaurant":  "早餐包点铺",
+        "window":  "包子铺窗口",
+        "popularity":  3150,
+        "rating":  4.9,
+        "ratingCount":  1002,
+        "distanceMeters":  394,
+        "description":  "上海风味小笼包，汤汁鲜美。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  16,
+        "price":  "16元",
+        "location":  "包子铺",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "京味小吃"
+                 ],
+        "keywords":  [
+                         "京味小吃",
+                         "早餐包点铺",
+                         "早餐友好",
+                         "包子铺窗口"
+                     ]
+    },
+    {
+        "id":  "food_023",
+        "name":  "咖啡",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "校园咖啡厅",
+        "window":  "咖啡厅窗口",
+        "popularity":  2050,
+        "rating":  4.7,
+        "ratingCount":  677,
+        "distanceMeters":  441,
+        "description":  "现磨美式咖啡，香浓提神。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  12,
+        "price":  "12元",
+        "location":  "咖啡厅",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "校园咖啡厅",
+                         "休息补给",
+                         "高性价比",
+                         "咖啡厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_024",
+        "name":  "煎饺",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "京味小吃",
+        "restaurant":  "早餐包点铺",
+        "window":  "包子铺窗口",
+        "popularity":  2450,
+        "rating":  4.8,
+        "ratingCount":  820,
+        "distanceMeters":  488,
+        "description":  "底部金黄的煎饺，外酥内嫩。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  14,
+        "price":  "14元",
+        "location":  "包子铺",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "京味小吃"
+                 ],
+        "keywords":  [
+                         "京味小吃",
+                         "早餐包点铺",
+                         "早餐友好",
+                         "高性价比",
+                         "包子铺窗口"
+                     ]
+    },
+    {
+        "id":  "food_025",
+        "name":  "担担面",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "风味美食街",
+        "window":  "川菜窗口",
+        "popularity":  2780,
+        "rating":  4.8,
+        "ratingCount":  941,
+        "distanceMeters":  535,
+        "description":  "四川特色担担面，麻辣鲜香。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  19,
+        "price":  "19元",
+        "location":  "川菜窗口",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "风味美食街",
+                         "川菜窗口",
+                         "重口味"
+                     ]
+    },
+    {
+        "id":  "food_026",
+        "name":  "法式吐司",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  1920,
+        "rating":  4.6,
+        "ratingCount":  690,
+        "distanceMeters":  582,
+        "description":  "香甜法式吐司配枫糖浆。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  16,
+        "price":  "16元",
+        "location":  "西餐厅",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园西餐厅",
+                         "早餐友好",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_027",
+        "name":  "口水鸡",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "风味美食街",
+        "window":  "川菜窗口",
+        "popularity":  2680,
+        "rating":  4.8,
+        "ratingCount":  946,
+        "distanceMeters":  629,
+        "description":  "四川口水鸡，麻辣爽口。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  23,
+        "price":  "23元",
+        "location":  "川菜窗口",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "风味美食街",
+                         "川菜窗口",
+                         "重口味"
+                     ]
+    },
+    {
+        "id":  "food_028",
+        "name":  "烤鸡腿",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园快餐店",
+        "window":  "快餐店窗口",
+        "popularity":  2250,
+        "rating":  4.7,
+        "ratingCount":  703,
+        "distanceMeters":  676,
+        "description":  "香烤鸡腿，外焦里嫩。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  18,
+        "price":  "18元",
+        "location":  "快餐店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园快餐店",
+                         "快餐店窗口"
+                     ]
+    },
+    {
+        "id":  "food_029",
+        "name":  "蛋炒饭",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "京味小吃",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂一楼",
+        "popularity":  2400,
+        "rating":  4.8,
+        "ratingCount":  768,
+        "distanceMeters":  723,
+        "description":  "经典蛋炒饭，粒粒分明。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  12,
+        "price":  "12元",
+        "location":  "学一食堂一楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "京味小吃"
+                 ],
+        "keywords":  [
+                         "京味小吃",
+                         "学一食堂",
+                         "学一食堂一楼",
+                         "高性价比"
+                     ]
+    },
+    {
+        "id":  "food_030",
+        "name":  "意式咖啡",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "校园咖啡厅",
+        "window":  "咖啡厅窗口",
+        "popularity":  1780,
+        "rating":  4.5,
+        "ratingCount":  592,
+        "distanceMeters":  770,
+        "description":  "浓郁意式浓缩咖啡。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  15,
+        "price":  "15元",
+        "location":  "咖啡厅",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "校园咖啡厅",
+                         "休息补给",
+                         "高性价比",
+                         "咖啡厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_031",
+        "name":  "酸菜鱼",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "川湘菜",
+        "restaurant":  "风味美食街",
+        "window":  "川菜窗口",
+        "popularity":  3050,
+        "rating":  4.9,
+        "ratingCount":  1007,
+        "distanceMeters":  817,
+        "description":  "酸菜鱼片，酸辣开胃。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  30,
+        "price":  "30元",
+        "location":  "川菜窗口",
+        "signature":  true,
+        "tags":  [
+                     "中式",
+                     "川湘菜"
+                 ],
+        "keywords":  [
+                         "川湘菜",
+                         "风味美食街",
+                         "川菜窗口",
+                         "重口味"
+                     ]
+    },
+    {
+        "id":  "food_032",
+        "name":  "烤面包",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园西餐厅",
+        "window":  "西餐厅窗口",
+        "popularity":  1650,
+        "rating":  4.6,
+        "ratingCount":  588,
+        "distanceMeters":  864,
+        "description":  "香脆烤面包配黄油。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  8,
+        "price":  "8元",
+        "location":  "西餐厅",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园西餐厅",
+                         "早餐友好",
+                         "高性价比",
+                         "西餐厅窗口"
+                     ]
+    },
+    {
+        "id":  "food_033",
+        "name":  "青椒肉丝",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "家常中餐",
+        "restaurant":  "学二食堂",
+        "window":  "学二食堂一楼",
+        "popularity":  2350,
+        "rating":  4.7,
+        "ratingCount":  824,
+        "distanceMeters":  151,
+        "description":  "家常青椒肉丝，清香爽口。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  16,
+        "price":  "16元",
+        "location":  "学二食堂一楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "家常中餐"
+                 ],
+        "keywords":  [
+                         "家常中餐",
+                         "学二食堂",
+                         "学二食堂一楼"
+                     ]
+    },
+    {
+        "id":  "food_034",
+        "name":  "热狗",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园快餐店",
+        "window":  "快餐店窗口",
+        "popularity":  1950,
+        "rating":  4.7,
+        "ratingCount":  717,
+        "distanceMeters":  198,
+        "description":  "美式热狗配芥末酱。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  14,
+        "price":  "14元",
+        "location":  "快餐店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园快餐店",
+                         "高性价比",
+                         "快餐店窗口"
+                     ]
+    },
+    {
+        "id":  "food_035",
+        "name":  "白切鸡",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "粤式清淡",
+        "restaurant":  "学二食堂",
+        "window":  "学二食堂二楼",
+        "popularity":  2550,
+        "rating":  4.7,
+        "ratingCount":  797,
+        "distanceMeters":  245,
+        "description":  "广式白切鸡，清淡鲜美。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  25,
+        "price":  "25元",
+        "location":  "学二食堂二楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "粤式清淡"
+                 ],
+        "keywords":  [
+                         "粤式清淡",
+                         "学二食堂",
+                         "学二食堂二楼"
+                     ]
+    },
+    {
+        "id":  "food_036",
+        "name":  "薯条",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "西式简餐",
+        "restaurant":  "校园快餐店",
+        "window":  "快餐店窗口",
+        "popularity":  2150,
+        "rating":  4.6,
+        "ratingCount":  690,
+        "distanceMeters":  292,
+        "description":  "金黄薯条，香脆可口。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  10,
+        "price":  "10元",
+        "location":  "快餐店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "西式简餐"
+                 ],
+        "keywords":  [
+                         "西式简餐",
+                         "校园快餐店",
+                         "高性价比",
+                         "快餐店窗口"
+                     ]
+    },
+    {
+        "id":  "food_037",
+        "name":  "蒸蛋羹",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "京味小吃",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂二楼",
+        "popularity":  1850,
+        "rating":  4.6,
+        "ratingCount":  614,
+        "distanceMeters":  339,
+        "description":  "嫩滑蒸蛋羹，营养丰富。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  8,
+        "price":  "8元",
+        "location":  "学一食堂二楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "京味小吃"
+                 ],
+        "keywords":  [
+                         "京味小吃",
+                         "学一食堂",
+                         "学一食堂二楼",
+                         "清爽轻食",
+                         "高性价比"
+                     ]
+    },
+    {
+        "id":  "food_038",
+        "name":  "果汁",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "清凉饮品店",
+        "window":  "饮品店窗口",
+        "popularity":  1750,
+        "rating":  4.6,
+        "ratingCount":  601,
+        "distanceMeters":  386,
+        "description":  "新鲜果汁，维生素丰富。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  12,
+        "price":  "12元",
+        "location":  "饮品店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "清凉饮品店",
+                         "清爽轻食",
+                         "休息补给",
+                         "高性价比",
+                         "饮品店窗口"
+                     ]
+    },
+    {
+        "id":  "food_039",
+        "name":  "红烧茄子",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "家常中餐",
+        "restaurant":  "学一食堂",
+        "window":  "学一食堂一楼",
+        "popularity":  2200,
+        "rating":  4.7,
+        "ratingCount":  760,
+        "distanceMeters":  433,
+        "description":  "红烧茄子，软糯香甜。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  14,
+        "price":  "14元",
+        "location":  "学一食堂一楼",
+        "signature":  false,
+        "tags":  [
+                     "中式",
+                     "家常中餐"
+                 ],
+        "keywords":  [
+                         "家常中餐",
+                         "学一食堂",
+                         "学一食堂一楼",
+                         "高性价比"
+                     ]
+    },
+    {
+        "id":  "food_040",
+        "name":  "华夫饼",
+        "spotName":  "北京邮电大学",
+        "placeId":  "place_001",
+        "cuisine":  "饮品甜点",
+        "restaurant":  "甜品小站",
+        "window":  "甜品店窗口",
+        "popularity":  1880,
+        "rating":  4.5,
+        "ratingCount":  678,
+        "distanceMeters":  480,
+        "description":  "比利时华夫饼配蜂蜜。适合在游览途中就近用餐，出餐稳定，游客和学生评价较高。",
+        "avgPrice":  20,
+        "price":  "20元",
+        "location":  "甜品店",
+        "signature":  false,
+        "tags":  [
+                     "西式",
+                     "饮品甜点"
+                 ],
+        "keywords":  [
+                         "饮品甜点",
+                         "甜品小站",
+                         "休息补给",
+                         "甜品店窗口"
+                     ]
+    }
+]

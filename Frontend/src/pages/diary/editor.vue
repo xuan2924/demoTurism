@@ -9,7 +9,9 @@ import DiarySpotPickerSheet from '../../components/diary/DiarySpotPickerSheet.vu
 import SpotReviewEditorCard from '../../components/diary/SpotReviewEditorCard.vue'
 import { useDiaryEditor } from '../../composables/useDiaryEditor'
 import {
+  clearDiaryTripDraft,
   clearDiaryPreviewDraft,
+  loadDiaryTripDraft,
   publishDiaryNote,
   saveDiaryPreviewDraft,
 } from '../../utils/diary-note'
@@ -155,6 +157,11 @@ onLoad(() => {
     if (!allowed) {
       return
     }
+    const tripDraft = loadDiaryTripDraft()
+    if (tripDraft) {
+      editor.replaceDraft(tripDraft)
+      clearDiaryTripDraft()
+    }
     loadSpots()
   })()
 })
@@ -207,6 +214,7 @@ onUnload(() => {
             :local-id="review.localId"
             :display-order="review.displayOrder"
             :spot-name="review.spotName"
+            :internal-point-name="review.internalPointName"
             :score="review.score"
             :content="review.content"
             :images="review.images"
@@ -519,4 +527,3 @@ onUnload(() => {
   color: #ffffff;
 }
 </style>
-

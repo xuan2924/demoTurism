@@ -153,6 +153,9 @@ CREATE TABLE IF NOT EXISTS `SpotReview` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `travel_note_id` BIGINT NOT NULL,
   `spot_id` BIGINT NOT NULL,
+  `navigation_id` BIGINT NULL DEFAULT NULL,
+  `internal_point_id` BIGINT NULL DEFAULT NULL,
+  `internal_point_name` VARCHAR(100) NULL DEFAULT NULL,
   `score` TINYINT NOT NULL,
   `content` MEDIUMBLOB NOT NULL,
   `images` JSON NOT NULL,
@@ -160,7 +163,7 @@ CREATE TABLE IF NOT EXISTS `SpotReview` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_note_spot` (`travel_note_id`, `spot_id`),
+  UNIQUE KEY `uk_note_spot_internal` (`travel_note_id`, `spot_id`, `internal_point_id`),
   UNIQUE KEY `uk_note_order` (`travel_note_id`, `display_order`),
   KEY `idx_spot_review_spot_created` (`spot_id`, `created_at`),
   KEY `idx_spot_review_note_order` (`travel_note_id`, `display_order`),
@@ -170,6 +173,10 @@ CREATE TABLE IF NOT EXISTS `SpotReview` (
     ON DELETE CASCADE,
   CONSTRAINT `fk_spot_review_spot_id`
     FOREIGN KEY (`spot_id`) REFERENCES `Navigation`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+  CONSTRAINT `fk_spot_review_navigation_id`
+    FOREIGN KEY (`navigation_id`) REFERENCES `Navigation`(`id`)
     ON UPDATE CASCADE
     ON DELETE RESTRICT,
   CHECK (`display_order` > 0),
@@ -187,6 +194,56 @@ CREATE TABLE IF NOT EXISTS `SpotReview` (
       `images`
     )
   )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `Trip` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `spot_id` BIGINT NOT NULL,
+  `title` VARCHAR(100) NOT NULL,
+  `source` VARCHAR(16) NOT NULL,
+  `strategy` VARCHAR(16) NULL DEFAULT NULL,
+  `status` VARCHAR(16) NOT NULL DEFAULT 'planned',
+  `total_distance` INT NULL DEFAULT NULL,
+  `total_duration` INT NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_trip_user_updated` (`user_id`, `updated_at`),
+  KEY `idx_trip_spot` (`spot_id`),
+  CONSTRAINT `fk_trip_user_id`
+    FOREIGN KEY (`user_id`) REFERENCES `User`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_trip_spot_id`
+    FOREIGN KEY (`spot_id`) REFERENCES `Navigation`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+  CHECK (`source` IN ('navigation', 'manual')),
+  CHECK (`status` IN ('planned', 'active', 'completed')),
+  CHECK (`total_distance` IS NULL OR `total_distance` >= 0),
+  CHECK (`total_duration` IS NULL OR `total_duration` >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `TripStop` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `trip_id` BIGINT NOT NULL,
+  `internal_point_id` BIGINT NOT NULL,
+  `internal_point_name` VARCHAR(100) NOT NULL,
+  `display_order` INT NOT NULL,
+  `checked_in` BOOLEAN NOT NULL DEFAULT FALSE,
+  `checked_in_at` DATETIME NULL DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_trip_stop_internal_point` (`trip_id`, `internal_point_id`),
+  UNIQUE KEY `uk_trip_stop_order` (`trip_id`, `display_order`),
+  KEY `idx_trip_stop_trip_order` (`trip_id`, `display_order`),
+  CONSTRAINT `fk_trip_stop_trip_id`
+    FOREIGN KEY (`trip_id`) REFERENCES `Trip`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CHECK (`display_order` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS `Token` (
@@ -291,4 +348,3 @@ BEGIN
 END$$
 
 DELIMITER ;
-

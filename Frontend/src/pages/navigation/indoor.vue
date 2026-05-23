@@ -30,6 +30,27 @@
         <text class="building-label">室内楼宇</text>
         <text class="building-name">{{ buildingName }}</text>
       </view>
+
+      <view class="map-info-panel">
+        <view class="map-info-main">
+          <text class="map-info-floor">{{ currentFloor || '--' }}</text>
+          <text class="map-info-copy">{{ activeFloorStats.nodeCount }} 个点位 · {{ activeFloorStats.edgeCount }} 条通道</text>
+        </view>
+        <view class="map-legend">
+          <view class="legend-item">
+            <view class="legend-dot legend-dot-room"></view>
+            <text class="legend-text">点位</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-dot legend-dot-elevator"></view>
+            <text class="legend-text">电梯/换层</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-line"></view>
+            <text class="legend-text">路线</text>
+          </view>
+        </view>
+      </view>
     </view>
 
     <view class="content-area">
@@ -177,6 +198,21 @@ const strategyItems: Array<{ key: IndoorStrategyType; label: string; note: strin
 
 const floors = computed(() => indoorMap.value?.floors || [])
 
+const activeFloorStats = computed(() => {
+  if (!indoorMap.value || !currentFloor.value) {
+    return { nodeCount: 0, edgeCount: 0 }
+  }
+  const indexes = buildIndoorIndexes(indoorMap.value)
+  return {
+    nodeCount: indoorMap.value.nodes.filter((node) => node.floor === currentFloor.value).length,
+    edgeCount: indoorMap.value.edges.filter((edge) => {
+      const start = indexes.nodeMap.get(edge.startNode)
+      const end = indexes.nodeMap.get(edge.endNode)
+      return Boolean(start && end && (start.floor === currentFloor.value || end.floor === currentFloor.value))
+    }).length,
+  }
+})
+
 const pathList = computed<PathListItem[]>(() => {
   if (!routeResult.value || !indoorMap.value) return []
 
@@ -228,6 +264,15 @@ function formatDuration(duration?: number) {
   if (duration <= 0) return '0min'
   if (duration < 60) return '<1min'
   return `${Math.round(duration / 60)}min`
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 function goPage(url: string) {
@@ -484,12 +529,21 @@ function renderSelectedNodes() {
           : '#f59e0b'
 
       L.circleMarker([node.lat, node.lon], {
-        radius: 9,
+        radius: 10,
         color,
         fillColor: '#ffffff',
         fillOpacity: 1,
         weight: 3,
       }).bindTooltip(`${point.role === 'origin' ? '起点' : point.role === 'destination' ? '终点' : '途经点'}: ${node.name}`).addTo(group)
+      L.marker([node.lat, node.lon], {
+        interactive: false,
+        icon: L.divIcon({
+          className: 'indoor-selected-label-anchor',
+          html: `<span class="indoor-selected-label">${point.role === 'origin' ? '起点' : point.role === 'destination' ? '终点' : '途经'} · ${escapeHtml(node.name)}</span>`,
+          iconSize: [1, 1],
+          iconAnchor: [-10, 42],
+        }),
+      }).addTo(group)
     })
 
   selectedLayer = group
@@ -636,6 +690,89 @@ onBackPress(() => {
   color: #19324f;
   line-height: 1.2;
   font-weight: 700;
+}
+
+.map-info-panel {
+  position: absolute;
+  right: 28rpx;
+  bottom: 26rpx;
+  z-index: 3;
+  width: 360rpx;
+  max-width: calc(100% - 340rpx);
+  padding: 18rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(232, 238, 245, 0.92);
+  backdrop-filter: blur(18rpx);
+  box-shadow: 0 18rpx 32rpx rgba(39, 88, 171, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  box-sizing: border-box;
+}
+
+.map-info-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.map-info-floor {
+  font-size: 34rpx;
+  line-height: 1;
+  color: #1d3557;
+  font-weight: 800;
+}
+
+.map-info-copy {
+  min-width: 0;
+  font-size: 20rpx;
+  line-height: 1.2;
+  color: #64748b;
+  text-align: right;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx 16rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  border: 4rpx solid #ffffff;
+  box-shadow: 0 4rpx 10rpx rgba(30, 41, 59, 0.16);
+}
+
+.legend-dot-room {
+  background: #2563eb;
+}
+
+.legend-dot-elevator {
+  background: #7c3aed;
+}
+
+.legend-line {
+  width: 34rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #ef4444;
+  box-shadow: 0 0 0 4rpx rgba(239, 68, 68, 0.14);
+}
+
+.legend-text {
+  font-size: 20rpx;
+  line-height: 1;
+  color: #53657c;
 }
 
 .floor-nav {
@@ -946,5 +1083,107 @@ onBackPress(() => {
 .strategy-card.active .strategy-label,
 .strategy-card.active .strategy-note {
   color: #f5fbf7;
+}
+
+:deep(.indoor-node-label-anchor),
+:deep(.indoor-route-chip-anchor),
+:deep(.indoor-selected-label-anchor) {
+  background: transparent;
+  border: none;
+}
+
+:deep(.indoor-node-label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 128px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.86);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+  color: #1f2937;
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+:deep(.indoor-node-label b) {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+:deep(.indoor-label-room b) {
+  background: #2563eb;
+}
+
+:deep(.indoor-label-elevator b) {
+  background: #7c3aed;
+}
+
+:deep(.indoor-label-entry b) {
+  background: #059669;
+}
+
+:deep(.indoor-label-service b) {
+  background: #0284c7;
+}
+
+:deep(.indoor-label-stair b) {
+  background: #ea580c;
+}
+
+:deep(.indoor-route-chip) {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.24);
+  pointer-events: none;
+}
+
+:deep(.indoor-selected-label) {
+  display: inline-flex;
+  align-items: center;
+  max-width: 148px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+  pointer-events: none;
+}
+
+@media (max-width: 430px) {
+  .map-info-panel {
+    left: 32rpx;
+    right: auto;
+    bottom: 132rpx;
+    width: auto;
+    max-width: calc(100% - 64rpx);
+  }
 }
 </style>

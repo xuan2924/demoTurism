@@ -26,6 +26,9 @@ def _serialize_spot_review(review: SpotReview, spot_name: str) -> dict:
         "id": review.id,
         "spotId": review.spot_id,
         "spotName": spot_name,
+        "navigationId": review.navigation_id,
+        "internalPointId": review.internal_point_id,
+        "internalPointName": review.internal_point_name,
         "score": review.score,
         "content": review.get_content_text(),
         "images": list(review.images or []),
@@ -185,9 +188,21 @@ def _validate_review_payloads(reviews: list[dict]) -> None:
     if not reviews:
         raise ValueError("请至少添加一个景点段落")
 
-    spot_ids = [review["spotId"] for review in reviews]
-    if len(set(spot_ids)) != len(spot_ids):
+    plain_spot_ids = [
+        review["spotId"]
+        for review in reviews
+        if review.get("internalPointId") is None
+    ]
+    if len(set(plain_spot_ids)) != len(plain_spot_ids):
         raise RuntimeError("同一篇游记内同一景点只能添加一次")
+
+    internal_keys = [
+        (review.get("navigationId") or review["spotId"], review.get("internalPointId"))
+        for review in reviews
+        if review.get("internalPointId") is not None
+    ]
+    if len(set(internal_keys)) != len(internal_keys):
+        raise RuntimeError("同一篇游记内同一内部点位只能添加一次")
 
     display_orders = [review["displayOrder"] for review in reviews]
     if len(set(display_orders)) != len(display_orders):
@@ -220,6 +235,9 @@ async def create_travel_note(db: AsyncSession, current_user: User, payload: dict
         review = SpotReview(
             travel_note_id=note.id,
             spot_id=review_payload["spotId"],
+            navigation_id=review_payload.get("navigationId"),
+            internal_point_id=review_payload.get("internalPointId"),
+            internal_point_name=review_payload.get("internalPointName"),
             score=review_payload["score"],
             images=list(review_payload["images"]),
             display_order=review_payload["displayOrder"],

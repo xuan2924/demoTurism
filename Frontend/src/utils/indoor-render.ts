@@ -59,6 +59,32 @@ export function getIndoorRouteFloorFragments(
 }
 
 // #ifdef H5 || APP-PLUS
+function getNodeTheme(type: string) {
+  const normalized = type || ''
+  if (normalized.includes('电梯')) {
+    return { color: '#7c3aed', fillColor: '#ede9fe', labelClass: 'indoor-label-elevator', short: '梯' }
+  }
+  if (normalized.includes('入口') || normalized.includes('出口') || normalized.includes('门')) {
+    return { color: '#059669', fillColor: '#d1fae5', labelClass: 'indoor-label-entry', short: '门' }
+  }
+  if (normalized.includes('卫生间') || normalized.includes('洗手间')) {
+    return { color: '#0284c7', fillColor: '#e0f2fe', labelClass: 'indoor-label-service', short: '卫' }
+  }
+  if (normalized.includes('楼梯')) {
+    return { color: '#ea580c', fillColor: '#ffedd5', labelClass: 'indoor-label-stair', short: '梯' }
+  }
+  return { color: '#2563eb', fillColor: '#dbeafe', labelClass: 'indoor-label-room', short: '点' }
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 export function renderIndoorFloor(
   L: typeof import('leaflet'),
   map: LeafletMap,
@@ -73,24 +99,44 @@ export function renderIndoorFloor(
     const start = indexes.nodeMap.get(edge.startNode)
     const end = indexes.nodeMap.get(edge.endNode)
     if (!start || !end) return
+    const sameFloor = start.floor === end.floor
     L.polyline([[start.lat, start.lon], [end.lat, end.lon]], {
-      color: start.floor === end.floor ? '#94a3b8' : '#64748b',
-      weight: start.floor === end.floor ? 2 : 3,
-      opacity: start.floor === end.floor ? 0.64 : 0.9,
-      dashArray: start.floor === end.floor ? undefined : '4,6',
+      color: sameFloor ? '#cbd5e1' : '#8b5cf6',
+      weight: sameFloor ? 7 : 6,
+      opacity: sameFloor ? 0.34 : 0.18,
+      lineCap: 'round',
+    }).addTo(group)
+    L.polyline([[start.lat, start.lon], [end.lat, end.lon]], {
+      color: sameFloor ? '#64748b' : '#7c3aed',
+      weight: sameFloor ? 2.5 : 3,
+      opacity: sameFloor ? 0.76 : 0.92,
+      dashArray: sameFloor ? undefined : '5,7',
+      lineCap: 'round',
     }).addTo(group)
   })
 
   indoorMap.nodes
     .filter((node) => node.floor === floor)
     .forEach((node) => {
+      const theme = getNodeTheme(node.type)
+      const radius = node.type === '电梯' ? 7 : 5
       L.circleMarker([node.lat, node.lon], {
-        radius: node.type === '电梯' ? 6 : 4,
-        color: node.type === '电梯' ? '#0f766e' : '#2563eb',
-        fillColor: node.type === '电梯' ? '#14b8a6' : '#60a5fa',
-        fillOpacity: 0.9,
-        weight: 1,
-      }).bindTooltip(node.name).addTo(group)
+        radius,
+        color: '#ffffff',
+        fillColor: theme.color,
+        fillOpacity: 0.96,
+        weight: 2,
+      }).bindTooltip(`${node.name}${node.type ? ` · ${node.type}` : ''}`).addTo(group)
+
+      L.marker([node.lat, node.lon], {
+        interactive: false,
+        icon: L.divIcon({
+          className: 'indoor-node-label-anchor',
+          html: `<span class="indoor-node-label ${theme.labelClass}"><b>${theme.short}</b>${escapeHtml(node.name)}</span>`,
+          iconSize: [1, 1],
+          iconAnchor: [-8, 24],
+        }),
+      }).addTo(group)
     })
 
   getIndoorRouteFloorFragments(route, indexes, floor).forEach((nodeIds) => {
@@ -100,10 +146,32 @@ export function renderIndoorFloor(
       .map((node) => [node!.lat, node!.lon] as [number, number])
     if (points.length >= 2) {
       L.polyline(points, {
-        color: '#ef4444',
-        weight: 5,
+        color: '#ffffff',
+        weight: 10,
         opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round',
       }).addTo(group)
+      L.polyline(points, {
+        color: '#ef4444',
+        weight: 5.5,
+        opacity: 0.94,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(group)
+
+      const middle = points[Math.floor((points.length - 1) / 2)]
+      if (middle) {
+        L.marker(middle, {
+          interactive: false,
+          icon: L.divIcon({
+            className: 'indoor-route-chip-anchor',
+            html: '<span class="indoor-route-chip">路线</span>',
+            iconSize: [1, 1],
+            iconAnchor: [18, 18],
+          }),
+        }).addTo(group)
+      }
     }
   })
 

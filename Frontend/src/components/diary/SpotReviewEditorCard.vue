@@ -5,6 +5,7 @@ interface Props {
   localId: string
   displayOrder: number
   spotName: string
+  internalPointName?: string
   score: number | null
   content: string
   images: string[]
@@ -48,7 +49,8 @@ function previewImage(image: string) {
       <view class="review-heading">
         <text class="review-index">{{ String(displayOrder).padStart(2, '0') }}</text>
         <view class="review-spot-copy">
-          <text class="review-spot-name">{{ spotName || '选择景点' }}</text>
+          <text class="review-spot-name">{{ internalPointName || spotName || '选择景点' }}</text>
+          <text v-if="internalPointName && spotName" class="review-spot-parent">{{ spotName }}</text>
           <text class="review-spot-subtitle">这一段只描述这一个景点，并单独打分</text>
         </view>
       </view>
@@ -191,6 +193,13 @@ function previewImage(image: string) {
   font-size: 22rpx;
   line-height: 1.4;
   color: #7e90a7;
+}
+
+.review-spot-parent {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #567190;
 }
 
 .review-head-actions {

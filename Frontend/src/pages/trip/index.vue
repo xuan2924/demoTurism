@@ -6,6 +6,7 @@ import { createTrip, fetchMyTrips, type TripSummary } from '../../utils/trip-api
 import { ensureAuthenticated } from '../../utils/auth-api'
 import { getAllSpots, type SpotItem } from '../../utils/spot-api'
 import { getInternalSpots, type InternalSpotItem } from '../../utils/internal-spot'
+import { requestSpotOsm } from '../../utils/osm-api'
 import type { OverpassJson } from '../../utils/osm-render'
 
 type FilterKey = 'all' | 'planned' | 'active' | 'completed'
@@ -18,14 +19,24 @@ interface TabItem {
   path: string
 }
 
+interface DraftTripSegment {
+  spotId: number
+  spotName: string
+  displayOrder: number
+  stops: InternalSpotItem[]
+}
+
 const trips = ref<TripSummary[]>([])
 const allSpots = ref<SpotItem[]>([])
 const internalSpots = ref<InternalSpotItem[]>([])
 const selectedStops = ref<InternalSpotItem[]>([])
+const draftSegments = ref<DraftTripSegment[]>([])
 const loading = shallowRef(false)
 const creating = shallowRef(false)
+const loadingInternal = shallowRef(false)
 const filterKey = shallowRef<FilterKey>('all')
 const selectedSpotName = shallowRef('')
+const spotKeyword = shallowRef('')
 
 const tabs: TabItem[] = [
   { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
@@ -54,6 +65,16 @@ const currentSpot = computed(() =>
 
 const selectedStopIds = computed(() => new Set(selectedStops.value.map((stop) => stop.id)))
 const suggestedStops = computed(() => internalSpots.value.slice(0, 12))
+const plannerSpotOptions = computed(() => {
+  const keyword = spotKeyword.value.trim().toLowerCase()
+  if (!keyword) {
+    return allSpots.value.slice(0, 8)
+  }
+  return allSpots.value
+    .filter((spot) => spot.name.toLowerCase().includes(keyword) || spot.initial.toLowerCase().includes(keyword))
+    .slice(0, 24)
+})
+const currentDraftSpot = computed(() => currentSpot.value)
 
 function statusLabel(status: TripSummary['status']) {
   if (status === 'active') return '进行中'
@@ -118,6 +139,26 @@ function loadManualSpotContext() {
   internalSpots.value = getInternalSpots(osm)
 }
 
+async function selectDraftSpot(spot: SpotItem) {
+  if (loadingInternal.value) return
+  selectedSpotName.value = spot.name
+  spotKeyword.value = spot.name
+  selectedStops.value = []
+  loadingInternal.value = true
+  try {
+    const osm = await requestSpotOsm(spot.name)
+    internalSpots.value = getInternalSpots(osm)
+    uni.setStorageSync('selectedSpot', spot.name)
+    uni.setStorageSync('currentOsmData', osm)
+    uni.setStorageSync('currentOsmSpotName', spot.name)
+  } catch (error) {
+    internalSpots.value = []
+    uni.showToast({ title: error instanceof Error ? error.message : '景点点位加载失败', icon: 'none' })
+  } finally {
+    loadingInternal.value = false
+  }
+}
+
 function toggleStop(stop: InternalSpotItem) {
   if (selectedStopIds.value.has(stop.id)) {
     selectedStops.value = selectedStops.value.filter((item) => item.id !== stop.id)
@@ -126,32 +167,64 @@ function toggleStop(stop: InternalSpotItem) {
   selectedStops.value = [...selectedStops.value, stop]
 }
 
-async function handleCreateManualTrip() {
-  if (creating.value) return
-  if (!currentSpot.value) {
-    uni.showToast({ title: '请先在导航页选择景区', icon: 'none' })
+function addDraftSegment() {
+  if (!currentDraftSpot.value) {
+    uni.showToast({ title: '请先选择大景点', icon: 'none' })
     return
   }
-  if (!selectedStops.value.length) {
-    uni.showToast({ title: '请至少选择 1 个参观点', icon: 'none' })
+  if (!selectedStops.value.length && internalSpots.value.length) {
+    uni.showToast({ title: '请至少选择 1 个内部点位', icon: 'none' })
+    return
+  }
+
+  const nextSegment: DraftTripSegment = {
+    spotId: currentDraftSpot.value.id,
+    spotName: currentDraftSpot.value.name,
+    displayOrder: draftSegments.value.length + 1,
+    stops: [...selectedStops.value],
+  }
+  draftSegments.value = [...draftSegments.value, nextSegment].map((segment, index) => ({
+    ...segment,
+    displayOrder: index + 1,
+  }))
+  selectedStops.value = []
+}
+
+function removeDraftSegment(index: number) {
+  draftSegments.value = draftSegments.value
+    .filter((_, currentIndex) => currentIndex !== index)
+    .map((segment, nextIndex) => ({ ...segment, displayOrder: nextIndex + 1 }))
+}
+
+async function handleCreateManualTrip() {
+  if (creating.value) return
+  if (!draftSegments.value.length) {
+    uni.showToast({ title: '请先添加至少 1 个大景点段', icon: 'none' })
     return
   }
 
   creating.value = true
   try {
+    const titleSpots = draftSegments.value.map((segment) => segment.spotName).slice(0, 3)
     const detail = await createTrip({
-      title: `${selectedSpotName.value}自定义行程`,
-      spotId: currentSpot.value.id,
-      spotName: selectedSpotName.value,
+      title: `${titleSpots.join('-')}行程`,
+      spotId: draftSegments.value[0].spotId,
+      spotName: draftSegments.value[0].spotName,
       source: 'manual',
-      stops: selectedStops.value.map((stop, index) => ({
-        internalPointId: stop.id,
-        internalPointName: stop.name,
-        displayOrder: index + 1,
+      segments: draftSegments.value.map((segment, segmentIndex) => ({
+        spotId: segment.spotId,
+        spotName: segment.spotName,
+        displayOrder: segmentIndex + 1,
+        stops: segment.stops.map((stop, stopIndex) => ({
+          internalPointId: stop.id,
+          internalPointName: stop.name,
+          displayOrder: stopIndex + 1,
+        })),
       })),
     })
     uni.showToast({ title: '行程已创建', icon: 'none' })
     selectedStops.value = []
+    draftSegments.value = []
     await loadTrips()
     uni.navigateTo({ url: `/pages/trip/detail?tripId=${detail.id}` })
   } catch (error) {
@@ -191,27 +264,79 @@ onShow(() => {
         <view class="quick-card">
           <view class="quick-head">
             <view>
-              <text class="quick-title">手动创建行程</text>
-              <text class="quick-desc">{{ selectedSpotName || '先在导航页选择一个景区/校园' }}</text>
+              <text class="quick-title">多景点行程规划</text>
+              <text class="quick-desc">{{ draftSegments.length ? `已添加 ${draftSegments.length} 个大景点` : '选择大景点，再添加该景点内部路线' }}</text>
             </view>
             <view class="quick-action" @click="handleCreateManualTrip">
               <text class="quick-action-text">{{ creating ? '创建中' : '创建' }}</text>
             </view>
           </view>
 
-          <view v-if="suggestedStops.length" class="stop-picker">
+          <view class="spot-search-box">
+            <text class="spot-search-icon">⌕</text>
+            <input
+              v-model="spotKeyword"
+              class="spot-search-input"
+              placeholder="搜索并添加大景点"
+              placeholder-class="spot-search-placeholder"
+              confirm-type="search"
+            />
+          </view>
+
+          <view v-if="plannerSpotOptions.length" class="spot-picker">
             <view
-              v-for="stop in suggestedStops"
-              :key="stop.id"
-              class="stop-chip"
-              :class="{ 'stop-chip-active': selectedStopIds.has(stop.id) }"
-              @click="toggleStop(stop)"
+              v-for="spot in plannerSpotOptions"
+              :key="spot.id"
+              class="spot-chip"
+              :class="{ 'spot-chip-active': selectedSpotName === spot.name }"
+              @click="selectDraftSpot(spot)"
             >
-              <text class="stop-chip-text">{{ stop.name }}</text>
+              <text class="spot-chip-text">{{ spot.name }}</text>
             </view>
           </view>
           <view v-else class="empty-inline">
-            <text class="empty-inline-text">当前没有可用的内部点位缓存，先去导航页加载地图</text>
+            <text class="empty-inline-text">未找到匹配的大景点</text>
+          </view>
+
+          <view class="segment-editor">
+            <view class="segment-editor-head">
+              <text class="segment-editor-title">{{ selectedSpotName || '未选择大景点' }}</text>
+              <view class="segment-add-btn" @click="addDraftSegment">
+                <text class="segment-add-text">添加本段</text>
+              </view>
+            </view>
+
+            <view v-if="loadingInternal" class="empty-inline">
+              <text class="empty-inline-text">内部点位加载中</text>
+            </view>
+            <view v-else-if="suggestedStops.length" class="stop-picker">
+              <view
+                v-for="stop in suggestedStops"
+                :key="stop.id"
+                class="stop-chip"
+                :class="{ 'stop-chip-active': selectedStopIds.has(stop.id) }"
+                @click="toggleStop(stop)"
+              >
+                <text class="stop-chip-text">{{ stop.name }}</text>
+              </view>
+            </view>
+            <view v-else class="empty-inline">
+              <text class="empty-inline-text">{{ selectedSpotName ? '该景点暂无内部点位，可直接添加本段' : '选择大景点后加载可用内部点位' }}</text>
+            </view>
+          </view>
+
+          <view v-if="draftSegments.length" class="draft-segment-list">
+            <view
+              v-for="(segment, index) in draftSegments"
+              :key="`${segment.spotId}-${segment.displayOrder}`"
+              class="draft-segment-item"
+            >
+              <view class="draft-segment-copy">
+                <text class="draft-segment-name">{{ index + 1 }}. {{ segment.spotName }}</text>
+                <text class="draft-segment-stops">{{ segment.stops.map((stop) => stop.name).join(' → ') }}</text>
+              </view>
+              <text class="draft-segment-remove" @click="removeDraftSegment(index)">移除</text>
+            </view>
           </view>
         </view>
 
@@ -376,13 +501,46 @@ onShow(() => {
   color: #ffffff;
 }
 
-.stop-picker {
+.spot-search-box {
   margin-top: 24rpx;
+  height: 72rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background: #f3f7fb;
+  border: 1rpx solid #dfe9f4;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  box-sizing: border-box;
+}
+
+.spot-search-icon {
+  font-size: 28rpx;
+  color: #8aa0b7;
+  line-height: 1;
+}
+
+.spot-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 25rpx;
+  color: #253447;
+}
+
+.spot-search-placeholder {
+  color: #9aa8b8;
+}
+
+.spot-picker,
+.stop-picker {
+  margin-top: 18rpx;
   display: flex;
   flex-wrap: wrap;
   gap: 14rpx;
 }
 
+.spot-chip,
 .stop-chip,
 .filter-chip {
   border-radius: 999rpx;
@@ -391,6 +549,7 @@ onShow(() => {
   justify-content: center;
 }
 
+.spot-chip,
 .stop-chip {
   max-width: 100%;
   min-height: 58rpx;
@@ -398,13 +557,99 @@ onShow(() => {
   background: #eef4fa;
 }
 
+.spot-chip-active,
 .stop-chip-active {
   background: #d9edff;
 }
 
+.spot-chip-text,
 .stop-chip-text {
   font-size: 23rpx;
   color: #365979;
+}
+
+.segment-editor {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #f7faff;
+  border: 1rpx solid #dfe9f4;
+}
+
+.segment-editor-head,
+.draft-segment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.segment-editor-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #253447;
+}
+
+.segment-add-btn {
+  height: 52rpx;
+  padding: 0 18rpx;
+  border-radius: 14rpx;
+  background: #1f8f65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.segment-add-text {
+  font-size: 22rpx;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.draft-segment-list {
+  margin-top: 22rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.draft-segment-item {
+  min-height: 86rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 16rpx;
+  background: #f5f8fb;
+}
+
+.draft-segment-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.draft-segment-name,
+.draft-segment-stops {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-segment-name {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #253447;
+}
+
+.draft-segment-stops {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #73869c;
+}
+
+.draft-segment-remove {
+  font-size: 22rpx;
+  color: #9a5b5b;
+  flex-shrink: 0;
 }
 
 .empty-inline {

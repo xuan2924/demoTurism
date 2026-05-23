@@ -17,6 +17,19 @@ const loading = shallowRef(false)
 const updatingStopId = shallowRef<number | null>(null)
 
 const checkedStops = computed(() => trip.value?.stops.filter((stop) => stop.checkedIn) || [])
+const displaySegments = computed(() => {
+  if (!trip.value) return []
+  if (Array.isArray(trip.value.segments) && trip.value.segments.length) {
+    return trip.value.segments
+  }
+  return [{
+    id: null,
+    spotId: trip.value.spotId,
+    spotName: trip.value.spotName,
+    displayOrder: 1,
+    stops: trip.value.stops,
+  }]
+})
 const progressText = computed(() => {
   if (!trip.value) return '0/0'
   return `${checkedStops.value.length}/${trip.value.stops.length}`
@@ -68,17 +81,28 @@ async function toggleStop(stop: TripStop) {
 
 function startNavigation(stop?: TripStop) {
   if (!trip.value) return
-  const selectedStops = stop ? [stop] : trip.value.stops
-  if (!selectedStops.length) {
-    uni.showToast({ title: '行程没有参观点', icon: 'none' })
+  const selectedSegments = stop
+    ? displaySegments.value
+        .map((segment) => ({ ...segment, stops: segment.stops.filter((item) => item.id === stop.id) }))
+        .filter((segment) => segment.stops.length)
+    : displaySegments.value
+
+  if (!selectedSegments.length) {
+    uni.showToast({ title: '行程没有景点段', icon: 'none' })
     return
   }
-  uni.setStorageSync('selectedSpot', trip.value.spotName)
+  const firstSegment = selectedSegments[0]
+  uni.setStorageSync('selectedSpot', firstSegment.spotName)
   uni.setStorageSync('forceNavigationMapRefresh', true)
   uni.setStorageSync('pendingTripRoute', {
-    stops: selectedStops.map((item) => ({
-      id: item.internalPointId,
-      name: item.internalPointName,
+    segments: selectedSegments.map((segment, index) => ({
+      spotId: segment.spotId,
+      spotName: segment.spotName,
+      displayOrder: index + 1,
+      stops: segment.stops.map((item) => ({
+        id: item.internalPointId,
+        name: item.internalPointName,
+      })),
     })),
   })
   uni.switchTab({ url: '/pages/navigation/outdoor' })
@@ -187,25 +211,31 @@ onLoad((options) => {
         </view>
 
         <view class="stop-list">
-          <view class="stop-item" v-for="(stop, index) in trip.stops" :key="stop.id">
-            <view class="stop-marker">
-              <view class="marker-dot" :class="{ 'marker-dot-checked': stop.checkedIn }">
-                <text class="marker-text">{{ stop.checkedIn ? '✓' : index + 1 }}</text>
-              </view>
-              <view class="marker-line" v-if="index < trip.stops.length - 1"></view>
+          <view class="segment-block" v-for="segment in displaySegments" :key="segment.id ?? segment.displayOrder">
+            <view class="segment-title-row">
+              <text class="segment-title">{{ segment.displayOrder }}. {{ segment.spotName }}</text>
+              <text class="segment-count">{{ segment.stops.length }} 个参观点</text>
             </view>
-            <view class="stop-content">
-              <view class="stop-card">
-                <view class="stop-copy" @click="startNavigation(stop)">
-                  <text class="stop-name">{{ stop.internalPointName }}</text>
-                  <text class="stop-meta">{{ stop.checkedIn ? '已打卡' : '未打卡' }}</text>
+            <view class="stop-item" v-for="(stop, index) in segment.stops" :key="stop.id">
+              <view class="stop-marker">
+                <view class="marker-dot" :class="{ 'marker-dot-checked': stop.checkedIn }">
+                  <text class="marker-text">{{ stop.checkedIn ? '✓' : index + 1 }}</text>
                 </view>
-                <view
-                  class="check-btn"
-                  :class="{ 'check-btn-active': stop.checkedIn }"
-                  @click="toggleStop(stop)"
-                >
-                  <text class="check-text">{{ updatingStopId === stop.id ? '...' : (stop.checkedIn ? '取消' : '打卡') }}</text>
+                <view class="marker-line" v-if="index < segment.stops.length - 1"></view>
+              </view>
+              <view class="stop-content">
+                <view class="stop-card">
+                  <view class="stop-copy" @click="startNavigation(stop)">
+                    <text class="stop-name">{{ stop.internalPointName }}</text>
+                    <text class="stop-meta">{{ stop.checkedIn ? '已打卡' : '未打卡' }}</text>
+                  </view>
+                  <view
+                    class="check-btn"
+                    :class="{ 'check-btn-active': stop.checkedIn }"
+                    @click="toggleStop(stop)"
+                  >
+                    <text class="check-text">{{ updatingStopId === stop.id ? '...' : (stop.checkedIn ? '取消' : '打卡') }}</text>
+                  </view>
                 </view>
               </view>
             </view>
@@ -363,6 +393,30 @@ onLoad((options) => {
 
 .stop-list {
   padding: 34rpx 45rpx 18rpx;
+}
+
+.segment-block {
+  margin-bottom: 26rpx;
+}
+
+.segment-title-row {
+  margin-bottom: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.segment-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #253447;
+}
+
+.segment-count {
+  font-size: 22rpx;
+  color: #73869c;
+  flex-shrink: 0;
 }
 
 .stop-item {

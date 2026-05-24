@@ -39,12 +39,36 @@
               @change-strategy="switchStrategy"
             />
 
+            <view v-if="tripRouteMode" class="trip-route-card">
+              <view class="trip-route-head">
+                <view>
+                  <text class="trip-route-title">行程导航</text>
+                  <text class="trip-route-desc">按大景点切换，查看每站内部路线</text>
+                </view>
+                <text class="trip-route-index">{{ activeTripSegmentIndex + 1 }}/{{ tripRouteSegments.length }}</text>
+              </view>
+              <scroll-view scroll-x show-scrollbar="false" class="trip-segment-scroll">
+                <view class="trip-segment-row">
+                  <view
+                    v-for="(segment, index) in tripRouteSegments"
+                    :key="`${segment.spotName}-${segment.displayOrder}`"
+                    class="trip-segment-chip"
+                    :class="{ active: index === activeTripSegmentIndex }"
+                    @click="switchTripSegment(index)"
+                  >
+                    <text class="trip-segment-role">{{ index === 0 ? '起点' : index === tripRouteSegments.length - 1 ? '终点' : '途经' }}</text>
+                    <text class="trip-segment-name">{{ segment.spotName }}</text>
+                  </view>
+                </view>
+              </scroll-view>
+            </view>
+
             <OutdoorRouteSummary
               :distance="formatDistance(routeResult?.totalDistance)"
               :duration="formatTime(routeResult?.totalDuration)"
             />
 
-            <view v-if="routeResult" class="save-trip-card" @click="saveCurrentRouteToTrip">
+            <view v-if="routeResult && !tripRouteMode" class="save-trip-card" @click="saveCurrentRouteToTrip">
               <view class="save-trip-copy">
                 <text class="save-trip-title">保存到我的行程</text>
                 <text class="save-trip-desc">记录参观点顺序，游完可一键生成日记段落</text>
@@ -121,6 +145,9 @@ const points = ref<RoutePoint[]>([
 const idToName = ref<Map<number, string>>(new Map())
 const routeResult = ref<RouteResponse | null>(null)
 const savingTrip = shallowRef(false)
+const tripRouteSegments = ref<PendingTripRouteSegment[]>([])
+const activeTripSegmentIndex = shallowRef(0)
+const tripRouteMode = computed(() => tripRouteSegments.value.length > 0)
 
 const navigationTabs: NavigationTabItem[] = [
   { key: 'home', label: '首页', icon: '/static/icons/home.svg', url: '/pages/index/index' },
@@ -134,8 +161,16 @@ interface PendingTripRouteStop {
   name: string
 }
 
-interface PendingTripRoute {
+interface PendingTripRouteSegment {
+  spotId?: number
+  spotName: string
+  displayOrder: number
   stops: PendingTripRouteStop[]
+}
+
+interface PendingTripRoute {
+  stops?: PendingTripRouteStop[]
+  segments?: PendingTripRouteSegment[]
 }
 
 let isDragging = false
@@ -296,6 +331,8 @@ function resetRouteResult() {
 }
 
 function resetNavigationSelection() {
+  tripRouteSegments.value = []
+  activeTripSegmentIndex.value = 0
   points.value = [
     { name: '选择起点', closable: false, role: 'origin' },
     { name: '选择终点', closable: false, role: 'destination' },
@@ -306,10 +343,39 @@ function resetNavigationSelection() {
 
 function normalizePendingTripRoute(value: unknown): PendingTripRoute | null {
   if (!value || typeof value !== 'object') return null
-  const stops = (value as { stops?: unknown }).stops
-  if (!Array.isArray(stops) || stops.length === 0) return null
+  const source = value as { stops?: unknown; segments?: unknown }
 
-  const normalizedStops = stops
+  if (Array.isArray(source.segments) && source.segments.length > 0) {
+    const normalizedSegments = source.segments
+      .map((segment, index) => {
+        if (!segment || typeof segment !== 'object') return null
+        const segmentSource = segment as Record<string, unknown>
+        const spotName = typeof segmentSource.spotName === 'string' ? segmentSource.spotName.trim() : ''
+        const displayOrder = typeof segmentSource.displayOrder === 'number'
+          ? segmentSource.displayOrder
+          : index + 1
+        const stops = normalizePendingTripStops(segmentSource.stops)
+        if (!spotName) return null
+        return {
+          spotId: typeof segmentSource.spotId === 'number' ? segmentSource.spotId : undefined,
+          spotName,
+          displayOrder,
+          stops,
+        }
+      })
+      .filter((segment): segment is PendingTripRouteSegment => segment !== null)
+      .sort((left, right) => left.displayOrder - right.displayOrder)
+
+    return normalizedSegments.length ? { segments: normalizedSegments } : null
+  }
+
+  const normalizedStops = normalizePendingTripStops(source.stops)
+  return normalizedStops.length ? { stops: normalizedStops } : null
+}
+
+function normalizePendingTripStops(value: unknown): PendingTripRouteStop[] {
+  if (!Array.isArray(value) || value.length === 0) return []
+  return value
     .map((item) => {
       if (!item || typeof item !== 'object') return null
       const source = item as Record<string, unknown>
@@ -320,12 +386,32 @@ function normalizePendingTripRoute(value: unknown): PendingTripRoute | null {
     })
     .filter((item): item is PendingTripRouteStop => item !== null)
     .filter((item, index, array) => array.findIndex((target) => target.id === item.id) === index)
-
-  return normalizedStops.length ? { stops: normalizedStops } : null
 }
 
 function applyPendingTripRoute(route: PendingTripRoute) {
-  const stops = route.stops
+  if (route.segments?.length) {
+    tripRouteSegments.value = route.segments
+    activeTripSegmentIndex.value = 0
+    applyTripSegment(route.segments[0])
+    return
+  }
+
+  tripRouteSegments.value = []
+  activeTripSegmentIndex.value = 0
+  applyTripStops(route.stops || [])
+}
+
+function applyTripStops(stops: PendingTripRouteStop[]) {
+  if (stops.length === 0) {
+    points.value = [
+      { name: '选择起点', closable: false, role: 'origin' },
+      { name: '选择终点', closable: false, role: 'destination' },
+    ]
+    idToName.value = new Map()
+    resetRouteResult()
+    return
+  }
+
   if (stops.length === 1) {
     points.value = [
       { name: '选择起点', closable: false, role: 'origin' },
@@ -366,6 +452,23 @@ function applyPendingTripRoute(route: PendingTripRoute) {
   idToName.value = new Map(stops.map((item) => [item.id, item.name]))
   resetRouteResult()
   debouncedCalculateRoute()
+}
+
+function applyTripSegment(segment: PendingTripRouteSegment) {
+  selectedSpotName.value = segment.spotName
+  uni.setStorageSync('selectedSpot', segment.spotName)
+  uni.setStorageSync('forceNavigationMapRefresh', true)
+  applyTripStops(segment.stops)
+  // #ifdef H5 || APP-PLUS
+  loadSpotOsm(segment.spotName)
+  // #endif
+}
+
+function switchTripSegment(index: number) {
+  const segment = tripRouteSegments.value[index]
+  if (!segment || index === activeTripSegmentIndex.value) return
+  activeTripSegmentIndex.value = index
+  applyTripSegment(segment)
 }
 
 function syncWaypointIndexes() {
@@ -1362,6 +1465,94 @@ onShow(() => {
   flex-direction: column;
   gap: 14rpx;
   min-height: 100%;
+}
+
+.trip-route-card {
+  padding: 22rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(58, 95, 150, 0.1);
+}
+
+.trip-route-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.trip-route-title,
+.trip-route-desc {
+  display: block;
+}
+
+.trip-route-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #21344d;
+}
+
+.trip-route-desc {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #73869c;
+}
+
+.trip-route-index {
+  font-size: 24rpx;
+  color: #2f6fed;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.trip-segment-scroll {
+  margin-top: 18rpx;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.trip-segment-row {
+  display: inline-flex;
+  gap: 14rpx;
+  min-width: 100%;
+}
+
+.trip-segment-chip {
+  min-width: 156rpx;
+  min-height: 72rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 18rpx;
+  background: #eef4fa;
+  border: 1rpx solid #d9e5f2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5rpx;
+  box-sizing: border-box;
+}
+
+.trip-segment-chip.active {
+  background: #e2efff;
+  border-color: #9bc3ff;
+}
+
+.trip-segment-role,
+.trip-segment-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-segment-role {
+  font-size: 19rpx;
+  color: #6a7e96;
+}
+
+.trip-segment-name {
+  font-size: 24rpx;
+  color: #21344d;
+  font-weight: 700;
 }
 
 .save-trip-card {

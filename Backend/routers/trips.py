@@ -27,15 +27,23 @@ class TripStopCreateReq(BaseModel):
     displayOrder: int = Field(gt=0)
 
 
-class TripCreateReq(BaseModel):
-    title: StrictStr = Field(min_length=1, max_length=100)
+class TripSegmentCreateReq(BaseModel):
     spotId: int = Field(gt=0)
     spotName: StrictStr = Field(min_length=1, max_length=100)
+    displayOrder: int = Field(gt=0)
+    stops: list[TripStopCreateReq] = Field(default_factory=list)
+
+
+class TripCreateReq(BaseModel):
+    title: StrictStr = Field(min_length=1, max_length=100)
+    spotId: int | None = Field(default=None, gt=0)
+    spotName: StrictStr | None = Field(default=None, min_length=1, max_length=100)
     source: Literal["navigation", "manual"]
     strategy: Literal["distance", "time", "transport"] | None = None
     totalDistance: int | None = Field(default=None, ge=0)
     totalDuration: int | None = Field(default=None, ge=0)
-    stops: list[TripStopCreateReq] = Field(min_length=1)
+    stops: list[TripStopCreateReq] | None = None
+    segments: list[TripSegmentCreateReq] | None = None
 
 
 class TripStopCheckInReq(BaseModel):
@@ -51,12 +59,57 @@ def _normalize_non_empty(value: str, field_name: str) -> str:
 
 def _validate_create_request(req: TripCreateReq) -> dict:
     title = _normalize_non_empty(req.title, "title")
-    spot_name = _normalize_non_empty(req.spotName, "spotName")
+    segments: list[dict] = []
+
+    if req.segments:
+        segment_orders: set[int] = set()
+        for segment in req.segments:
+            spot_name = _normalize_non_empty(segment.spotName, "spotName")
+            if segment.displayOrder in segment_orders:
+                raise HTTPException(status_code=400, detail="景区段 displayOrder 不能重复")
+            segment_orders.add(segment.displayOrder)
+            segments.append(
+                {
+                    "spotId": segment.spotId,
+                    "spotName": spot_name,
+                    "displayOrder": segment.displayOrder,
+                    "stops": _validate_stop_inputs(segment.stops),
+                }
+            )
+    else:
+        if req.spotId is None or req.spotName is None or not req.stops:
+            raise HTTPException(status_code=400, detail="请至少添加一个景区段")
+        spot_name = _normalize_non_empty(req.spotName, "spotName")
+        segments.append(
+            {
+                "spotId": req.spotId,
+                "spotName": spot_name,
+                "displayOrder": 1,
+                "stops": _validate_stop_inputs(req.stops),
+            }
+        )
+
+    first_segment = min(segments, key=lambda item: item["displayOrder"])
+
+    return {
+        "title": title,
+        "spotId": first_segment["spotId"],
+        "spotName": first_segment["spotName"],
+        "source": req.source,
+        "strategy": req.strategy,
+        "totalDistance": req.totalDistance,
+        "totalDuration": req.totalDuration,
+        "stops": first_segment["stops"],
+        "segments": segments,
+    }
+
+
+def _validate_stop_inputs(stop_inputs: list[TripStopCreateReq]) -> list[dict]:
     point_ids: set[int] = set()
     display_orders: set[int] = set()
     stops: list[dict] = []
 
-    for stop in req.stops:
+    for stop in stop_inputs:
         point_name = _normalize_non_empty(stop.internalPointName, "internalPointName")
         if stop.internalPointId in point_ids:
             raise HTTPException(status_code=400, detail="行程点不能重复")
@@ -72,16 +125,7 @@ def _validate_create_request(req: TripCreateReq) -> dict:
             }
         )
 
-    return {
-        "title": title,
-        "spotId": req.spotId,
-        "spotName": spot_name,
-        "source": req.source,
-        "strategy": req.strategy,
-        "totalDistance": req.totalDistance,
-        "totalDuration": req.totalDuration,
-        "stops": stops,
-    }
+    return stops
 
 
 @router.post("/api/auth/me/trips")

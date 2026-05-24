@@ -94,6 +94,23 @@ export function renderIndoorFloor(
 ): FeatureGroup {
   const indexes = buildIndoorIndexes(indoorMap)
   const group = L.featureGroup()
+  const floorNodes = indoorMap.nodes.filter((node) => node.floor === floor)
+
+  if (floorNodes.length >= 2) {
+    const bounds = L.latLngBounds(floorNodes.map((node) => [node.lat, node.lon] as [number, number]))
+    if (bounds.isValid()) {
+      const padded = bounds.pad(0.08)
+      L.rectangle(padded, {
+        color: '#c7d2e3',
+        weight: 1,
+        opacity: 0.75,
+        fillColor: '#f8fbff',
+        fillOpacity: 0.74,
+        dashArray: '8,8',
+        interactive: false,
+      }).addTo(group)
+    }
+  }
 
   getEdgesForFloor(indoorMap, indexes, floor).forEach((edge) => {
     const start = indexes.nodeMap.get(edge.startNode)
@@ -101,31 +118,30 @@ export function renderIndoorFloor(
     if (!start || !end) return
     const sameFloor = start.floor === end.floor
     L.polyline([[start.lat, start.lon], [end.lat, end.lon]], {
-      color: sameFloor ? '#cbd5e1' : '#8b5cf6',
-      weight: sameFloor ? 7 : 6,
-      opacity: sameFloor ? 0.34 : 0.18,
+      color: sameFloor ? '#d8e1ec' : '#c4b5fd',
+      weight: sameFloor ? 9 : 7,
+      opacity: sameFloor ? 0.52 : 0.32,
       lineCap: 'round',
     }).addTo(group)
     L.polyline([[start.lat, start.lon], [end.lat, end.lon]], {
-      color: sameFloor ? '#64748b' : '#7c3aed',
-      weight: sameFloor ? 2.5 : 3,
-      opacity: sameFloor ? 0.76 : 0.92,
-      dashArray: sameFloor ? undefined : '5,7',
+      color: sameFloor ? '#475569' : '#7c3aed',
+      weight: sameFloor ? 3 : 3.4,
+      opacity: sameFloor ? 0.82 : 0.94,
+      dashArray: sameFloor ? undefined : '6,8',
       lineCap: 'round',
     }).addTo(group)
   })
 
-  indoorMap.nodes
-    .filter((node) => node.floor === floor)
+  floorNodes
     .forEach((node) => {
       const theme = getNodeTheme(node.type)
-      const radius = node.type === '电梯' ? 7 : 5
+      const radius = node.type === '电梯' ? 8 : 5.6
       L.circleMarker([node.lat, node.lon], {
         radius,
         color: '#ffffff',
         fillColor: theme.color,
         fillOpacity: 0.96,
-        weight: 2,
+        weight: 2.4,
       }).bindTooltip(`${node.name}${node.type ? ` · ${node.type}` : ''}`).addTo(group)
 
       L.marker([node.lat, node.lon], {
@@ -147,15 +163,15 @@ export function renderIndoorFloor(
     if (points.length >= 2) {
       L.polyline(points, {
         color: '#ffffff',
-        weight: 10,
-        opacity: 0.9,
+        weight: 12,
+        opacity: 0.94,
         lineCap: 'round',
         lineJoin: 'round',
       }).addTo(group)
       L.polyline(points, {
-        color: '#ef4444',
-        weight: 5.5,
-        opacity: 0.94,
+        color: '#dc2626',
+        weight: 6,
+        opacity: 0.96,
         lineCap: 'round',
         lineJoin: 'round',
       }).addTo(group)

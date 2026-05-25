@@ -75,6 +75,7 @@
 import { reactive, ref } from 'vue'
 
 import { register } from '../../utils/auth-api'
+import { completeAuthNavigation } from '../../utils/auth-navigation'
 
 const activeInput = ref('')
 const showPassword = ref(false)
@@ -125,7 +126,7 @@ async function handleRegister() {
     await register(phone, password)
     uni.showToast({ title: '注册成功', icon: 'success' })
     setTimeout(() => {
-      uni.redirectTo({ url: '/pages/profile/index' })
+      completeAuthNavigation()
     }, 500)
   } catch (error) {
     uni.showToast({

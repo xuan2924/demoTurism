@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppAvatarBadge from '../common/AppAvatarBadge.vue'
+
 defineProps<{
   greeting: string
   title: string
@@ -30,7 +32,7 @@ const emit = defineEmits<{
         </view>
 
         <view class="hero-avatar" @click="emit('avatar-click')">
-          <text class="hero-avatar-text">{{ avatarText }}</text>
+          <AppAvatarBadge :text="avatarText" :size="62" :font-size="28" :core-inset="5" :ring-rotation="10" />
         </view>
       </view>
     </view>
@@ -143,20 +145,10 @@ const emit = defineEmits<{
 }
 
 .hero-avatar {
-  width: 62rpx;
-  height: 62rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #5f93dc 0%, #2f68bb 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.hero-avatar-text {
-  font-size: 32rpx;
-  color: #f6fbff;
-  font-weight: 700;
 }
 
 .hero-copy {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppAvatarBadge from '../common/AppAvatarBadge.vue'
 import type { NavigationScene } from './navigation.types'
 
 withDefaults(
@@ -6,10 +7,12 @@ withDefaults(
     active: NavigationScene
     outdoorLabel?: string
     indoorLabel?: string
+    profileText?: string
   }>(),
   {
     outdoorLabel: '室外',
     indoorLabel: '室内',
+    profileText: '旅',
   },
 )
 
@@ -42,7 +45,9 @@ const emit = defineEmits<{
       </view>
     </view>
 
-    <view class="profile-trigger" @click="emit('profile-click')"></view>
+    <view class="profile-trigger" @click="emit('profile-click')">
+      <AppAvatarBadge :text="profileText" :size="78" :font-size="34" :core-inset="6" />
+    </view>
   </view>
 </template>
 
@@ -99,14 +104,8 @@ const emit = defineEmits<{
 }
 
 .profile-trigger {
-  width: 78rpx;
-  height: 78rpx;
-  border-radius: 26rpx;
-  background:
-    radial-gradient(circle at 32% 30%, rgba(252, 255, 255, 0.95) 0%, rgba(207, 242, 255, 0.92) 34%, rgba(102, 194, 239, 0.92) 76%, rgba(68, 151, 191, 0.98) 100%);
-  border: 2rpx solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    0 18rpx 32rpx rgba(37, 91, 177, 0.18),
-    inset 0 10rpx 18rpx rgba(255, 255, 255, 0.46);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

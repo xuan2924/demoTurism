@@ -35,6 +35,7 @@ export interface TripSegment {
   spotId: number
   spotName: string
   displayOrder: number
+  checkedIn?: boolean
   stops: TripStop[]
 }
 
@@ -141,6 +142,24 @@ export async function fetchMyTrips(page: number = 1, pageSize: number = 10): Pro
 export async function fetchTripDetail(tripId: number): Promise<TripDetail> {
   const res = await request<TripDetail>(`/api/auth/me/trips/${tripId}`)
   return assertData(res, '行程详情加载失败')
+}
+
+export async function updateTrip(tripId: number, input: TripCreateInput): Promise<TripDetail> {
+  const res = await request<TripDetail>(`/api/auth/me/trips/${tripId}`, {
+    method: 'PATCH',
+    data: {
+      title: input.title,
+      spotId: input.spotId,
+      spotName: input.spotName,
+      source: input.source,
+      strategy: input.strategy || undefined,
+      totalDistance: input.totalDistance ?? undefined,
+      totalDuration: input.totalDuration ?? undefined,
+      stops: input.stops,
+      segments: input.segments,
+    },
+  })
+  return assertData(res, '行程更新失败')
 }
 
 export async function updateTripStopCheckIn(

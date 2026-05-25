@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import AppBottomTabBar from '../common/AppBottomTabBar.vue'
 import type { NavigationTabItem } from './navigation.types'
 
-defineProps<{
+const props = defineProps<{
   tabs: NavigationTabItem[]
   activeKey: string
 }>()
@@ -9,6 +10,14 @@ defineProps<{
 const emit = defineEmits<{
   (event: 'tab-click', url: string): void
 }>()
+
+function handleSelect(key: string) {
+  const target = props.tabs.find((tab) => tab.key === key)
+  if (!target) {
+    return
+  }
+  emit('tab-click', target.url)
+}
 </script>
 
 <template>
@@ -27,21 +36,12 @@ const emit = defineEmits<{
     </view>
 
     <view class="tabbar">
-      <view class="tabbar-bg"></view>
-      <view
-        v-for="tab in tabs"
-        :key="tab.key"
-        class="tab-item"
-        :class="{ active: activeKey === tab.key }"
-        @click="emit('tab-click', tab.url)"
-      >
-        <image
-          class="tab-icon"
-          :src="activeKey === tab.key ? (tab.activeIcon || tab.icon) : tab.icon"
-          mode="aspectFit"
-        />
-        <text class="tab-text">{{ tab.label }}</text>
-      </view>
+      <AppBottomTabBar
+        embedded
+        :items="props.tabs"
+        :active-key="props.activeKey"
+        @select="handleSelect"
+      />
     </view>
   </view>
 </template>
@@ -107,53 +107,5 @@ const emit = defineEmits<{
 .tabbar {
   position: relative;
   height: 108rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-}
-
-.tabbar-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1rpx solid rgba(236, 242, 238, 0.92);
-  backdrop-filter: blur(22rpx);
-  box-shadow: 0 18rpx 30rpx rgba(39, 88, 171, 0.12);
-}
-
-.tab-item {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  height: 92rpx;
-  margin: 0 8rpx;
-  border-radius: 999rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6rpx;
-}
-
-.tab-item.active {
-  background: linear-gradient(135deg, rgba(231, 240, 255, 0.98), rgba(227, 238, 255, 0.98));
-}
-
-.tab-icon {
-  width: 42rpx;
-  height: 42rpx;
-}
-
-.tab-text {
-  font-size: 20rpx;
-  line-height: 1;
-  color: #78867f;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.tab-item.active .tab-text {
-  color: #2f6fed;
 }
 </style>

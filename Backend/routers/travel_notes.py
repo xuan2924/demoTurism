@@ -12,6 +12,7 @@ from Backend.crud.travel_notes import (
     delete_travel_note_for_user,
     get_travel_note_detail,
     like_travel_note,
+    list_liked_travel_notes,
     list_public_travel_notes,
     list_spot_reviews,
     list_user_travel_notes,
@@ -140,6 +141,17 @@ async def get_my_travel_notes(
     db: AsyncSession = Depends(get_db),
 ):
     data = await list_user_travel_notes(db, current_user.id, page, pageSize, current_user.id)
+    return success_response(data=data)
+
+
+@router.get("/api/auth/me/liked-travel-notes")
+async def get_my_liked_travel_notes(
+    page: int = Query(1, gt=0),
+    pageSize: int = Query(10, gt=0, le=50),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    data = await list_liked_travel_notes(db, current_user.id, page, pageSize, current_user.id)
     return success_response(data=data)
 
 

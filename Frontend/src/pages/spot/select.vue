@@ -274,6 +274,7 @@ function clearHistory() {
 function pickSpot(name: string) {
   saveSpotToHistory(name)
   uni.setStorageSync('selectedSpot', name)
+  uni.setStorageSync('pendingSelectedSpot', name)
   uni.navigateBack()
 }
 

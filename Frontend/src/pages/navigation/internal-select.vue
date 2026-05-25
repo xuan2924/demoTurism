@@ -101,6 +101,8 @@ function selectSpot(spot: InternalSpotItem) {
   const eventData = {
     id: spot.id,
     name: spot.name,
+    lat: spot.lat,
+    lon: spot.lon,
     role: role.value,
     index: index.value,
   }

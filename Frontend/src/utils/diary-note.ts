@@ -496,6 +496,22 @@ export async function fetchMyTravelNotes(page: number = 1, pageSize: number = 10
   }))
 }
 
+export async function fetchLikedTravelNotes(page: number = 1, pageSize: number = 10): Promise<TravelNoteSummary[]> {
+  const token = ensureToken()
+  const res = await request<TravelNoteListApi>('/api/auth/me/liked-travel-notes', {
+    method: 'GET',
+    token,
+    data: { page, pageSize },
+  })
+
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '点赞游记列表加载失败')
+  }
+
+  return (res.data.items || []).map((item) => mapTravelNoteSummaryFromApi(item))
+}
+
 export async function fetchPublicTravelNotesPage(
   page: number = 1,
   pageSize: number = PUBLIC_TRAVEL_NOTES_PAGE_SIZE,

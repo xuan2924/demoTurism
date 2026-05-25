@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
+import AppAvatarBadge from '../../components/common/AppAvatarBadge.vue'
 import {
   addCheckIn,
   clearAuthSession,
@@ -10,15 +11,44 @@ import {
   removeCheckIn,
   type AuthUserInfo,
 } from '../../utils/auth-api'
+import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
+import {
+  fetchLikedTravelNotes,
+  fetchMyTravelNotes,
+  likeTravelNote,
+  unlikeTravelNote,
+  type TravelNoteSummary,
+} from '../../utils/diary-note'
 import { getAllSpots, resolveCurrentSpotByLocation, type SpotItem } from '../../utils/spot-api'
 
-const MAX_INTEREST_TAGS = 8
-const MAX_CHECKIN_TAGS = 6
+type DetailSheetKind = 'interest' | 'checkin' | null
+type ProfileDiaryTab = 'published' | 'liked'
 
 interface CheckInItem {
   id: number
   name: string
 }
+
+interface ProfileDiaryCard {
+  id: string
+  noteId?: string
+  title: string
+  author: string
+  authorInitial: string
+  likeCount: number
+  likedByMe: boolean
+  coverImage: string
+  coverHeight: number
+}
+
+const PROFILE_DIARY_PAGE_SIZE = 20
+const PROFILE_DIARY_COVER_HEIGHTS = [408, 362, 438, 386]
+const PROFILE_DIARY_FALLBACK_COVERS = [
+  '/static/mock-diary/bupt-gate.jpg',
+  '/static/mock-diary/great-wall.jpg',
+  '/static/mock-diary/palace-courtyard.jpg',
+  '/static/mock-diary/canyon-river.jpg',
+]
 
 const canGoBack = computed(() => {
   const pages = getCurrentPages()
@@ -29,6 +59,15 @@ const currentUser = ref<AuthUserInfo | null>(getCurrentUserFromStorage())
 const allSpots = ref<SpotItem[]>([])
 const isCheckInSubmitting = ref(false)
 const deletingSpotId = ref<number | null>(null)
+const activeDetailSheet = ref<DetailSheetKind>(null)
+const activeDiaryTab = shallowRef<ProfileDiaryTab>('published')
+const publishedDiaryCards = ref<ProfileDiaryCard[]>([])
+const likedDiaryCards = ref<ProfileDiaryCard[]>([])
+const loadingPublishedDiaryCards = shallowRef(false)
+const loadingLikedDiaryCards = shallowRef(false)
+const publishedDiaryLoaded = shallowRef(false)
+const likedDiaryLoaded = shallowRef(false)
+const diaryLikeSubmittingMap = ref<Record<string, boolean>>({})
 
 const displayName = computed(() => currentUser.value?.nickname || '未登录用户')
 const displayPhone = computed(() => {
@@ -47,13 +86,6 @@ const userMonogram = computed(() => {
   return name.slice(0, 1).toUpperCase()
 })
 const interestTags = computed(() => currentUser.value?.tag ?? [])
-const visibleInterestTags = computed(() => {
-  if (interestTags.value.length > MAX_INTEREST_TAGS) {
-    return interestTags.value.slice(0, MAX_INTEREST_TAGS - 1)
-  }
-  return interestTags.value.slice(0, MAX_INTEREST_TAGS)
-})
-const remainingInterestCount = computed(() => Math.max(interestTags.value.length - visibleInterestTags.value.length, 0))
 const spotNameMap = computed(() => new Map(allSpots.value.map((spot) => [spot.id, spot.name])))
 const checkinItems = computed<CheckInItem[]>(() =>
   (currentUser.value?.visitedSpots ?? []).map((id) => ({
@@ -61,10 +93,61 @@ const checkinItems = computed<CheckInItem[]>(() =>
     name: spotNameMap.value.get(id) ?? `景点 #${id}`,
   })),
 )
-const visibleCheckinItems = computed(() => checkinItems.value.slice(0, MAX_CHECKIN_TAGS))
-const remainingCheckinCount = computed(() => Math.max(checkinItems.value.length - visibleCheckinItems.value.length, 0))
 const interestCountText = computed(() => String(interestTags.value.length).padStart(2, '0'))
 const visitedCountText = computed(() => String(checkinItems.value.length).padStart(2, '0'))
+const isDetailSheetVisible = computed(() => activeDetailSheet.value !== null)
+const activeDiaryCards = computed(() =>
+  activeDiaryTab.value === 'published' ? publishedDiaryCards.value : likedDiaryCards.value,
+)
+const isDiarySectionLoading = computed(() =>
+  activeDiaryTab.value === 'published' ? loadingPublishedDiaryCards.value : loadingLikedDiaryCards.value,
+)
+const activeDiaryEmptyTitle = computed(() => {
+  if (isDiarySectionLoading.value) {
+    return '正在加载日记'
+  }
+  return activeDiaryTab.value === 'published' ? '还没有发布日记' : '还没有点赞日记'
+})
+const activeDiaryEmptySubtitle = computed(() => {
+  if (isDiarySectionLoading.value) {
+    return '稍等片刻，正在同步当前日记列表。'
+  }
+  return activeDiaryTab.value === 'published'
+    ? '写下第一篇游记后，会在这里展示。'
+    : '给喜欢的游记点个赞后，会在这里展示。'
+})
+const diaryColumns = computed<[ProfileDiaryCard[], ProfileDiaryCard[]]>(() => {
+  const columns: [ProfileDiaryCard[], ProfileDiaryCard[]] = [[], []]
+  const heights = [0, 0]
+
+  activeDiaryCards.value.forEach((card) => {
+    const targetIndex = heights[0] <= heights[1] ? 0 : 1
+    columns[targetIndex].push(card)
+    heights[targetIndex] += estimateDiaryCardHeight(card)
+  })
+
+  return columns
+})
+const leftDiaryCards = computed(() => diaryColumns.value[0])
+const rightDiaryCards = computed(() => diaryColumns.value[1])
+const sheetTitle = computed(() => {
+  if (activeDetailSheet.value === 'interest') {
+    return '我的兴趣'
+  }
+  if (activeDetailSheet.value === 'checkin') {
+    return '打卡足迹'
+  }
+  return ''
+})
+const sheetSubtitle = computed(() => {
+  if (activeDetailSheet.value === 'interest') {
+    return '把偏好留给系统，让路线更懂你。'
+  }
+  if (activeDetailSheet.value === 'checkin') {
+    return '展示最近打卡过的景点，更多记录已归档。'
+  }
+  return ''
+})
 const lastLoginText = computed(() => {
   const lastLoginAt = currentUser.value?.lastLoginAt
   if (!lastLoginAt) {
@@ -91,6 +174,96 @@ const lastLoginText = computed(() => {
   return '常驻'
 })
 
+function estimateDiaryCardHeight(card: ProfileDiaryCard): number {
+  const titleHeight = card.title.length > 18 ? 90 : 54
+  return card.coverHeight + titleHeight + 130
+}
+
+function buildProfileDiaryCard(
+  note: TravelNoteSummary,
+  index: number,
+  authorOverride?: string,
+): ProfileDiaryCard {
+  const author = (authorOverride ?? note.authorName).trim() || '旅行用户'
+
+  return {
+    id: note.id,
+    noteId: note.id,
+    title: note.title.trim() || '未命名日记',
+    author,
+    authorInitial: author.slice(0, 1) || '旅',
+    likeCount: note.likeCount,
+    likedByMe: note.likedByMe,
+    coverImage: note.coverImage || PROFILE_DIARY_FALLBACK_COVERS[index % PROFILE_DIARY_FALLBACK_COVERS.length],
+    coverHeight: PROFILE_DIARY_COVER_HEIGHTS[index % PROFILE_DIARY_COVER_HEIGHTS.length],
+  }
+}
+
+function formatLikeCount(value: number): string {
+  if (value >= 10000) {
+    return `${(value / 10000).toFixed(1)}w`
+  }
+
+  if (value >= 1000) {
+    return `${(value / 1000).toFixed(1)}k`
+  }
+
+  return `${value}`
+}
+
+function isDiaryLikeSubmitting(noteId?: string): boolean {
+  if (!noteId) {
+    return false
+  }
+
+  return Boolean(diaryLikeSubmittingMap.value[noteId])
+}
+
+function patchDiaryCardLikeState(
+  cards: ProfileDiaryCard[],
+  noteId: string,
+  payload: { likeCount: number, likedByMe: boolean },
+): ProfileDiaryCard[] {
+  return cards.map((card) => {
+    if (card.noteId !== noteId) {
+      return card
+    }
+
+    return {
+      ...card,
+      likeCount: payload.likeCount,
+      likedByMe: payload.likedByMe,
+    }
+  })
+}
+
+function patchAllDiaryCardLikeState(noteId: string, payload: { likeCount: number, likedByMe: boolean }) {
+  publishedDiaryCards.value = patchDiaryCardLikeState(publishedDiaryCards.value, noteId, payload)
+  likedDiaryCards.value = patchDiaryCardLikeState(likedDiaryCards.value, noteId, payload)
+}
+
+function findDiaryCard(noteId: string): ProfileDiaryCard | null {
+  const publishedCard = publishedDiaryCards.value.find((card) => card.noteId === noteId)
+  if (publishedCard) {
+    return { ...publishedCard }
+  }
+
+  const likedCard = likedDiaryCards.value.find((card) => card.noteId === noteId)
+  return likedCard ? { ...likedCard } : null
+}
+
+function removeLikedDiaryCard(noteId: string) {
+  likedDiaryCards.value = likedDiaryCards.value.filter((card) => card.noteId !== noteId)
+}
+
+function ensureLikedDiaryCard(card: ProfileDiaryCard) {
+  if (likedDiaryCards.value.some((item) => item.noteId === card.noteId)) {
+    return
+  }
+
+  likedDiaryCards.value = [{ ...card }, ...likedDiaryCards.value]
+}
+
 function goBack() {
   if (canGoBack.value) {
     uni.navigateBack()
@@ -110,6 +283,161 @@ function goToInterestTags() {
 
 function goToHome() {
   uni.switchTab({ url: '/pages/index/index' })
+}
+
+function openInterestSheet() {
+  activeDetailSheet.value = 'interest'
+}
+
+function openCheckinSheet() {
+  activeDetailSheet.value = 'checkin'
+}
+
+function closeDetailSheet() {
+  activeDetailSheet.value = null
+}
+
+function goDiaryDetail(item: ProfileDiaryCard) {
+  if (!item.noteId) {
+    return
+  }
+
+  uni.navigateTo({ url: `/pages/diary/detail?noteId=${encodeURIComponent(item.noteId)}` })
+}
+
+async function loadPublishedDiaryCards(force: boolean = false) {
+  if (loadingPublishedDiaryCards.value || (publishedDiaryLoaded.value && !force)) {
+    return
+  }
+
+  loadingPublishedDiaryCards.value = true
+  try {
+    const notes = await fetchMyTravelNotes(1, PROFILE_DIARY_PAGE_SIZE)
+    publishedDiaryCards.value = notes.map((note, index) => buildProfileDiaryCard(note, index, '我'))
+    publishedDiaryLoaded.value = true
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '游记列表加载失败'
+    if (message === '请先登录') {
+      clearAuthSession()
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
+      return
+    }
+    uni.showToast({ title: message, icon: 'none' })
+  } finally {
+    loadingPublishedDiaryCards.value = false
+  }
+}
+
+async function loadLikedDiaryCards(force: boolean = false) {
+  if (loadingLikedDiaryCards.value || (likedDiaryLoaded.value && !force)) {
+    return
+  }
+
+  loadingLikedDiaryCards.value = true
+  try {
+    const notes = await fetchLikedTravelNotes(1, PROFILE_DIARY_PAGE_SIZE)
+    likedDiaryCards.value = notes.map((note, index) => buildProfileDiaryCard(note, index))
+    likedDiaryLoaded.value = true
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '点赞日记列表加载失败'
+    if (message === '请先登录') {
+      clearAuthSession()
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
+      return
+    }
+    uni.showToast({ title: message, icon: 'none' })
+  } finally {
+    loadingLikedDiaryCards.value = false
+  }
+}
+
+function switchDiaryTab(tab: ProfileDiaryTab) {
+  if (activeDiaryTab.value === tab) {
+    return
+  }
+
+  activeDiaryTab.value = tab
+  if (tab === 'liked') {
+    loadLikedDiaryCards()
+    return
+  }
+
+  loadPublishedDiaryCards()
+}
+
+async function handleToggleDiaryLike(item: ProfileDiaryCard) {
+  if (!item.noteId || isDiaryLikeSubmitting(item.noteId)) {
+    return
+  }
+
+  const noteId = item.noteId
+  const snapshot = findDiaryCard(noteId) ?? { ...item }
+  const previousLikedByMe = item.likedByMe
+  const previousLikeCount = item.likeCount
+  const nextLikedByMe = !previousLikedByMe
+  const nextLikeCount = Math.max(0, previousLikeCount + (nextLikedByMe ? 1 : -1))
+
+  diaryLikeSubmittingMap.value = {
+    ...diaryLikeSubmittingMap.value,
+    [noteId]: true,
+  }
+  patchAllDiaryCardLikeState(noteId, {
+    likeCount: nextLikeCount,
+    likedByMe: nextLikedByMe,
+  })
+
+  try {
+    const nextState = nextLikedByMe
+      ? await likeTravelNote(noteId)
+      : await unlikeTravelNote(noteId)
+    patchAllDiaryCardLikeState(noteId, {
+      likeCount: nextState.likeCount,
+      likedByMe: nextState.likedByMe,
+    })
+
+    if (!nextState.likedByMe) {
+      removeLikedDiaryCard(noteId)
+    } else if (likedDiaryLoaded.value) {
+      ensureLikedDiaryCard({
+        ...snapshot,
+        likeCount: nextState.likeCount,
+        likedByMe: true,
+      })
+    }
+  } catch (error) {
+    patchAllDiaryCardLikeState(noteId, {
+      likeCount: previousLikeCount,
+      likedByMe: previousLikedByMe,
+    })
+    if (previousLikedByMe && likedDiaryLoaded.value) {
+      ensureLikedDiaryCard({
+        ...snapshot,
+        likeCount: previousLikeCount,
+        likedByMe: true,
+      })
+    }
+
+    const message = error instanceof Error ? error.message : '点赞操作失败'
+    if (message === '请先登录' || message === '未登录无法点赞') {
+      clearAuthSession()
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
+      return
+    }
+    uni.showToast({ title: message, icon: 'none' })
+  } finally {
+    const nextMap = { ...diaryLikeSubmittingMap.value }
+    delete nextMap[noteId]
+    diaryLikeSubmittingMap.value = nextMap
+  }
 }
 
 function confirmDeleteCheckIn(item: CheckInItem): Promise<boolean> {
@@ -146,7 +474,10 @@ async function handleCheckIn() {
     const message = error instanceof Error ? error.message : '打卡失败'
     if (message === '请先登录') {
       clearAuthSession()
-      uni.reLaunch({ url: '/pages/login/index' })
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
       return
     }
     uni.showToast({ title: message, icon: 'none' })
@@ -181,7 +512,10 @@ async function handleDeleteCheckIn(item: CheckInItem) {
     const message = error instanceof Error ? error.message : '删除打卡记录失败'
     if (message === '请先登录') {
       clearAuthSession()
-      uni.reLaunch({ url: '/pages/login/index' })
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
       return
     }
     uni.showToast({ title: message, icon: 'none' })
@@ -204,15 +538,25 @@ onMounted(() => {
 
 onShow(async () => {
   if (!currentUser.value) {
-    uni.reLaunch({ url: '/pages/login/index' })
+    openLoginPage({
+      redirectUrl: getCurrentPageUrl(),
+      mode: 'reLaunch',
+    })
     return
   }
 
   try {
     currentUser.value = await fetchCurrentUser()
+    await loadPublishedDiaryCards(true)
+    if (likedDiaryLoaded.value) {
+      await loadLikedDiaryCards(true)
+    }
   } catch {
     clearAuthSession()
-    uni.reLaunch({ url: '/pages/login/index' })
+    openLoginPage({
+      redirectUrl: getCurrentPageUrl(),
+      mode: 'reLaunch',
+    })
   }
 })
 </script>
@@ -238,102 +582,197 @@ onShow(async () => {
       </view>
     </view>
 
-    <view class="content-body">
-      <view class="hero-card card-enter">
-        <view class="hero-main">
-          <view class="avatar-shell">
-            <view class="avatar-ring"></view>
-            <view class="avatar-core">
-              <text class="avatar-text">{{ userMonogram }}</text>
+    <scroll-view scroll-y class="content-scroll" :show-scrollbar="false">
+      <view class="content-body">
+        <view class="hero-card card-enter">
+          <view class="hero-main">
+            <AppAvatarBadge class="profile-avatar" :text="userMonogram" :size="124" :font-size="54" :core-inset="10" />
+
+            <view class="hero-copy">
+              <text class="hero-badge">旅途档案</text>
+              <text class="hero-name">{{ displayName }}</text>
+              <text class="hero-account">账号 {{ displayPhone }}</text>
             </view>
           </view>
 
-          <view class="hero-copy">
-            <text class="hero-badge">旅途档案</text>
-            <text class="hero-name">{{ displayName }}</text>
-            <text class="hero-account">账号 {{ displayPhone }}</text>
+          <view class="hero-meta hero-meta-action" @click="goToHome">
+            <text class="hero-meta-label">今日状态</text>
+            <text class="hero-meta-value">准备出发</text>
           </view>
         </view>
 
-        <view class="hero-meta hero-meta-action" @click="goToHome">
-          <text class="hero-meta-label">今日状态</text>
-          <text class="hero-meta-value">准备出发</text>
-        </view>
-      </view>
-
-      <view class="summary-grid card-enter delay-1">
-        <view class="summary-item">
-          <text class="summary-value">{{ interestCountText }}</text>
-          <text class="summary-label">兴趣标签</text>
-        </view>
-        <view class="summary-divider"></view>
-        <view class="summary-item">
-          <text class="summary-value">{{ visitedCountText }}</text>
-          <text class="summary-label">打卡足迹</text>
-        </view>
-        <view class="summary-divider"></view>
-        <view class="summary-item">
-          <text class="summary-value">{{ lastLoginText }}</text>
-          <text class="summary-label">最近登录</text>
-        </view>
-      </view>
-
-      <view class="panel interest-panel card-enter delay-2">
-        <view class="panel-header">
-          <view>
-            <text class="panel-title">我的兴趣</text>
-            <text class="panel-subtitle">把偏好留给系统，让路线更懂你。</text>
+        <view class="summary-grid card-enter delay-1">
+          <view class="summary-item summary-item-action" @click="openInterestSheet">
+            <text class="summary-value">{{ interestCountText }}</text>
+            <text class="summary-label">兴趣标签</text>
           </view>
-          <view class="panel-action" @click="goToInterestTags">
-            <text class="panel-action-text">管理</text>
+          <view class="summary-divider"></view>
+          <view class="summary-item summary-item-action" @click="openCheckinSheet">
+            <text class="summary-value">{{ visitedCountText }}</text>
+            <text class="summary-label">打卡足迹</text>
+          </view>
+          <view class="summary-divider"></view>
+          <view class="summary-item">
+            <text class="summary-value">{{ lastLoginText }}</text>
+            <text class="summary-label">最近登录</text>
           </view>
         </view>
 
-        <view v-if="visibleInterestTags.length" class="chip-group">
-          <view v-for="(item, index) in visibleInterestTags" :key="`interest-${index}`" class="tag-chip interest-chip">
-            <text class="tag-text">{{ item }}</text>
-          </view>
-          <view v-if="remainingInterestCount" class="tag-chip more-chip">
-            <text class="tag-text">+{{ remainingInterestCount }}</text>
-          </view>
-        </view>
-        <text v-else class="empty-text">暂未设置兴趣标签</text>
-      </view>
+        <view class="panel diary-panel card-enter delay-2">
+          <view class="diary-panel-header">
+            <view class="diary-panel-copy">
+              <text class="panel-title">我的日记</text>
+              <text class="panel-subtitle">
+                {{ activeDiaryTab === 'published' ? '展示我发布的游记。' : '展示我点赞过的游记。' }}
+              </text>
+            </view>
 
-      <view class="panel checkin-panel card-enter delay-3">
-        <view class="panel-header">
-          <view>
-            <text class="panel-title">打卡足迹</text>
-            <text class="panel-subtitle">展示最近打卡过的景点，更多记录已归档。</text>
-          </view>
-          <view class="count-badge checkin-button" :class="{ 'checkin-button-disabled': isCheckInSubmitting }" @click="handleCheckIn">
-            <text class="count-badge-text">{{ isCheckInSubmitting ? '打卡中...' : '打卡' }}</text>
-          </view>
-        </view>
-
-        <view v-if="visibleCheckinItems.length" class="checkin-grid">
-          <view v-for="item in visibleCheckinItems" :key="`checkin-${item.id}`" class="checkin-tile">
-            <text class="checkin-name">{{ item.name }}</text>
-            <view
-              class="checkin-delete"
-              :class="{ 'checkin-delete-disabled': deletingSpotId === item.id }"
-              @click.stop="handleDeleteCheckIn(item)"
-            >
-              <text class="checkin-delete-text">×</text>
+            <view class="diary-switch">
+              <view
+                class="diary-switch-btn"
+                :class="{ active: activeDiaryTab === 'published' }"
+                @click="switchDiaryTab('published')"
+              >
+                <text class="diary-switch-text" :class="{ active: activeDiaryTab === 'published' }">我发布</text>
+              </view>
+              <view
+                class="diary-switch-btn"
+                :class="{ active: activeDiaryTab === 'liked' }"
+                @click="switchDiaryTab('liked')"
+              >
+                <text class="diary-switch-text" :class="{ active: activeDiaryTab === 'liked' }">我点赞</text>
+              </view>
             </view>
           </view>
-          <view v-if="remainingCheckinCount" class="checkin-tile checkin-tile-more">
-            <text class="checkin-name">+{{ remainingCheckinCount }} 更多</text>
+
+          <view v-if="activeDiaryCards.length" class="diary-waterfall">
+            <view class="diary-waterfall-col">
+              <view class="diary-card" v-for="item in leftDiaryCards" :key="item.id" @click="goDiaryDetail(item)">
+                <view class="card-cover-wrap" :style="{ height: `${item.coverHeight}rpx` }">
+                  <image class="card-cover" :src="item.coverImage" mode="aspectFill" />
+                  <view class="card-cover-mask"></view>
+                </view>
+
+                <view class="card-main">
+                  <view class="card-title">{{ item.title }}</view>
+
+                  <view class="card-meta">
+                    <view class="author-wrap">
+                      <AppAvatarBadge class="author-avatar" :text="item.authorInitial" :size="34" :font-size="18" :core-inset="3" :ring-rotation="10" />
+                      <text class="author-name">{{ item.author }}</text>
+                    </view>
+
+                    <view
+                      class="like-wrap"
+                      :class="{ active: item.likedByMe, pending: isDiaryLikeSubmitting(item.noteId) }"
+                      @click.stop="handleToggleDiaryLike(item)"
+                    >
+                      <image
+                        class="like-icon"
+                        :src="item.likedByMe ? '/static/icons/heart-filled.svg' : '/static/icons/heart.svg'"
+                        mode="aspectFit"
+                      />
+                      <text class="like-count">{{ formatLikeCount(item.likeCount) }}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <view class="diary-waterfall-col">
+              <view class="diary-card" v-for="item in rightDiaryCards" :key="item.id" @click="goDiaryDetail(item)">
+                <view class="card-cover-wrap" :style="{ height: `${item.coverHeight}rpx` }">
+                  <image class="card-cover" :src="item.coverImage" mode="aspectFill" />
+                  <view class="card-cover-mask"></view>
+                </view>
+
+                <view class="card-main">
+                  <view class="card-title">{{ item.title }}</view>
+
+                  <view class="card-meta">
+                    <view class="author-wrap">
+                      <AppAvatarBadge class="author-avatar" :text="item.authorInitial" :size="34" :font-size="18" :core-inset="3" :ring-rotation="10" />
+                      <text class="author-name">{{ item.author }}</text>
+                    </view>
+
+                    <view
+                      class="like-wrap"
+                      :class="{ active: item.likedByMe, pending: isDiaryLikeSubmitting(item.noteId) }"
+                      @click.stop="handleToggleDiaryLike(item)"
+                    >
+                      <image
+                        class="like-icon"
+                        :src="item.likedByMe ? '/static/icons/heart-filled.svg' : '/static/icons/heart.svg'"
+                        mode="aspectFit"
+                      />
+                      <text class="like-count">{{ formatLikeCount(item.likeCount) }}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view v-else class="empty-state">
+            <view class="empty-state-plate">
+              <text class="empty-state-title">{{ activeDiaryEmptyTitle }}</text>
+              <text class="empty-state-subtitle">{{ activeDiaryEmptySubtitle }}</text>
+            </view>
           </view>
         </view>
-        <text v-else class="empty-text">还没有打卡记录</text>
+
+        <view class="content-bottom-space"></view>
+      </view>
+    </scroll-view>
+
+    <view v-if="isDetailSheetVisible" class="detail-sheet-mask" @click="closeDetailSheet"></view>
+    <view v-if="isDetailSheetVisible" class="detail-sheet">
+      <view class="detail-sheet-handle"></view>
+      <view class="detail-sheet-header">
+        <view>
+          <text class="detail-sheet-title">{{ sheetTitle }}</text>
+          <text class="detail-sheet-subtitle">{{ sheetSubtitle }}</text>
+        </view>
+        <view v-if="activeDetailSheet === 'interest'" class="panel-action" @click="goToInterestTags">
+          <text class="panel-action-text">管理</text>
+        </view>
+        <view
+          v-else-if="activeDetailSheet === 'checkin'"
+          class="count-badge checkin-button"
+          :class="{ 'checkin-button-disabled': isCheckInSubmitting }"
+          @click="handleCheckIn"
+        >
+          <text class="count-badge-text">{{ isCheckInSubmitting ? '打卡中...' : '打卡' }}</text>
+        </view>
       </view>
 
-      <view class="bottom-note card-enter delay-3">
-        <text class="bottom-note-text">账号、隐私和通知设置可在右上角继续管理。</text>
-      </view>
+      <scroll-view show-scrollbar="false" scroll-y class="detail-sheet-scroll">
+        <view v-if="activeDetailSheet === 'interest'" class="detail-sheet-content">
+          <view v-if="interestTags.length" class="sheet-chip-group">
+            <view v-for="(item, index) in interestTags" :key="`sheet-interest-${index}`" class="tag-chip interest-chip">
+              <text class="tag-text">{{ item }}</text>
+            </view>
+          </view>
+          <text v-else class="empty-text">暂未设置兴趣标签</text>
+        </view>
 
-      <view class="content-bottom-space"></view>
+        <view v-else-if="activeDetailSheet === 'checkin'" class="detail-sheet-content">
+          <view v-if="checkinItems.length" class="sheet-checkin-grid">
+            <view v-for="item in checkinItems" :key="`sheet-checkin-${item.id}`" class="checkin-tile">
+              <text class="checkin-name">{{ item.name }}</text>
+              <view
+                class="checkin-delete"
+                :class="{ 'checkin-delete-disabled': deletingSpotId === item.id }"
+                @click.stop="handleDeleteCheckIn(item)"
+              >
+                <text class="checkin-delete-text">×</text>
+              </view>
+            </view>
+          </view>
+          <text v-else class="empty-text">还没有打卡记录</text>
+        </view>
+        <view class="detail-sheet-bottom-space"></view>
+      </scroll-view>
     </view>
   </view>
 </template>
@@ -460,21 +899,25 @@ onShow(async () => {
   opacity: 0.72;
 }
 
-.content-body {
+.content-scroll {
   position: relative;
   z-index: 1;
   flex: 1;
   min-height: 0;
+}
+
+.content-body {
   display: flex;
   flex-direction: column;
   gap: 20rpx;
+  min-height: 100%;
+  box-sizing: border-box;
   padding: 12rpx 28rpx 0;
 }
 
 .hero-card,
 .summary-grid,
-.panel,
-.bottom-note {
+.panel {
   position: relative;
   overflow: hidden;
   border: 2rpx solid var(--panel-border);
@@ -512,40 +955,8 @@ onShow(async () => {
   gap: 24rpx;
 }
 
-.avatar-shell {
-  position: relative;
-  width: 124rpx;
-  height: 124rpx;
+.profile-avatar {
   flex-shrink: 0;
-}
-
-.avatar-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 32rpx;
-  background: linear-gradient(145deg, rgba(103, 182, 255, 0.55) 0%, rgba(82, 134, 196, 0.18) 100%);
-  transform: rotate(12deg);
-}
-
-.avatar-core {
-  position: absolute;
-  inset: 10rpx;
-  border-radius: 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle at 30% 30%, #fbfdff 0%, #9dd7ff 42%, #4b8bc8 100%);
-  box-shadow:
-    inset 0 10rpx 18rpx rgba(255, 255, 255, 0.32),
-    0 10rpx 24rpx rgba(74, 123, 177, 0.26);
-}
-
-.avatar-text {
-  font-family: "STZhongsong", "Songti SC", serif;
-  font-size: 54rpx;
-  color: #ffffff;
-  text-shadow: 0 6rpx 12rpx rgba(34, 72, 118, 0.28);
 }
 
 .hero-copy {
@@ -619,6 +1030,10 @@ onShow(async () => {
   gap: 8rpx;
 }
 
+.summary-item-action:active {
+  opacity: 0.82;
+}
+
 .summary-value {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
@@ -641,13 +1056,55 @@ onShow(async () => {
   padding: 28rpx;
 }
 
-.interest-panel {
-  min-height: 248rpx;
+.diary-panel {
+  padding: 28rpx 20rpx 24rpx;
 }
 
-.checkin-panel {
+.diary-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 0 8rpx;
+}
+
+.diary-panel-copy {
+  min-width: 0;
   flex: 1;
-  min-height: 0;
+}
+
+.diary-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(63, 125, 180, 0.08);
+}
+
+.diary-switch-btn {
+  min-width: 108rpx;
+  height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diary-switch-btn.active {
+  background: linear-gradient(135deg, rgba(75, 139, 205, 0.96) 0%, rgba(45, 95, 143, 0.96) 100%);
+  box-shadow: 0 10rpx 24rpx rgba(51, 102, 156, 0.18);
+}
+
+.diary-switch-text {
+  font-size: 22rpx;
+  color: rgba(63, 125, 180, 0.88);
+}
+
+.diary-switch-text.active {
+  color: #ffffff;
 }
 
 .panel-header {
@@ -745,11 +1202,12 @@ onShow(async () => {
 }
 
 .checkin-tile {
-  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
   min-height: 0;
   padding: 12rpx 20rpx 12rpx 24rpx;
   border-radius: 24rpx;
-  display: flex;
+  display: inline-flex;
   flex-direction: row;
   align-items: flex-start;
   justify-content: space-between;
@@ -775,14 +1233,13 @@ onShow(async () => {
 }
 
 .checkin-name {
-  flex: 1;
+  flex: 0 1 auto;
   font-size: 24rpx;
   line-height: 1.35;
   text-align: left;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #536f90;
 }
 
@@ -808,6 +1265,137 @@ onShow(async () => {
   color: var(--brand);
 }
 
+.diary-waterfall {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.diary-waterfall-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.diary-card {
+  width: 100%;
+  border-radius: 28rpx;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.07);
+}
+
+.card-cover-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.card-cover {
+  width: 100%;
+  height: 100%;
+}
+
+.card-cover-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 42%, rgba(15, 23, 42, 0.24) 100%);
+}
+
+.card-main {
+  padding: 18rpx 18rpx 20rpx;
+}
+
+.card-title {
+  height: 82rpx;
+  overflow: hidden;
+  font-size: 28rpx;
+  line-height: 1.45;
+  font-weight: 400;
+  color: #000000;
+}
+
+.card-meta {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.author-wrap,
+.like-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.author-wrap {
+  min-width: 0;
+  gap: 10rpx;
+}
+
+.author-avatar {
+  flex-shrink: 0;
+}
+
+.author-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 21rpx;
+  color: #374151;
+}
+
+.like-wrap {
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+
+.like-wrap.pending {
+  opacity: 0.72;
+}
+
+.like-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.like-count {
+  font-size: 20rpx;
+  color: #4b5563;
+}
+
+.empty-state {
+  padding: 28rpx 8rpx 0;
+}
+
+.empty-state-plate {
+  padding: 44rpx 34rpx;
+  border-radius: 32rpx;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.07);
+}
+
+.empty-state-title {
+  display: block;
+  font-family: "STZhongsong", "Songti SC", serif;
+  font-size: 34rpx;
+  color: #203754;
+}
+
+.empty-state-subtitle {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #70859e;
+}
+
 .empty-text {
   display: block;
   margin-top: 22rpx;
@@ -816,20 +1404,87 @@ onShow(async () => {
   color: rgba(110, 127, 150, 0.92);
 }
 
-.bottom-note {
-  padding: 18rpx 24rpx;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.5);
+.detail-sheet-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(20, 34, 52, 0.22);
 }
 
-.bottom-note-text {
+.detail-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  min-height: 48vh;
+  max-height: 72vh;
+  border-radius: 36rpx 36rpx 0 0;
+  background: linear-gradient(180deg, rgba(248, 252, 255, 0.98) 0%, rgba(232, 242, 250, 0.98) 100%);
+  box-shadow: 0 -18rpx 48rpx rgba(58, 94, 135, 0.18);
+  border-top: 2rpx solid rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-sheet-handle {
+  width: 88rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(110, 127, 150, 0.34);
+  margin: 16rpx auto 0;
+}
+
+.detail-sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 24rpx 28rpx 0;
+}
+
+.detail-sheet-title {
+  display: block;
+  font-family: "STZhongsong", "Songti SC", serif;
+  font-size: 32rpx;
+  color: var(--ink-strong);
+}
+
+.detail-sheet-subtitle {
+  display: block;
+  margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.45;
-  color: rgba(78, 96, 118, 0.82);
+  color: rgba(110, 127, 150, 0.92);
+}
+
+.detail-sheet-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.detail-sheet-content {
+  padding: 22rpx 28rpx 0;
+}
+
+.sheet-chip-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.sheet-checkin-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.detail-sheet-bottom-space {
+  height: calc(28rpx + env(safe-area-inset-bottom));
 }
 
 .content-bottom-space {
-  height: calc(14rpx + env(safe-area-inset-bottom));
+  height: calc(24rpx + env(safe-area-inset-bottom));
 }
 
 .card-enter {

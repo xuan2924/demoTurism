@@ -16,6 +16,7 @@ import {
   saveDiaryPreviewDraft,
 } from '../../utils/diary-note'
 import { ensureAuthenticated } from '../../utils/auth-api'
+import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import { getAllSpots, type SpotItem } from '../../utils/spot-api'
 
 const editor = useDiaryEditor()
@@ -50,7 +51,10 @@ function redirectToLogin() {
     icon: 'none',
   })
   setTimeout(() => {
-    uni.reLaunch({ url: '/pages/login/index' })
+    openLoginPage({
+      redirectUrl: getCurrentPageUrl(),
+      mode: 'reLaunch',
+    })
   }, 180)
 }
 

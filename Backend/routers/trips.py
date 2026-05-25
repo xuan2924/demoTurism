@@ -12,6 +12,7 @@ from Backend.crud.trips import (
     delete_trip_for_user,
     get_trip_detail_for_user,
     list_user_trips,
+    update_trip,
     update_trip_stop_checkin,
 )
 from Backend.model.user import User
@@ -136,6 +137,7 @@ async def create_my_trip(
 ):
     try:
         data = await create_trip(db, current_user.id, _validate_create_request(req))
+        await db.commit()
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
@@ -161,6 +163,26 @@ async def get_my_trip_detail(
     db: AsyncSession = Depends(get_db),
 ):
     data = await get_trip_detail_for_user(db, trip_id, current_user.id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="行程不存在")
+    return success_response(data=data)
+
+
+@router.patch("/api/auth/me/trips/{trip_id}")
+async def update_my_trip(
+    req: TripCreateReq,
+    trip_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    try:
+        data = await update_trip(db, trip_id, current_user.id, _validate_create_request(req))
+        await db.commit()
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     if data is None:
         raise HTTPException(status_code=404, detail="行程不存在")
     return success_response(data=data)

@@ -2,7 +2,10 @@
 import { computed, ref, shallowRef } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
+import AppAvatarBadge from '../../components/common/AppAvatarBadge.vue'
+import AppBottomTabBar from '../../components/common/AppBottomTabBar.vue'
 import { ensureAuthenticated, getAuthToken, getCurrentUserFromStorage } from '../../utils/auth-api'
+import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import {
   fetchPublicTravelNotesPage,
   likeTravelNote,
@@ -27,6 +30,7 @@ interface DiaryCard {
 }
 
 interface TabItem {
+  key: string
   text: string
   icon: string
   iconActive: string
@@ -49,10 +53,10 @@ const searchQuery = ref('')
 const searchActive = ref(false)
 
 const tabs: TabItem[] = [
-  { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
-  { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, path: '/pages/navigation/outdoor' },
-  { text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, path: '/pages/trip/index' },
-  { text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, path: '/pages/diary/index' },
+  { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
+  { key: 'nav', text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, path: '/pages/navigation/outdoor' },
+  { key: 'trip', text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, path: '/pages/trip/index' },
+  { key: 'discovery', text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, path: '/pages/diary/index' },
 ]
 
 const profileInitial = computed(() => {
@@ -417,7 +421,10 @@ async function goEditor() {
       icon: 'none',
     })
     setTimeout(() => {
-      uni.reLaunch({ url: '/pages/login/index' })
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
     }, 180)
     return
   }
@@ -431,6 +438,14 @@ function goMainTab(tab: TabItem) {
   }
 
   uni.switchTab({ url: tab.path })
+}
+
+function handleMainTabSelect(key: string) {
+  const target = tabs.find((tab) => tab.key === key)
+  if (!target) {
+    return
+  }
+  goMainTab(target)
 }
 
 onShow(() => {
@@ -449,7 +464,7 @@ onShow(() => {
     <view class="header-main">
       <view class="nav-content">
         <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })">
-          <text class="avatar-text">{{ profileInitial }}</text>
+          <AppAvatarBadge :text="profileInitial" :size="74" :font-size="30" :core-inset="6" />
         </view>
 
         <!-- Navbar 原有文字，会在搜索框展开时淡出 -->
@@ -517,9 +532,7 @@ onShow(() => {
 
                 <view class="card-meta">
                   <view class="author-wrap">
-                    <view class="author-avatar">
-                      <text class="author-avatar-text">{{ item.authorInitial }}</text>
-                    </view>
+                    <AppAvatarBadge class="author-avatar" :text="item.authorInitial" :size="34" :font-size="18" :core-inset="3" :ring-rotation="10" />
                     <text class="author-name">{{ item.author }}</text>
                   </view>
 
@@ -552,9 +565,7 @@ onShow(() => {
 
                 <view class="card-meta">
                   <view class="author-wrap">
-                    <view class="author-avatar">
-                      <text class="author-avatar-text">{{ item.authorInitial }}</text>
-                    </view>
+                    <AppAvatarBadge class="author-avatar" :text="item.authorInitial" :size="34" :font-size="18" :core-inset="3" :ring-rotation="10" />
                     <text class="author-name">{{ item.author }}</text>
                   </view>
 
@@ -596,13 +607,11 @@ onShow(() => {
       </view>
     </scroll-view>
 
-    <view class="tabbar">
-      <view class="tabbar-bg"></view>
-      <view class="tab-item" :class="{ active: tab.active }" v-for="tab in tabs" :key="tab.text" @click="goMainTab(tab)">
-        <image class="tab-icon" :src="tab.active ? tab.iconActive : tab.icon" mode="aspectFit" />
-        <text class="tab-text" :class="{ active: tab.active }">{{ tab.text }}</text>
-      </view>
-    </view>
+    <AppBottomTabBar
+      active-key="discovery"
+      :items="tabs.map((tab) => ({ key: tab.key, label: tab.text, icon: tab.icon, activeIcon: tab.iconActive }))"
+      @select="handleMainTabSelect"
+    />
   </view>
 </template>
 
@@ -685,23 +694,11 @@ onShow(() => {
   position: absolute;
   left: 20rpx;
   top: 50%;
-  width: 74rpx;
-  height: 74rpx;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translateY(-50%);
-  background: var(--page-surface);
-  border: 2rpx solid rgba(90, 174, 226, 0.26);
-  box-shadow: 0 12rpx 24rpx rgba(75, 122, 170, 0.18);
   z-index: 10;
-}
-
-.avatar-text {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: var(--accent-strong);
 }
 
 .switch-row {
@@ -955,19 +952,7 @@ onShow(() => {
 }
 
 .author-avatar {
-  width: 34rpx;
-  height: 34rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #b8dfff 0%, #6caee6 100%);
-}
-
-.author-avatar-text {
-  font-size: 18rpx;
-  font-weight: 700;
-  color: #ffffff;
+  flex-shrink: 0;
 }
 
 .author-name {
@@ -1058,71 +1043,5 @@ onShow(() => {
 
 .content-bottom-space {
   height: 12rpx;
-}
-
-.tabbar {
-  position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: calc(28rpx + env(safe-area-inset-bottom));
-  height: 108rpx;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-}
-
-.tabbar-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(28rpx);
-  box-shadow: 0 20rpx 50rpx rgba(15, 23, 42, 0.1);
-}
-
-.tab-item {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  height: 100rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6rpx;
-}
-
-.tab-item.active::before {
-  content: '';
-  position: absolute;
-  left: 10rpx;
-  right: 10rpx;
-  top: 8rpx;
-  bottom: 8rpx;
-  border-radius: 999rpx;
-  background: rgba(0, 122, 255, 0.1);
-}
-
-.tab-icon {
-  position: relative;
-  z-index: 1;
-  width: 42rpx;
-  height: 42rpx;
-}
-
-.tab-text {
-  position: relative;
-  z-index: 1;
-  font-family: "SF Pro", "PingFang SC", sans-serif;
-  font-size: 20rpx;
-  line-height: 1;
-  font-weight: 500;
-  color: #8a8f96;
-  white-space: nowrap;
-}
-
-.tab-text.active {
-  color: #007aff;
 }
 </style>

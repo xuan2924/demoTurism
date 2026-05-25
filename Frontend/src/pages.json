@@ -135,6 +135,13 @@
 			}
 		},
 		{
+			"path": "pages/trip/create",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
 			"path": "pages/login/index",
 			"style": {
 				"navigationStyle": "custom",

@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import case, desc, func, select
+from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from Backend.algorithm.navigation import navigate
 from Backend.model.navigation import Navigation
 from Backend.model.trip import Trip, TripSegment, TripStop
+from Backend.model.user import User
 
 
 def _utcnow_naive() -> datetime:
@@ -25,14 +27,49 @@ def _serialize_stop(stop: TripStop) -> dict:
     }
 
 
-def _serialize_segment(segment: TripSegment, stops: list[TripStop]) -> dict:
+def _serialize_segment(segment: TripSegment, stops: list[TripStop], visited_spot_ids: set[int] | None = None) -> dict:
     return {
         "id": segment.id,
         "spotId": segment.spot_id,
         "spotName": segment.spot_name,
         "displayOrder": segment.display_order,
+        "checkedIn": segment.spot_id in (visited_spot_ids or set()),
         "stops": [_serialize_stop(stop) for stop in sorted(stops, key=lambda item: item.display_order)],
     }
+
+
+def _compute_stops_route_total(spot_id: int, stops: list[TripStop]) -> tuple[int, int] | None:
+    ordered_stops = sorted(stops, key=lambda item: item.display_order)
+    if len(ordered_stops) < 2:
+        return 0, 0
+    try:
+        route = navigate(
+            spot_id,
+            ordered_stops[0].internal_point_id,
+            ordered_stops[-1].internal_point_id,
+            [stop.internal_point_id for stop in ordered_stops[1:-1]][:5],
+            "distance",
+        )
+    except (KeyError, ValueError, NotImplementedError):
+        return None
+
+    return int(route.get("totalDistance") or 0), int(route.get("totalDuration") or 0)
+
+
+def _compute_route_totals(segments: list[TripSegment], stops_by_segment: dict[int | None, list[TripStop]]) -> tuple[int, int]:
+    total_distance = 0
+    total_duration = 0
+
+    for segment in segments:
+        computed = _compute_stops_route_total(segment.spot_id, stops_by_segment.get(segment.id, []))
+        if computed is None:
+            continue
+
+        distance, duration = computed
+        total_distance += distance
+        total_duration += duration
+
+    return total_distance, total_duration
 
 
 def _serialize_detail(
@@ -40,6 +77,7 @@ def _serialize_detail(
     spot_name: str,
     stops: list[TripStop],
     segments: list[TripSegment] | None = None,
+    visited_spot_ids: set[int] | None = None,
 ) -> dict:
     ordered_stops = sorted(stops, key=lambda item: (item.display_order, item.id or 0))
     ordered_segments = sorted(segments or [], key=lambda item: (item.display_order, item.id or 0))
@@ -48,7 +86,7 @@ def _serialize_detail(
         stops_by_segment.setdefault(stop.segment_id, []).append(stop)
 
     serialized_segments = [
-        _serialize_segment(segment, stops_by_segment.get(segment.id, []))
+        _serialize_segment(segment, stops_by_segment.get(segment.id, []), visited_spot_ids)
         for segment in ordered_segments
     ]
     if not serialized_segments and ordered_stops:
@@ -58,9 +96,23 @@ def _serialize_detail(
                 "spotId": trip.spot_id,
                 "spotName": spot_name,
                 "displayOrder": 1,
+                "checkedIn": trip.spot_id in (visited_spot_ids or set()),
                 "stops": [_serialize_stop(stop) for stop in ordered_stops],
             }
         ]
+
+    total_distance = trip.total_distance
+    total_duration = trip.total_duration
+    if (total_distance is None or total_duration is None) and ordered_segments:
+        computed_distance, computed_duration = _compute_route_totals(ordered_segments, stops_by_segment)
+        total_distance = computed_distance if total_distance is None else total_distance
+        total_duration = computed_duration if total_duration is None else total_duration
+    elif (total_distance is None or total_duration is None) and ordered_stops:
+        computed = _compute_stops_route_total(trip.spot_id, ordered_stops)
+        if computed is not None:
+            computed_distance, computed_duration = computed
+            total_distance = computed_distance if total_distance is None else total_distance
+            total_duration = computed_duration if total_duration is None else total_duration
 
     return {
         "id": trip.id,
@@ -70,8 +122,8 @@ def _serialize_detail(
         "source": trip.source,
         "strategy": trip.strategy,
         "status": trip.status,
-        "totalDistance": trip.total_distance,
-        "totalDuration": trip.total_duration,
+        "totalDistance": total_distance,
+        "totalDuration": total_duration,
         "createdAt": trip.created_at,
         "updatedAt": trip.updated_at,
         "stops": [_serialize_stop(stop) for stop in ordered_stops],
@@ -80,19 +132,24 @@ def _serialize_detail(
 
 
 def _serialize_summary(row) -> dict:
+    def read(name: str):
+        if isinstance(row, dict):
+            return row[name]
+        return getattr(row, name)
+
     return {
-        "id": row.id,
-        "title": row.title,
-        "spotName": row.spot_name,
-        "status": row.status,
-        "source": row.source,
-        "strategy": row.strategy,
-        "stopCount": row.stop_count,
-        "checkedInCount": row.checked_in_count,
-        "totalDistance": row.total_distance,
-        "totalDuration": row.total_duration,
-        "createdAt": row.created_at,
-        "updatedAt": row.updated_at,
+        "id": read("id"),
+        "title": read("title"),
+        "spotName": read("spot_name"),
+        "status": read("status"),
+        "source": read("source"),
+        "strategy": read("strategy"),
+        "stopCount": read("stop_count"),
+        "checkedInCount": read("checked_in_count"),
+        "totalDistance": read("total_distance"),
+        "totalDuration": read("total_duration"),
+        "createdAt": read("created_at"),
+        "updatedAt": read("updated_at"),
     }
 
 
@@ -202,48 +259,155 @@ async def create_trip(db: AsyncSession, user_id: int, payload: dict) -> dict:
     return _serialize_detail(trip, first_segment["spotName"].strip(), stops, segments)
 
 
+async def update_trip(db: AsyncSession, trip_id: int, user_id: int, payload: dict) -> dict | None:
+    result = await db.execute(select(Trip).where(Trip.id == trip_id, Trip.user_id == user_id))
+    trip = result.scalar_one_or_none()
+    if trip is None:
+        return None
+
+    segments_payload = _normalize_segments(payload)
+    _validate_segments(segments_payload)
+
+    for segment_payload in segments_payload:
+        if not await _navigation_exists(db, segment_payload["spotId"]):
+            raise LookupError("景区不存在")
+
+    first_segment = min(segments_payload, key=lambda item: item["displayOrder"])
+    now = _utcnow_naive()
+
+    trip.spot_id = first_segment["spotId"]
+    trip.title = payload["title"].strip()
+    trip.source = payload["source"]
+    trip.strategy = payload.get("strategy")
+    trip.total_distance = payload.get("totalDistance")
+    trip.total_duration = payload.get("totalDuration")
+    trip.updated_at = now
+
+    await db.execute(delete(TripStop).where(TripStop.trip_id == trip_id))
+    await db.execute(delete(TripSegment).where(TripSegment.trip_id == trip_id))
+    await db.flush()
+
+    segments: list[TripSegment] = []
+    stops: list[TripStop] = []
+    for segment_payload in sorted(segments_payload, key=lambda item: item["displayOrder"]):
+        segment = TripSegment(
+            trip_id=trip.id,
+            spot_id=segment_payload["spotId"],
+            spot_name=segment_payload["spotName"].strip(),
+            display_order=segment_payload["displayOrder"],
+            created_at=now,
+            updated_at=now,
+        )
+        db.add(segment)
+        segments.append(segment)
+        await db.flush()
+
+        for stop_payload in sorted(segment_payload["stops"], key=lambda item: item["displayOrder"]):
+            stop = TripStop(
+                trip_id=trip.id,
+                segment_id=segment.id,
+                internal_point_id=stop_payload["internalPointId"],
+                internal_point_name=stop_payload["internalPointName"].strip(),
+                display_order=stop_payload["displayOrder"],
+                checked_in=False,
+                checked_in_at=None,
+                created_at=now,
+                updated_at=now,
+            )
+            db.add(stop)
+            stops.append(stop)
+
+    await db.flush()
+    return _serialize_detail(trip, first_segment["spotName"].strip(), stops, segments)
+
+
 async def list_user_trips(db: AsyncSession, user_id: int, page: int, page_size: int) -> dict:
     total_result = await db.execute(select(func.count(Trip.id)).where(Trip.user_id == user_id))
     total = total_result.scalar_one()
 
-    stop_counts = (
-        select(
-            TripStop.trip_id.label("trip_id"),
-            func.count(TripStop.id).label("stop_count"),
-            func.sum(case((TripStop.checked_in == True, 1), else_=0)).label("checked_in_count"),
-        )
-        .group_by(TripStop.trip_id)
-        .subquery()
-    )
-
     result = await db.execute(
         select(
-            Trip.id,
-            Trip.title,
+            Trip,
             Navigation.name.label("spot_name"),
-            Trip.status,
-            Trip.source,
-            Trip.strategy,
-            Trip.total_distance,
-            Trip.total_duration,
-            Trip.created_at,
-            Trip.updated_at,
-            func.coalesce(stop_counts.c.stop_count, 0).label("stop_count"),
-            func.coalesce(stop_counts.c.checked_in_count, 0).label("checked_in_count"),
         )
         .join(Navigation, Navigation.id == Trip.spot_id)
-        .outerjoin(stop_counts, stop_counts.c.trip_id == Trip.id)
         .where(Trip.user_id == user_id)
         .order_by(desc(Trip.updated_at), desc(Trip.id))
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
+    rows = result.all()
+    trip_ids = [row.Trip.id for row in rows]
+
+    segments_by_trip: dict[int, list[TripSegment]] = {trip_id: [] for trip_id in trip_ids}
+    stops_by_trip_segment: dict[int, dict[int | None, list[TripStop]]] = {trip_id: {} for trip_id in trip_ids}
+    if trip_ids:
+        segments_result = await db.execute(
+            select(TripSegment)
+            .where(TripSegment.trip_id.in_(trip_ids))
+            .order_by(TripSegment.trip_id.asc(), TripSegment.display_order.asc(), TripSegment.id.asc())
+        )
+        for segment in segments_result.scalars().all():
+            segments_by_trip.setdefault(segment.trip_id, []).append(segment)
+
+        stops_result = await db.execute(
+            select(TripStop)
+            .where(TripStop.trip_id.in_(trip_ids))
+            .order_by(TripStop.trip_id.asc(), TripStop.display_order.asc(), TripStop.id.asc())
+        )
+        for stop in stops_result.scalars().all():
+            stops_by_trip_segment.setdefault(stop.trip_id, {}).setdefault(stop.segment_id, []).append(stop)
+
+    user_result = await db.execute(select(User.visited_spots).where(User.id == user_id))
+    visited_spot_ids = set(user_result.scalar_one_or_none() or [])
+
+    items = []
+    for row in rows:
+        trip = row.Trip
+        segments = segments_by_trip.get(trip.id, [])
+        stops_by_segment = stops_by_trip_segment.get(trip.id, {})
+        total_distance = trip.total_distance
+        total_duration = trip.total_duration
+        if (total_distance is None or total_duration is None) and segments:
+            computed_distance, computed_duration = _compute_route_totals(segments, stops_by_segment)
+            total_distance = computed_distance if total_distance is None else total_distance
+            total_duration = computed_duration if total_duration is None else total_duration
+        elif (total_distance is None or total_duration is None) and stops_by_segment.get(None):
+            computed = _compute_stops_route_total(trip.spot_id, stops_by_segment.get(None, []))
+            if computed is not None:
+                computed_distance, computed_duration = computed
+                total_distance = computed_distance if total_distance is None else total_distance
+                total_duration = computed_duration if total_duration is None else total_duration
+
+        segment_count = len(segments) or (1 if stops_by_segment.get(None) else 0)
+        checked_segment_count = sum(1 for segment in segments if segment.spot_id in visited_spot_ids)
+        if not segments and trip.spot_id in visited_spot_ids and segment_count:
+            checked_segment_count = 1
+
+        items.append(
+            _serialize_summary(
+                {
+                    "id": trip.id,
+                    "title": trip.title,
+                    "spot_name": row.spot_name,
+                    "status": trip.status,
+                    "source": trip.source,
+                    "strategy": trip.strategy,
+                    "stop_count": segment_count,
+                    "checked_in_count": checked_segment_count,
+                    "total_distance": total_distance,
+                    "total_duration": total_duration,
+                    "created_at": trip.created_at,
+                    "updated_at": trip.updated_at,
+                }
+            )
+        )
 
     return {
         "page": page,
         "pageSize": page_size,
         "total": total,
-        "items": [_serialize_summary(row) for row in result.all()],
+        "items": items,
     }
 
 
@@ -267,11 +431,14 @@ async def get_trip_detail_for_user(db: AsyncSession, trip_id: int, user_id: int)
         .where(TripSegment.trip_id == trip_id)
         .order_by(TripSegment.display_order.asc(), TripSegment.id.asc())
     )
+    user_result = await db.execute(select(User.visited_spots).where(User.id == user_id))
+    visited_spot_ids = set(user_result.scalar_one_or_none() or [])
     return _serialize_detail(
         row.Trip,
         row.spot_name,
         list(stops_result.scalars().all()),
         list(segments_result.scalars().all()),
+        visited_spot_ids,
     )
 
 

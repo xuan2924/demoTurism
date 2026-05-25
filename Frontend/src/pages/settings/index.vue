@@ -127,6 +127,7 @@ import { reactive } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
 import { getAuthSession, logout } from '../../utils/auth-api'
+import { clearPostLoginDestination, getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 
 const settings = reactive({
   notifications: true,
@@ -155,6 +156,7 @@ function handleLogout() {
       if (res.confirm) {
         try {
           await logout()
+          clearPostLoginDestination()
           uni.reLaunch({ url: '/pages/login/index' })
         } catch (error) {
           uni.showToast({
@@ -181,7 +183,10 @@ function handleDeleteAccount() {
 
 onShow(() => {
   if (!getAuthSession()) {
-    uni.reLaunch({ url: '/pages/login/index' })
+    openLoginPage({
+      redirectUrl: getCurrentPageUrl(),
+      mode: 'reLaunch',
+    })
   }
 })
 </script>

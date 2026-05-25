@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import AppAvatarBadge from '../common/AppAvatarBadge.vue'
 import type { SpotReviewItem } from '../../utils/spot-api'
 
 const props = defineProps<{
@@ -18,14 +19,6 @@ const authorInitial = computed(() => {
 
 const scoreLabel = computed(() => `${props.review.score.toFixed(1)} 分`)
 
-const avatarHue = computed(() => {
-  const source = props.review.author.nickname || 'spot-review'
-  const seed = source
-    .split('')
-    .reduce((sum, char) => sum + char.charCodeAt(0), 0) % 360
-  return 205 + (seed % 24)
-})
-
 function previewImage(image: string) {
   uni.previewImage({
     urls: props.review.images,
@@ -38,12 +31,7 @@ function previewImage(image: string) {
   <view class="review-card">
     <view class="review-head">
       <view class="review-author">
-        <view
-          class="review-avatar"
-          :style="{ background: `linear-gradient(135deg, hsl(${avatarHue} 50% 78%), hsl(${(avatarHue + 28) % 360} 42% 58%))` }"
-        >
-          <text class="review-avatar-text">{{ authorInitial }}</text>
-        </view>
+        <AppAvatarBadge class="review-avatar" :text="authorInitial" :size="72" :font-size="28" :core-inset="6" />
         <view class="review-author-copy">
           <text class="review-author-name">{{ review.author.nickname }}</text>
           <text class="review-author-meta">公开评论 · 第 {{ review.displayOrder }} 段</text>
@@ -105,19 +93,7 @@ function previewImage(image: string) {
 }
 
 .review-avatar {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 999rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 2rpx 4rpx rgba(255, 255, 255, 0.24);
-}
-
-.review-avatar-text {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #f4f9ff;
+  flex-shrink: 0;
 }
 
 .review-author-copy {

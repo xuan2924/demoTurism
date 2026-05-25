@@ -18,6 +18,7 @@ import type {
 import { useHomeHotRanking } from '../../composables/useHomeHotRanking'
 import { useHomeRecommendationRanking } from '../../composables/useHomeRecommendationRanking'
 import { getCurrentUserFromStorage, type AuthUserInfo } from '../../utils/auth-api'
+import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import { getSpotImageUrl } from '../../utils/spot-api'
 
 type NavigationMode = 'navigateTo' | 'switchTab'
@@ -208,7 +209,10 @@ function handleAvatarClick() {
     return
   }
 
-  uni.navigateTo({ url: '/pages/login/index' })
+  openLoginPage({
+    redirectUrl: getCurrentPageUrl(),
+    mode: 'navigateTo',
+  })
 }
 
 function handleSearchClick() {
@@ -233,6 +237,15 @@ function retryRecommendationRanking() {
 
 function handleActionSelect(key: string) {
   const target = actionItems.find((item) => item.key === key)
+  if (!target) {
+    return
+  }
+
+  openRoute(target.pagePath, target.mode)
+}
+
+function handleMainTabSelect(key: string) {
+  const target = tabItems.find((item) => item.key === key)
   if (!target) {
     return
   }
@@ -367,6 +380,7 @@ onShow(() => {
     <HomeTabBar
       active-key="home"
       :items="tabItems"
+      @select="handleMainTabSelect"
     />
   </view>
 </template>

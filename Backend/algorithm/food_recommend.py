@@ -62,6 +62,7 @@ def _normalize_food(raw: dict) -> dict:
         "name": str(raw.get("name") or "未命名美食"),
         "spotName": str(raw.get("spotName") or raw.get("placeName") or DEFAULT_SPOT_NAME),
         "placeId": str(raw.get("placeId") or ""),
+        "imageUrl": str(raw.get("imageUrl") or raw.get("image") or ""),
         "cuisine": cuisine,
         "restaurant": restaurant,
         "window": window,

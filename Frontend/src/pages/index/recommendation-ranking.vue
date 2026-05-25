@@ -7,6 +7,7 @@ import type { RecommendationRankingItem } from '../../components/recommendation-
 import type { RecommendationTagChip } from '../../components/home/home.types'
 import { useHomeRecommendationRanking } from '../../composables/useHomeRecommendationRanking'
 import { getCurrentUserFromStorage } from '../../utils/auth-api'
+import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import { getSpotImageUrl } from '../../utils/spot-api'
 
 const keyword = shallowRef('')
@@ -89,7 +90,10 @@ function retryLoad() {
 }
 
 function goLogin() {
-  uni.reLaunch({ url: '/pages/login/index' })
+  openLoginPage({
+    redirectUrl: getCurrentPageUrl(),
+    mode: 'reLaunch',
+  })
 }
 
 function openSpotDetail(spotId: number) {

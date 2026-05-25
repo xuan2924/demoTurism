@@ -13,7 +13,9 @@
           </view>
         </view>
 
-        <view class="avatar" @click="goProfile"></view>
+        <view class="avatar" @click="goProfile">
+          <AppAvatarBadge text="旅" :size="75" :font-size="34" :core-inset="6" />
+        </view>
       </view>
     </view>
 
@@ -76,8 +78,26 @@
       </view>
 
       <view class="summary-row">
-        <text class="summary-title">Top {{ topK }} 推荐</text>
-        <text class="summary-sub">{{ resultCount }} 项</text>
+        <view class="summary-copy">
+          <text class="summary-title">{{ topKMode === 'top10' ? 'Top 10 推荐' : '全部推荐' }}</text>
+          <text class="summary-sub">{{ resultCount }} 项</text>
+        </view>
+        <view class="summary-switch">
+          <view
+            class="summary-switch-btn"
+            :class="{ active: topKMode === 'top10' }"
+            @click="switchTopKMode('top10')"
+          >
+            <text class="summary-switch-text" :class="{ active: topKMode === 'top10' }">Top 10</text>
+          </view>
+          <view
+            class="summary-switch-btn"
+            :class="{ active: topKMode === 'all' }"
+            @click="switchTopKMode('all')"
+          >
+            <text class="summary-switch-text" :class="{ active: topKMode === 'all' }">全部</text>
+          </view>
+        </view>
       </view>
 
       <view v-if="isLoading" class="state-box">
@@ -95,7 +115,9 @@
 
       <view v-else class="food-list">
         <view class="food-card" v-for="item in foods" :key="item.id" @click="showFoodDetail(item)">
-          <view class="food-cover">
+          <view class="food-cover" :class="{ 'food-cover-fallback': !item.imageUrl }">
+            <image v-if="item.imageUrl" class="food-cover-image" :src="item.imageUrl" mode="aspectFill" />
+            <view class="food-cover-mask"></view>
             <text class="cover-cuisine">{{ item.cuisine }}</text>
             <text class="cover-score">{{ item.rating.toFixed(1) }}</text>
           </view>
@@ -121,25 +143,19 @@
       <view class="content-bottom-space"></view>
     </scroll-view>
 
-    <view class="tabbar">
-      <view class="tabbar-bg"></view>
-      <view
-        class="tab-item"
-        :class="{ active: tab.active }"
-        v-for="tab in tabs"
-        :key="tab.text"
-        @click="goTab(tab)"
-      >
-        <image class="tab-icon" :src="tab.active ? tab.iconActive : tab.icon" mode="aspectFit" />
-        <text class="tab-text" :class="{ active: tab.active }">{{ tab.text }}</text>
-      </view>
-    </view>
+    <AppBottomTabBar
+      active-key="discovery"
+      :items="tabs.map(tab => ({ key: tab.key, label: tab.text, icon: tab.icon, activeIcon: tab.iconActive }))"
+      @select="handleTabSelect"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import AppAvatarBadge from '../../components/common/AppAvatarBadge.vue'
+import AppBottomTabBar from '../../components/common/AppBottomTabBar.vue'
 import {
   fetchFoodCuisines,
   fetchFoodRecommendations,
@@ -148,7 +164,10 @@ import {
   type FoodSortBy,
 } from '../../utils/food-api'
 
+type TopKMode = 'top10' | 'all'
+
 interface TabItem {
+  key: string
   text: string
   icon: string
   iconActive: string
@@ -158,22 +177,24 @@ interface TabItem {
 }
 
 const DEFAULT_SPOT_NAME = '北京邮电大学'
-const topK = 10
+const TOP_K_TOP10 = 10
+const TOP_K_ALL = 50
 
 const selectedSpotName = ref(DEFAULT_SPOT_NAME)
 const keyword = ref('')
 const currentCuisine = ref('all')
 const sortBy = ref<FoodSortBy>('popularity')
+const topKMode = ref<TopKMode>('top10')
 const foods = ref<FoodRecommendationItem[]>([])
 const cuisines = ref<string[]>([])
 const isLoading = ref(false)
 const errorMessage = ref('')
 
 const tabs: TabItem[] = [
-  { text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, url: '/pages/index/index', tabBar: true },
-  { text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, url: '/pages/navigation/outdoor', tabBar: true },
-  { text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, url: '/pages/trip/index', tabBar: true },
-  { text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, url: '/pages/diary/index', tabBar: true },
+  { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, url: '/pages/index/index', tabBar: true },
+  { key: 'nav', text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, url: '/pages/navigation/outdoor', tabBar: true },
+  { key: 'trip', text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, url: '/pages/trip/index', tabBar: true },
+  { key: 'discovery', text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, url: '/pages/diary/index', tabBar: true },
 ]
 
 const sortOptions: { label: string; value: FoodSortBy }[] = [
@@ -183,6 +204,7 @@ const sortOptions: { label: string; value: FoodSortBy }[] = [
 ]
 
 const resultCount = computed(() => foods.value.length)
+const currentTopK = computed(() => (topKMode.value === 'top10' ? TOP_K_TOP10 : TOP_K_ALL))
 
 function syncSelectedSpot() {
   const storedSpot = uni.getStorageSync('selectedSpot')
@@ -211,7 +233,7 @@ async function refreshFoods() {
       spotName: selectedSpotName.value,
       cuisine: currentCuisine.value,
       sortBy: sortBy.value,
-      topK,
+      topK: currentTopK.value,
     }
     const trimmedKeyword = keyword.value.trim()
     const data = trimmedKeyword
@@ -244,6 +266,12 @@ function switchSort(nextSort: FoodSortBy) {
   refreshFoods()
 }
 
+function switchTopKMode(mode: TopKMode) {
+  if (topKMode.value === mode) return
+  topKMode.value = mode
+  refreshFoods()
+}
+
 function switchTab(tab: 'nearby' | 'diary' | 'food') {
   if (tab === 'nearby') {
     uni.navigateTo({ url: '/pages/discovery/nearby' })
@@ -259,6 +287,14 @@ function goTab(tab: TabItem) {
     return
   }
   uni.navigateTo({ url: tab.url })
+}
+
+function handleTabSelect(key: string) {
+  const target = tabs.find((tab) => tab.key === key)
+  if (!target) {
+    return
+  }
+  goTab(target)
 }
 
 function goSelectSpot() {
@@ -371,12 +407,9 @@ onShow(() => {
   right: 45rpx;
   top: 50%;
   transform: translateY(-50%);
-  width: 75rpx;
-  height: 75rpx;
-  border-radius: 50%;
-  border: 2rpx solid #a7d6ff;
-  background: radial-gradient(circle at 35% 30%, #d9f4ff 0%, #89d7ff 68%, #5ab7f5 100%);
-  box-shadow: 0 7rpx 14rpx rgba(140, 215, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .content-scroll {
@@ -540,8 +573,51 @@ onShow(() => {
 .summary-row {
   margin: 24rpx 28rpx 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
+  gap: 16rpx;
+}
+
+.summary-copy {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.summary-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 6rpx 18rpx rgba(39, 87, 118, 0.06);
+}
+
+.summary-switch-btn {
+  min-width: 88rpx;
+  height: 48rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-switch-btn.active {
+  background: #007AFF;
+  box-shadow: 0 8rpx 18rpx rgba(0, 122, 255, 0.18);
+}
+
+.summary-switch-text {
+  font-size: 22rpx;
+  color: #66737D;
+}
+
+.summary-switch-text.active {
+  color: #FFFFFF;
 }
 
 .summary-title {
@@ -602,26 +678,50 @@ onShow(() => {
 .food-cover {
   width: 148rpx;
   height: 148rpx;
+  position: relative;
   flex-shrink: 0;
   border-radius: 16rpx;
-  background: linear-gradient(145deg, #FFE2AF 0%, #96D8C8 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 16rpx;
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.food-cover-fallback {
+  background: linear-gradient(145deg, #FFE2AF 0%, #96D8C8 100%);
+}
+
+.food-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.food-cover-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 22, 32, 0.16) 0%, rgba(11, 22, 32, 0.1) 42%, rgba(11, 22, 32, 0.42) 100%);
 }
 
 .cover-cuisine {
+  position: relative;
+  z-index: 1;
   font-size: 22rpx;
-  color: #20303B;
+  color: #FFFFFF;
   font-weight: 700;
+  text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.28);
 }
 
 .cover-score {
+  position: relative;
+  z-index: 1;
   font-size: 34rpx;
-  color: #20303B;
+  color: #FFFFFF;
   font-weight: 800;
+  text-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.28);
 }
 
 .food-info {
@@ -707,67 +807,4 @@ onShow(() => {
 
 .content-bottom-space { height: calc(180rpx + env(safe-area-inset-bottom)); }
 
-.tabbar {
-  position: fixed;
-  left: 45rpx;
-  right: 45rpx;
-  bottom: calc(40rpx + env(safe-area-inset-bottom));
-  height: 100rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  z-index: 100;
-}
-
-.tabbar-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 8rpx 32rpx rgba(0, 122, 255, 0.12);
-}
-
-.tab-item {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  height: 100rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4rpx;
-}
-
-.tab-item.active::before {
-  content: '';
-  position: absolute;
-  left: 8rpx;
-  right: 8rpx;
-  top: 6rpx;
-  bottom: 6rpx;
-  border-radius: 999rpx;
-  background: #E5F3FF;
-}
-
-.tab-icon {
-  position: relative;
-  z-index: 1;
-  width: 44rpx;
-  height: 44rpx;
-}
-
-.tab-text {
-  position: relative;
-  z-index: 1;
-  font-size: 20rpx;
-  font-weight: 500;
-  color: #8A8A8A;
-  white-space: nowrap;
-}
-
-.tab-text.active {
-  color: #007AFF;
-}
 </style>

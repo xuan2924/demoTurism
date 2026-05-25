@@ -7,6 +7,7 @@ export interface FoodRecommendationItem {
   name: string
   spotName: string
   placeId: string
+  imageUrl: string
   cuisine: string
   restaurant: string
   window: string

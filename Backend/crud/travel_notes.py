@@ -327,6 +327,76 @@ async def list_user_travel_notes(
     }
 
 
+async def list_liked_travel_notes(
+    db: AsyncSession,
+    user_id: int,
+    page: int,
+    page_size: int,
+    current_user_id: int | None = None,
+) -> dict:
+    total_result = await db.execute(
+        select(func.count(TravelNoteLike.id)).where(TravelNoteLike.user_id == user_id)
+    )
+    total = total_result.scalar_one()
+
+    spot_count_subquery = _build_spot_count_subquery()
+    like_count_subquery = _build_like_count_subquery()
+    liked_note_subquery = _build_liked_note_subquery(current_user_id)
+
+    stmt = (
+        select(
+            TravelNote.id,
+            TravelNote.title,
+            TravelNote.cover_image,
+            TravelNote.created_at,
+            User.id.label("author_user_id"),
+            User.nickname.label("author_nickname"),
+            func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
+        )
+        .join(TravelNoteLike, TravelNoteLike.travel_note_id == TravelNote.id)
+        .join(User, User.id == TravelNote.user_id)
+        .outerjoin(spot_count_subquery, spot_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(like_count_subquery, like_count_subquery.c.travel_note_id == TravelNote.id)
+        .where(TravelNoteLike.user_id == user_id)
+        .order_by(desc(TravelNoteLike.created_at), desc(TravelNoteLike.id))
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+
+    if liked_note_subquery is not None:
+        stmt = stmt.add_columns(liked_note_subquery.c.liked_travel_note_id).outerjoin(
+            liked_note_subquery,
+            liked_note_subquery.c.liked_travel_note_id == TravelNote.id,
+        )
+
+    result = await db.execute(stmt)
+
+    items = [
+        _serialize_travel_note_summary(
+            note_id=row.id,
+            title=row.title,
+            cover_image=row.cover_image,
+            created_at=row.created_at,
+            spot_count=row.spot_count,
+            like_count=row.like_count,
+            liked_by_me=bool(
+                current_user_id is not None
+                and getattr(row, "liked_travel_note_id", None) is not None
+            ),
+            author_user_id=row.author_user_id,
+            author_nickname=row.author_nickname,
+        )
+        for row in result.all()
+    ]
+    return {
+        "page": page,
+        "pageSize": page_size,
+        "total": total,
+        "items": items,
+    }
+
+
 async def list_public_travel_notes(
     db: AsyncSession,
     page: int,

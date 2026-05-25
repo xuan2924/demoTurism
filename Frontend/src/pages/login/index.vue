@@ -104,6 +104,7 @@ import {
   login,
   saveRememberedPhone,
 } from '../../utils/auth-api'
+import { completeAuthNavigation } from '../../utils/auth-navigation'
 
 const activeInput = ref('')
 const showPassword = ref(false)
@@ -173,7 +174,7 @@ async function handleLogin() {
     }
     uni.showToast({ title: '登录成功', icon: 'success' })
     setTimeout(() => {
-      uni.redirectTo({ url: '/pages/profile/index' })
+      completeAuthNavigation()
     }, 500)
   } catch (error) {
     uni.showToast({
@@ -197,7 +198,7 @@ function openUrl(type: string) {
 onShow(() => {
   const session = getAuthSession()
   if (session) {
-    uni.redirectTo({ url: '/pages/profile/index' })
+    completeAuthNavigation()
     return
   }
 

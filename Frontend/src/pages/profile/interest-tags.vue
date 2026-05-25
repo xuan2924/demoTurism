@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 
 import { clearAuthSession } from '../../utils/auth-api'
+import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import { useInterestTagsEditor } from '../../composables/useInterestTagsEditor'
 
 const {
@@ -33,7 +34,10 @@ function goBack() {
 function ensureLoggedIn(): void {
   syncFromStorage()
   if (!currentUser.value) {
-    uni.reLaunch({ url: '/pages/login/index' })
+    openLoginPage({
+      redirectUrl: getCurrentPageUrl(),
+      mode: 'reLaunch',
+    })
   }
 }
 
@@ -51,7 +55,10 @@ async function handleSave() {
     const message = error instanceof Error ? error.message : '保存失败'
     if (message === '请先登录') {
       clearAuthSession()
-      uni.reLaunch({ url: '/pages/login/index' })
+      openLoginPage({
+        redirectUrl: getCurrentPageUrl(),
+        mode: 'reLaunch',
+      })
       return
     }
     uni.showToast({ title: message, icon: 'none' })

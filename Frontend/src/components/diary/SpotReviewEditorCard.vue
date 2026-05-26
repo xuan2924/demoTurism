@@ -148,9 +148,9 @@ function previewImage(image: string) {
   overflow: hidden;
   padding: 28rpx;
   border-radius: 32rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.84);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 18rpx 40rpx rgba(76, 101, 134, 0.1);
+  border: 2rpx solid var(--app-border);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 18rpx 40rpx var(--app-shadow-color);
 }
 
 .review-head {
@@ -171,7 +171,7 @@ function previewImage(image: string) {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 30rpx;
   line-height: 1.1;
-  color: #6c819d;
+  color: var(--app-text-soft);
 }
 
 .review-spot-copy {
@@ -184,7 +184,7 @@ function previewImage(image: string) {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
   line-height: 1.25;
-  color: #203754;
+  color: var(--app-text);
 }
 
 .review-spot-subtitle {
@@ -192,14 +192,14 @@ function previewImage(image: string) {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.4;
-  color: #7e90a7;
+  color: var(--app-text-muted);
 }
 
 .review-spot-parent {
   display: block;
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #567190;
+  color: var(--app-primary);
 }
 
 .review-head-actions {
@@ -222,23 +222,23 @@ function previewImage(image: string) {
 }
 
 .ghost-button {
-  border: 2rpx solid rgba(77, 110, 147, 0.2);
-  background: rgba(236, 244, 250, 0.86);
+  border: 2rpx solid var(--app-border);
+  background: var(--app-surface-panel);
 }
 
 .ghost-button-text,
 .move-button-text {
   font-size: 22rpx;
-  color: #3b5e84;
+  color: var(--app-primary);
 }
 
 .danger-button {
-  background: rgba(245, 224, 224, 0.9);
+  background: var(--app-danger-soft);
 }
 
 .icon-button-text {
   font-size: 22rpx;
-  color: #aa5f5f;
+  color: var(--app-danger);
 }
 
 .score-panel {
@@ -249,7 +249,7 @@ function previewImage(image: string) {
   align-items: center;
   justify-content: space-between;
   gap: 18rpx;
-  background: linear-gradient(135deg, rgba(241, 246, 251, 0.98), rgba(228, 238, 248, 0.9));
+  background: linear-gradient(135deg, var(--app-surface-elevated), var(--app-surface-panel));
 }
 
 .score-copy {
@@ -260,14 +260,14 @@ function previewImage(image: string) {
   display: block;
   font-size: 24rpx;
   font-weight: 600;
-  color: #2c4564;
+  color: var(--app-text);
 }
 
 .score-hint {
   display: block;
   margin-top: 8rpx;
   font-size: 21rpx;
-  color: #7b8ea6;
+  color: var(--app-text-muted);
 }
 
 .score-value-chip {
@@ -279,17 +279,17 @@ function previewImage(image: string) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(41, 78, 115, 0.1);
+  background: var(--app-primary-soft);
 }
 
 .score-value-chip-empty {
-  background: rgba(124, 143, 165, 0.12);
+  background: var(--app-surface-soft);
 }
 
 .score-value-text {
   font-size: 24rpx;
   font-weight: 700;
-  color: #2a5f93;
+  color: var(--app-primary);
 }
 
 .score-interaction {
@@ -304,8 +304,8 @@ function previewImage(image: string) {
   align-items: center;
   justify-content: center;
   gap: 26rpx;
-  background: linear-gradient(135deg, rgba(247, 250, 253, 0.98), rgba(234, 241, 248, 0.94));
-  border: 2rpx solid rgba(104, 132, 161, 0.1);
+  background: linear-gradient(135deg, var(--app-surface-elevated), var(--app-surface-panel));
+  border: 2rpx solid var(--app-border);
 }
 
 .score-rail {
@@ -332,7 +332,7 @@ function previewImage(image: string) {
 .score-star-text {
   font-size: 40rpx;
   line-height: 1;
-  color: #b8c4d1;
+  color: var(--app-text-soft);
   text-shadow: 0 6rpx 12rpx rgba(118, 138, 161, 0.08);
 }
 
@@ -345,7 +345,7 @@ function previewImage(image: string) {
   margin-top: 10rpx;
   padding-left: 10rpx;
   font-size: 20rpx;
-  color: #8798ad;
+  color: var(--app-text-soft);
 }
 
 .review-content {
@@ -354,15 +354,15 @@ function previewImage(image: string) {
   margin-top: 24rpx;
   padding: 22rpx 20rpx;
   border-radius: 24rpx;
-  background: rgba(242, 247, 252, 0.92);
+  background: var(--app-surface-panel);
   box-sizing: border-box;
   font-size: 28rpx;
   line-height: 1.7;
-  color: #2f4664;
+  color: var(--app-text);
 }
 
 .review-placeholder {
-  color: #8b9caf;
+  color: var(--app-text-soft);
 }
 
 .review-images {
@@ -381,7 +381,7 @@ function previewImage(image: string) {
 }
 
 .review-image-tile {
-  background: #dce9f4;
+  background: var(--app-surface-panel);
 }
 
 .review-image {
@@ -413,20 +413,20 @@ function previewImage(image: string) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 2rpx dashed rgba(87, 118, 152, 0.32);
-  background: rgba(237, 244, 250, 0.88);
+  border: 2rpx dashed rgba(120, 174, 232, 0.3);
+  background: var(--app-surface-panel);
 }
 
 .review-image-add-plus {
   font-size: 44rpx;
   line-height: 1;
-  color: #5f7da0;
+  color: var(--app-primary);
 }
 
 .review-image-add-text {
   margin-top: 12rpx;
   font-size: 22rpx;
-  color: #6f86a1;
+  color: var(--app-text-muted);
 }
 
 .review-footer {
@@ -443,7 +443,7 @@ function previewImage(image: string) {
 }
 
 .move-button {
-  background: rgba(236, 244, 250, 0.9);
+  background: var(--app-surface-panel);
 }
 
 .move-button-disabled {
@@ -452,6 +452,6 @@ function previewImage(image: string) {
 
 .image-counter {
   font-size: 22rpx;
-  color: #7d90a7;
+  color: var(--app-text-soft);
 }
 </style>

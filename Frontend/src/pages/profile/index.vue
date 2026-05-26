@@ -8,6 +8,7 @@ import {
   clearAuthSession,
   fetchCurrentUser,
   getCurrentUserFromStorage,
+  parseApiDateTime,
   removeCheckIn,
   type AuthUserInfo,
 } from '../../utils/auth-api'
@@ -154,7 +155,7 @@ const lastLoginText = computed(() => {
     return '首次'
   }
 
-  const lastLoginTime = Date.parse(lastLoginAt)
+  const lastLoginTime = parseApiDateTime(lastLoginAt)
   if (Number.isNaN(lastLoginTime)) {
     return '近期'
   }
@@ -779,23 +780,23 @@ onShow(async () => {
 
 <style scoped>
 .page {
-  --page-bg-top: #eef6fb;
-  --page-bg-bottom: #dbe8f6;
-  --panel-bg: rgba(255, 255, 255, 0.7);
-  --panel-border: rgba(255, 255, 255, 0.82);
-  --panel-shadow: 0 18rpx 48rpx rgba(58, 94, 135, 0.12);
-  --ink-strong: #0f2239;
-  --ink-muted: #6e7f96;
-  --brand: #3f7db4;
-  --brand-soft: #d9edff;
-  --accent: #f4b960;
+  --page-bg-top: var(--app-page-grad-top);
+  --page-bg-bottom: var(--app-page-grad-bottom);
+  --panel-bg: var(--app-surface);
+  --panel-border: var(--app-border);
+  --panel-shadow: 0 18rpx 48rpx var(--app-shadow-color);
+  --ink-strong: var(--app-text);
+  --ink-muted: var(--app-text-muted);
+  --brand: var(--app-primary);
+  --brand-soft: var(--app-primary-soft);
+  --accent: var(--app-warning);
   position: relative;
   height: 100vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   background:
-    linear-gradient(180deg, var(--page-bg-top) 0%, #e9f3fb 30%, var(--page-bg-bottom) 100%);
+    linear-gradient(180deg, var(--page-bg-top) 0%, var(--app-page-bg) 30%, var(--page-bg-bottom) 100%);
   color: var(--ink-strong);
 }
 
@@ -856,7 +857,7 @@ onShow(async () => {
   font-size: 18rpx;
   letter-spacing: 6rpx;
   text-transform: uppercase;
-  color: rgba(63, 125, 180, 0.72);
+  color: var(--app-primary-strong);
 }
 
 .page-title {
@@ -876,13 +877,13 @@ onShow(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.58);
-  border: 2rpx solid rgba(255, 255, 255, 0.82);
-  box-shadow: 0 10rpx 28rpx rgba(88, 127, 170, 0.1);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--panel-border);
+  box-shadow: 0 10rpx 28rpx var(--app-shadow-color);
 }
 
 .settings-btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(226, 240, 251, 0.82) 100%);
+  background: linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
 }
 
 .back-arrow {
@@ -896,7 +897,8 @@ onShow(async () => {
 .settings-icon {
   width: 34rpx;
   height: 34rpx;
-  opacity: 0.72;
+  opacity: 0.88;
+  filter: var(--app-icon-filter);
 }
 
 .content-scroll {
@@ -925,19 +927,6 @@ onShow(async () => {
   box-shadow: var(--panel-shadow);
 }
 
-.hero-card::after,
-.panel::after {
-  content: '';
-  position: absolute;
-  top: -60rpx;
-  right: -40rpx;
-  width: 220rpx;
-  height: 220rpx;
-  border-radius: 999rpx;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 72%);
-  pointer-events: none;
-}
-
 .hero-card {
   display: flex;
   align-items: center;
@@ -946,7 +935,7 @@ onShow(async () => {
   padding: 28rpx;
   border-radius: 36rpx;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(223, 239, 252, 0.78) 100%);
+    linear-gradient(135deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
 }
 
 .hero-main {
@@ -970,8 +959,8 @@ onShow(async () => {
   padding: 8rpx 16rpx;
   border-radius: 999rpx;
   font-size: 18rpx;
-  color: #81551a;
-  background: rgba(244, 185, 96, 0.2);
+  color: var(--app-warning);
+  background: var(--app-warning-soft);
 }
 
 .hero-name {
@@ -1003,13 +992,13 @@ onShow(async () => {
 
 .hero-meta-label {
   font-size: 20rpx;
-  color: rgba(110, 127, 150, 0.92);
+  color: var(--app-text-muted);
 }
 
 .hero-meta-value {
   padding: 14rpx 22rpx;
   border-radius: 24rpx 24rpx 8rpx 24rpx;
-  background: linear-gradient(135deg, #3c78ae 0%, #244b73 100%);
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-strong) 100%);
   font-size: 24rpx;
   color: #ffffff;
 }
@@ -1080,7 +1069,7 @@ onShow(async () => {
   gap: 10rpx;
   padding: 8rpx;
   border-radius: 999rpx;
-  background: rgba(63, 125, 180, 0.08);
+  background: var(--app-primary-soft);
 }
 
 .diary-switch-btn {
@@ -1100,7 +1089,7 @@ onShow(async () => {
 
 .diary-switch-text {
   font-size: 22rpx;
-  color: rgba(63, 125, 180, 0.88);
+  color: var(--app-primary-strong);
 }
 
 .diary-switch-text.active {
@@ -1127,13 +1116,13 @@ onShow(async () => {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.45;
-  color: rgba(110, 127, 150, 0.92);
+  color: var(--app-text-muted);
 }
 
 .panel-action {
   padding: 10rpx 18rpx;
   border-radius: 999rpx;
-  background: rgba(63, 125, 180, 0.1);
+  background: var(--app-primary-soft);
 }
 
 .panel-action-text,
@@ -1145,7 +1134,7 @@ onShow(async () => {
 .count-badge {
   padding: 10rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(63, 125, 180, 0.1);
+  background: var(--app-primary-soft);
 }
 
 .checkin-button {
@@ -1153,7 +1142,7 @@ onShow(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid rgba(63, 125, 180, 0.18);
+  border: 2rpx solid var(--app-input-border);
 }
 
 .checkin-button-disabled {
@@ -1172,8 +1161,8 @@ onShow(async () => {
   width: 100%;
   padding: 14rpx 12rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.86);
-  border: 2rpx solid rgba(122, 181, 235, 0.52);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid rgba(122, 181, 235, 0.32);
   box-sizing: border-box;
 }
 
@@ -1182,8 +1171,8 @@ onShow(async () => {
 }
 
 .more-chip {
-  background: rgba(63, 125, 180, 0.12);
-  border-color: rgba(63, 125, 180, 0.18);
+  background: var(--app-primary-soft);
+  border-color: var(--app-input-border);
 }
 
 .tag-text {
@@ -1191,7 +1180,7 @@ onShow(async () => {
   font-size: 24rpx;
   line-height: 1.2;
   text-align: center;
-  color: #5c7695;
+  color: var(--app-primary-strong);
 }
 
 .checkin-grid {
@@ -1212,9 +1201,8 @@ onShow(async () => {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16rpx;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 244, 252, 0.92) 100%);
-  border: 2rpx solid rgba(132, 187, 238, 0.38);
+  background: linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface-panel) 100%);
+  border: 2rpx solid var(--app-input-border);
 }
 
 .checkin-tile .checkin-delete {
@@ -1225,7 +1213,7 @@ onShow(async () => {
   padding: 12rpx 20rpx;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(63, 125, 180, 0.14) 0%, rgba(255, 255, 255, 0.86) 100%);
+  background: linear-gradient(135deg, var(--app-primary-soft) 0%, var(--app-surface-overlay) 100%);
 }
 
 .checkin-tile-more .checkin-name {
@@ -1240,7 +1228,7 @@ onShow(async () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #536f90;
+  color: var(--app-text-muted);
 }
 
 .checkin-delete {
@@ -1251,8 +1239,8 @@ onShow(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(63, 125, 180, 0.1);
-  border: 2rpx solid rgba(63, 125, 180, 0.14);
+  background: var(--app-primary-soft);
+  border: 2rpx solid var(--app-input-border);
 }
 
 .checkin-delete-disabled {
@@ -1284,8 +1272,9 @@ onShow(async () => {
   width: 100%;
   border-radius: 28rpx;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.07);
+  background: var(--app-surface-elevated);
+  border: 2rpx solid var(--app-input-border);
+  box-shadow: 0 20rpx 40rpx var(--app-shadow-color);
 }
 
 .card-cover-wrap {
@@ -1315,7 +1304,7 @@ onShow(async () => {
   font-size: 28rpx;
   line-height: 1.45;
   font-weight: 400;
-  color: #000000;
+  color: var(--app-text);
 }
 
 .card-meta {
@@ -1347,7 +1336,7 @@ onShow(async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 21rpx;
-  color: #374151;
+  color: var(--app-text-muted);
 }
 
 .like-wrap {
@@ -1366,7 +1355,7 @@ onShow(async () => {
 
 .like-count {
   font-size: 20rpx;
-  color: #4b5563;
+  color: var(--app-text-soft);
 }
 
 .empty-state {
@@ -1377,15 +1366,15 @@ onShow(async () => {
   padding: 44rpx 34rpx;
   border-radius: 32rpx;
   text-align: center;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.07);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 20rpx 40rpx var(--app-shadow-color);
 }
 
 .empty-state-title {
   display: block;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
-  color: #203754;
+  color: var(--app-text);
 }
 
 .empty-state-subtitle {
@@ -1393,7 +1382,7 @@ onShow(async () => {
   margin-top: 14rpx;
   font-size: 24rpx;
   line-height: 1.6;
-  color: #70859e;
+  color: var(--app-text-muted);
 }
 
 .empty-text {
@@ -1401,14 +1390,14 @@ onShow(async () => {
   margin-top: 22rpx;
   font-size: 24rpx;
   line-height: 1.4;
-  color: rgba(110, 127, 150, 0.92);
+  color: var(--app-text-soft);
 }
 
 .detail-sheet-mask {
   position: absolute;
   inset: 0;
   z-index: 15;
-  background: rgba(20, 34, 52, 0.22);
+  background: var(--app-backdrop);
 }
 
 .detail-sheet {
@@ -1420,9 +1409,9 @@ onShow(async () => {
   min-height: 48vh;
   max-height: 72vh;
   border-radius: 36rpx 36rpx 0 0;
-  background: linear-gradient(180deg, rgba(248, 252, 255, 0.98) 0%, rgba(232, 242, 250, 0.98) 100%);
-  box-shadow: 0 -18rpx 48rpx rgba(58, 94, 135, 0.18);
-  border-top: 2rpx solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface-panel) 100%);
+  box-shadow: 0 -18rpx 48rpx var(--app-shadow-color);
+  border-top: 2rpx solid var(--app-border);
   display: flex;
   flex-direction: column;
 }
@@ -1431,7 +1420,7 @@ onShow(async () => {
   width: 88rpx;
   height: 8rpx;
   border-radius: 999rpx;
-  background: rgba(110, 127, 150, 0.34);
+  background: var(--app-text-soft);
   margin: 16rpx auto 0;
 }
 
@@ -1455,7 +1444,7 @@ onShow(async () => {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.45;
-  color: rgba(110, 127, 150, 0.92);
+  color: var(--app-text-soft);
 }
 
 .detail-sheet-scroll {

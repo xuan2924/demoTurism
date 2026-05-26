@@ -49,16 +49,16 @@ function handleSelect(key: string) {
 <style scoped>
 .tabbar {
   position: fixed;
-  left: 26rpx;
-  right: 26rpx;
-  bottom: calc(22rpx + env(safe-area-inset-bottom));
+  left: 66rpx;
+  right: 66rpx;
+  bottom: calc(36rpx + env(safe-area-inset-bottom));
   z-index: 100;
-  height: 118rpx;
-  padding: 8rpx;
+  height: 92rpx;
+  padding: 5rpx;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 6rpx;
 }
 
 .tabbar-embedded {
@@ -66,7 +66,8 @@ function handleSelect(key: string) {
   left: auto;
   right: auto;
   bottom: auto;
-  width: 100%;
+  width: auto;
+  margin: 0 38rpx;
 }
 
 .tabbar-bg {
@@ -74,13 +75,15 @@ function handleSelect(key: string) {
   inset: 0;
   border-radius: 999rpx;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(247, 250, 255, 0.84));
-  border: 1rpx solid rgba(255, 255, 255, 0.72);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(244, 248, 255, 0.08)),
+    linear-gradient(180deg, var(--app-surface-overlay), var(--app-surface));
+  border: 1rpx solid var(--app-border);
   box-shadow:
-    0 18rpx 34rpx rgba(64, 112, 173, 0.14),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1rpx 0 rgba(208, 220, 236, 0.4);
-  backdrop-filter: blur(24px);
+    0 12rpx 28rpx var(--app-shadow-color),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1rpx 0 rgba(208, 220, 236, 0.14);
+  backdrop-filter: blur(28px) saturate(1.35);
+  -webkit-backdrop-filter: blur(28px) saturate(1.35);
 }
 
 .tab-item {
@@ -93,7 +96,7 @@ function handleSelect(key: string) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6rpx;
+  gap: 4rpx;
   overflow: hidden;
 }
 
@@ -103,7 +106,7 @@ function handleSelect(key: string) {
   right: 0;
   top: 0;
   bottom: 0;
-  margin: 4rpx;
+  margin: 4rpx 3rpx;
   border-radius: 999rpx;
   background: transparent;
   transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
@@ -111,30 +114,30 @@ function handleSelect(key: string) {
 
 .tab-item.active .tab-item-pill {
   background:
-    linear-gradient(180deg, rgba(241, 247, 255, 0.98), rgba(229, 239, 255, 0.98));
+    linear-gradient(180deg, var(--app-primary-soft), rgba(228, 238, 255, 0.08));
   box-shadow:
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.95),
-    0 8rpx 16rpx rgba(58, 110, 180, 0.12);
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.18),
+    0 6rpx 14rpx var(--app-shadow-color);
 }
 
 .tab-icon {
   position: relative;
   z-index: 1;
-  width: 42rpx;
-  height: 42rpx;
+  width: 36rpx;
+  height: 36rpx;
 }
 
 .tab-text {
   position: relative;
   z-index: 1;
-  font-size: 20rpx;
+  font-size: 18rpx;
   line-height: 1;
   font-weight: 600;
-  color: #7e8da3;
+  color: var(--app-text-soft);
   white-space: nowrap;
 }
 
 .tab-text.active {
-  color: #2677f2;
+  color: var(--app-primary);
 }
 </style>

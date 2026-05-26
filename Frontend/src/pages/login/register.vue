@@ -54,8 +54,6 @@
         <text class="agreement-text">
           我已阅读并同意
           <text class="link" @click.stop="openUrl('terms')">《用户协议》</text>
-          和
-          <text class="link" @click.stop="openUrl('privacy')">《隐私政策》</text>
         </text>
       </view>
 
@@ -139,14 +137,30 @@ async function handleRegister() {
 }
 
 function openUrl(type: string) {
-  console.log('open url:', type)
+  const routeMap: Record<string, string> = {
+    terms: '/pages/settings/agreement',
+  }
+
+  const targetUrl = routeMap[type]
+  if (!targetUrl) {
+    return
+  }
+
+  uni.navigateTo({ url: targetUrl })
 }
 </script>
 
 <style scoped>
 .page {
+  --register-surface: var(--app-surface-strong);
+  --register-surface-soft: var(--app-surface-soft);
+  --register-surface-overlay: var(--app-surface-overlay);
+  --register-border: var(--app-border);
+  --register-text: var(--app-text);
+  --register-muted: var(--app-text-muted);
+  --register-soft: var(--app-text-soft);
   min-height: 100vh;
-  background: #e7edf1;
+  background: var(--app-page-bg);
   padding: calc(var(--status-bar-height)) 0 0;
   box-sizing: border-box;
 }
@@ -170,15 +184,15 @@ function openUrl(type: string) {
 .back-arrow {
   width: 20rpx;
   height: 20rpx;
-  border-left: 4rpx solid #333;
-  border-bottom: 4rpx solid #333;
+  border-left: 4rpx solid var(--register-text);
+  border-bottom: 4rpx solid var(--register-text);
   transform: rotate(45deg);
 }
 
 .page-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #000;
+  color: var(--register-text);
   line-height: 1;
 }
 
@@ -188,10 +202,10 @@ function openUrl(type: string) {
 
 .register-form {
   margin-top: 40rpx;
-  background: #ffffff;
+  background: var(--register-surface);
   border-radius: 37rpx 37rpx 0 0;
   padding: 48rpx 45rpx 60rpx;
-  box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -8rpx 32rpx var(--app-shadow-color);
   min-height: calc(100vh - 88rpx - var(--status-bar-height));
   box-sizing: border-box;
 }
@@ -204,7 +218,7 @@ function openUrl(type: string) {
   display: block;
   font-size: 48rpx;
   font-weight: 700;
-  color: #000;
+  color: var(--register-text);
   line-height: 1.2;
 }
 
@@ -212,7 +226,7 @@ function openUrl(type: string) {
   display: block;
   margin-top: 12rpx;
   font-size: 28rpx;
-  color: #666;
+  color: var(--register-muted);
   line-height: 1;
 }
 
@@ -227,15 +241,15 @@ function openUrl(type: string) {
   align-items: center;
   height: 96rpx;
   padding: 0 28rpx;
-  background: #f5f7fa;
+  background: var(--register-surface-soft);
   border-radius: 20rpx;
   border: 2rpx solid transparent;
   transition: all 0.2s ease;
 }
 
 .input-item.active {
-  background: #ffffff;
-  border-color: #007aff;
+  background: var(--register-surface);
+  border-color: var(--app-primary);
   box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.1);
 }
 
@@ -243,7 +257,7 @@ function openUrl(type: string) {
   width: 112rpx;
   font-size: 30rpx;
   font-weight: 500;
-  color: #333;
+  color: var(--register-text);
   line-height: 1;
 }
 
@@ -251,12 +265,12 @@ function openUrl(type: string) {
   flex: 1;
   height: 100%;
   font-size: 30rpx;
-  color: #333;
+  color: var(--register-text);
   padding: 0;
 }
 
 .input-placeholder {
-  color: #b0b0b0;
+  color: var(--register-soft);
 }
 
 .password-toggle {
@@ -288,8 +302,8 @@ function openUrl(type: string) {
   width: 36rpx;
   height: 36rpx;
   border-radius: 8rpx;
-  border: 2rpx solid #d0d0d0;
-  background: #ffffff;
+  border: 2rpx solid var(--register-border);
+  background: var(--register-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -320,12 +334,12 @@ function openUrl(type: string) {
 .agreement-text {
   flex: 1;
   font-size: 22rpx;
-  color: #999;
+  color: var(--register-soft);
   line-height: 1.5;
 }
 
 .link {
-  color: #007aff;
+  color: var(--app-primary);
 }
 
 .register-btn {
@@ -361,13 +375,13 @@ function openUrl(type: string) {
 
 .login-hint {
   font-size: 26rpx;
-  color: #666;
+  color: var(--register-muted);
   line-height: 1;
 }
 
 .login-link {
   font-size: 26rpx;
-  color: #007aff;
+  color: var(--app-primary);
   font-weight: 500;
   line-height: 1;
 }

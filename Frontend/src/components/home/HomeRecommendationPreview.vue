@@ -86,9 +86,9 @@ const previewItems = computed(() => props.items.slice(0, 4))
   min-height: 0;
   padding: 18rpx;
   border-radius: 28rpx;
-  background: rgba(251, 253, 255, 0.98);
-  box-shadow: 0 10rpx 26rpx rgba(97, 132, 180, 0.1);
-  border: 1rpx solid rgba(210, 222, 242, 0.9);
+  background: var(--app-surface-elevated);
+  box-shadow: 0 10rpx 26rpx var(--app-shadow-color);
+  border: 1rpx solid var(--app-border);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -104,15 +104,15 @@ const previewItems = computed(() => props.items.slice(0, 4))
 .recommendation-title {
   font-size: 34rpx;
   line-height: 1.25;
-  color: #2f4f7f;
-  font-weight: 800;
+  color: var(--home-reco-title);
+  font-weight: var(--home-section-weight);
 }
 
 .recommendation-more {
   min-height: 48rpx;
   padding: 0 18rpx;
   border-radius: 999rpx;
-  background: #eef4fd;
+  background: var(--app-primary-soft);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -122,7 +122,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
 .recommendation-more-text {
   font-size: 22rpx;
   line-height: 1;
-  color: #6d84a9;
+  color: var(--home-reco-more-text);
 }
 
 .recommendation-list {
@@ -138,7 +138,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   margin-top: 16rpx;
   padding: 24rpx 22rpx;
   border-radius: 28rpx;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--app-surface-overlay);
 }
 
 .recommendation-state-title,
@@ -149,15 +149,15 @@ const previewItems = computed(() => props.items.slice(0, 4))
 .recommendation-state-title {
   font-size: 28rpx;
   line-height: 1.35;
-  color: #244a89;
-  font-weight: 700;
+  color: var(--home-reco-state-title);
+  font-weight: var(--home-item-weight);
 }
 
 .recommendation-state-sub {
   margin-top: 8rpx;
   font-size: 24rpx;
   line-height: 1.5;
-  color: #657da5;
+  color: var(--home-reco-state-sub);
 }
 
 .recommendation-retry {
@@ -168,7 +168,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   min-height: 54rpx;
   padding: 0 22rpx;
   border-radius: 999rpx;
-  background: #1f68d6;
+  background: var(--app-primary);
 }
 
 .recommendation-retry-text {
@@ -186,7 +186,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   align-items: center;
   padding: 8rpx 10rpx;
   border-radius: 18rpx;
-  background: #f7faff;
+  background: var(--app-surface-soft);
   min-height: 0;
   box-sizing: border-box;
   cursor: pointer;
@@ -229,8 +229,8 @@ const previewItems = computed(() => props.items.slice(0, 4))
   display: block;
   font-size: 29rpx;
   line-height: 1.28;
-  color: #2f4f7f;
-  font-weight: 700;
+  color: var(--home-reco-name);
+  font-weight: var(--home-item-weight);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -240,11 +240,11 @@ const previewItems = computed(() => props.items.slice(0, 4))
   flex-shrink: 0;
   padding: 5rpx 12rpx;
   border-radius: 999rpx;
-  background: #edf4fd;
-  color: #6d84a9;
+  background: var(--app-primary-soft);
+  color: var(--home-reco-badge-text);
   font-size: 20rpx;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: var(--home-chip-weight);
 }
 
 .recommendation-meta {
@@ -263,7 +263,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   margin-top: 6rpx;
   font-size: 23rpx;
   line-height: 1.38;
-  color: #7387a6;
+  color: var(--home-reco-desc);
   white-space: normal;
   display: -webkit-box;
   overflow: hidden;
@@ -282,14 +282,14 @@ const previewItems = computed(() => props.items.slice(0, 4))
 }
 
 .recommendation-tag.is-default {
-  color: #9b5a14;
-  background: #fff3e4;
+  color: var(--app-warning);
+  background: var(--app-warning-soft);
   border: 1rpx solid #ffd4a8;
 }
 
 .recommendation-tag.is-matched {
-  color: #0f67d7;
-  background: rgba(15, 103, 215, 0.12);
+  color: var(--app-primary);
+  background: var(--app-primary-soft);
   border: 1rpx solid rgba(15, 103, 215, 0.26);
   box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.18);
 }

@@ -97,9 +97,9 @@ function previewCover() {
   overflow: hidden;
   padding: 28rpx;
   border-radius: 36rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.84);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 18rpx 40rpx rgba(76, 101, 134, 0.1);
+  border: 2rpx solid var(--app-border);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 18rpx 40rpx var(--app-shadow-color);
 }
 
 .meta-card::after {
@@ -123,7 +123,7 @@ function previewCover() {
   display: block;
   font-size: 22rpx;
   letter-spacing: 2rpx;
-  color: #7488a2;
+  color: var(--app-text-muted);
 }
 
 .meta-title-input {
@@ -131,11 +131,11 @@ function previewCover() {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 42rpx;
   line-height: 1.3;
-  color: #1d324a;
+  color: var(--app-text);
 }
 
 .meta-placeholder {
-  color: rgba(29, 50, 74, 0.34);
+  color: var(--app-text-soft);
 }
 
 .cover-block {
@@ -151,7 +151,7 @@ function previewCover() {
 }
 
 .cover-preview {
-  background: #dce8f4;
+  background: var(--app-surface-panel);
 }
 
 .cover-image {
@@ -197,29 +197,29 @@ function previewCover() {
   flex-direction: column;
   justify-content: center;
   padding: 34rpx;
-  border: 2rpx dashed rgba(91, 124, 159, 0.32);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(228, 239, 249, 0.84) 100%);
+  border: 2rpx dashed rgba(120, 174, 232, 0.3);
+  background: linear-gradient(135deg, var(--app-surface-elevated) 0%, var(--app-surface-panel) 100%);
 }
 
 .cover-empty-kicker {
   font-size: 22rpx;
   letter-spacing: 6rpx;
   text-transform: uppercase;
-  color: #7e90a8;
+  color: var(--app-text-soft);
 }
 
 .cover-empty-title {
   margin-top: 16rpx;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 38rpx;
-  color: #23405f;
+  color: var(--app-text);
 }
 
 .cover-empty-subtitle {
   margin-top: 12rpx;
   font-size: 24rpx;
   line-height: 1.5;
-  color: #68809c;
+  color: var(--app-text-muted);
 }
 
 .meta-summary {
@@ -229,7 +229,7 @@ function previewCover() {
   align-items: center;
   min-height: 106rpx;
   border-radius: 28rpx;
-  background: rgba(237, 244, 250, 0.92);
+  background: var(--app-surface-panel);
 }
 
 .summary-item {
@@ -242,12 +242,12 @@ function previewCover() {
 .summary-value {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 32rpx;
-  color: #1f3956;
+  color: var(--app-text);
 }
 
 .summary-label {
   font-size: 22rpx;
-  color: #7588a0;
+  color: var(--app-text-muted);
 }
 
 .summary-divider {
@@ -260,7 +260,7 @@ function previewCover() {
   margin-top: 24rpx;
   padding: 24rpx;
   border-radius: 28rpx;
-  background: rgba(244, 248, 252, 0.86);
+  background: var(--app-surface-panel);
 }
 
 .copy-head {
@@ -273,15 +273,15 @@ function previewCover() {
   align-self: flex-start;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(213, 227, 241, 0.92);
+  background: var(--app-primary-soft);
   font-size: 22rpx;
-  color: #6f87a1;
+  color: var(--app-primary);
 }
 
 .copy-tip {
   font-size: 22rpx;
   line-height: 1.45;
-  color: #90a0b4;
+  color: var(--app-text-soft);
 }
 
 .copy-textarea {
@@ -290,10 +290,10 @@ function previewCover() {
   margin-top: 18rpx;
   font-size: 28rpx;
   line-height: 1.8;
-  color: #2f4664;
+  color: var(--app-text);
 }
 
 .copy-placeholder {
-  color: #8b9caf;
+  color: var(--app-text-soft);
 }
 </style>

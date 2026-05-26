@@ -52,17 +52,6 @@ const actionItems: RoutedActionItem[] = [
     mode: 'navigateTo',
   },
   {
-    key: 'food',
-    eyebrow: 'FOOD RADAR',
-    title: '美食',
-    subtitle: '顺路开吃',
-    badge: '热门',
-    icon: '/static/icons/chip-food.svg',
-    variant: 'sand',
-    pagePath: '/pages/discovery/food',
-    mode: 'navigateTo',
-  },
-  {
     key: 'diary',
     eyebrow: 'DIARY SQUARE',
     title: '日记',
@@ -72,6 +61,17 @@ const actionItems: RoutedActionItem[] = [
     variant: 'forest',
     pagePath: '/pages/diary/index',
     mode: 'switchTab',
+  },
+  {
+    key: 'food',
+    eyebrow: 'FOOD RADAR',
+    title: '美食',
+    subtitle: '顺路开吃',
+    badge: '热门',
+    icon: '/static/icons/chip-food.svg',
+    variant: 'sand',
+    pagePath: '/pages/discovery/food',
+    mode: 'navigateTo',
   },
 ]
 
@@ -102,7 +102,7 @@ const tabItems: RoutedTabItem[] = [
   },
   {
     key: 'diary',
-    label: '探索',
+    label: '发现',
     icon: '/static/icons/location.svg',
     activeIcon: '/static/icons/location-active.svg',
     pagePath: '/pages/diary/index',
@@ -398,12 +398,12 @@ onShow(() => {
 }
 
 .dashboard {
-  --home-ink: #17365f;
-  --home-paper: #ffffff;
-  --home-muted: #7a8eaf;
+  --home-ink: var(--app-text);
+  --home-paper: var(--app-surface-strong);
+  --home-muted: var(--app-text-muted);
   position: relative;
   height: 100vh;
-  background: linear-gradient(180deg, #f1f7ff 0%, #f8fbff 58%, #f3f7fc 100%);
+  background: linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 58%, var(--app-page-grad-bottom) 100%);
   overflow: hidden;
 }
 
@@ -424,7 +424,7 @@ onShow(() => {
   bottom: 180rpx;
   width: 320rpx;
   height: 320rpx;
-  background: rgba(170, 222, 255, 0.24);
+  background: rgba(170, 222, 255, 0.18);
   animation-delay: -4s;
 }
 

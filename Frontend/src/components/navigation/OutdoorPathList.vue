@@ -39,18 +39,17 @@ defineProps<{
   gap: 18rpx;
   padding: 24rpx;
   border-radius: 32rpx;
-  background: linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(244, 248, 255, 0.98));
-  border: 1rpx solid rgba(216, 225, 243, 0.95);
-  box-shadow: 0 18rpx 32rpx rgba(44, 94, 182, 0.07);
+  background: var(--app-surface-strong);
+  border: 1rpx solid var(--app-border);
+  box-shadow: 0 18rpx 32rpx var(--app-shadow-color);
 }
 
 .path-empty {
   min-height: 220rpx;
   padding: 20rpx;
   border-radius: 28rpx;
-  background:
-    linear-gradient(180deg, rgba(245, 249, 255, 0.92), rgba(240, 246, 255, 0.98));
-  border: 1rpx dashed rgba(135, 170, 231, 0.46);
+  background: var(--app-surface-panel);
+  border: 1rpx dashed rgba(120, 174, 232, 0.3);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -62,7 +61,7 @@ defineProps<{
 .path-empty-text {
   font-size: 24rpx;
   line-height: 1.5;
-  color: #7e8c84;
+  color: var(--app-text-muted);
 }
 
 .path-list {
@@ -76,7 +75,7 @@ defineProps<{
   align-items: flex-start;
   gap: 16rpx;
   padding: 16rpx 0;
-  border-bottom: 1rpx solid rgba(222, 230, 225, 0.9);
+  border-bottom: 1rpx solid var(--app-border);
 }
 
 .path-row:last-child {
@@ -113,7 +112,7 @@ defineProps<{
   margin-top: 4rpx;
   padding: 12rpx 14rpx;
   border-radius: 20rpx;
-  background: rgba(236, 242, 251, 0.72);
+  background: var(--app-surface-panel);
 }
 
 .path-detail-row {
@@ -135,7 +134,7 @@ defineProps<{
 .path-name {
   font-size: 26rpx;
   line-height: 1.4;
-  color: #20332a;
+  color: var(--app-text);
   font-weight: 600;
 }
 
@@ -148,13 +147,13 @@ defineProps<{
   flex: 1;
   font-size: 22rpx;
   line-height: 1.4;
-  color: #35507b;
+  color: var(--app-text-muted);
 }
 
 .path-detail-meta {
   flex-shrink: 0;
   font-size: 20rpx;
   line-height: 1.4;
-  color: #60748f;
+  color: var(--app-text-soft);
 }
 </style>

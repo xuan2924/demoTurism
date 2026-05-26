@@ -2,38 +2,71 @@
 import { computed, ref, shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 
+import TripOverviewMap from '../../components/trip/TripOverviewMap.vue'
 import {
   deleteTrip,
   fetchTripDetail,
   type TripDetail,
   type TripSegment,
+  type TripStop,
 } from '../../utils/trip-api'
 import { addCheckIn } from '../../utils/auth-api'
 import { resolveCurrentSpotByLocation } from '../../utils/spot-api'
 import { saveDiaryTripDraft, type TravelNoteDraft } from '../../utils/diary-note'
+import { requestRoute } from '../../utils/route-api'
+import { requestSpotOsm } from '../../utils/osm-api'
+import { getInternalSpots, type InternalSpotItem } from '../../utils/internal-spot'
 
 const STOP_COLORS = ['#2F80ED', '#27AE60', '#F2994A', '#9B51E0', '#EB5757', '#14B8A6', '#F2C94C']
+
+type DisplayTripSegment = Omit<TripSegment, 'stops'> & {
+  checkedIn: boolean
+  stops: TripStop[]
+}
 
 const tripId = shallowRef(0)
 const trip = ref<TripDetail | null>(null)
 const loading = shallowRef(false)
 const checkingSegmentKey = shallowRef<string | null>(null)
+const stopLegMetaMap = ref<Record<string, { distance: number | null; duration: number | null }>>({})
+const spotInternalMapCache = new Map<string, Map<number, InternalSpotItem>>()
 
-const displaySegments = computed(() => {
+const displaySegments = computed<DisplayTripSegment[]>(() => {
   if (!trip.value) return []
+
+  const normalizeSegment = (segment: Partial<TripSegment>, fallbackOrder: number): DisplayTripSegment => ({
+    id: segment.id ?? null,
+    spotId: typeof segment.spotId === 'number' ? segment.spotId : trip.value!.spotId,
+    spotName: typeof segment.spotName === 'string' && segment.spotName.trim()
+      ? segment.spotName
+      : trip.value!.spotName,
+    displayOrder: typeof segment.displayOrder === 'number' && segment.displayOrder > 0
+      ? segment.displayOrder
+      : fallbackOrder,
+    checkedIn: Boolean(segment.checkedIn),
+    stops: Array.isArray(segment.stops) ? segment.stops : [],
+  })
+
   if (Array.isArray(trip.value.segments) && trip.value.segments.length) {
-    return trip.value.segments
+    return trip.value.segments.map((segment, index) => normalizeSegment(segment, index + 1))
   }
-  return [{
+
+  return [normalizeSegment({
     id: null,
     spotId: trip.value.spotId,
     spotName: trip.value.spotName,
     displayOrder: 1,
     checkedIn: false,
-    stops: trip.value.stops,
-  }]
+    stops: Array.isArray(trip.value.stops) ? trip.value.stops : [],
+  }, 1)]
 })
 const segmentCountText = computed(() => `${displaySegments.value.length} 个大景点`)
+const overviewSegments = computed(() =>
+  displaySegments.value.map((segment) => ({
+    spotName: segment.spotName,
+    displayOrder: segment.displayOrder,
+  })),
+)
 
 function goBack() {
   uni.navigateBack()
@@ -51,11 +84,73 @@ function formatDuration(duration: number | null) {
   return `${Math.round(duration / 60)} 分钟`
 }
 
+function formatWalkMeta(distance: number | null, duration: number | null) {
+  if (typeof distance !== 'number' || typeof duration !== 'number') {
+    return '--'
+  }
+  const distanceText = distance >= 1000 ? `${(distance / 1000).toFixed(1)}km` : `${Math.round(distance)}m`
+  const minutes = Math.max(1, Math.round(duration / 60))
+  return `${distanceText} · ${minutes}min`
+}
+
+function getDistanceMeters(a: [number, number], b: [number, number]): number {
+  const earthRadiusMeters = 6371000
+  const toRadians = (value: number) => (value * Math.PI) / 180
+  const lat1 = toRadians(a[0])
+  const lat2 = toRadians(b[0])
+  const deltaLat = lat2 - lat1
+  const deltaLon = toRadians(b[1] - a[1])
+  const sinLat = Math.sin(deltaLat / 2)
+  const sinLon = Math.sin(deltaLon / 2)
+  const haversine =
+    sinLat * sinLat + Math.cos(lat1) * Math.cos(lat2) * sinLon * sinLon
+  return 2 * earthRadiusMeters * Math.asin(Math.min(1, Math.sqrt(haversine)))
+}
+
+function estimateWalkMetaFromCoordinates(origin: InternalSpotItem, destination: InternalSpotItem) {
+  if (
+    typeof origin.lat !== 'number' ||
+    typeof origin.lon !== 'number' ||
+    typeof destination.lat !== 'number' ||
+    typeof destination.lon !== 'number'
+  ) {
+    return null
+  }
+
+  const straightDistance = getDistanceMeters([origin.lat, origin.lon], [destination.lat, destination.lon])
+  const walkingDistance = Math.max(30, Math.round(straightDistance * 1.25))
+  const walkingDuration = Math.max(60, Math.round((walkingDistance / 70) * 60))
+  return {
+    distance: walkingDistance,
+    duration: walkingDuration,
+  }
+}
+
+async function getInternalSpotMap(spotName: string) {
+  const cached = spotInternalMapCache.get(spotName)
+  if (cached) {
+    return cached
+  }
+
+  try {
+    const osm = await requestSpotOsm(spotName)
+    const spotMap = new Map(getInternalSpots(osm).map((item) => [item.id, item]))
+    spotInternalMapCache.set(spotName, spotMap)
+    return spotMap
+  } catch (error) {
+    console.warn('详情页加载小景点坐标失败', error)
+    const emptyMap = new Map<number, InternalSpotItem>()
+    spotInternalMapCache.set(spotName, emptyMap)
+    return emptyMap
+  }
+}
+
 async function loadTrip() {
   if (!tripId.value) return
   loading.value = true
   try {
     trip.value = await fetchTripDetail(tripId.value)
+    await loadStopLegMeta()
   } catch (error) {
     uni.showToast({ title: error instanceof Error ? error.message : '行程加载失败', icon: 'none' })
   } finally {
@@ -63,12 +158,70 @@ async function loadTrip() {
   }
 }
 
-function getSegmentKey(segment: TripSegment) {
+function getSegmentKey(segment: DisplayTripSegment) {
   return String(segment.id ?? segment.displayOrder)
 }
 
 function getSegmentAccent(displayOrder: number) {
   return STOP_COLORS[(displayOrder - 1) % STOP_COLORS.length]
+}
+
+function getStopLegMetaKey(segment: DisplayTripSegment, stop: TripStop, index: number) {
+  return `${getSegmentKey(segment)}:${stop.internalPointId}:${index}`
+}
+
+function getStopLegMetaText(segment: DisplayTripSegment, stop: TripStop, index: number) {
+  if (index === 0) {
+    return ''
+  }
+  const meta = stopLegMetaMap.value[getStopLegMetaKey(segment, stop, index)]
+  return formatWalkMeta(meta?.distance ?? null, meta?.duration ?? null)
+}
+
+async function loadStopLegMeta() {
+  const nextMetaMap: Record<string, { distance: number | null; duration: number | null }> = {}
+
+  for (const segment of displaySegments.value) {
+    const internalSpotMap = await getInternalSpotMap(segment.spotName)
+    for (let index = 1; index < segment.stops.length; index += 1) {
+      const previousStop = segment.stops[index - 1]
+      const currentStop = segment.stops[index]
+      const key = getStopLegMetaKey(segment, currentStop, index)
+
+      try {
+        const route = await requestRoute({
+          spot: segment.spotName,
+          origin: previousStop.internalPointId,
+          destination: currentStop.internalPointId,
+          strategy: 'distance',
+        })
+        nextMetaMap[key] = {
+          distance: route.totalDistance,
+          duration: route.totalDuration,
+        }
+      } catch (error) {
+        console.warn('详情页计算相邻小景点距离失败', error)
+        const estimated = estimateWalkMetaFromCoordinates(
+          internalSpotMap.get(previousStop.internalPointId) ?? {
+            id: previousStop.internalPointId,
+            name: previousStop.internalPointName,
+            initial: previousStop.internalPointName.trim().charAt(0).toUpperCase() || '#',
+          },
+          internalSpotMap.get(currentStop.internalPointId) ?? {
+            id: currentStop.internalPointId,
+            name: currentStop.internalPointName,
+            initial: currentStop.internalPointName.trim().charAt(0).toUpperCase() || '#',
+          },
+        )
+        nextMetaMap[key] = {
+          distance: estimated?.distance ?? null,
+          duration: estimated?.duration ?? null,
+        }
+      }
+    }
+  }
+
+  stopLegMetaMap.value = nextMetaMap
 }
 
 function markSegmentCheckedIn(spotId: number) {
@@ -84,7 +237,7 @@ function markSegmentCheckedIn(spotId: number) {
   }
 }
 
-async function checkInSegment(segment: TripSegment) {
+async function checkInSegment(segment: DisplayTripSegment) {
   const segmentKey = getSegmentKey(segment)
   if (checkingSegmentKey.value) return
   checkingSegmentKey.value = segmentKey
@@ -115,7 +268,7 @@ async function checkInSegment(segment: TripSegment) {
   }
 }
 
-function startNavigation(segment: TripSegment) {
+function startNavigation(segment: DisplayTripSegment) {
   if (!segment.stops.length) {
     uni.showToast({ title: '本段没有小景点', icon: 'none' })
     return
@@ -230,8 +383,14 @@ onLoad((options) => {
       <view class="scroll-inner">
         <view class="page-header">
           <view class="header-topline">
-            <view class="back-btn" @click="goBack">
-              <image class="back-icon" src="/static/icons/chevron-down.svg" mode="aspectFit" style="transform: rotate(90deg);" />
+            <view class="header-main">
+              <view class="back-btn" @click="goBack">
+                <image class="back-icon" src="/static/icons/chevron-down.svg" mode="aspectFit" style="transform: rotate(90deg);" />
+              </view>
+              <view class="header-copy">
+                <text class="header-eyebrow">TRIP RECORD</text>
+                <text class="nav-title">行程详情</text>
+              </view>
             </view>
             <view class="header-actions">
               <view class="edit-btn" @click="goEditTrip">
@@ -241,10 +400,6 @@ onLoad((options) => {
                 <text class="delete-text">删除</text>
               </view>
             </view>
-          </view>
-          <view class="header-copy">
-            <text class="header-eyebrow">TRIP RECORD</text>
-            <text class="nav-title">行程详情</text>
           </view>
         </view>
 
@@ -259,23 +414,21 @@ onLoad((options) => {
               <view class="hero-copy">
                 <text class="hero-eyebrow">TRIP DETAIL</text>
                 <text class="trip-title">{{ trip.title }}</text>
-                <text class="trip-subtitle">{{ segmentCountText }}</text>
-              </view>
-              <view class="trip-stats">
-                <view class="stat-chip">
-                  <text class="stat-value">{{ formatDistance(trip.totalDistance) }}</text>
-                  <text class="stat-label">总距离</text>
-                </view>
-                <view class="stat-chip">
-                  <text class="stat-value">{{ formatDuration(trip.totalDuration) }}</text>
-                  <text class="stat-label">预计时间</text>
+                <view class="trip-meta-line">
+                  <text class="trip-subtitle">{{ segmentCountText }}</text>
+                  <text class="trip-meta-dot">·</text>
+                  <text class="trip-meta-text">{{ formatDistance(trip.totalDistance) }}</text>
+                  <text class="trip-meta-dot">·</text>
+                  <text class="trip-meta-text">{{ formatDuration(trip.totalDuration) }}</text>
                 </view>
               </view>
             </view>
           </view>
 
+          <TripOverviewMap :segments="overviewSegments" />
+
           <view class="stop-list">
-            <view class="segment-block" v-for="segment in displaySegments" :key="segment.id ?? segment.displayOrder">
+              <view class="segment-block" v-for="segment in displaySegments" :key="segment.id ?? segment.displayOrder">
               <view class="segment-topline" :style="{ background: `linear-gradient(90deg, ${getSegmentAccent(segment.displayOrder)}, rgba(255,255,255,0))` }"></view>
               <view class="segment-title-row">
                 <view class="segment-title-copy">
@@ -296,14 +449,23 @@ onLoad((options) => {
                 </view>
               </view>
               <view v-if="segment.stops.length" class="segment-stop-list">
-                <view class="segment-stop-item" v-for="(stop, index) in segment.stops" :key="stop.id">
+                <view
+                  class="segment-stop-item"
+                  :class="{ 'segment-stop-item-divider': index > 0 }"
+                  v-for="(stop, index) in segment.stops"
+                  :key="stop.id"
+                >
                   <view class="segment-stop-index" :style="{ backgroundColor: STOP_COLORS[index % STOP_COLORS.length] }">
                     <text class="segment-stop-index-text">{{ index + 1 }}</text>
                   </view>
                   <view class="segment-stop-copy">
-                    <text v-if="index > 0" class="segment-stop-step">第 {{ index }} 段</text>
                     <text class="segment-stop-name" :style="{ color: STOP_COLORS[index % STOP_COLORS.length] }">{{ stop.internalPointName }}</text>
                   </view>
+                  <text
+                    v-if="index > 0"
+                    class="segment-stop-meta"
+                    :style="{ color: STOP_COLORS[index % STOP_COLORS.length] }"
+                  >{{ getStopLegMetaText(segment, stop, index) }}</text>
                 </view>
               </view>
               <view v-else class="segment-empty">
@@ -337,7 +499,7 @@ onLoad((options) => {
   background:
     radial-gradient(circle at top left, rgba(150, 211, 255, 0.28), transparent 32%),
     radial-gradient(circle at top right, rgba(186, 225, 255, 0.32), transparent 28%),
-    linear-gradient(180deg, #edf5fb 0%, #e5edf4 38%, #e7edf1 100%);
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 38%, var(--app-page-grad-bottom) 100%);
 }
 
 .page-glow {
@@ -376,9 +538,6 @@ onLoad((options) => {
 
 .page-header {
   margin: calc(var(--status-bar-height) + 30rpx) 30rpx 0;
-  display: flex;
-  flex-direction: column;
-  gap: 18rpx;
 }
 
 .scroll-inner {
@@ -398,6 +557,7 @@ onLoad((options) => {
   align-items: center;
   gap: 18rpx;
   min-width: 0;
+  flex: 1;
 }
 
 .back-btn,
@@ -412,8 +572,8 @@ onLoad((options) => {
   width: 64rpx;
   height: 64rpx;
   border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8rpx 16rpx rgba(79, 127, 165, 0.08);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 8rpx 16rpx var(--app-shadow-color);
   flex-shrink: 0;
 }
 
@@ -430,24 +590,23 @@ onLoad((options) => {
   height: 64rpx;
   padding: 0 20rpx;
   border-radius: 20rpx;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 10rpx 18rpx rgba(79, 127, 165, 0.08);
+  background: var(--app-surface-elevated);
+  box-shadow: 0 10rpx 18rpx var(--app-shadow-color);
 }
 
 .edit-btn {
-  background: rgba(233, 244, 255, 0.96);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--app-surface-elevated);
 }
 
 .edit-text {
   font-size: 24rpx;
-  color: #007aff;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
 .delete-text {
   font-size: 24rpx;
-  color: #9a5b5b;
+  color: var(--app-danger);
   font-weight: 700;
 }
 
@@ -459,21 +618,26 @@ onLoad((options) => {
 .header-copy {
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  justify-content: center;
+  gap: 4rpx;
   min-width: 0;
+  flex: 1;
+  min-height: 64rpx;
 }
 
 .header-eyebrow {
   display: block;
   font-size: 20rpx;
   letter-spacing: 5rpx;
-  color: #97aeca;
+  color: var(--app-text-soft);
+  line-height: 1;
 }
 
 .nav-title {
-  font-size: 44rpx;
+  font-size: 40rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
+  line-height: 1.08;
 }
 
 .content-scroll {
@@ -491,10 +655,10 @@ onLoad((options) => {
   overflow: hidden;
   padding: 36rpx 30rpx 30rpx;
   border-radius: 34rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 250, 255, 0.94));
+  background: linear-gradient(180deg, var(--app-surface-elevated), var(--app-surface-soft));
   box-shadow:
-    0 16rpx 32rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.86);
+    0 16rpx 32rpx var(--app-shadow-color),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.14);
 }
 
 .hero-glow {
@@ -516,53 +680,36 @@ onLoad((options) => {
   display: block;
   font-size: 20rpx;
   letter-spacing: 5rpx;
-  color: #97aeca;
+  color: var(--app-text-soft);
 }
 
 .trip-title {
   margin-top: 12rpx;
   font-size: 44rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
   display: block;
   line-height: 1.25;
 }
 
 .trip-subtitle {
   display: block;
-  margin-top: 12rpx;
   font-size: 25rpx;
-  color: #476173;
+  color: var(--app-text-muted);
 }
 
-.trip-stats {
+.trip-meta-line {
   display: flex;
-  align-items: stretch;
-  gap: 16rpx;
+  align-items: center;
+  gap: 10rpx;
   flex-wrap: wrap;
-  margin-top: 28rpx;
+  margin-top: 14rpx;
 }
 
-.stat-chip {
-  min-width: 0;
-  padding: 18rpx 20rpx;
-  border-radius: 22rpx;
-  background: rgba(243, 248, 253, 0.98);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.stat-value {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #253447;
-}
-
-.stat-label {
-  font-size: 22rpx;
-  color: #5e7284;
+.trip-meta-dot,
+.trip-meta-text {
+  font-size: 25rpx;
+  color: var(--app-text-muted);
 }
 
 .stop-list {
@@ -575,10 +722,10 @@ onLoad((options) => {
   padding: 30rpx 24rpx 24rpx;
   margin-bottom: 26rpx;
   border-radius: 30rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.95));
+  background: linear-gradient(180deg, var(--app-surface-elevated), var(--app-surface-soft));
   box-shadow:
-    0 14rpx 28rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+    0 14rpx 28rpx var(--app-shadow-color),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.14);
 }
 
 .segment-topline {
@@ -607,7 +754,7 @@ onLoad((options) => {
   display: block;
   font-size: 33rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -617,7 +764,7 @@ onLoad((options) => {
   display: block;
   margin-top: 10rpx;
   font-size: 22rpx;
-  color: #73869c;
+  color: var(--app-text-muted);
 }
 
 .segment-actions {
@@ -645,12 +792,12 @@ onLoad((options) => {
 }
 
 .segment-action-btn.secondary {
-  background: rgba(233, 244, 255, 0.96);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--app-surface-elevated);
+  border: 1rpx solid var(--app-border);
 }
 
 .segment-action-btn-done {
-  background: rgba(230, 246, 238, 0.98);
+  background: var(--app-success-soft);
   box-shadow: none;
 }
 
@@ -661,24 +808,26 @@ onLoad((options) => {
 }
 
 .segment-action-text-secondary {
-  color: #007aff;
+  color: var(--app-primary);
 }
 
 .segment-stop-list {
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  margin-top: 4rpx;
 }
 
 .segment-stop-item {
-  min-height: 72rpx;
-  padding: 16rpx 18rpx;
-  border-radius: 18rpx;
-  background: rgba(248, 251, 254, 0.98);
-  border: 1rpx solid rgba(224, 232, 241, 0.96);
+  min-height: 60rpx;
+  padding: 14rpx 4rpx;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14rpx;
+}
+
+.segment-stop-item-divider {
+  border-top: 1rpx solid var(--app-border);
 }
 
 .segment-stop-index {
@@ -702,29 +851,29 @@ onLoad((options) => {
   min-width: 0;
 }
 
-.segment-stop-step {
-  display: block;
-  margin-bottom: 4rpx;
-  font-size: 18rpx;
-  color: #94a6b9;
-}
-
 .segment-stop-name {
   display: block;
-  font-size: 23rpx;
+  font-size: 22rpx;
   font-weight: 700;
   word-break: break-all;
+}
+
+.segment-stop-meta {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  font-weight: 600;
+  text-align: right;
 }
 
 .segment-empty {
   padding: 24rpx;
   border-radius: 18rpx;
-  background: rgba(245, 249, 253, 0.98);
+  background: var(--app-surface-panel);
 }
 
 .segment-empty-text {
   font-size: 23rpx;
-  color: #73869c;
+  color: var(--app-text-muted);
 }
 
 .action-section {
@@ -757,13 +906,13 @@ onLoad((options) => {
   margin: 180rpx 30rpx 0;
   padding: 60rpx 32rpx;
   border-radius: 28rpx;
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--app-surface-elevated);
   text-align: center;
 }
 
 .empty-title {
   font-size: 30rpx;
-  color: #516274;
+  color: var(--app-text-muted);
 }
 
 .content-bottom-space {

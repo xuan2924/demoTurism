@@ -71,10 +71,10 @@ const emit = defineEmits<{
   align-items: center;
   gap: 6rpx;
   border-radius: 999rpx;
-  background: rgba(248, 251, 253, 0.78);
-  border: 1rpx solid rgba(255, 255, 255, 0.8);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   backdrop-filter: blur(22rpx);
-  box-shadow: 0 20rpx 36rpx rgba(31, 55, 44, 0.12);
+  box-shadow: 0 18rpx 32rpx var(--app-shadow-color);
   box-sizing: border-box;
 }
 
@@ -88,19 +88,19 @@ const emit = defineEmits<{
 }
 
 .scene-item.active {
-  background: linear-gradient(135deg, rgba(230, 242, 255, 0.98), rgba(237, 245, 255, 0.98));
-  box-shadow: inset 0 0 0 1rpx rgba(92, 145, 224, 0.14);
+  background: var(--app-primary-soft);
+  box-shadow: inset 0 0 0 1rpx rgba(120, 174, 232, 0.18);
 }
 
 .scene-text {
   font-size: 26rpx;
   line-height: 1;
-  color: #6f7d74;
+  color: var(--app-text-muted);
   font-weight: 600;
 }
 
 .scene-text-active {
-  color: #2f6fed;
+  color: var(--app-primary);
 }
 
 .profile-trigger {

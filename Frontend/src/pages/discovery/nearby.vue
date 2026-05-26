@@ -4,100 +4,92 @@
     <view class="page-glow page-glow-right"></view>
     <view class="page-grid"></view>
 
+    <view class="header-main">
+      <view class="nav-content">
+        <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
+        <view class="switch-row">
+          <view class="switch-tab active">
+            <text class="switch-text active">附近</text>
+            <view class="switch-line"></view>
+          </view>
+          <text class="switch-text muted" @click="switchTab('diary')">日记</text>
+          <text class="switch-text muted" @click="switchTab('food')">美食</text>
+        </view>
+        <view class="avatar" @click="goProfile">
+          <AppAvatarBadge text="旅" :size="75" :font-size="34" :core-inset="6" />
+        </view>
+      </view>
+    </view>
+
     <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
       <view class="scroll-inner">
-        <view class="page-header">
-          <view class="header-shell">
-            <view class="header-topline">
-              <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
-              <text class="header-eyebrow">CITY RADAR</text>
-              <view class="avatar" @click="goProfile">
-                <AppAvatarBadge text="旅" :size="75" :font-size="34" :core-inset="6" />
-              </view>
-            </view>
-
-            <view class="switch-row">
-              <view class="switch-tab active">
-                <text class="switch-text active">附近</text>
-                <view class="switch-line"></view>
-              </view>
-              <text class="switch-text muted" @click="switchTab('diary')">日记</text>
-              <text class="switch-text muted" @click="switchTab('food')">美食</text>
-            </view>
-          </view>
-
           <view class="category-panel">
             <view class="category-panel-head">
-              <view>
-                <text class="category-panel-title">附近分类</text>
-                <text class="category-panel-desc">按你现在最需要的功能快速筛选</text>
-              </view>
+              <text class="category-panel-title">附近分类</text>
             </view>
 
-            <scroll-view scroll-x class="category-scroll" enhanced show-scrollbar="false">
-              <view class="category-row">
-                <view
-                  class="category-item"
-                  :class="{ active: currentCategory === 'all' }"
-                  @click="switchCategory('all')"
-                >
-                  <view class="category-icon-wrap">
-                    <image class="category-icon" src="/static/icons/location.svg" mode="aspectFit" />
-                  </view>
-                  <text class="category-name">全部</text>
+            <view class="category-row">
+              <view
+                class="category-item"
+                :class="{ active: currentCategory === 'all' }"
+                @click="switchCategory('all')"
+              >
+                <view class="category-icon-wrap">
+                  <image class="category-icon" src="/static/icons/location.svg" mode="aspectFit" />
                 </view>
-                <view
-                  class="category-item"
-                  :class="{ active: currentCategory === 'hotel' }"
-                  @click="switchCategory('hotel')"
-                >
-                  <view class="category-icon-wrap">
-                    <image class="category-icon" src="/static/icons/hotel.svg" mode="aspectFit" />
-                  </view>
-                  <text class="category-name">酒店</text>
-                </view>
-                <view
-                  class="category-item"
-                  :class="{ active: currentCategory === 'shop' }"
-                  @click="switchCategory('shop')"
-                >
-                  <view class="category-icon-wrap">
-                    <image class="category-icon" src="/static/icons/shop.svg" mode="aspectFit" />
-                  </view>
-                  <text class="category-name">购物</text>
-                </view>
-                <view
-                  class="category-item"
-                  :class="{ active: currentCategory === 'parking' }"
-                  @click="switchCategory('parking')"
-                >
-                  <view class="category-icon-wrap">
-                    <image class="category-icon" src="/static/icons/parking.svg" mode="aspectFit" />
-                  </view>
-                  <text class="category-name">停车场</text>
-                </view>
-                <view
-                  class="category-item"
-                  :class="{ active: currentCategory === 'bank' }"
-                  @click="switchCategory('bank')"
-                >
-                  <view class="category-icon-wrap">
-                    <image class="category-icon" src="/static/icons/bank.svg" mode="aspectFit" />
-                  </view>
-                  <text class="category-name">银行</text>
-                </view>
-                <view
-                  class="category-item"
-                  :class="{ active: currentCategory === 'hospital' }"
-                  @click="switchCategory('hospital')"
-                >
-                  <view class="category-icon-wrap">
-                    <image class="category-icon" src="/static/icons/hospital.svg" mode="aspectFit" />
-                  </view>
-                  <text class="category-name">医院</text>
-                </view>
+                <text class="category-name">全部</text>
               </view>
-            </scroll-view>
+              <view
+                class="category-item"
+                :class="{ active: currentCategory === 'hotel' }"
+                @click="switchCategory('hotel')"
+              >
+                <view class="category-icon-wrap">
+                  <image class="category-icon" src="/static/icons/hotel.svg" mode="aspectFit" />
+                </view>
+                <text class="category-name">酒店</text>
+              </view>
+              <view
+                class="category-item"
+                :class="{ active: currentCategory === 'shop' }"
+                @click="switchCategory('shop')"
+              >
+                <view class="category-icon-wrap">
+                  <image class="category-icon" src="/static/icons/shop.svg" mode="aspectFit" />
+                </view>
+                <text class="category-name">购物</text>
+              </view>
+              <view
+                class="category-item"
+                :class="{ active: currentCategory === 'parking' }"
+                @click="switchCategory('parking')"
+              >
+                <view class="category-icon-wrap">
+                  <image class="category-icon" src="/static/icons/parking.svg" mode="aspectFit" />
+                </view>
+                <text class="category-name">停车场</text>
+              </view>
+              <view
+                class="category-item"
+                :class="{ active: currentCategory === 'bank' }"
+                @click="switchCategory('bank')"
+              >
+                <view class="category-icon-wrap">
+                  <image class="category-icon" src="/static/icons/bank.svg" mode="aspectFit" />
+                </view>
+                <text class="category-name">银行</text>
+              </view>
+              <view
+                class="category-item"
+                :class="{ active: currentCategory === 'hospital' }"
+                @click="switchCategory('hospital')"
+              >
+                <view class="category-icon-wrap">
+                  <image class="category-icon" src="/static/icons/hospital.svg" mode="aspectFit" />
+                </view>
+                <text class="category-name">医院</text>
+              </view>
+            </view>
           </view>
 
           <view class="list-head">
@@ -134,7 +126,6 @@
 
           <view class="content-bottom-space"></view>
         </view>
-      </view>
     </scroll-view>
 
     <AppBottomTabBar
@@ -150,6 +141,7 @@ import { ref, computed } from 'vue'
 
 import AppAvatarBadge from '../../components/common/AppAvatarBadge.vue'
 import AppBottomTabBar from '../../components/common/AppBottomTabBar.vue'
+import { buildApiUrl } from '../../utils/api-base'
 
 interface NearbyItem {
   id: string
@@ -173,20 +165,24 @@ interface TabItem {
 
 const currentCategory = ref('all')
 
+function getNearbyImageUrl(fileName: string): string {
+  return buildApiUrl(`/img/nearby/${fileName}`)
+}
+
 const tabs: TabItem[] = [
   { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, url: '/pages/index/index', tabBar: true },
   { key: 'nav', text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, url: '/pages/navigation/outdoor', tabBar: true },
-  { key: 'trip', text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, url: '/pages/trip/index', tabBar: true },
+  { key: 'trip', text: '行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, url: '/pages/trip/index', tabBar: true },
   { key: 'discovery', text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, url: '/pages/diary/index', tabBar: true },
 ]
 
 const items: NearbyItem[] = [
-  { id: '1', name: '如家酒店', rating: '4.5', distance: '500m', address: '海淀区中关村大街1号', category: 'hotel', image: '' },
-  { id: '2', name: '北京新光天地', rating: '4.6', distance: '800m', address: '朝阳区建国路89号', category: 'shop', image: '' },
-  { id: '3', name: '路侧停车场', rating: '-', distance: '200m', address: '中关村大街辅路', category: 'parking', image: '' },
-  { id: '4', name: '招商银行ATM', rating: '-', distance: '300m', address: '海淀区中关村大街5号', category: 'bank', image: '' },
-  { id: '5', name: '北京大学医院', rating: '4.3', distance: '1.2km', address: '海淀区颐和园路5号', category: 'hospital', image: '' },
-  { id: '6', name: '7天酒店', rating: '4.2', distance: '600m', address: '海淀区中关村南大街6号', category: 'hotel', image: '' },
+  { id: '1', name: '如家酒店', rating: '4.5', distance: '500m', address: '北京市海淀区中关村东路106号', category: 'hotel', image: getNearbyImageUrl('nearby-homeinn-zhongguancun-1.jpg') },
+  { id: '2', name: '北京新光天地', rating: '4.6', distance: '800m', address: '朝阳区建国路89号', category: 'shop', image: getNearbyImageUrl('nearby-beijing-xinguangtiandi-jianguo-89.jpg') },
+  { id: '3', name: '路侧停车场', rating: '4.1', distance: '200m', address: '中关村大街辅路', category: 'parking', image: getNearbyImageUrl('nearby-zhongguancun-roadside-parking.jpg') },
+  { id: '4', name: '招商银行ATM', rating: '4.4', distance: '300m', address: '海淀区中关村大街5号', category: 'bank', image: getNearbyImageUrl('nearby-cmb-atm-zhongguancun-5.jpg') },
+  { id: '5', name: '北京大学医院', rating: '4.3', distance: '1.2km', address: '海淀区颐和园路5号', category: 'hospital', image: getNearbyImageUrl('nearby-pku-hospital-yiheyuan-5.jpg') },
+  { id: '6', name: '7天酒店', rating: '4.2', distance: '600m', address: '北京市海淀区高粱桥斜街19号2号', category: 'hotel', image: getNearbyImageUrl('nearby-7days-zhongguancun-6.jpg') },
 ]
 
 const filteredItems = computed(() => {
@@ -261,7 +257,7 @@ function goProfile() {
   background:
     radial-gradient(circle at top left, rgba(150, 211, 255, 0.28), transparent 32%),
     radial-gradient(circle at top right, rgba(186, 225, 255, 0.32), transparent 28%),
-    linear-gradient(180deg, #edf5fb 0%, #e5edf4 38%, #e7edf1 100%);
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 38%, var(--app-page-grad-bottom) 100%);
 }
 
 .page-glow {
@@ -298,56 +294,61 @@ function goProfile() {
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 78%);
 }
 
+.header-main {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  width: 750rpx;
+  height: calc(46px + var(--status-bar-height));
+  box-sizing: border-box;
+  background: var(--app-surface-overlay);
+  backdrop-filter: blur(10px);
+  padding-top: var(--status-bar-height);
+}
+
+.nav-content {
+  position: relative;
+  height: 46px;
+  padding: 0 45rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-surface-strong);
+}
+
+.message-icon {
+  position: absolute;
+  left: 45rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50rpx;
+  height: 50rpx;
+}
+
+.switch-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 52rpx;
+  white-space: nowrap;
+}
+
 .content-scroll {
   position: relative;
   z-index: 1;
   height: 100%;
+  padding-top: calc(46px + var(--status-bar-height));
+  box-sizing: border-box;
 }
 
 .scroll-inner {
   min-height: 100vh;
   box-sizing: border-box;
-}
-
-.page-header {
-  margin: calc(var(--status-bar-height) + 24rpx) 30rpx 0;
-}
-
-.header-shell {
-  padding: 22rpx 24rpx 24rpx;
-  border-radius: 30rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.95));
-  box-shadow:
-    0 14rpx 28rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
-}
-
-.header-topline {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.header-eyebrow {
-  font-size: 20rpx;
-  letter-spacing: 5rpx;
-  color: #97aeca;
-  font-weight: 500;
-}
-
-.message-icon {
-  width: 50rpx;
-  height: 50rpx;
-  flex-shrink: 0;
-}
-
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 52rpx;
-  margin-top: 22rpx;
 }
 
 .switch-text {
@@ -357,13 +358,13 @@ function goProfile() {
 }
 
 .switch-text.muted {
-  color: #878787;
+  color: var(--app-text-muted);
   font-weight: 400;
 }
 
 .switch-text.active {
-  color: #24364a;
-  font-weight: 700;
+  color: var(--app-text);
+  font-weight: 500;
 }
 
 .switch-tab {
@@ -374,95 +375,85 @@ function goProfile() {
 }
 
 .switch-line {
-  margin-top: 4rpx;
+  margin-top: 2rpx;
   width: 36rpx;
-  height: 4rpx;
-  border-radius: 999rpx;
-  background: #007aff;
+  height: 3rpx;
+  border-radius: 2rpx;
+  background: var(--app-primary);
 }
 
 .avatar {
+  position: absolute;
+  right: 45rpx;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .category-panel {
   margin: 22rpx 30rpx 0;
-  padding: 24rpx 0 18rpx;
-  border-radius: 30rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.95));
-  box-shadow:
-    0 14rpx 28rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+  padding: 6rpx 0 0;
 }
 
 .category-panel-head {
-  padding: 0 24rpx 14rpx;
+  padding: 0 0 10rpx;
 }
 
 .category-panel-title {
   display: block;
   font-size: 30rpx;
   font-weight: 700;
-  color: #253447;
-}
-
-.category-panel-desc {
-  display: block;
-  margin-top: 8rpx;
-  font-size: 22rpx;
-  color: #73869c;
-}
-
-.category-scroll {
-  padding: 10rpx 0 4rpx;
+  color: var(--app-text);
 }
 
 .category-row {
   display: flex;
-  gap: 24rpx;
-  padding: 0 24rpx;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8rpx;
+  padding: 10rpx 0 4rpx;
 }
 
 .category-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10rpx;
-  flex-shrink: 0;
+  gap: 8rpx;
+  width: 96rpx;
+  flex: 0 0 96rpx;
 }
 
 .category-icon-wrap {
-  width: 86rpx;
-  height: 86rpx;
-  border-radius: 24rpx;
-  background: rgba(245, 249, 253, 0.98);
-  border: 1rpx solid rgba(224, 232, 241, 0.96);
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: var(--app-surface-elevated);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .category-item.active .category-icon-wrap {
-  background: linear-gradient(180deg, rgba(230, 241, 255, 0.98), rgba(243, 248, 255, 0.98));
+  background: linear-gradient(180deg, var(--app-primary-soft), var(--app-surface-elevated));
   border-color: rgba(191, 220, 255, 0.98);
-  box-shadow: 0 10rpx 18rpx rgba(79, 127, 165, 0.08);
+  box-shadow: 0 10rpx 18rpx var(--app-shadow-color);
 }
 
 .category-icon {
-  width: 44rpx;
-  height: 44rpx;
+  width: 36rpx;
+  height: 36rpx;
 }
 
 .category-name {
-  font-size: 24rpx;
-  color: #73869c;
+  font-size: 22rpx;
+  color: var(--app-text-muted);
 }
 
 .category-item.active .category-name {
-  color: #007aff;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
@@ -478,7 +469,7 @@ function goProfile() {
   display: block;
   font-size: 20rpx;
   letter-spacing: 5rpx;
-  color: #97aeca;
+  color: var(--app-text-soft);
 }
 
 .list-title {
@@ -486,32 +477,32 @@ function goProfile() {
   margin-top: 10rpx;
   font-size: 42rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
 }
 
 .list-count {
   font-size: 24rpx;
-  color: #73869c;
+  color: var(--app-text-muted);
 }
 
 .nearby-list {
   padding: 22rpx 24rpx 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22rpx;
 }
 
 .nearby-card {
   position: relative;
   overflow: hidden;
-  width: calc(50% - 10rpx);
+  min-width: 0;
   min-height: 360rpx;
   border-radius: 28rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.95));
+  background: linear-gradient(180deg, var(--app-surface-elevated), var(--app-surface-soft));
   padding: 18rpx 18rpx 22rpx;
   box-shadow:
-    0 14rpx 28rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+    0 14rpx 28rpx var(--app-shadow-color),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.14);
   box-sizing: border-box;
 }
 
@@ -539,6 +530,8 @@ function goProfile() {
   width: 100%;
   height: 100%;
   border-radius: 20rpx;
+  object-fit: cover;
+  object-position: left top;
 }
 
 .nearby-fallback {
@@ -560,7 +553,7 @@ function goProfile() {
   padding: 0 12rpx;
   border-radius: 999rpx;
   background: rgba(255, 250, 240, 0.92);
-  color: #b67b2d;
+  color: var(--app-warning);
   font-size: 18rpx;
   font-weight: 700;
   display: inline-flex;
@@ -575,17 +568,17 @@ function goProfile() {
   min-height: 40rpx;
   padding: 0 12rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--app-surface-elevated);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8rpx 14rpx rgba(79, 127, 165, 0.08);
+  box-shadow: 0 8rpx 14rpx var(--app-shadow-color);
 }
 
 .nearby-cover-chip-text {
   font-size: 18rpx;
   font-weight: 700;
-  color: #3e6fa6;
+  color: var(--app-primary);
 }
 
 .nearby-info {
@@ -600,7 +593,7 @@ function goProfile() {
 .nearby-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -627,14 +620,14 @@ function goProfile() {
 
 .nearby-category {
   font-size: 21rpx;
-  color: #6f8093;
+  color: var(--app-text-muted);
   font-weight: 600;
 }
 
 .nearby-address {
   margin-top: 12rpx;
   font-size: 22rpx;
-  color: #7e90a4;
+  color: var(--app-text-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;

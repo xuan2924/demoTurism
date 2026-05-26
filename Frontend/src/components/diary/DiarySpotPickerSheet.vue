@@ -103,8 +103,8 @@ function resetAndClose() {
   bottom: 0;
   height: 72vh;
   border-radius: 36rpx 36rpx 0 0;
-  background: #f6f9fc;
-  box-shadow: 0 -18rpx 44rpx rgba(18, 35, 55, 0.16);
+  background: var(--app-surface-strong);
+  box-shadow: 0 -18rpx 44rpx var(--app-shadow-color);
   display: flex;
   flex-direction: column;
   padding: 18rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
@@ -116,7 +116,7 @@ function resetAndClose() {
   height: 10rpx;
   margin: 0 auto 22rpx;
   border-radius: 999rpx;
-  background: rgba(85, 111, 144, 0.22);
+  background: rgba(120, 174, 232, 0.28);
 }
 
 .picker-head {
@@ -130,7 +130,7 @@ function resetAndClose() {
   display: block;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
-  color: #223c5a;
+  color: var(--app-text);
 }
 
 .picker-subtitle {
@@ -138,7 +138,7 @@ function resetAndClose() {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.45;
-  color: #7d90a7;
+  color: var(--app-text-muted);
 }
 
 .picker-close {
@@ -149,12 +149,12 @@ function resetAndClose() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(230, 238, 245, 0.92);
+  background: var(--app-surface-panel);
 }
 
 .picker-close-text {
   font-size: 22rpx;
-  color: #466587;
+  color: var(--app-primary);
 }
 
 .picker-search {
@@ -165,23 +165,24 @@ function resetAndClose() {
   align-items: center;
   gap: 16rpx;
   padding: 0 24rpx;
-  background: #ffffff;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
 }
 
 .picker-search-icon {
   font-size: 30rpx;
-  color: #8da0b4;
+  color: var(--app-text-soft);
 }
 
 .picker-search-input {
   flex: 1;
   height: 100%;
   font-size: 28rpx;
-  color: #2c4767;
+  color: var(--app-text);
 }
 
 .picker-search-placeholder {
-  color: #96a6b8;
+  color: var(--app-text-soft);
 }
 
 .picker-list {
@@ -205,21 +206,21 @@ function resetAndClose() {
   flex-direction: column;
   justify-content: space-between;
   gap: 12rpx;
-  background: #ffffff;
-  box-shadow: 0 10rpx 20rpx rgba(80, 102, 133, 0.06);
+  background: var(--app-surface-panel);
+  box-shadow: 0 10rpx 20rpx var(--app-shadow-color);
 }
 
 .picker-chip-name {
   font-size: 28rpx;
   line-height: 1.35;
-  color: #243d5b;
+  color: var(--app-text);
 }
 
 .picker-chip-initial {
   font-size: 20rpx;
   letter-spacing: 2rpx;
   text-transform: uppercase;
-  color: #8ca0b5;
+  color: var(--app-text-soft);
 }
 
 .picker-empty {
@@ -230,14 +231,14 @@ function resetAndClose() {
 .picker-empty-title {
   display: block;
   font-size: 28rpx;
-  color: #5c7694;
+  color: var(--app-text-muted);
 }
 
 .picker-empty-subtitle {
   display: block;
   margin-top: 12rpx;
   font-size: 22rpx;
-  color: #92a3b6;
+  color: var(--app-text-soft);
 }
 </style>
 

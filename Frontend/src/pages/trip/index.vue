@@ -26,7 +26,7 @@ const filterKey = shallowRef<FilterKey>('all')
 const tabs: TabItem[] = [
   { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
   { key: 'nav', text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, path: '/pages/navigation/outdoor' },
-  { key: 'trip', text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: true, path: '/pages/trip/index' },
+  { key: 'trip', text: '行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: true, path: '/pages/trip/index' },
   { key: 'discovery', text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: false, path: '/pages/diary/index' },
 ]
 
@@ -134,22 +134,25 @@ onShow(() => {
             <view class="page-title">
               <text class="eyebrow-text">TRIP PLANNER</text>
               <text class="title-text">我的行程</text>
-              <text class="subtitle-text">把路线、打卡和后续游记收进同一页里</text>
             </view>
             <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })">
               <AppAvatarBadge text="旅" :size="92" :font-size="42" :core-inset="8" />
             </view>
           </view>
 
-          <view class="hero-card create-entry-card" @click="goCreateTrip">
+          <view class="hero-card create-entry-card">
             <view class="hero-card-glow"></view>
             <view class="create-entry-copy">
               <text class="create-kicker">NEW ROUTE</text>
               <text class="quick-title">创建新行程</text>
-              <text class="quick-desc">按大景点分段整理路线，单独进入新页面编辑和补全。</text>
             </view>
-            <view class="quick-action">
-              <text class="quick-action-text">去创建</text>
+            <view class="create-actions">
+              <view class="quick-action quick-action-secondary" @click="goCreateTrip">
+                <text class="quick-action-text">手动创建</text>
+              </view>
+              <view class="quick-action">
+                <text class="quick-action-text">AI创建</text>
+              </view>
             </view>
           </view>
         </view>
@@ -190,7 +193,6 @@ onShow(() => {
               <view class="card-head">
                 <view class="trip-heading">
                   <text class="trip-title">{{ item.title }}</text>
-                  <text class="trip-subtitle">按当前顺序生成的行程记录</text>
                 </view>
                 <text class="status-pill" :class="statusThemeClass(item.status)">{{ statusLabel(item.status) }}</text>
               </view>
@@ -235,7 +237,7 @@ onShow(() => {
   background:
     radial-gradient(circle at top left, rgba(150, 211, 255, 0.32), transparent 32%),
     radial-gradient(circle at top right, rgba(186, 225, 255, 0.35), transparent 28%),
-    linear-gradient(180deg, #edf5fb 0%, #e5edf4 38%, #e7edf1 100%);
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 38%, var(--app-page-grad-bottom) 100%);
 }
 
 .page-glow {
@@ -251,13 +253,13 @@ onShow(() => {
 .page-glow-left {
   top: 88rpx;
   left: -120rpx;
-  background: radial-gradient(circle, rgba(125, 199, 255, 0.28) 0%, rgba(125, 199, 255, 0) 72%);
+  background: radial-gradient(circle, var(--trip-page-left-glow) 0%, rgba(125, 199, 255, 0) 72%);
 }
 
 .page-glow-right {
   top: 34rpx;
   right: -90rpx;
-  background: radial-gradient(circle, rgba(191, 231, 255, 0.7) 0%, rgba(191, 231, 255, 0) 74%);
+  background: radial-gradient(circle, var(--trip-page-right-glow) 0%, rgba(191, 231, 255, 0) 74%);
 }
 
 .page-grid {
@@ -266,8 +268,8 @@ onShow(() => {
   z-index: 0;
   opacity: 0.14;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.38) 1px, transparent 1px);
+    linear-gradient(var(--trip-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--trip-grid-line) 1px, transparent 1px);
   background-size: 40rpx 40rpx;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 78%);
 }
@@ -289,8 +291,8 @@ onShow(() => {
   margin: calc(var(--status-bar-height) + 24rpx) 30rpx 0;
   padding: 18rpx 18rpx 0;
   border-radius: 36rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 250, 255, 0.9));
-  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.72);
+  background: var(--trip-shell-bg);
+  box-shadow: var(--trip-shell-shadow);
 }
 
 .top-row {
@@ -309,21 +311,21 @@ onShow(() => {
 .eyebrow-text {
   font-size: 20rpx;
   letter-spacing: 6rpx;
-  color: #97aeca;
+  color: var(--app-text-soft);
 }
 
 .title-text {
   font-size: 54rpx;
   line-height: 1.05;
   font-weight: 700;
-  color: #24364a;
+  color: var(--app-text);
 }
 
 .subtitle-text {
   max-width: 440rpx;
   font-size: 24rpx;
   line-height: 1.6;
-  color: #64788f;
+  color: var(--app-text-muted);
 }
 
 .avatar {
@@ -340,10 +342,8 @@ onShow(() => {
   position: relative;
   overflow: hidden;
   border-radius: 30rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.95));
-  box-shadow:
-    0 12rpx 24rpx rgba(79, 127, 165, 0.06),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+  background: var(--trip-card-bg);
+  box-shadow: var(--trip-card-shadow);
 }
 
 .hero-card {
@@ -358,14 +358,16 @@ onShow(() => {
   width: 180rpx;
   height: 180rpx;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(182, 226, 255, 0.42) 0%, rgba(182, 226, 255, 0) 70%);
+  background: var(--trip-create-glow-bg);
+  opacity: var(--trip-create-glow-opacity);
 }
 
 .create-entry-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 24rpx;
+  gap: 30rpx;
+  padding-bottom: 38rpx;
 }
 
 .create-entry-copy {
@@ -379,8 +381,8 @@ onShow(() => {
   display: inline-flex;
   padding: 8rpx 14rpx;
   border-radius: 999rpx;
-  background: rgba(251, 214, 151, 0.32);
-  color: #b67b2d;
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
   font-size: 20rpx;
   font-weight: 700;
   letter-spacing: 2rpx;
@@ -388,26 +390,27 @@ onShow(() => {
 
 .quick-title {
   display: block;
-  margin-top: 14rpx;
+  margin-top: 18rpx;
   font-size: 38rpx;
   font-weight: 700;
-  color: #24364a;
+  color: var(--app-text);
 }
 
-.quick-desc {
-  display: block;
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  line-height: 1.65;
-  color: #60758d;
+.create-actions {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14rpx;
+  padding-top: 4rpx;
 }
 
 .quick-action {
-  position: relative;
-  z-index: 1;
-  min-width: 142rpx;
-  height: 74rpx;
-  padding: 0 24rpx;
+  min-width: 164rpx;
+  height: 68rpx;
+  padding: 0 22rpx;
   border-radius: 22rpx;
   background: linear-gradient(135deg, #1f7bff 0%, #0068f7 100%);
   box-shadow: 0 12rpx 24rpx rgba(0, 104, 247, 0.24);
@@ -416,10 +419,20 @@ onShow(() => {
   justify-content: center;
 }
 
+.quick-action-secondary {
+  background: var(--trip-secondary-btn-bg);
+  border: 1rpx solid var(--app-border);
+  box-shadow: var(--trip-secondary-btn-shadow);
+}
+
 .quick-action-text {
   font-size: 25rpx;
   font-weight: 700;
   color: #ffffff;
+}
+
+.quick-action-secondary .quick-action-text {
+  color: var(--app-text-muted);
 }
 
 .filter-panel {
@@ -438,8 +451,8 @@ onShow(() => {
   height: 68rpx;
   padding: 0 12rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1rpx solid rgba(201, 221, 239, 0.72);
+  background: var(--trip-filter-chip-bg);
+  border: 1rpx solid var(--trip-filter-chip-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -459,7 +472,7 @@ onShow(() => {
 .filter-text {
   font-size: 25rpx;
   font-weight: 600;
-  color: #6f7f90;
+  color: var(--app-text-muted);
 }
 
 .filter-text-active {
@@ -484,20 +497,20 @@ onShow(() => {
 .empty-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #2e4155;
+  color: var(--app-text);
 }
 
 .empty-desc {
   font-size: 24rpx;
-  color: #7b8797;
+  color: var(--app-text-muted);
 }
 
 .trip-card {
-  min-height: 220rpx;
-  padding: 30rpx;
+  min-height: 192rpx;
+  padding: 24rpx;
   display: flex;
   align-items: center;
-  gap: 22rpx;
+  gap: 18rpx;
 }
 
 .trip-card-topline {
@@ -533,7 +546,7 @@ onShow(() => {
   display: block;
   font-size: 36rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -541,9 +554,9 @@ onShow(() => {
 
 .trip-subtitle {
   display: block;
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   font-size: 22rpx;
-  color: #6b7f95;
+  color: var(--app-text-muted);
 }
 
 .status-pill {
@@ -555,19 +568,19 @@ onShow(() => {
 }
 
 .metric-row {
-  margin-top: 24rpx;
+  margin-top: 18rpx;
   display: flex;
   align-items: center;
-  gap: 14rpx;
+  gap: 12rpx;
   flex-wrap: wrap;
 }
 
 .metric-chip {
   min-width: 0;
-  padding: 14rpx 16rpx;
+  padding: 12rpx 14rpx;
   border-radius: 20rpx;
-  background: rgba(244, 248, 253, 0.98);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--app-surface-elevated);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: baseline;
   gap: 10rpx;
@@ -575,12 +588,12 @@ onShow(() => {
 
 .metric-label {
   font-size: 20rpx;
-  color: #8ba0b5;
+  color: var(--app-text-soft);
 }
 
 .metric-text {
   font-size: 23rpx;
-  color: #35577b;
+  color: var(--app-primary-strong);
   white-space: nowrap;
   font-weight: 600;
 }
@@ -591,8 +604,8 @@ onShow(() => {
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  background: rgba(247, 250, 254, 0.98);
-  border: 1rpx solid rgba(210, 225, 240, 0.74);
+  background: var(--app-surface-elevated);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -601,7 +614,7 @@ onShow(() => {
 .detail-arrow {
   margin-left: 4rpx;
   font-size: 42rpx;
-  color: #90a6bc;
+  color: var(--app-text-soft);
   line-height: 1;
 }
 
@@ -618,18 +631,18 @@ onShow(() => {
 }
 
 .status-pill.status-theme-planned {
-  background: rgba(229, 243, 255, 0.94);
-  color: #0a73e8;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 
 .status-pill.status-theme-active {
-  background: rgba(255, 241, 223, 0.94);
-  color: #d18317;
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
 }
 
 .status-pill.status-theme-completed {
-  background: rgba(224, 245, 238, 0.94);
-  color: #1f9870;
+  background: var(--app-success-soft);
+  color: var(--app-success);
 }
 
 .bottom-space {

@@ -150,16 +150,16 @@ onShow(() => {
 
 <style scoped>
 .page {
-  --bg-top: #f6efe5;
-  --bg-bottom: #eef4fb;
-  --surface: rgba(255, 255, 255, 0.8);
-  --surface-border: rgba(255, 255, 255, 0.88);
-  --ink-strong: #13253b;
-  --ink-soft: #61758f;
-  --brand: #2c6ba6;
-  --brand-deep: #15466e;
-  --brand-soft: rgba(44, 107, 166, 0.12);
-  --accent: #d68b2d;
+  --bg-top: var(--app-page-grad-top);
+  --bg-bottom: var(--app-page-grad-bottom);
+  --surface: var(--app-surface);
+  --surface-border: var(--app-border);
+  --ink-strong: var(--app-text);
+  --ink-soft: var(--app-text-muted);
+  --brand: var(--app-primary);
+  --brand-deep: var(--app-primary-strong);
+  --brand-soft: var(--app-primary-soft);
+  --accent: var(--app-warning);
   position: relative;
   min-height: 100vh;
   background:
@@ -226,9 +226,9 @@ onShow(() => {
   width: 68rpx;
   height: 68rpx;
   border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.66);
-  border: 2rpx solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 12rpx 32rpx rgba(54, 92, 133, 0.12);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--surface-border);
+  box-shadow: 0 12rpx 32rpx var(--app-shadow-color);
 }
 
 .back-arrow {
@@ -249,7 +249,7 @@ onShow(() => {
   font-size: 18rpx;
   letter-spacing: 5rpx;
   text-transform: uppercase;
-  color: rgba(44, 107, 166, 0.72);
+  color: var(--brand-deep);
 }
 
 .header-title {
@@ -264,8 +264,8 @@ onShow(() => {
   min-width: 116rpx;
   padding: 12rpx 20rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.62);
-  border: 2rpx solid rgba(255, 255, 255, 0.8);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--surface-border);
 }
 
 .header-count-text {
@@ -288,13 +288,13 @@ onShow(() => {
   border-radius: 34rpx;
   background: var(--surface);
   border: 2rpx solid var(--surface-border);
-  box-shadow: 0 18rpx 48rpx rgba(51, 79, 112, 0.12);
+  box-shadow: 0 18rpx 48rpx var(--app-shadow-color);
 }
 
 .hero-card {
   padding: 30rpx 30rpx 34rpx;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 247, 255, 0.82) 100%);
+    linear-gradient(145deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
 }
 
 .hero-badge {
@@ -303,8 +303,8 @@ onShow(() => {
   padding: 10rpx 18rpx;
   border-radius: 999rpx;
   font-size: 18rpx;
-  color: #8c5918;
-  background: rgba(214, 139, 45, 0.16);
+  color: var(--accent);
+  background: var(--app-warning-soft);
 }
 
 .hero-title {
@@ -398,9 +398,9 @@ onShow(() => {
   max-width: 100%;
   padding: 18rpx 26rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.88);
-  border: 2rpx solid rgba(125, 171, 212, 0.38);
-  box-shadow: inset 0 0 0 2rpx rgba(255, 255, 255, 0.45);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--app-input-border);
+  box-shadow: inset 0 0 0 2rpx var(--app-border);
   box-sizing: border-box;
 }
 
@@ -417,7 +417,7 @@ onShow(() => {
   font-size: 24rpx;
   line-height: 1.2;
   text-align: center;
-  color: #55708f;
+  color: var(--brand-deep);
 }
 
 .tag-pill-active .tag-pill-text {
@@ -438,7 +438,7 @@ onShow(() => {
   grid-template-columns: 180rpx 1fr;
   gap: 18rpx;
   padding: 18rpx 28rpx calc(18rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(238, 244, 251, 0) 0%, rgba(238, 244, 251, 0.95) 28%, rgba(238, 244, 251, 1) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, var(--app-page-bg-soft) 28%, var(--app-page-bg-soft) 100%);
 }
 
 .ghost-btn,
@@ -451,8 +451,8 @@ onShow(() => {
 }
 
 .ghost-btn {
-  background: rgba(255, 255, 255, 0.78);
-  border: 2rpx solid rgba(123, 165, 206, 0.28);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--app-input-border);
 }
 
 .primary-btn {

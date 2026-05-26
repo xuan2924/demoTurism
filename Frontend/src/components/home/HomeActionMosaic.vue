@@ -42,20 +42,20 @@ const emit = defineEmits<{
   flex-direction: column;
   justify-content: flex-start;
   min-height: 116rpx;
-  box-shadow: 0 10rpx 24rpx rgba(97, 132, 180, 0.1);
-  border: 1rpx solid rgba(210, 222, 242, 0.9);
+  box-shadow: 0 10rpx 24rpx var(--app-shadow-color);
+  border: 1rpx solid var(--app-border);
 }
 
 .is-ocean {
-  background: #ffffff;
+  background: var(--app-surface-strong);
 }
 
 .is-sand {
-  background: #ffffff;
+  background: var(--app-surface-strong);
 }
 
 .is-forest {
-  background: #ffffff;
+  background: var(--app-surface-strong);
 }
 
 .mosaic-eyebrow,
@@ -68,9 +68,9 @@ const emit = defineEmits<{
   display: block;
   font-size: 16rpx;
   letter-spacing: 0;
-  font-weight: 700;
+  font-weight: var(--home-chip-weight);
   text-transform: uppercase;
-  color: rgba(23, 66, 125, 0.66);
+  color: var(--home-mosaic-eyebrow);
   text-align: center;
   line-height: 1.2;
 }
@@ -79,8 +79,8 @@ const emit = defineEmits<{
   margin-top: 8rpx;
   font-size: 32rpx;
   line-height: 1.2;
-  color: #2f4f7f;
-  font-weight: 800;
+  color: var(--home-mosaic-title);
+  font-weight: var(--home-section-weight);
   text-align: center;
 }
 
@@ -88,7 +88,7 @@ const emit = defineEmits<{
   margin-top: 4rpx;
   font-size: 22rpx;
   line-height: 1.35;
-  color: #7f8fa8;
+  color: var(--home-mosaic-subtitle);
   text-align: center;
 }
 </style>

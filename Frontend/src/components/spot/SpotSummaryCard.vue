@@ -66,9 +66,9 @@ function previewCover() {
   padding: 22rpx;
   border-radius: 30rpx;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 250, 255, 0.96)),
+    linear-gradient(180deg, var(--app-surface-elevated), var(--app-surface-soft)),
     linear-gradient(135deg, rgba(76, 147, 255, 0.08), rgba(255, 255, 255, 0));
-  box-shadow: 0 20rpx 38rpx rgba(68, 104, 165, 0.08);
+  box-shadow: 0 20rpx 38rpx var(--app-shadow-color);
   border: 1rpx solid var(--spot-border);
 }
 
@@ -126,18 +126,18 @@ function previewCover() {
 .summary-tag {
   padding: 8rpx 14rpx;
   border-radius: 999rpx;
-  background: rgba(29, 118, 255, 0.1);
+  background: var(--app-primary-soft);
   border: 1rpx solid rgba(29, 118, 255, 0.22);
-  color: #1f68d6;
+  color: var(--app-primary);
   font-size: 20rpx;
   line-height: 1.2;
   font-weight: 600;
 }
 
 .summary-tag-matched {
-  background: linear-gradient(135deg, rgba(255, 218, 92, 0.28), rgba(255, 239, 168, 0.52));
+  background: linear-gradient(135deg, rgba(255, 218, 92, 0.22), var(--app-warning-soft));
   border-color: rgba(236, 189, 40, 0.52);
-  color: #8f6200;
+  color: var(--app-warning);
   box-shadow: inset 0 0 0 1rpx rgba(255, 244, 196, 0.6);
 }
 
@@ -163,7 +163,7 @@ function previewCover() {
 }
 
 .summary-pill-count {
-  background: rgba(15, 103, 215, 0.1);
+  background: var(--app-primary-soft);
 }
 
 .summary-pill-mark,
@@ -179,6 +179,6 @@ function previewCover() {
 }
 
 .summary-pill-count .summary-pill-text {
-  color: #2f64a8;
+  color: var(--app-primary-strong);
 }
 </style>

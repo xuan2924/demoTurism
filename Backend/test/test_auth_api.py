@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -113,6 +114,31 @@ async def test_login_success_returns_auth_payload():
 
 
 @pytest.mark.asyncio
+async def test_login_serializes_naive_utc_datetimes_with_z_suffix():
+    user = _make_user(last_login_at=datetime(2026, 4, 30, 13, 20, 0))
+    token = SimpleNamespace(token="login-token", expired_at=datetime(2026, 5, 7, 13, 20, 0))
+
+    with (
+        patch("Backend.routers.auth.users.get_user_by_phone", side_effect=[user]),
+        patch("Backend.routers.auth.verify_password", return_value=True),
+        patch("Backend.routers.auth.users.update_last_login_at", return_value=None),
+        patch("Backend.routers.auth.users.get_user_by_id", return_value=user),
+        patch("Backend.routers.auth.users.create_token", return_value=token),
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/auth/login",
+                json={"phone": "13800138000", "password": "abc123456"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["data"]["expiredAt"] == "2026-05-07T13:20:00Z"
+    assert body["data"]["userInfo"]["lastLoginAt"] == "2026-04-30T13:20:00Z"
+
+
+@pytest.mark.asyncio
 async def test_login_invalid_credentials_returns_401():
     user = _make_user()
     with (
@@ -150,6 +176,105 @@ async def test_me_returns_current_user():
 
 
 @pytest.mark.asyncio
+async def test_update_profile_returns_updated_user():
+    current_user = _make_user(phone="13800138000", nickname="旧昵称")
+    updated_user = _make_user(phone="13900139000", nickname="新昵称")
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.auth.users.get_user_by_phone", return_value=None),
+        patch("Backend.routers.auth.users.update_user_profile", return_value=updated_user) as mock_update_user_profile,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.patch(
+                "/api/auth/me/profile",
+                headers={"Authorization": "valid-token"},
+                json={"nickname": "新昵称", "phone": "13900139000"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["data"]["nickname"] == "新昵称"
+    assert body["data"]["phone"] == "13900139000"
+    mock_update_user_profile.assert_awaited_once()
+    assert mock_update_user_profile.await_args.args[2] == "新昵称"
+    assert mock_update_user_profile.await_args.args[3] == "13900139000"
+
+
+@pytest.mark.asyncio
+async def test_update_profile_rejects_duplicate_phone():
+    current_user = _make_user(user_id=10001, phone="13800138000", nickname="旧昵称")
+    existing_user = _make_user(user_id=10002, phone="13900139000", nickname="其他用户")
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.auth.users.get_user_by_phone", return_value=existing_user),
+        patch("Backend.routers.auth.users.update_user_profile") as mock_update_user_profile,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.patch(
+                "/api/auth/me/profile",
+                headers={"Authorization": "valid-token"},
+                json={"nickname": "新昵称", "phone": "13900139000"},
+            )
+
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["message"] == "手机号已注册"
+    mock_update_user_profile.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_change_password_success_returns_200():
+    current_user = _make_user(password="$2b$12$hashed")
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.auth.verify_password", return_value=True),
+        patch("Backend.routers.auth.get_password_hash", return_value="new-password-hash"),
+        patch("Backend.routers.auth.users.update_user_password", return_value=None) as mock_update_user_password,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.patch(
+                "/api/auth/me/password",
+                headers={"Authorization": "valid-token"},
+                json={"currentPassword": "abc123456", "newPassword": "newpass123"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["message"] == "密码修改成功"
+    mock_update_user_password.assert_awaited_once()
+    assert mock_update_user_password.await_args.args[2] == "new-password-hash"
+
+
+@pytest.mark.asyncio
+async def test_change_password_rejects_wrong_current_password():
+    current_user = _make_user(password="$2b$12$hashed")
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.auth.verify_password", return_value=False),
+        patch("Backend.routers.auth.users.update_user_password") as mock_update_user_password,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.patch(
+                "/api/auth/me/password",
+                headers={"Authorization": "valid-token"},
+                json={"currentPassword": "wrong123", "newPassword": "newpass123"},
+            )
+
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["message"] == "当前密码错误"
+    mock_update_user_password.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_me_invalid_token_returns_401():
     with patch("Backend.utils.auth.users.get_user_by_token", return_value=None):
         transport = ASGITransport(app=app)
@@ -183,6 +308,55 @@ async def test_logout_success_revokes_token():
     body = resp.json()
     assert body["code"] == 200
     assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_delete_account_success_returns_200():
+    current_user = _make_user(password="$2b$12$hashed")
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.auth.verify_password", return_value=True),
+        patch("Backend.routers.auth.users.delete_user", return_value=True) as mock_delete_user,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.request(
+                "DELETE",
+                "/api/auth/me",
+                headers={"Authorization": "valid-token"},
+                json={"password": "abc123456"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["message"] == "账号已注销"
+    mock_delete_user.assert_awaited_once()
+    assert mock_delete_user.await_args.args[1] == current_user.id
+
+
+@pytest.mark.asyncio
+async def test_delete_account_rejects_wrong_password():
+    current_user = _make_user(password="$2b$12$hashed")
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.auth.verify_password", return_value=False),
+        patch("Backend.routers.auth.users.delete_user") as mock_delete_user,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.request(
+                "DELETE",
+                "/api/auth/me",
+                headers={"Authorization": "valid-token"},
+                json={"password": "wrong123"},
+            )
+
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["message"] == "密码错误"
+    mock_delete_user.assert_not_called()
 
 
 @pytest.mark.asyncio

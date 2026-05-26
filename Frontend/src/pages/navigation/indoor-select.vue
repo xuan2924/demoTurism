@@ -203,7 +203,7 @@ onMounted(() => {
 .page {
   height: 100vh;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--app-page-bg);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -222,7 +222,7 @@ onMounted(() => {
 .nav-title {
   font-size: 34rpx;
   font-weight: 700;
-  color: #16212b;
+  color: var(--app-text);
   line-height: 1;
 }
 
@@ -240,7 +240,7 @@ onMounted(() => {
 .nav-close-icon {
   font-size: 44rpx;
   line-height: 1;
-  color: #333;
+  color: var(--app-text-muted);
 }
 
 .search-wrap {
@@ -250,7 +250,8 @@ onMounted(() => {
 .search-box {
   height: 76rpx;
   border-radius: 999rpx;
-  background: #f2f5f8;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   padding: 0 28rpx;
@@ -259,7 +260,7 @@ onMounted(() => {
 
 .search-icon {
   font-size: 30rpx;
-  color: #9aa7b5;
+  color: var(--app-text-soft);
   line-height: 1;
 }
 
@@ -267,11 +268,11 @@ onMounted(() => {
   flex: 1;
   height: 100%;
   font-size: 28rpx;
-  color: #22303b;
+  color: var(--app-text);
 }
 
 .search-placeholder {
-  color: #b2bcc6;
+  color: var(--app-text-soft);
 }
 
 .floor-tabs {
@@ -286,7 +287,8 @@ onMounted(() => {
   min-width: 96rpx;
   height: 60rpx;
   border-radius: 999rpx;
-  background: #eef3f8;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -295,17 +297,18 @@ onMounted(() => {
 }
 
 .floor-chip.active {
-  background: linear-gradient(135deg, #2f6fed, #4f8dff);
+  background: var(--app-primary-soft);
+  border-color: transparent;
 }
 
 .floor-chip-text {
   font-size: 24rpx;
-  color: #4a617b;
+  color: var(--app-text-muted);
   font-weight: 700;
 }
 
 .floor-chip.active .floor-chip-text {
-  color: #ffffff;
+  color: var(--app-primary);
 }
 
 .scroll-area {
@@ -324,7 +327,7 @@ onMounted(() => {
 
 .state-text {
   font-size: 28rpx;
-  color: #95a1ad;
+  color: var(--app-text-soft);
 }
 
 .section {
@@ -341,12 +344,12 @@ onMounted(() => {
 .section-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #16212b;
+  color: var(--app-text);
 }
 
 .section-sub {
   font-size: 22rpx;
-  color: #90a0ae;
+  color: var(--app-text-soft);
 }
 
 .node-list {
@@ -359,7 +362,8 @@ onMounted(() => {
   min-height: 104rpx;
   padding: 20rpx 22rpx;
   border-radius: 22rpx;
-  background: #f7f9fc;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -377,7 +381,7 @@ onMounted(() => {
 
 .node-name {
   font-size: 28rpx;
-  color: #1b2a36;
+  color: var(--app-text);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -386,13 +390,13 @@ onMounted(() => {
 
 .node-meta {
   font-size: 22rpx;
-  color: #7f92a4;
+  color: var(--app-text-muted);
 }
 
 .node-action {
   flex-shrink: 0;
   font-size: 24rpx;
-  color: #2f6fed;
+  color: var(--app-primary);
   font-weight: 700;
 }
 </style>

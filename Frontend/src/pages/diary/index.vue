@@ -55,7 +55,7 @@ const searchActive = ref(false)
 const tabs: TabItem[] = [
   { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
   { key: 'nav', text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, path: '/pages/navigation/outdoor' },
-  { key: 'trip', text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, path: '/pages/trip/index' },
+  { key: 'trip', text: '行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, path: '/pages/trip/index' },
   { key: 'discovery', text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, path: '/pages/diary/index' },
 ]
 
@@ -458,9 +458,6 @@ onShow(() => {
 
 <template>
   <view class="page">
-    <view class="page-glow page-glow-top"></view>
-    <view class="page-glow page-glow-bottom"></view>
-
     <view class="header-main">
       <view class="nav-content">
         <view class="avatar" @click="uni.navigateTo({ url: '/pages/profile/index' })">
@@ -629,42 +626,16 @@ onShow(() => {
 }
 
 .page {
-  --accent-color: #5aaee2;
-  --accent-strong: #007aff;
-  --accent-soft: rgba(90, 174, 226, 0.12);
-  --page-surface: #f3f5f7;
-  --page-bg: #edf1f4;
-  --page-border: rgba(17, 24, 39, 0.06);
+  --accent-color: var(--app-primary);
+  --accent-strong: var(--app-primary);
+  --accent-soft: var(--app-primary-soft);
+  --page-surface: var(--app-surface);
+  --page-bg: var(--app-page-bg);
+  --page-border: var(--app-border);
   position: relative;
   height: 100vh;
   overflow: hidden;
-  background:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 28%),
-    linear-gradient(180deg, #f3f5f7 0%, #edf1f4 24%, #e9edf0 100%);
-}
-
-.page-glow {
-  position: absolute;
-  z-index: 0;
-  border-radius: 999rpx;
-  filter: blur(18rpx);
-  pointer-events: none;
-}
-
-.page-glow-top {
-  top: 110rpx;
-  right: -130rpx;
-  width: 320rpx;
-  height: 320rpx;
-  background: radial-gradient(circle, rgba(164, 212, 246, 0.3) 0%, rgba(164, 212, 246, 0) 72%);
-}
-
-.page-glow-bottom {
-  left: -140rpx;
-  bottom: 220rpx;
-  width: 320rpx;
-  height: 320rpx;
-  background: radial-gradient(circle, rgba(168, 213, 255, 0.22) 0%, rgba(168, 213, 255, 0) 72%);
+  background: linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 20%, var(--app-page-grad-bottom) 100%);
 }
 
 .header-main {
@@ -722,12 +693,12 @@ onShow(() => {
 }
 
 .switch-text.muted {
-  color: #7f8790;
+  color: var(--app-text-muted);
   font-weight: 500;
 }
 
 .switch-text.active {
-  color: #111827;
+  color: var(--app-text);
   font-weight: 700;
 }
 
@@ -746,7 +717,6 @@ onShow(() => {
   height: 6rpx;
   border-radius: 999rpx;
   background: var(--accent-strong);
-  box-shadow: 0 8rpx 18rpx rgba(0, 122, 255, 0.22);
 }
 
 .switch-line.placeholder {
@@ -769,11 +739,11 @@ onShow(() => {
   height: 64rpx;
   border-radius: 50%;
   background: var(--page-surface);
-  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4rpx 12rpx var(--app-shadow-color);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid rgba(90, 174, 226, 0.2);
+  border: 1rpx solid var(--page-border);
   z-index: 2;
 }
 
@@ -782,7 +752,7 @@ onShow(() => {
   right: 76rpx;
   height: 64rpx;
   width: 0;
-  background: #ffffff;
+  background: var(--app-surface-strong);
   border-radius: 999rpx;
   overflow: hidden;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -795,21 +765,21 @@ onShow(() => {
 .search-expansion.is-expanded {
   width: 480rpx;
   padding: 0 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(15, 23, 42, 0.06);
-  border: 1rpx solid rgba(0, 122, 255, 0.15);
+  box-shadow: 0 4rpx 16rpx var(--app-shadow-color);
+  border: 1rpx solid var(--app-input-border);
 }
 
 .search-input {
   width: 100%;
   font-size: 26rpx;
-  color: #333;
+  color: var(--app-text);
 }
 
 .search-icon-small {
   position: relative;
   width: 28rpx;
   height: 28rpx;
-  border: 4rpx solid #334155;
+  border: 4rpx solid var(--app-text-soft);
   border-radius: 50%;
   box-sizing: border-box;
   transition: all 0.3s ease;
@@ -823,7 +793,7 @@ onShow(() => {
   width: 10rpx;
   height: 4rpx;
   border-radius: 4rpx;
-  background: #334155;
+  background: var(--app-text-soft);
   transform: rotate(45deg);
   transition: all 0.3s ease;
 }
@@ -839,7 +809,7 @@ onShow(() => {
   top: 50%;
   width: 28rpx;
   height: 4rpx;
-  background: #334155;
+  background: var(--app-text-soft);
   border-radius: 4rpx;
 }
 .search-icon-small.search-close::before { transform: translate(-50%, -50%) rotate(45deg); }
@@ -857,7 +827,7 @@ onShow(() => {
   left: 50%;
   top: 50%;
   border-radius: 999rpx;
-  background: #334155;
+  background: var(--app-text-soft);
   transform: translate(-50%, -50%);
 }
 .plus-icon-small::before { width: 24rpx; height: 4rpx; }
@@ -898,8 +868,8 @@ onShow(() => {
   width: 347rpx;
   border-radius: 28rpx;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.07);
+  background: var(--app-surface-strong);
+  box-shadow: 0 12rpx 28rpx var(--app-shadow-color);
 }
 
 .card-cover-wrap {
@@ -929,7 +899,7 @@ onShow(() => {
   font-size: 28rpx;
   line-height: 1.45;
   font-weight: 400;
-  color: #000000;
+  color: var(--app-text);
 }
 
 .card-meta {
@@ -961,7 +931,7 @@ onShow(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 21rpx;
-  color: #374151;
+  color: var(--app-text-muted);
 }
 
 .like-wrap {
@@ -985,7 +955,7 @@ onShow(() => {
 
 .like-count {
   font-size: 20rpx;
-  color: #4b5563;
+  color: var(--app-text-soft);
 }
 
 .empty-state {
@@ -996,15 +966,15 @@ onShow(() => {
   padding: 48rpx 34rpx;
   border-radius: 32rpx;
   text-align: center;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.07);
+  background: var(--app-surface-strong);
+  box-shadow: 0 12rpx 28rpx var(--app-shadow-color);
 }
 
 .empty-state-title {
   display: block;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
-  color: #203754;
+  color: var(--app-text);
 }
 
 .empty-state-subtitle {
@@ -1012,7 +982,7 @@ onShow(() => {
   margin-top: 14rpx;
   font-size: 24rpx;
   line-height: 1.6;
-  color: #70859e;
+  color: var(--app-text-muted);
 }
 
 .empty-state-action {
@@ -1023,7 +993,7 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #4b8bcd 0%, #2d5f8f 100%);
+  background: var(--app-primary);
 }
 
 .empty-state-action-text {

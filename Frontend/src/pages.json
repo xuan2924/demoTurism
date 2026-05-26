@@ -39,7 +39,7 @@
 			"path": "pages/navigation/indoor-select",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#FFFFFF"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
@@ -60,7 +60,7 @@
 			"path": "pages/diary/editor",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#EEF5FB"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
@@ -75,63 +75,63 @@
 			"path": "pages/profile/interest-tags",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#EEF4FB"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/spot/select",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#FFFFFF"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/spot/detail",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#F2F0E7"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/navigation/internal-select",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#FFFFFF"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/discovery/food",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#F5F5F5"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/discovery/nearby",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#F5F5F5"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/discovery/nearby-detail",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#F5F5F5"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/diary/detail",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#DCEAF7"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
 			"path": "pages/trip/detail",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#F5F5F5"
+				"backgroundColor": "#E7EDF1"
 			}
 		},
 		{
@@ -161,12 +161,47 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#E7EDF1"
 			}
+		},
+		{
+			"path": "pages/settings/profile",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
+			"path": "pages/settings/theme",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
+			"path": "pages/settings/about",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
+			"path": "pages/settings/agreement",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
+		},
+		{
+			"path": "pages/settings/version",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#E7EDF1"
+			}
 		}
 	],
 	"tabBar": {
 		"color": "#8A8A8A",
 		"selectedColor": "#0088FF",
-		"backgroundColor": "#F4F4F4",
+		"backgroundColor": "#E7EDF1",
 		"borderStyle": "white",
 		"list": [
 			{
@@ -179,11 +214,11 @@
 			},
 			{
 				"pagePath": "pages/trip/index",
-				"text": "我的行程"
+				"text": "行程"
 			},
 			{
 				"pagePath": "pages/diary/index",
-				"text": "探索"
+				"text": "发现"
 			}
 		]
 	},

@@ -29,9 +29,9 @@ defineProps<{
   gap: 16rpx;
   padding: 22rpx 28rpx;
   border-radius: 28rpx;
-  background: linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(245, 249, 255, 0.98));
-  border: 1rpx solid rgba(216, 225, 243, 0.95);
-  box-shadow: 0 16rpx 30rpx rgba(44, 94, 182, 0.07);
+  background: var(--app-surface-strong);
+  border: 1rpx solid var(--app-border);
+  box-shadow: 0 16rpx 30rpx var(--app-shadow-color);
 }
 
 .summary-item {
@@ -44,19 +44,19 @@ defineProps<{
 .summary-label {
   font-size: 20rpx;
   line-height: 1;
-  color: #7d8b83;
+  color: var(--app-text-muted);
 }
 
 .summary-value {
   font-size: 34rpx;
   line-height: 1.05;
-  color: #2f6fed;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
 .summary-divider {
   width: 1rpx;
   height: 52rpx;
-  background: linear-gradient(180deg, transparent, rgba(133, 150, 141, 0.36), transparent);
+  background: linear-gradient(180deg, transparent, var(--app-border), transparent);
 }
 </style>

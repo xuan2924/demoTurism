@@ -43,16 +43,16 @@ const emit = defineEmits<Emits>()
   margin-top: 24rpx;
   padding: 28rpx;
   border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.78);
-  border: 2rpx solid rgba(255, 255, 255, 0.84);
-  box-shadow: 0 18rpx 40rpx rgba(76, 101, 134, 0.1);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--app-border);
+  box-shadow: 0 18rpx 40rpx var(--app-shadow-color);
 }
 
 .outline-title {
   display: block;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 30rpx;
-  color: #213856;
+  color: var(--app-text);
 }
 
 .outline-subtitle {
@@ -60,7 +60,7 @@ const emit = defineEmits<Emits>()
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.45;
-  color: #7d90a7;
+  color: var(--app-text-soft);
 }
 
 .outline-grid {
@@ -78,17 +78,17 @@ const emit = defineEmits<Emits>()
   display: flex;
   align-items: center;
   gap: 10rpx;
-  background: rgba(237, 244, 250, 0.94);
+  background: var(--app-surface-panel);
 }
 
 .outline-chip-index {
   font-size: 20rpx;
-  color: #6d84a0;
+  color: var(--app-text-soft);
 }
 
 .outline-chip-name {
   font-size: 24rpx;
   line-height: 1.2;
-  color: #36587e;
+  color: var(--app-primary-strong);
 }
 </style>

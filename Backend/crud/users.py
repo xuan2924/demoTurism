@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.model.user import Token, User
@@ -72,6 +72,32 @@ async def update_user_tags(db: AsyncSession, user_id: int, tags: list[str]) -> U
     return await get_user_by_id(db, user_id)
 
 
+async def update_user_profile(db: AsyncSession, user_id: int, nickname: str, phone: str) -> User | None:
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    await db.execute(
+        update(User)
+        .where(User.id == user_id)
+        .values(
+            nickname=nickname,
+            phone=phone,
+            updated_at=now,
+        )
+    )
+    return await get_user_by_id(db, user_id)
+
+
+async def update_user_password(db: AsyncSession, user_id: int, password_hash: str) -> None:
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    await db.execute(
+        update(User)
+        .where(User.id == user_id)
+        .values(
+            password=password_hash,
+            updated_at=now,
+        )
+    )
+
+
 async def update_user_visited_spots(db: AsyncSession, user_id: int, visited_spots: list[int]) -> User | None:
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     await db.execute(
@@ -80,6 +106,13 @@ async def update_user_visited_spots(db: AsyncSession, user_id: int, visited_spot
         .values(visited_spots=visited_spots, updated_at=now)
     )
     return await get_user_by_id(db, user_id)
+
+
+async def delete_user(db: AsyncSession, user_id: int) -> bool:
+    result = await db.execute(
+        delete(User).where(User.id == user_id)
+    )
+    return bool(result.rowcount)
 
 
 async def create_token(db: AsyncSession, user_id: int) -> Token:

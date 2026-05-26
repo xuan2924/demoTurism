@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border-radius: 28rpx;
   border: 2rpx solid var(--spot-border);
-  box-shadow: 0 20rpx 40rpx rgba(66, 110, 178, 0.14);
+  box-shadow: 0 20rpx 40rpx var(--app-shadow-color);
   background:
     linear-gradient(24deg, rgba(93, 160, 255, 0.12) 2rpx, transparent 2rpx) 0 0 / 180rpx 94rpx,
     linear-gradient(90deg, rgba(146, 201, 255, 0.12) 2rpx, transparent 2rpx) 0 0 / 132rpx 132rpx,
@@ -520,7 +520,7 @@ onBeforeUnmount(() => {
   bottom: 18rpx;
   padding: 16rpx 18rpx;
   border-radius: 18rpx;
-  background: rgba(13, 48, 94, 0.76);
+  background: var(--app-backdrop);
   backdrop-filter: blur(8rpx);
 }
 

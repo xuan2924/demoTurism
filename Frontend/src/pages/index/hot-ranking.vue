@@ -137,7 +137,7 @@ function openSpotDetail(spotId: number) {
   height: 100vh;
   background:
     radial-gradient(circle at top right, rgba(147, 210, 255, 0.9), rgba(147, 210, 255, 0) 28%),
-    linear-gradient(180deg, #e9f4fb 0%, #ddeaf3 100%);
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-grad-bottom) 100%);
   padding: calc(var(--status-bar-height) + 28rpx) 28rpx 36rpx;
   box-sizing: border-box;
   display: flex;
@@ -149,9 +149,9 @@ function openSpotDetail(spotId: number) {
   padding: 28rpx 28rpx 32rpx;
   border-radius: 42rpx;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56)),
+    linear-gradient(145deg, var(--app-surface-overlay), rgba(255, 255, 255, 0.08)),
     linear-gradient(135deg, rgba(7, 73, 160, 0.12), rgba(255, 255, 255, 0));
-  box-shadow: 0 26rpx 60rpx rgba(106, 146, 181, 0.16);
+  box-shadow: 0 26rpx 60rpx var(--app-shadow-color);
   overflow: hidden;
 }
 
@@ -176,18 +176,18 @@ function openSpotDetail(spotId: number) {
   width: 76rpx;
   height: 76rpx;
   border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.84);
+  background: var(--app-surface-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 0 2rpx rgba(17, 85, 170, 0.08);
+  box-shadow: inset 0 0 0 2rpx var(--app-border);
   flex-shrink: 0;
 }
 
 .back-arrow {
   font-size: 52rpx;
   line-height: 1;
-  color: #15304c;
+  color: var(--app-text);
   transform: translateY(-4rpx);
 }
 
@@ -201,7 +201,7 @@ function openSpotDetail(spotId: number) {
   font-size: 20rpx;
   font-weight: 700;
   letter-spacing: 3rpx;
-  color: #0f67d7;
+  color: var(--app-primary);
 }
 
 .title {
@@ -209,14 +209,14 @@ function openSpotDetail(spotId: number) {
   font-size: 60rpx;
   line-height: 1.04;
   font-weight: 700;
-  color: #12253b;
+  color: var(--app-text);
 }
 
 .subtitle {
   margin-top: 16rpx;
   font-size: 26rpx;
   line-height: 1.5;
-  color: #51657d;
+  color: var(--app-text-muted);
 }
 
 .search-shell {
@@ -227,8 +227,8 @@ function openSpotDetail(spotId: number) {
   min-height: 92rpx;
   padding: 0 24rpx;
   border-radius: 999rpx;
-  background: rgba(246, 251, 255, 0.88);
-  box-shadow: inset 0 0 0 2rpx rgba(17, 100, 200, 0.08);
+  background: var(--app-surface);
+  box-shadow: inset 0 0 0 2rpx var(--app-border);
 }
 
 .search-icon {
@@ -244,7 +244,7 @@ function openSpotDetail(spotId: number) {
   top: 0;
   width: 30rpx;
   height: 30rpx;
-  border: 4rpx solid #4a5b72;
+  border: 4rpx solid var(--app-text-soft);
   border-radius: 50%;
   box-sizing: border-box;
 }
@@ -256,7 +256,7 @@ function openSpotDetail(spotId: number) {
   width: 6rpx;
   height: 18rpx;
   border-radius: 999rpx;
-  background: #4a5b72;
+  background: var(--app-text-soft);
   transform: rotate(-45deg);
 }
 
@@ -265,23 +265,23 @@ function openSpotDetail(spotId: number) {
   min-width: 0;
   height: 92rpx;
   font-size: 30rpx;
-  color: #102033;
+  color: var(--app-text);
 }
 
 .search-placeholder {
-  color: #8a9bae;
+  color: var(--app-text-soft);
 }
 
 .clear-btn {
   padding: 10rpx 20rpx;
   border-radius: 999rpx;
-  background: rgba(17, 103, 215, 0.1);
+  background: var(--app-primary-soft);
   flex-shrink: 0;
 }
 
 .clear-text {
   font-size: 24rpx;
-  color: #0f67d7;
+  color: var(--app-primary);
   line-height: 1;
 }
 
@@ -294,7 +294,7 @@ function openSpotDetail(spotId: number) {
 
 .summary-text {
   font-size: 24rpx;
-  color: #607287;
+  color: var(--app-text-muted);
 }
 
 .list-scroll {
@@ -317,15 +317,15 @@ function openSpotDetail(spotId: number) {
 .state-card {
   padding: 40rpx 34rpx;
   border-radius: 34rpx;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 20rpx 48rpx rgba(106, 146, 181, 0.12);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 20rpx 48rpx var(--app-shadow-color);
 }
 
 .state-title {
   display: block;
   font-size: 36rpx;
   font-weight: 700;
-  color: #14283f;
+  color: var(--app-text);
 }
 
 .state-sub {
@@ -333,7 +333,7 @@ function openSpotDetail(spotId: number) {
   margin-top: 12rpx;
   font-size: 26rpx;
   line-height: 1.5;
-  color: #66798f;
+  color: var(--app-text-muted);
 }
 
 .retry-btn {
@@ -343,7 +343,7 @@ function openSpotDetail(spotId: number) {
   justify-content: center;
   padding: 18rpx 26rpx;
   border-radius: 999rpx;
-  background: #0f67d7;
+  background: var(--app-primary);
 }
 
 .retry-text {

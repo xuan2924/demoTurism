@@ -152,7 +152,7 @@ const tripRouteMode = computed(() => tripRouteSegments.value.length > 0)
 const navigationTabs: NavigationTabItem[] = [
   { key: 'home', label: '首页', icon: '/static/icons/home.svg', url: '/pages/index/index' },
   { key: 'navigation', label: '导航', icon: '/static/icons/nav-active.svg', activeIcon: '/static/icons/nav-active.svg', url: '/pages/navigation/outdoor' },
-  { key: 'trip', label: '我的行程', icon: '/static/icons/trip.svg', url: '/pages/trip/index' },
+  { key: 'trip', label: '行程', icon: '/static/icons/trip.svg', url: '/pages/trip/index' },
   { key: 'discovery', label: '发现', icon: '/static/icons/location.svg', url: '/pages/diary/index' },
 ]
 
@@ -1325,7 +1325,7 @@ onShow(() => {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background: linear-gradient(180deg, #dfe9f7 0%, #ecf2fb 44%, #f5f8fd 100%);
+  background: var(--nav-page-bg);
 }
 
 .map-area {
@@ -1333,16 +1333,14 @@ onShow(() => {
   flex: 0 0 auto;
   min-height: 0;
   overflow: hidden;
-  background: #c9d5c4;
+  background: var(--nav-map-bg);
 }
 
 .map-area::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(238, 244, 252, 0.08) 0%, rgba(230, 239, 248, 0) 28%, rgba(33, 68, 126, 0.16) 100%),
-    radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.32), transparent 28%);
+  background: var(--nav-map-overlay);
   pointer-events: none;
   z-index: 1;
 }
@@ -1354,14 +1352,18 @@ onShow(() => {
     linear-gradient(26deg, rgba(236, 185, 88, 0.52) 2rpx, transparent 2rpx) 0 0 / 180rpx 96rpx,
     linear-gradient(90deg, rgba(224, 169, 74, 0.46) 2rpx, transparent 2rpx) 0 0 / 120rpx 132rpx,
     linear-gradient(0deg, rgba(88, 154, 106, 0.22) 2rpx, transparent 2rpx) 0 0 / 148rpx 148rpx,
-    #dfe7dc;
+    var(--nav-map-texture-base);
 }
 
 .leaflet-map {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: #e6ece8;
+  background: var(--nav-leaflet-bg);
+}
+
+.leaflet-map :deep(.leaflet-tile-pane) {
+  filter: var(--app-map-filter);
 }
 
 .floating-radar-btn {
@@ -1370,10 +1372,10 @@ onShow(() => {
   width: 78rpx;
   height: 78rpx;
   border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1rpx solid rgba(238, 242, 239, 0.86);
+  background: var(--nav-radar-bg);
+  border: 1rpx solid var(--nav-radar-border);
   backdrop-filter: blur(18rpx);
-  box-shadow: 0 18rpx 30rpx rgba(44, 94, 182, 0.16);
+  box-shadow: var(--nav-radar-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1387,11 +1389,11 @@ onShow(() => {
   display: block;
   font-size: 0;
   color: transparent;
-  border: 2rpx solid #2f6fed;
+  border: 2rpx solid var(--nav-radar-accent);
   border-radius: 50%;
   box-sizing: border-box;
-  box-shadow: inset 0 0 0 6rpx #fff, inset 0 0 0 8rpx #2f6fed;
-  background: radial-gradient(circle, #2f6fed 0 3rpx, transparent 3rpx);
+  box-shadow: inset 0 0 0 6rpx var(--nav-radar-bg), inset 0 0 0 8rpx var(--nav-radar-accent);
+  background: radial-gradient(circle, var(--nav-radar-accent) 0 3rpx, transparent 3rpx);
 }
 
 .radar-icon::before,
@@ -1400,7 +1402,7 @@ onShow(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  background: #2f6fed;
+  background: var(--nav-radar-accent);
   transform: translate(-50%, -50%);
 }
 
@@ -1429,8 +1431,8 @@ onShow(() => {
   padding: 0 28rpx 28rpx;
   box-sizing: border-box;
   border-radius: 40rpx 40rpx 0 0;
-  background: linear-gradient(180deg, rgba(244, 247, 252, 0.95), rgba(238, 244, 252, 0.98));
-  box-shadow: 0 -18rpx 42rpx rgba(44, 94, 182, 0.12);
+  background: var(--nav-content-bg);
+  box-shadow: var(--nav-content-shadow);
   transition: height 0.15s ease-out;
 }
 
@@ -1447,7 +1449,7 @@ onShow(() => {
   width: 88rpx;
   height: 10rpx;
   border-radius: 999rpx;
-  background: linear-gradient(90deg, rgba(134, 161, 209, 0.22), rgba(84, 127, 205, 0.55), rgba(134, 161, 209, 0.22));
+  background: var(--nav-drag-bar);
 }
 
 .content-scroll-wrap {
@@ -1470,8 +1472,8 @@ onShow(() => {
 .trip-route-card {
   padding: 22rpx;
   border-radius: 24rpx;
-  background: #ffffff;
-  box-shadow: 0 8rpx 24rpx rgba(58, 95, 150, 0.1);
+  background: var(--nav-trip-card-bg);
+  box-shadow: var(--nav-trip-card-shadow);
 }
 
 .trip-route-head {
@@ -1489,18 +1491,18 @@ onShow(() => {
 .trip-route-title {
   font-size: 28rpx;
   font-weight: 700;
-  color: #21344d;
+  color: var(--nav-title);
 }
 
 .trip-route-desc {
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #73869c;
+  color: var(--nav-muted);
 }
 
 .trip-route-index {
   font-size: 24rpx;
-  color: #2f6fed;
+  color: var(--nav-primary);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -1522,8 +1524,8 @@ onShow(() => {
   min-height: 72rpx;
   padding: 12rpx 18rpx;
   border-radius: 18rpx;
-  background: #eef4fa;
-  border: 1rpx solid #d9e5f2;
+  background: var(--nav-chip-bg);
+  border: 1rpx solid var(--nav-chip-border);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1532,8 +1534,8 @@ onShow(() => {
 }
 
 .trip-segment-chip.active {
-  background: #e2efff;
-  border-color: #9bc3ff;
+  background: var(--nav-chip-active-bg);
+  border-color: var(--nav-chip-active-border);
 }
 
 .trip-segment-role,
@@ -1546,12 +1548,12 @@ onShow(() => {
 
 .trip-segment-role {
   font-size: 19rpx;
-  color: #6a7e96;
+  color: var(--nav-soft);
 }
 
 .trip-segment-name {
   font-size: 24rpx;
-  color: #21344d;
+  color: var(--nav-title);
   font-weight: 700;
 }
 
@@ -1559,8 +1561,8 @@ onShow(() => {
   min-height: 104rpx;
   padding: 20rpx 22rpx;
   border-radius: 24rpx;
-  background: #ffffff;
-  box-shadow: 0 8rpx 24rpx rgba(58, 95, 150, 0.1);
+  background: var(--nav-trip-card-bg);
+  box-shadow: var(--nav-trip-card-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1576,14 +1578,14 @@ onShow(() => {
   display: block;
   font-size: 28rpx;
   font-weight: 700;
-  color: #21344d;
+  color: var(--nav-title);
 }
 
 .save-trip-desc {
   display: block;
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #73869c;
+  color: var(--nav-muted);
   line-height: 1.35;
 }
 
@@ -1591,7 +1593,7 @@ onShow(() => {
   width: 104rpx;
   height: 58rpx;
   border-radius: 16rpx;
-  background: #007aff;
+  background: var(--nav-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1602,17 +1604,17 @@ onShow(() => {
 }
 
 :deep(.route-stop-label) {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(195, 203, 214, 0.9);
+  background: var(--nav-label-bg);
+  border: 1px solid var(--nav-label-border);
   border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-  color: #334155;
+  box-shadow: var(--nav-label-shadow);
+  color: var(--nav-label-text);
   font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
 }
 
 :deep(.route-stop-label::before) {
-  border-top-color: rgba(255, 255, 255, 0.96);
+  border-top-color: var(--nav-label-bg);
 }
 </style>

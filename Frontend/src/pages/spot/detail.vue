@@ -140,14 +140,14 @@ onShow(() => {
 
 <style scoped>
 .page {
-  --spot-bg-top: #deecff;
-  --spot-bg-mid: #ebf4ff;
-  --spot-bg-bottom: #f4f8fe;
-  --spot-ink: #17365f;
-  --spot-ink-strong: #0f2747;
-  --spot-muted: #728eb3;
-  --spot-muted-strong: #537196;
-  --spot-border: rgba(111, 152, 214, 0.22);
+  --spot-bg-top: var(--app-page-grad-top);
+  --spot-bg-mid: var(--app-page-bg);
+  --spot-bg-bottom: var(--app-page-grad-bottom);
+  --spot-ink: var(--app-text);
+  --spot-ink-strong: var(--app-text);
+  --spot-muted: var(--app-text-muted);
+  --spot-muted-strong: var(--app-text-muted);
+  --spot-border: var(--app-border);
   min-height: 100vh;
   background:
     radial-gradient(circle at top right, rgba(126, 191, 255, 0.34), rgba(126, 191, 255, 0) 28%),
@@ -184,15 +184,15 @@ onShow(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1rpx solid rgba(104, 152, 220, 0.26);
-  box-shadow: 0 10rpx 20rpx rgba(69, 109, 168, 0.08);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--spot-border);
+  box-shadow: 0 10rpx 20rpx var(--app-shadow-color);
   backdrop-filter: blur(12rpx);
 }
 
 .hero-back-text,
 .hero-chip-text {
-  color: #38659f;
+  color: var(--app-primary-strong);
   line-height: 1;
 }
 
@@ -215,9 +215,9 @@ onShow(() => {
   margin-top: 8rpx;
   padding: 28rpx 24rpx;
   border-radius: 26rpx;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--app-surface-elevated);
   border: 1rpx solid var(--spot-border);
-  box-shadow: 0 18rpx 30rpx rgba(74, 109, 170, 0.08);
+  box-shadow: 0 18rpx 30rpx var(--app-shadow-color);
 }
 
 .state-title {
@@ -244,7 +244,7 @@ onShow(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1672ff 0%, #0d63ec 100%);
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-strong) 100%);
 }
 
 .state-action-text {

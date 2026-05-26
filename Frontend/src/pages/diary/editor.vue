@@ -284,12 +284,13 @@ onUnload(() => {
 
 <style scoped>
 .page {
-  --page-bg-top: #eef5fb;
-  --page-bg-bottom: #dde8f4;
   position: relative;
   height: 100vh;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--page-bg-top) 0%, #edf5fb 28%, var(--page-bg-bottom) 100%);
+  background:
+    radial-gradient(circle at top left, rgba(150, 211, 255, 0.22), transparent 30%),
+    radial-gradient(circle at top right, rgba(196, 225, 255, 0.22), transparent 28%),
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 38%, var(--app-page-grad-bottom) 100%);
 }
 
 .page-glow {
@@ -350,7 +351,7 @@ onUnload(() => {
   display: block;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 32rpx;
-  color: #203754;
+  color: var(--app-text);
 }
 
 .section-subtitle {
@@ -358,7 +359,7 @@ onUnload(() => {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.45;
-  color: #7d90a7;
+  color: var(--app-text-muted);
 }
 
 .section-chip {
@@ -369,13 +370,13 @@ onUnload(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.76);
-  border: 2rpx solid rgba(255, 255, 255, 0.82);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--app-border);
 }
 
 .section-chip-text {
   font-size: 22rpx;
-  color: #486686;
+  color: var(--app-primary);
 }
 
 .review-list {
@@ -393,8 +394,8 @@ onUnload(() => {
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
-  border: 2rpx dashed rgba(90, 123, 157, 0.3);
-  background: linear-gradient(135deg, rgba(250, 252, 255, 0.96), rgba(233, 241, 249, 0.92));
+  border: 2rpx dashed rgba(120, 174, 232, 0.3);
+  background: linear-gradient(135deg, var(--app-surface-elevated), var(--app-surface-panel));
 }
 
 .review-add-copy {
@@ -406,7 +407,7 @@ onUnload(() => {
   display: block;
   font-size: 20rpx;
   letter-spacing: 3rpx;
-  color: #7b90a8;
+  color: var(--app-text-soft);
 }
 
 .review-add-title {
@@ -414,7 +415,7 @@ onUnload(() => {
   margin-top: 10rpx;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
-  color: #23405f;
+  color: var(--app-text);
 }
 
 .review-add-subtitle {
@@ -422,7 +423,7 @@ onUnload(() => {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.5;
-  color: #7890a7;
+  color: var(--app-text-muted);
 }
 
 .review-add-action {
@@ -433,13 +434,13 @@ onUnload(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(66, 110, 153, 0.1);
+  background: var(--app-primary-soft);
 }
 
 .review-add-action-plus {
   font-size: 46rpx;
   line-height: 1;
-  color: #4b7098;
+  color: var(--app-primary);
 }
 
 .outro-anchor {
@@ -451,7 +452,7 @@ onUnload(() => {
   display: block;
   font-size: 20rpx;
   letter-spacing: 3rpx;
-  color: #7890a8;
+  color: var(--app-text-soft);
 }
 
 .outro-anchor-title {
@@ -459,7 +460,7 @@ onUnload(() => {
   margin-top: 8rpx;
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
-  color: #1f3956;
+  color: var(--app-text);
 }
 
 .outro-anchor-subtitle {
@@ -467,7 +468,7 @@ onUnload(() => {
   margin-top: 10rpx;
   font-size: 22rpx;
   line-height: 1.5;
-  color: #90a0b4;
+  color: var(--app-text-muted);
 }
 
 .bottom-space {
@@ -488,9 +489,9 @@ onUnload(() => {
   position: absolute;
   inset: 0;
   border-radius: 34rpx;
-  background: rgba(255, 255, 255, 0.76);
+  background: var(--app-surface-overlay);
   backdrop-filter: blur(18rpx);
-  box-shadow: 0 18rpx 40rpx rgba(58, 80, 108, 0.14);
+  box-shadow: 0 18rpx 40rpx var(--app-shadow-color);
 }
 
 .bottom-actions {
@@ -514,12 +515,12 @@ onUnload(() => {
 }
 
 .bottom-ghost {
-  background: rgba(236, 244, 250, 0.95);
+  background: var(--app-surface-panel);
 }
 
 .bottom-ghost-text {
   font-size: 24rpx;
-  color: #476889;
+  color: var(--app-primary);
 }
 
 .bottom-primary {

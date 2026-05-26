@@ -103,9 +103,9 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   gap: 18rpx;
   padding: 24rpx;
   border-radius: 32rpx;
-  background: linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(244, 248, 255, 0.98));
-  border: 1rpx solid rgba(216, 225, 243, 0.95);
-  box-shadow: 0 18rpx 34rpx rgba(44, 94, 182, 0.08);
+  background: var(--app-surface-strong);
+  border: 1rpx solid var(--app-border);
+  box-shadow: 0 18rpx 34rpx var(--app-shadow-color);
 }
 
 .panel-head {
@@ -126,13 +126,13 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
 .panel-spot-label {
   font-size: 20rpx;
   line-height: 1;
-  color: #7c89a6;
+  color: var(--app-text-muted);
 }
 
 .panel-spot-name {
   font-size: 30rpx;
   line-height: 1.2;
-  color: #2f4f8f;
+  color: var(--app-text);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -164,8 +164,8 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   position: relative;
   padding: 16rpx;
   border-radius: 28rpx;
-  background: linear-gradient(180deg, rgba(238, 243, 252, 0.9), rgba(247, 249, 255, 0.96));
-  border: 1rpx solid rgba(222, 230, 246, 0.92);
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   overflow: hidden;
 }
 
@@ -177,8 +177,8 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   width: 2rpx;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(113, 147, 197, 0.48) 0,
-    rgba(113, 147, 197, 0.48) 14rpx,
+    rgba(120, 174, 232, 0.36) 0,
+    rgba(120, 174, 232, 0.36) 14rpx,
     transparent 14rpx,
     transparent 26rpx
   );
@@ -203,8 +203,8 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 4rpx solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 8rpx 18rpx rgba(35, 58, 48, 0.12);
+  border: 4rpx solid var(--app-surface);
+  box-shadow: 0 8rpx 18rpx var(--app-shadow-color);
 }
 
 .route-badge-origin {
@@ -232,8 +232,8 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   min-height: 84rpx;
   padding: 0 20rpx;
   border-radius: 22rpx;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1rpx solid rgba(223, 231, 244, 0.95);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
 }
@@ -241,7 +241,7 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
 .route-name {
   font-size: 28rpx;
   line-height: 1.3;
-  color: #20332a;
+  color: var(--app-text);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -255,7 +255,7 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #86948c;
+  color: var(--app-text-soft);
   font-size: 30rpx;
   line-height: 1;
   flex-shrink: 0;
@@ -278,36 +278,37 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
 }
 
 .route-action-ghost {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1rpx dashed rgba(72, 129, 224, 0.42);
+  background: var(--app-surface-overlay);
+  border: 1rpx dashed rgba(120, 174, 232, 0.3);
 }
 
 .route-action-solid {
-  background: linear-gradient(135deg, rgba(231, 240, 255, 0.98), rgba(224, 236, 255, 0.98));
-  border: 1rpx solid rgba(194, 212, 247, 0.88);
+  background: var(--app-primary-soft);
+  border: 1rpx solid rgba(120, 174, 232, 0.22);
 }
 
 .route-action-icon {
   width: 28rpx;
   height: 28rpx;
+  filter: var(--app-icon-filter);
 }
 
 .route-swap-icon {
   font-size: 28rpx;
   line-height: 1;
-  color: #3259a6;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
 .route-action-text {
   font-size: 24rpx;
   line-height: 1;
-  color: #3259a6;
+  color: var(--app-primary);
   font-weight: 600;
 }
 
 .route-action-text-solid {
-  color: #2f5dc3;
+  color: var(--app-primary);
 }
 
 .strategy-grid {
@@ -320,8 +321,8 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
   min-height: 110rpx;
   padding: 18rpx 16rpx;
   border-radius: 24rpx;
-  background: rgba(245, 249, 255, 0.92);
-  border: 1rpx solid rgba(221, 229, 245, 0.98);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -338,14 +339,14 @@ const strategyItems: Array<{ key: StrategyType; label: string; note: string }> =
 .strategy-label {
   font-size: 26rpx;
   line-height: 1.1;
-  color: #2f4f8f;
+  color: var(--app-text);
   font-weight: 700;
 }
 
 .strategy-note {
   font-size: 20rpx;
   line-height: 1.2;
-  color: #7c89a6;
+  color: var(--app-text-muted);
 }
 
 .strategy-card.active .strategy-label,

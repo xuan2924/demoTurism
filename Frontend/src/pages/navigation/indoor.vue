@@ -103,18 +103,6 @@
           </view>
         </view>
 
-        <view class="strategy-grid">
-          <view
-            v-for="item in strategyItems"
-            :key="item.key"
-            class="strategy-card"
-            :class="{ active: strategyType === item.key }"
-            @click="switchStrategy(item.key)"
-          >
-            <text class="strategy-label">{{ item.label }}</text>
-            <text class="strategy-note">{{ item.note }}</text>
-          </view>
-        </view>
       </view>
 
       <OutdoorRouteSummary
@@ -186,14 +174,8 @@ const points = ref<IndoorRoutePoint[]>([
 const navigationTabs: NavigationTabItem[] = [
   { key: 'home', label: '首页', icon: '/static/icons/home.svg', url: '/pages/index/index' },
   { key: 'navigation', label: '导航', icon: '/static/icons/nav-active.svg', activeIcon: '/static/icons/nav-active.svg', url: '/pages/navigation/outdoor' },
-  { key: 'trip', label: '我的行程', icon: '/static/icons/trip.svg', url: '/pages/trip/index' },
+  { key: 'trip', label: '行程', icon: '/static/icons/trip.svg', url: '/pages/trip/index' },
   { key: 'discovery', label: '发现', icon: '/static/icons/location.svg', url: '/pages/diary/index' },
-]
-
-const strategyItems: Array<{ key: IndoorStrategyType; label: string; note: string }> = [
-  { key: 'distance', label: '最短距离', note: '按距离规划' },
-  { key: 'time', label: '最短时间', note: '按耗时规划' },
-  { key: 'transport', label: '交通工具', note: '按步行时间' },
 ]
 
 const floors = computed(() => indoorMap.value?.floors || [])
@@ -362,12 +344,6 @@ async function calculateRoute() {
   } finally {
     isLoading.value = false
   }
-}
-
-function switchStrategy(nextStrategy: IndoorStrategyType) {
-  if (strategyType.value === nextStrategy) return
-  strategyType.value = nextStrategy
-  calculateRoute()
 }
 
 function addPoint() {
@@ -641,7 +617,7 @@ onBackPress(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #dfe9f7 0%, #edf2fb 48%, #f5f8fd 100%);
+  background: var(--nav-page-bg);
 }
 
 .map-area {
@@ -649,16 +625,27 @@ onBackPress(() => {
   flex: 0 0 48%;
   min-height: 420rpx;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(244, 248, 252, 0.6), rgba(229, 237, 247, 0.4)),
-    #e8eef5;
+  background: var(--nav-map-bg);
+}
+
+.map-area::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--nav-map-overlay);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .leaflet-map {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: #e8eef5;
+  background: var(--nav-leaflet-bg);
+}
+
+.leaflet-map :deep(.leaflet-tile-pane) {
+  filter: var(--app-map-filter);
 }
 
 .map-texture {
@@ -668,7 +655,7 @@ onBackPress(() => {
     linear-gradient(26deg, rgba(236, 185, 88, 0.52) 2rpx, transparent 2rpx) 0 0 / 180rpx 96rpx,
     linear-gradient(90deg, rgba(224, 169, 74, 0.46) 2rpx, transparent 2rpx) 0 0 / 120rpx 132rpx,
     linear-gradient(0deg, rgba(88, 154, 106, 0.22) 2rpx, transparent 2rpx) 0 0 / 148rpx 148rpx,
-    #dfe7dc;
+    var(--nav-map-texture-base);
 }
 
 .building-chip {
@@ -679,24 +666,25 @@ onBackPress(() => {
   min-width: 180rpx;
   padding: 18rpx 22rpx;
   border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1rpx solid rgba(232, 238, 245, 0.92);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   backdrop-filter: blur(18rpx);
-  box-shadow: 0 18rpx 32rpx rgba(39, 88, 171, 0.12);
+  box-shadow: 0 18rpx 32rpx var(--app-shadow-color);
   display: flex;
   flex-direction: column;
   gap: 8rpx;
+  z-index: 3;
 }
 
 .building-label {
   font-size: 20rpx;
-  color: #8090a0;
+  color: var(--app-text-soft);
   line-height: 1;
 }
 
 .building-name {
   font-size: 28rpx;
-  color: #19324f;
+  color: var(--app-text);
   line-height: 1.2;
   font-weight: 700;
 }
@@ -710,10 +698,10 @@ onBackPress(() => {
   max-width: calc(100% - 340rpx);
   padding: 18rpx;
   border-radius: 22rpx;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1rpx solid rgba(232, 238, 245, 0.92);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   backdrop-filter: blur(18rpx);
-  box-shadow: 0 18rpx 32rpx rgba(39, 88, 171, 0.12);
+  box-shadow: 0 18rpx 32rpx var(--app-shadow-color);
   display: flex;
   flex-direction: column;
   gap: 14rpx;
@@ -730,7 +718,7 @@ onBackPress(() => {
 .map-info-floor {
   font-size: 34rpx;
   line-height: 1;
-  color: #1d3557;
+  color: var(--app-text);
   font-weight: 800;
 }
 
@@ -738,7 +726,7 @@ onBackPress(() => {
   min-width: 0;
   font-size: 20rpx;
   line-height: 1.2;
-  color: #64748b;
+  color: var(--app-text-muted);
   text-align: right;
 }
 
@@ -758,8 +746,8 @@ onBackPress(() => {
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  border: 4rpx solid #ffffff;
-  box-shadow: 0 4rpx 10rpx rgba(30, 41, 59, 0.16);
+  border: 4rpx solid var(--app-surface);
+  box-shadow: 0 4rpx 10rpx var(--app-shadow-color);
 }
 
 .legend-dot-room {
@@ -781,7 +769,7 @@ onBackPress(() => {
 .legend-text {
   font-size: 20rpx;
   line-height: 1;
-  color: #53657c;
+  color: var(--app-text-muted);
 }
 
 .floor-nav {
@@ -795,10 +783,10 @@ onBackPress(() => {
   gap: 10rpx;
   padding: 10rpx;
   border-radius: 22rpx;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1rpx solid rgba(232, 238, 245, 0.92);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   backdrop-filter: blur(18rpx);
-  box-shadow: 0 18rpx 32rpx rgba(39, 88, 171, 0.12);
+  box-shadow: 0 18rpx 32rpx var(--app-shadow-color);
 }
 
 .floor-item {
@@ -811,17 +799,18 @@ onBackPress(() => {
 }
 
 .floor-item.active {
-  background: linear-gradient(135deg, #2f6fed, #4f8dff);
+  background: var(--app-primary-soft);
+  box-shadow: inset 0 0 0 1rpx rgba(120, 174, 232, 0.2);
 }
 
 .floor-text {
   font-size: 24rpx;
-  color: #5a7089;
+  color: var(--app-text-soft);
   font-weight: 700;
 }
 
 .floor-item.active .floor-text {
-  color: #ffffff;
+  color: var(--app-primary);
 }
 
 .content-area {
@@ -841,9 +830,9 @@ onBackPress(() => {
   gap: 18rpx;
   padding: 24rpx;
   border-radius: 32rpx;
-  background: linear-gradient(180deg, rgba(250, 252, 255, 0.98), rgba(244, 248, 255, 0.98));
-  border: 1rpx solid rgba(216, 225, 243, 0.95);
-  box-shadow: 0 18rpx 34rpx rgba(44, 94, 182, 0.08);
+  background: var(--app-surface-strong);
+  border: 1rpx solid var(--app-border);
+  box-shadow: 0 18rpx 34rpx var(--app-shadow-color);
 }
 
 .planner-head {
@@ -863,14 +852,14 @@ onBackPress(() => {
 
 .planner-title {
   font-size: 32rpx;
-  color: #213a5b;
+  color: var(--app-text);
   font-weight: 800;
   line-height: 1.1;
 }
 
 .planner-sub {
   font-size: 22rpx;
-  color: #7d8b83;
+  color: var(--app-text-muted);
   line-height: 1.3;
 }
 
@@ -898,8 +887,8 @@ onBackPress(() => {
   position: relative;
   padding: 16rpx;
   border-radius: 28rpx;
-  background: linear-gradient(180deg, rgba(238, 243, 252, 0.9), rgba(247, 249, 255, 0.96));
-  border: 1rpx solid rgba(222, 230, 246, 0.92);
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
 }
 
 .route-track {
@@ -910,8 +899,8 @@ onBackPress(() => {
   width: 2rpx;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(113, 147, 197, 0.48) 0,
-    rgba(113, 147, 197, 0.48) 14rpx,
+    rgba(120, 174, 232, 0.36) 0,
+    rgba(120, 174, 232, 0.36) 14rpx,
     transparent 14rpx,
     transparent 26rpx
   );
@@ -936,8 +925,8 @@ onBackPress(() => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 4rpx solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 8rpx 18rpx rgba(35, 58, 48, 0.12);
+  border: 4rpx solid var(--app-surface);
+  box-shadow: 0 8rpx 18rpx var(--app-shadow-color);
 }
 
 .route-badge-origin {
@@ -965,8 +954,8 @@ onBackPress(() => {
   min-height: 84rpx;
   padding: 14rpx 20rpx;
   border-radius: 22rpx;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1rpx solid rgba(223, 231, 244, 0.95);
+  background: var(--app-surface-overlay);
+  border: 1rpx solid var(--app-border);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -976,7 +965,7 @@ onBackPress(() => {
 .route-name {
   font-size: 28rpx;
   line-height: 1.3;
-  color: #20332a;
+  color: var(--app-text);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -985,7 +974,7 @@ onBackPress(() => {
 
 .route-floor {
   font-size: 20rpx;
-  color: #8190a2;
+  color: var(--app-text-muted);
   line-height: 1;
 }
 
@@ -996,7 +985,7 @@ onBackPress(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #86948c;
+  color: var(--app-text-soft);
   font-size: 30rpx;
   line-height: 1;
   flex-shrink: 0;
@@ -1019,79 +1008,37 @@ onBackPress(() => {
 }
 
 .route-action-ghost {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1rpx dashed rgba(72, 129, 224, 0.42);
+  background: var(--app-surface-overlay);
+  border: 1rpx dashed rgba(120, 174, 232, 0.3);
 }
 
 .route-action-solid {
-  background: linear-gradient(135deg, rgba(231, 240, 255, 0.98), rgba(224, 236, 255, 0.98));
-  border: 1rpx solid rgba(194, 212, 247, 0.88);
+  background: var(--app-primary-soft);
+  border: 1rpx solid rgba(120, 174, 232, 0.22);
 }
 
 .route-action-icon {
   width: 28rpx;
   height: 28rpx;
+  filter: var(--app-icon-filter);
 }
 
 .route-swap-icon {
   font-size: 28rpx;
   line-height: 1;
-  color: #3259a6;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
 .route-action-text {
   font-size: 24rpx;
   line-height: 1;
-  color: #3259a6;
+  color: var(--app-primary);
   font-weight: 600;
 }
 
 .route-action-text-solid {
-  color: #2f5dc3;
-}
-
-.strategy-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12rpx;
-}
-
-.strategy-card {
-  min-height: 110rpx;
-  padding: 18rpx 16rpx;
-  border-radius: 24rpx;
-  background: rgba(245, 249, 255, 0.92);
-  border: 1rpx solid rgba(221, 229, 245, 0.98);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10rpx;
-  box-sizing: border-box;
-}
-
-.strategy-card.active {
-  background: linear-gradient(180deg, rgba(47, 111, 237, 0.96), rgba(81, 140, 255, 0.96));
-  border-color: transparent;
-  box-shadow: 0 14rpx 24rpx rgba(47, 111, 237, 0.2);
-}
-
-.strategy-label {
-  font-size: 26rpx;
-  line-height: 1.1;
-  color: #2f4f8f;
-  font-weight: 700;
-}
-
-.strategy-note {
-  font-size: 20rpx;
-  line-height: 1.2;
-  color: #7c89a6;
-}
-
-.strategy-card.active .strategy-label,
-.strategy-card.active .strategy-note {
-  color: #f5fbf7;
+  color: var(--app-primary);
 }
 
 :deep(.indoor-node-label-anchor),
@@ -1108,10 +1055,10 @@ onBackPress(() => {
   max-width: 128px;
   padding: 4px 8px 4px 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(190, 203, 221, 0.88);
-  box-shadow: 0 7px 16px rgba(30, 41, 59, 0.13);
-  color: #1f2937;
+  background: var(--nav-label-bg);
+  border: 1px solid var(--nav-label-border);
+  box-shadow: var(--nav-label-shadow);
+  color: var(--nav-label-text);
   font-size: 11px;
   line-height: 1.1;
   font-weight: 600;
@@ -1159,12 +1106,12 @@ onBackPress(() => {
   align-items: center;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #dc2626;
+  background: var(--app-danger-strong);
   color: #ffffff;
   font-size: 11px;
   line-height: 1;
   font-weight: 700;
-  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.26);
+  box-shadow: 0 8px 18px rgba(227, 93, 82, 0.24);
   pointer-events: none;
 }
 
@@ -1174,15 +1121,15 @@ onBackPress(() => {
   max-width: 148px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(17, 24, 39, 0.92);
-  color: #ffffff;
+  background: var(--app-surface-elevated);
+  color: var(--app-text);
   font-size: 11px;
   line-height: 1;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.24);
+  box-shadow: 0 10px 20px var(--app-shadow-color);
   pointer-events: none;
 }
 

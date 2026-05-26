@@ -93,7 +93,7 @@ const emit = defineEmits<{
 .feed-inline-error {
   padding: 24rpx;
   border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--app-surface-overlay);
   border: 1rpx solid var(--spot-border);
 }
 
@@ -132,7 +132,7 @@ const emit = defineEmits<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1672ff 0%, #0d63ec 100%);
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-strong) 100%);
 }
 
 .feed-action.is-disabled {

@@ -54,9 +54,9 @@ const emit = defineEmits<Emits>()
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid rgba(255, 255, 255, 0.78);
-  background: rgba(255, 255, 255, 0.68);
-  box-shadow: 0 10rpx 28rpx rgba(69, 92, 123, 0.1);
+  border: 2rpx solid var(--app-border);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 10rpx 28rpx var(--app-shadow-color);
   box-sizing: border-box;
 }
 
@@ -71,27 +71,27 @@ const emit = defineEmits<Emits>()
   font-size: 18rpx;
   letter-spacing: 6rpx;
   text-transform: uppercase;
-  color: rgba(82, 109, 142, 0.74);
+  color: var(--app-text-soft);
 }
 
 .header-title {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 34rpx;
   line-height: 1;
-  color: #1d324a;
+  color: var(--app-text);
 }
 
 .back-arrow {
   width: 18rpx;
   height: 18rpx;
-  border-left: 4rpx solid #1d324a;
-  border-bottom: 4rpx solid #1d324a;
+  border-left: 4rpx solid var(--app-text);
+  border-bottom: 4rpx solid var(--app-text);
   transform: rotate(45deg);
 }
 
 .header-preview-text {
   font-size: 24rpx;
-  color: #34597e;
+  color: var(--app-primary);
 }
 
 .header-preview-disabled {

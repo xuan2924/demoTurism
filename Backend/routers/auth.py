@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Path
 from pydantic import BaseModel, Field, StrictStr
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,9 +50,33 @@ class UpdateTagsReq(BaseModel):
     tags: list[StrictStr] = Field(min_length=1, max_length=len(INTEREST_TAG_CANDIDATES))
 
 
+class UpdateProfileReq(BaseModel):
+    nickname: StrictStr = Field(min_length=1, max_length=16)
+    phone: str = Field(pattern=r"^\d{11}$")
+
+
+class ChangePasswordReq(BaseModel):
+    currentPassword: str = Field(min_length=6, max_length=64)
+    newPassword: str = Field(min_length=6, max_length=64)
+
+
+class DeleteAccountReq(BaseModel):
+    password: str = Field(min_length=6, max_length=64)
+
+
 class CheckInReq(BaseModel):
     lat: float
     lon: float
+
+
+def _serialize_datetime(value: datetime | str | None) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _serialize_user(user: User) -> dict:
@@ -60,14 +86,14 @@ def _serialize_user(user: User) -> dict:
         "nickname": user.nickname,
         "tag": user.tag if user.tag is not None else [],
         "visitedSpots": user.visited_spots or [],
-        "lastLoginAt": user.last_login_at,
+        "lastLoginAt": _serialize_datetime(user.last_login_at),
     }
 
 
 def _build_auth_payload(user: User, token_value: str, expired_at) -> dict:
     return {
         "token": token_value,
-        "expiredAt": expired_at,
+        "expiredAt": _serialize_datetime(expired_at),
         "userInfo": _serialize_user(user),
     }
 
@@ -132,6 +158,41 @@ async def me(current_user: User = Depends(get_current_user)):
     return success_response(data=_serialize_user(current_user))
 
 
+@router.patch("/me/profile")
+async def update_profile(
+    req: UpdateProfileReq,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    normalized_nickname = req.nickname.strip()
+    if not normalized_nickname:
+        raise HTTPException(status_code=400, detail="昵称不能为空")
+
+    normalized_phone = req.phone.strip()
+    if normalized_phone != current_user.phone:
+        existing_user = await users.get_user_by_phone(db, normalized_phone)
+        if existing_user is not None and existing_user.id != current_user.id:
+            raise HTTPException(status_code=400, detail="手机号已注册")
+
+    user = await users.update_user_profile(db, current_user.id, normalized_nickname, normalized_phone)
+    if user is None:
+        raise HTTPException(status_code=500, detail="更新用户资料失败")
+    return success_response(data=_serialize_user(user))
+
+
+@router.patch("/me/password")
+async def change_password(
+    req: ChangePasswordReq,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if not verify_password(req.currentPassword, current_user.password):
+        raise HTTPException(status_code=400, detail="当前密码错误")
+
+    await users.update_user_password(db, current_user.id, get_password_hash(req.newPassword))
+    return success_response(message="密码修改成功", data=None)
+
+
 @router.post("/logout")
 async def logout(
     authorization: str | None = Header(None, alias="Authorization"),
@@ -145,6 +206,21 @@ async def logout(
     if not revoked:
         raise HTTPException(status_code=401, detail="无效的令牌或已经过期的令牌")
     return success_response(data=None)
+
+
+@router.delete("/me")
+async def delete_account(
+    req: DeleteAccountReq,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if not verify_password(req.password, current_user.password):
+        raise HTTPException(status_code=400, detail="密码错误")
+
+    deleted = await users.delete_user(db, current_user.id)
+    if not deleted:
+        raise HTTPException(status_code=500, detail="注销账号失败")
+    return success_response(message="账号已注销", data=None)
 
 
 @router.post("/me/tags")

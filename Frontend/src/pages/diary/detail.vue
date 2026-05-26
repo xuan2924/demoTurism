@@ -247,9 +247,9 @@ onLoad((options) => {
 .page {
   min-height: 100vh;
   background:
-    radial-gradient(circle at top right, rgba(169, 204, 238, 0.52) 0%, rgba(169, 204, 238, 0) 30%),
-    radial-gradient(circle at 18% 72%, rgba(222, 236, 249, 0.9) 0%, rgba(222, 236, 249, 0) 38%),
-    linear-gradient(180deg, #dceaf7 0%, #e7f1fa 26%, #edf4fb 58%, #f3f7fc 100%);
+    radial-gradient(circle at top right, rgba(169, 204, 238, 0.24) 0%, rgba(169, 204, 238, 0) 30%),
+    radial-gradient(circle at 18% 72%, rgba(222, 236, 249, 0.22) 0%, rgba(222, 236, 249, 0) 38%),
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 40%, var(--app-page-grad-bottom) 100%);
 }
 
 .page-scroll {
@@ -270,9 +270,9 @@ onLoad((options) => {
   margin: 0 18rpx 34rpx;
   padding: 22rpx 24rpx 24rpx;
   border-radius: 24rpx;
-  background: rgba(248, 251, 255, 0.9);
-  border: 2rpx solid rgba(144, 160, 178, 0.12);
-  box-shadow: 0 18rpx 42rpx rgba(48, 79, 111, 0.08), inset 0 1rpx 0 rgba(255, 255, 255, 0.52);
+  background: var(--app-surface-overlay);
+  border: 2rpx solid var(--app-border);
+  box-shadow: 0 18rpx 42rpx var(--app-shadow-color), inset 0 1rpx 0 rgba(255, 255, 255, 0.18);
 }
 
 .summary-label {
@@ -282,16 +282,16 @@ onLoad((options) => {
   margin-bottom: 12rpx;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(213, 227, 241, 0.9);
+  background: var(--app-primary-soft);
   font-size: 22rpx;
-  color: #5a7695;
+  color: var(--app-primary);
 }
 
 .summary-text {
   display: block;
   font-size: 28rpx;
   line-height: 1.92;
-  color: #4f5f70;
+  color: var(--app-text);
   white-space: pre-wrap;
 }
 
@@ -304,7 +304,7 @@ onLoad((options) => {
 .section-list :deep(.section + .section) {
   margin-top: 6rpx;
   padding-top: 30rpx;
-  border-top: 2rpx solid rgba(109, 121, 134, 0.12);
+  border-top: 2rpx solid var(--app-border);
 }
 
 .ending-block {

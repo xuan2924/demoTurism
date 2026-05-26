@@ -267,7 +267,7 @@ onMounted(() => {
 .page {
   height: 100vh;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--app-page-bg);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -287,7 +287,7 @@ onMounted(() => {
 .nav-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #111;
+  color: var(--app-text);
   line-height: 1;
 }
 
@@ -305,7 +305,7 @@ onMounted(() => {
 .nav-close-icon {
   font-size: 44rpx;
   line-height: 1;
-  color: #333;
+  color: var(--app-text-muted);
 }
 
 .search-wrap {
@@ -315,7 +315,8 @@ onMounted(() => {
 .search-box {
   height: 76rpx;
   border-radius: 999rpx;
-  background: #f2f3f5;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   padding: 0 28rpx;
@@ -324,19 +325,19 @@ onMounted(() => {
 
 .search-icon {
   font-size: 32rpx;
-  color: #9a9a9a;
+  color: var(--app-text-soft);
   line-height: 1;
 }
 
 .search-input {
   flex: 1;
   font-size: 28rpx;
-  color: #222;
+  color: var(--app-text);
   height: 100%;
 }
 
 .search-placeholder {
-  color: #b4b4b4;
+  color: var(--app-text-soft);
 }
 
 .scroll-area {
@@ -360,7 +361,7 @@ onMounted(() => {
 .section-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #111;
+  color: var(--app-text);
   line-height: 1;
 }
 
@@ -373,7 +374,7 @@ onMounted(() => {
 .clear-icon,
 .clear-text {
   font-size: 26rpx;
-  color: #9a9a9a;
+  color: var(--app-text-soft);
   line-height: 1;
 }
 
@@ -386,7 +387,8 @@ onMounted(() => {
 .spot-chip {
   min-height: 88rpx;
   border-radius: 14rpx;
-  background: #f5f6f8;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -396,7 +398,7 @@ onMounted(() => {
 
 .spot-chip-text {
   font-size: 26rpx;
-  color: #222;
+  color: var(--app-text);
   line-height: 1.35;
   text-align: center;
   white-space: normal;
@@ -413,7 +415,8 @@ onMounted(() => {
   width: calc((100% - 112rpx) / 8);
   height: 72rpx;
   border-radius: 14rpx;
-  background: #f5f6f8;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -422,7 +425,7 @@ onMounted(() => {
 .letter-text {
   font-size: 28rpx;
   font-weight: 600;
-  color: #222;
+  color: var(--app-text);
   line-height: 1;
 }
 
@@ -440,7 +443,7 @@ onMounted(() => {
 
 .side-tag {
   font-size: 20rpx;
-  color: #5ac8fa;
+  color: var(--app-primary);
   line-height: 1.2;
   writing-mode: vertical-rl;
   letter-spacing: 2rpx;
@@ -449,7 +452,7 @@ onMounted(() => {
 
 .side-letter {
   font-size: 22rpx;
-  color: #5ac8fa;
+  color: var(--app-primary);
   line-height: 1.2;
   font-weight: 500;
 }
@@ -461,7 +464,7 @@ onMounted(() => {
 
 .empty-text {
   font-size: 28rpx;
-  color: #999;
+  color: var(--app-text-soft);
 }
 
 .loading-section {
@@ -471,7 +474,7 @@ onMounted(() => {
 
 .loading-text {
   font-size: 28rpx;
-  color: #999;
+  color: var(--app-text-soft);
 }
 </style>
 

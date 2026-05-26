@@ -11,6 +11,8 @@
   - `Frontend/src/pages/discovery/food.vue`
   - `Frontend/src/pages/discovery/nearby.vue`
 - 保留现有 tab 点击跳转逻辑、文案、图标资源和 active 状态语义
+- 统一所有底栏的 `trip` 标签文案为 `行程`
+- 统一导航页嵌入式底栏与其他页面的底部基线
 
 ## Non-goals
 - 不改页面主内容布局
@@ -23,6 +25,9 @@
 - 首页和导航页已经分别封装为组件，其余多个页面仍是内联 tab bar 模板 + 样式
 - 用户明确要求“统一一下所有有tab bar页面tab bar的视觉风格，仿最新ios系统”
 - 用户此前不喜欢整页发糊，因此 iOS 风格要集中在底栏本身，不能把大面积毛玻璃带回页面主体
+- 后续视觉回合里又出现了两个收口问题：
+  - 首页写 `行程`，其他页写 `我的行程`
+  - 导航页因为外层 `bottom-stack` 单独控制 fixed bottom，视觉上比其他页更靠下
 
 ## Assumptions
 - 用户要的是自绘悬浮底栏统一，而不是切回原生 tabBar
@@ -50,6 +55,8 @@
 - step 2 -> 首页和导航页仍保留原有 tab 跳转能力
 - step 3 -> 我的行程 / 日记 / 美食 / 附近 页仍可点击切换 tab
 - step 4 -> 旧 tabbar 样式残留被清理，视觉入口统一为一套实现
+- step 5 -> 所有页面 `trip` 标签统一显示为 `行程`
+- step 6 -> 导航页底栏底部偏移与其他页面使用同一基线
 
 ## Handoff Notes
 - 若后续用户还要把图标也进一步 iOS 化，可单独替换为一套更接近 SF Symbols 的自绘资源

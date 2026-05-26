@@ -86,8 +86,6 @@
       <text class="agreement-text">
         登录即表示同意
         <text class="link" @click.stop="openUrl('terms')">《用户协议》</text>
-        和
-        <text class="link" @click.stop="openUrl('privacy')">《隐私政策》</text>
       </text>
     </view>
   </view>
@@ -191,8 +189,16 @@ function switchToRegister() {
 }
 
 function openUrl(type: string) {
-  // TODO: 打开协议页面
-  console.log('open url:', type)
+  const routeMap: Record<string, string> = {
+    terms: '/pages/settings/agreement',
+  }
+
+  const targetUrl = routeMap[type]
+  if (!targetUrl) {
+    return
+  }
+
+  uni.navigateTo({ url: targetUrl })
 }
 
 onShow(() => {
@@ -210,8 +216,15 @@ onShow(() => {
 
 <style scoped>
 .page {
+  --login-surface: var(--app-surface-strong);
+  --login-surface-soft: var(--app-surface-soft);
+  --login-surface-overlay: var(--app-surface-overlay);
+  --login-border: var(--app-border);
+  --login-text: var(--app-text);
+  --login-muted: var(--app-text-muted);
+  --login-soft: var(--app-text-soft);
   min-height: 100vh;
-  background: #e7edf1;
+  background: var(--app-page-bg);
   padding: calc(var(--status-bar-height) + 60rpx) 45rpx 60rpx;
   box-sizing: border-box;
 }
@@ -229,16 +242,16 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.56);
-  border: 2rpx solid rgba(255, 255, 255, 0.84);
-  box-shadow: 0 10rpx 24rpx rgba(90, 130, 170, 0.12);
+  background: var(--login-surface-overlay);
+  border: 2rpx solid var(--login-border);
+  box-shadow: 0 10rpx 24rpx var(--app-shadow-color);
 }
 
 .back-arrow {
   width: 18rpx;
   height: 18rpx;
-  border-left: 4rpx solid #26374a;
-  border-bottom: 4rpx solid #26374a;
+  border-left: 4rpx solid var(--login-text);
+  border-bottom: 4rpx solid var(--login-text);
   transform: rotate(45deg);
 }
 
@@ -261,23 +274,23 @@ onShow(() => {
   margin-top: 32rpx;
   font-size: 44rpx;
   font-weight: 700;
-  color: #000;
+  color: var(--login-text);
   line-height: 1;
 }
 
 .app-slogan {
   margin-top: 14rpx;
   font-size: 28rpx;
-  color: #666;
+  color: var(--login-muted);
   line-height: 1;
 }
 
 .login-form {
   margin-top: 80rpx;
-  background: #ffffff;
+  background: var(--login-surface);
   border-radius: 37rpx;
   padding: 40rpx 36rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8rpx 32rpx var(--app-shadow-color);
 }
 
 .input-group {
@@ -291,15 +304,15 @@ onShow(() => {
   align-items: center;
   height: 96rpx;
   padding: 0 28rpx;
-  background: #f5f7fa;
+  background: var(--login-surface-soft);
   border-radius: 20rpx;
   border: 2rpx solid transparent;
   transition: all 0.2s ease;
 }
 
 .input-item.active {
-  background: #ffffff;
-  border-color: #007aff;
+  background: var(--login-surface);
+  border-color: var(--app-primary);
   box-shadow: 0 4rpx 16rpx rgba(0, 122, 255, 0.1);
 }
 
@@ -307,7 +320,7 @@ onShow(() => {
   width: 112rpx;
   font-size: 30rpx;
   font-weight: 500;
-  color: #333;
+  color: var(--login-text);
   line-height: 1;
 }
 
@@ -315,12 +328,12 @@ onShow(() => {
   flex: 1;
   height: 100%;
   font-size: 30rpx;
-  color: #333;
+  color: var(--login-text);
   padding: 0;
 }
 
 .input-placeholder {
-  color: #b0b0b0;
+  color: var(--login-soft);
 }
 
 .password-toggle {
@@ -354,8 +367,8 @@ onShow(() => {
   width: 36rpx;
   height: 36rpx;
   border-radius: 8rpx;
-  border: 2rpx solid #d0d0d0;
-  background: #ffffff;
+  border: 2rpx solid var(--login-border);
+  background: var(--login-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -385,13 +398,13 @@ onShow(() => {
 
 .option-text {
   font-size: 26rpx;
-  color: #666;
+  color: var(--login-muted);
   line-height: 1;
 }
 
 .forgot-link {
   font-size: 26rpx;
-  color: #007aff;
+  color: var(--app-primary);
   line-height: 1;
 }
 
@@ -428,13 +441,13 @@ onShow(() => {
 
 .register-hint {
   font-size: 26rpx;
-  color: #666;
+  color: var(--login-muted);
   line-height: 1;
 }
 
 .register-link {
   font-size: 26rpx;
-  color: #007aff;
+  color: var(--app-primary);
   font-weight: 500;
   line-height: 1;
 }
@@ -454,11 +467,11 @@ onShow(() => {
 .agreement-text {
   flex: 1;
   font-size: 22rpx;
-  color: #999;
+  color: var(--login-soft);
   line-height: 1.5;
 }
 
 .link {
-  color: #007aff;
+  color: var(--app-primary);
 }
 </style>

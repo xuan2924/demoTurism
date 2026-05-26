@@ -1,23 +1,23 @@
 <template>
-  <view class="page">
-    <view class="header-main">
-      <view class="nav-content">
-        <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
-
-        <view class="switch-row">
-          <text class="switch-text muted" @click="switchTab('nearby')">附近</text>
-          <text class="switch-text muted" @click="switchTab('diary')">日记</text>
-          <view class="switch-tab active">
-            <text class="switch-text active">美食</text>
-            <view class="switch-line"></view>
+    <view class="page">
+      <view class="header-main">
+        <view class="nav-content">
+          <view class="avatar" @click="goProfile">
+            <AppAvatarBadge text="旅" :size="75" :font-size="34" :core-inset="6" />
           </view>
-        </view>
 
-        <view class="avatar" @click="goProfile">
-          <AppAvatarBadge text="旅" :size="75" :font-size="34" :core-inset="6" />
+          <view class="switch-row">
+            <text class="switch-text muted" @click="switchTab('nearby')">附近</text>
+            <text class="switch-text muted" @click="switchTab('diary')">日记</text>
+            <view class="switch-tab active">
+            <text class="switch-text active">美食</text>
+              <view class="switch-line"></view>
+            </view>
+          </view>
+
+          <image class="message-icon" src="/static/icons/chat-bubble.svg" mode="aspectFit" />
         </view>
       </view>
-    </view>
 
     <scroll-view show-scrollbar="false" scroll-y class="content-scroll">
       <view class="spot-strip">
@@ -193,7 +193,7 @@ const errorMessage = ref('')
 const tabs: TabItem[] = [
   { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, url: '/pages/index/index', tabBar: true },
   { key: 'nav', text: '导航', icon: '/static/icons/nav.svg', iconActive: '/static/icons/nav-active.svg', active: false, url: '/pages/navigation/outdoor', tabBar: true },
-  { key: 'trip', text: '我的行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, url: '/pages/trip/index', tabBar: true },
+  { key: 'trip', text: '行程', icon: '/static/icons/trip.svg', iconActive: '/static/icons/trip-active.svg', active: false, url: '/pages/trip/index', tabBar: true },
   { key: 'discovery', text: '发现', icon: '/static/icons/location.svg', iconActive: '/static/icons/location-active.svg', active: true, url: '/pages/diary/index', tabBar: true },
 ]
 
@@ -321,10 +321,17 @@ onShow(() => {
 
 <style scoped>
 .page {
+  --discovery-surface: var(--app-surface-strong);
+  --discovery-surface-soft: var(--app-surface-soft);
+  --discovery-surface-overlay: var(--app-surface-overlay);
+  --discovery-border: var(--app-border);
+  --discovery-text: var(--app-text);
+  --discovery-muted: var(--app-text-muted);
+  --discovery-soft: var(--app-text-soft);
   position: relative;
   height: 100vh;
   overflow: hidden;
-  background: #E7EDF1;
+  background: var(--app-page-bg);
 }
 
 .header-main {
@@ -335,7 +342,7 @@ onShow(() => {
   width: 750rpx;
   height: calc(46px + var(--status-bar-height));
   box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--discovery-surface-overlay);
   backdrop-filter: blur(10px);
   padding-top: var(--status-bar-height);
 }
@@ -349,7 +356,7 @@ onShow(() => {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--discovery-surface);
 }
 
 .message-icon {
@@ -359,6 +366,7 @@ onShow(() => {
   transform: translateY(-50%);
   width: 50rpx;
   height: 50rpx;
+  filter: var(--app-icon-filter);
 }
 
 .switch-row {
@@ -378,12 +386,12 @@ onShow(() => {
 }
 
 .switch-text.muted {
-  color: #8A8A8A;
+  color: var(--discovery-muted);
   font-weight: 400;
 }
 
 .switch-text.active {
-  color: #000;
+  color: var(--discovery-text);
   font-weight: 500;
 }
 
@@ -399,7 +407,7 @@ onShow(() => {
   width: 36rpx;
   height: 3rpx;
   border-radius: 2rpx;
-  background: #007AFF;
+  background: var(--app-primary);
 }
 
 .avatar {
@@ -424,11 +432,11 @@ onShow(() => {
   margin: 24rpx 28rpx 0;
   padding: 22rpx 24rpx;
   border-radius: 16rpx;
-  background: #fff;
+  background: var(--discovery-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 8rpx 22rpx rgba(39, 87, 118, 0.08);
+  box-shadow: 0 8rpx 22rpx var(--app-shadow-color);
 }
 
 .spot-texts {
@@ -440,13 +448,13 @@ onShow(() => {
 
 .spot-label {
   font-size: 22rpx;
-  color: #8A8A8A;
+  color: var(--discovery-muted);
 }
 
 .spot-name {
   font-size: 32rpx;
   font-weight: 700;
-  color: #1E2A32;
+  color: var(--discovery-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -456,12 +464,12 @@ onShow(() => {
   flex-shrink: 0;
   padding: 12rpx 24rpx;
   border-radius: 999rpx;
-  background: #E5F3FF;
+  background: var(--app-primary-soft);
 }
 
 .spot-action-text {
   font-size: 24rpx;
-  color: #007AFF;
+  color: var(--app-primary);
   font-weight: 600;
 }
 
@@ -477,21 +485,21 @@ onShow(() => {
   height: 76rpx;
   padding: 0 24rpx;
   border-radius: 16rpx;
-  background: #fff;
-  color: #1E2A32;
+  background: var(--discovery-surface);
+  color: var(--discovery-text);
   font-size: 26rpx;
   box-sizing: border-box;
 }
 
 .search-placeholder {
-  color: #A2AAB2;
+  color: var(--discovery-soft);
 }
 
 .search-btn {
   width: 116rpx;
   height: 76rpx;
   border-radius: 16rpx;
-  background: #007AFF;
+  background: var(--app-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -499,7 +507,7 @@ onShow(() => {
 
 .search-btn-text {
   font-size: 26rpx;
-  color: #fff;
+  color: #ffffff;
   font-weight: 600;
 }
 
@@ -517,23 +525,23 @@ onShow(() => {
   flex-shrink: 0;
   padding: 14rpx 24rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1rpx solid rgba(95, 132, 154, 0.12);
+  background: var(--discovery-surface-overlay);
+  border: 1rpx solid var(--discovery-border);
 }
 
 .filter-chip.active {
-  background: #1E2A32;
-  border-color: #1E2A32;
+  background: var(--app-primary);
+  border-color: var(--app-primary);
 }
 
 .filter-text {
   font-size: 24rpx;
-  color: #5A6872;
+  color: var(--discovery-muted);
   white-space: nowrap;
 }
 
 .filter-chip.active .filter-text {
-  color: #fff;
+  color: #ffffff;
   font-weight: 600;
 }
 
@@ -541,7 +549,7 @@ onShow(() => {
   margin: 18rpx 28rpx 0;
   padding: 6rpx;
   border-radius: 16rpx;
-  background: rgba(255, 255, 255, 0.76);
+  background: var(--discovery-surface-overlay);
   display: flex;
   gap: 6rpx;
 }
@@ -556,17 +564,17 @@ onShow(() => {
 }
 
 .sort-item.active {
-  background: #fff;
-  box-shadow: 0 6rpx 16rpx rgba(30, 42, 50, 0.08);
+  background: var(--discovery-surface);
+  box-shadow: 0 6rpx 16rpx var(--app-shadow-color);
 }
 
 .sort-text {
   font-size: 24rpx;
-  color: #6C7882;
+  color: var(--discovery-muted);
 }
 
 .sort-item.active .sort-text {
-  color: #007AFF;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
@@ -592,8 +600,8 @@ onShow(() => {
   gap: 8rpx;
   padding: 6rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 6rpx 18rpx rgba(39, 87, 118, 0.06);
+  background: var(--discovery-surface-overlay);
+  box-shadow: 0 6rpx 18rpx var(--app-shadow-color);
 }
 
 .summary-switch-btn {
@@ -607,35 +615,35 @@ onShow(() => {
 }
 
 .summary-switch-btn.active {
-  background: #007AFF;
+  background: var(--app-primary);
   box-shadow: 0 8rpx 18rpx rgba(0, 122, 255, 0.18);
 }
 
 .summary-switch-text {
   font-size: 22rpx;
-  color: #66737D;
+  color: var(--discovery-muted);
 }
 
 .summary-switch-text.active {
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .summary-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #1E2A32;
+  color: var(--discovery-text);
 }
 
 .summary-sub {
   font-size: 23rpx;
-  color: #7B8790;
+  color: var(--discovery-muted);
 }
 
 .state-box {
   margin: 28rpx;
   min-height: 260rpx;
   border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--discovery-surface-overlay);
   display: flex;
   flex-direction: column;
   gap: 20rpx;
@@ -645,18 +653,18 @@ onShow(() => {
 
 .state-text {
   font-size: 26rpx;
-  color: #66737D;
+  color: var(--discovery-muted);
 }
 
 .retry-btn {
   padding: 12rpx 28rpx;
   border-radius: 999rpx;
-  background: #007AFF;
+  background: var(--app-primary);
 }
 
 .retry-text {
   font-size: 24rpx;
-  color: #fff;
+  color: #ffffff;
 }
 
 .food-list {
@@ -669,8 +677,8 @@ onShow(() => {
 .food-card {
   padding: 18rpx;
   border-radius: 18rpx;
-  background: #fff;
-  box-shadow: 0 8rpx 24rpx rgba(39, 87, 118, 0.08);
+  background: var(--discovery-surface);
+  box-shadow: 0 8rpx 24rpx var(--app-shadow-color);
   display: flex;
   gap: 18rpx;
 }
@@ -741,7 +749,7 @@ onShow(() => {
   min-width: 0;
   font-size: 30rpx;
   font-weight: 700;
-  color: #1E2A32;
+  color: var(--discovery-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -751,8 +759,8 @@ onShow(() => {
   flex-shrink: 0;
   padding: 4rpx 10rpx;
   border-radius: 8rpx;
-  background: #FFF1D6;
-  color: #A86600;
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
   font-size: 20rpx;
 }
 
@@ -760,7 +768,7 @@ onShow(() => {
   margin-top: 8rpx;
   font-size: 23rpx;
   line-height: 32rpx;
-  color: #6A767F;
+  color: var(--discovery-muted);
   display: -webkit-box;
   overflow: hidden;
   -webkit-line-clamp: 2;
@@ -776,7 +784,7 @@ onShow(() => {
 
 .food-meta {
   font-size: 21rpx;
-  color: #007AFF;
+  color: var(--app-primary);
 }
 
 .food-place-row {
@@ -792,7 +800,7 @@ onShow(() => {
   min-width: 0;
   flex: 1;
   font-size: 22rpx;
-  color: #909AA2;
+  color: var(--discovery-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -801,7 +809,7 @@ onShow(() => {
 .food-price {
   flex-shrink: 0;
   font-size: 26rpx;
-  color: #1E2A32;
+  color: var(--discovery-text);
   font-weight: 800;
 }
 

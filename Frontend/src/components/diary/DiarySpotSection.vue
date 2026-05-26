@@ -93,7 +93,7 @@ function previewImage(image: string) {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 30rpx;
   line-height: 1;
-  color: #7f95af;
+  color: var(--app-text-soft);
 }
 
 .section-main {
@@ -119,7 +119,7 @@ function previewImage(image: string) {
   font-family: "STZhongsong", "Songti SC", serif;
   font-size: 38rpx;
   line-height: 1.2;
-  color: #1f3145;
+  color: var(--app-text);
 }
 
 .section-line {
@@ -178,7 +178,7 @@ function previewImage(image: string) {
 }
 
 .section-score-chip-empty .section-score-text {
-  color: #6e849e;
+  color: var(--app-text-muted);
 }
 
 .section-content {
@@ -186,7 +186,7 @@ function previewImage(image: string) {
   margin-top: 18rpx;
   font-size: 29rpx;
   line-height: 1.95;
-  color: #35475b;
+  color: var(--app-text);
   white-space: pre-wrap;
 }
 
@@ -214,8 +214,8 @@ function previewImage(image: string) {
 .section-photo {
   overflow: hidden;
   border-radius: 24rpx;
-  background: rgba(215, 228, 240, 0.5);
-  box-shadow: 0 16rpx 36rpx rgba(89, 106, 128, 0.16);
+  background: var(--app-surface-panel);
+  box-shadow: 0 16rpx 36rpx var(--app-shadow-color);
   min-height: 240rpx;
 }
 

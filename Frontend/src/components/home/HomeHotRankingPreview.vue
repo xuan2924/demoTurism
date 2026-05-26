@@ -77,9 +77,9 @@ const previewItems = computed(() => props.items.slice(0, 4))
   min-height: 0;
   padding: 18rpx;
   border-radius: 28rpx;
-  background: rgba(251, 253, 255, 0.98);
-  box-shadow: 0 10rpx 26rpx rgba(97, 132, 180, 0.1);
-  border: 1rpx solid rgba(210, 222, 242, 0.9);
+  background: var(--app-surface-elevated);
+  box-shadow: 0 10rpx 26rpx var(--app-shadow-color);
+  border: 1rpx solid var(--app-border);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -102,15 +102,15 @@ const previewItems = computed(() => props.items.slice(0, 4))
   margin-top: 0;
   font-size: 34rpx;
   line-height: 1.25;
-  color: #2f4f7f;
-  font-weight: 800;
+  color: var(--home-ranking-title);
+  font-weight: var(--home-section-weight);
 }
 
 .ranking-more {
   min-height: 48rpx;
   padding: 0 18rpx;
   border-radius: 999rpx;
-  background: #eef4fd;
+  background: var(--app-primary-soft);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -119,7 +119,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
 
 .ranking-more-text {
   font-size: 22rpx;
-  color: #6d84a9;
+  color: var(--home-ranking-more-text);
   line-height: 1;
 }
 
@@ -127,7 +127,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   margin-top: 16rpx;
   padding: 24rpx 22rpx;
   border-radius: 28rpx;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--app-surface-overlay);
 }
 
 .ranking-state-title,
@@ -138,15 +138,15 @@ const previewItems = computed(() => props.items.slice(0, 4))
 .ranking-state-title {
   font-size: 28rpx;
   line-height: 1.35;
-  color: #244a89;
-  font-weight: 700;
+  color: var(--home-ranking-state-title);
+  font-weight: var(--home-item-weight);
 }
 
 .ranking-state-sub {
   margin-top: 8rpx;
   font-size: 24rpx;
   line-height: 1.5;
-  color: #657da5;
+  color: var(--home-ranking-state-sub);
 }
 
 .ranking-retry {
@@ -157,7 +157,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   min-height: 54rpx;
   padding: 0 22rpx;
   border-radius: 999rpx;
-  background: #1f68d6;
+  background: var(--app-primary);
 }
 
 .ranking-retry-text {
@@ -184,7 +184,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   align-items: center;
   padding: 8rpx 10rpx;
   border-radius: 18rpx;
-  background: #f7faff;
+  background: var(--app-surface-soft);
   min-height: 0;
   box-sizing: border-box;
   cursor: pointer;
@@ -194,7 +194,7 @@ const previewItems = computed(() => props.items.slice(0, 4))
   width: 88rpx;
   height: 88rpx;
   border-radius: 18rpx;
-  background: #dfeaf8;
+  background: var(--app-primary-soft);
 }
 
 .ranking-row-copy {
@@ -218,8 +218,8 @@ const previewItems = computed(() => props.items.slice(0, 4))
 .ranking-row-title {
   font-size: 29rpx;
   line-height: 1.28;
-  color: #2f4f7f;
-  font-weight: 700;
+  color: var(--home-ranking-row-title);
+  font-weight: var(--home-item-weight);
   min-width: 0;
   flex: 1;
 }
@@ -228,18 +228,18 @@ const previewItems = computed(() => props.items.slice(0, 4))
   flex-shrink: 0;
   padding: 5rpx 12rpx;
   border-radius: 999rpx;
-  background: #eef4fd;
+  background: var(--app-primary-soft);
   font-size: 20rpx;
   line-height: 1.2;
-  color: #5f7fb0;
-  font-weight: 700;
+  color: var(--home-ranking-row-rank-text);
+  font-weight: var(--home-chip-weight);
 }
 
 .ranking-row-description {
   margin-top: 6rpx;
   font-size: 23rpx;
   line-height: 1.38;
-  color: #7387a6;
+  color: var(--home-ranking-row-desc);
   white-space: normal;
   display: -webkit-box;
   overflow: hidden;
@@ -252,6 +252,6 @@ const previewItems = computed(() => props.items.slice(0, 4))
   margin-top: 6rpx;
   font-size: 22rpx;
   line-height: 1.35;
-  color: #8192aa;
+  color: var(--home-ranking-row-meta);
 }
 </style>

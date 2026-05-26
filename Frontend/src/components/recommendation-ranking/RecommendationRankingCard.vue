@@ -45,9 +45,9 @@ const props = defineProps<{
   padding: 26rpx;
   border-radius: 34rpx;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.96)),
+    linear-gradient(180deg, var(--app-surface-elevated), var(--app-surface-soft)),
     linear-gradient(135deg, rgba(145, 208, 255, 0.2), rgba(255, 255, 255, 0));
-  box-shadow: 0 22rpx 50rpx rgba(102, 141, 181, 0.16);
+  box-shadow: 0 22rpx 50rpx var(--app-shadow-color);
   overflow: hidden;
 }
 
@@ -119,20 +119,20 @@ const props = defineProps<{
   font-size: 36rpx;
   line-height: 1.2;
   font-weight: 700;
-  color: #102033;
+  color: var(--app-text);
 }
 
 .score-pill {
   flex-shrink: 0;
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
-  background: #edf4fd;
+  background: var(--app-primary-soft);
 }
 
 .score-text {
   font-size: 22rpx;
   font-weight: 700;
-  color: #6d84a9;
+  color: var(--app-text-muted);
   line-height: 1.2;
 }
 
@@ -152,14 +152,14 @@ const props = defineProps<{
 }
 
 .tag-chip.is-default {
-  color: #9b5a14;
-  background: #fff3e4;
+  color: var(--app-warning);
+  background: var(--app-warning-soft);
   border: 1rpx solid #ffd4a8;
 }
 
 .tag-chip.is-matched {
-  color: #0f67d7;
-  background: rgba(15, 103, 215, 0.12);
+  color: var(--app-primary);
+  background: var(--app-primary-soft);
   border: 1rpx solid rgba(15, 103, 215, 0.26);
   box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.18);
 }
@@ -168,7 +168,7 @@ const props = defineProps<{
   margin-top: 14rpx;
   font-size: 26rpx;
   line-height: 1.45;
-  color: #314459;
+  color: var(--app-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

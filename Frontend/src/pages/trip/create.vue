@@ -58,11 +58,11 @@ const activeDraftSegment = computed(() => {
 const isEditMode = computed(() => Boolean(editingTripId.value))
 const createButtonLabel = computed(() => {
   if (creating.value) {
-    return isEditMode.value ? '保存中' : '创建中'
+    return isEditMode.value ? '修改中' : '创建中'
   }
-  return isEditMode.value ? '保存' : '创建'
+  return isEditMode.value ? '修改' : '创建'
 })
-const headerEyebrow = computed(() => (isEditMode.value ? 'TRIP EDITOR' : 'TRIP BUILDER'))
+const headerEyebrow = computed(() => 'TRIP BUILDER')
 const headerTitle = computed(() => (isEditMode.value ? '修改行程' : '创建行程'))
 const normalizedTripTitle = computed(() => tripTitle.value.trim())
 const canSelectInternalSpot = computed(() => Boolean(activeDraftSegment.value) && !loadingInternal.value)
@@ -117,6 +117,11 @@ function hasPendingSelections() {
   const pendingSelectedSpot = uni.getStorageSync('pendingSelectedSpot')
   const pendingSelection = uni.getStorageSync('pendingSpotSelection')
   return (typeof pendingSelectedSpot === 'string' && pendingSelectedSpot.trim()) || Boolean(pendingSelection?.id)
+}
+
+function clearPendingSelections() {
+  uni.removeStorageSync('pendingSelectedSpot')
+  uni.removeStorageSync('pendingSpotSelection')
 }
 
 function getDistanceMeters(a: [number, number], b: [number, number]): number {
@@ -604,10 +609,14 @@ onShow(async () => {
   }
 
   await loadSpotOptions()
-  if (isEditMode.value && loadedEditTripId.value !== editingTripId.value && !hasPendingSelections()) {
+  if (isEditMode.value && loadedEditTripId.value !== editingTripId.value) {
+    clearPendingSelections()
     await loadEditingTrip()
+    return
   }
-  await consumeSelectionResults()
+  if (hasPendingSelections()) {
+    await consumeSelectionResults()
+  }
 })
 </script>
 
@@ -755,7 +764,7 @@ onShow(async () => {
   background:
     radial-gradient(circle at top left, rgba(150, 211, 255, 0.28), transparent 32%),
     radial-gradient(circle at top right, rgba(186, 225, 255, 0.32), transparent 28%),
-    linear-gradient(180deg, #edf5fb 0%, #e5edf4 38%, #e7edf1 100%);
+    linear-gradient(180deg, var(--app-page-grad-top) 0%, var(--app-page-bg) 38%, var(--app-page-grad-bottom) 100%);
 }
 
 .page-glow {
@@ -822,8 +831,8 @@ onShow(async () => {
   width: 64rpx;
   height: 64rpx;
   border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8rpx 16rpx rgba(79, 127, 165, 0.08);
+  background: var(--app-surface-overlay);
+  box-shadow: 0 8rpx 16rpx var(--app-shadow-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -833,8 +842,8 @@ onShow(async () => {
 .back-arrow {
   width: 18rpx;
   height: 18rpx;
-  border-left: 4rpx solid #253447;
-  border-bottom: 4rpx solid #253447;
+  border-left: 4rpx solid var(--app-text);
+  border-bottom: 4rpx solid var(--app-text);
   transform: rotate(45deg);
 }
 
@@ -849,13 +858,13 @@ onShow(async () => {
   display: block;
   font-size: 20rpx;
   letter-spacing: 5rpx;
-  color: #97aeca;
+  color: var(--app-text-soft);
 }
 
 .header-title {
   font-size: 48rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--app-text);
 }
 
 .header-create-btn {
@@ -877,6 +886,17 @@ onShow(async () => {
   color: #ffffff;
 }
 
+.page {
+  --planner-surface: var(--app-surface-elevated);
+  --planner-surface-soft: var(--app-surface-soft);
+  --planner-surface-panel: var(--app-surface-panel);
+  --planner-surface-overlay: var(--app-surface-overlay);
+  --planner-border: var(--app-border);
+  --planner-text: var(--app-text);
+  --planner-muted: var(--app-text-muted);
+  --planner-soft: var(--app-text-soft);
+}
+
 .planner-shell {
   margin: 24rpx 30rpx 0;
   display: flex;
@@ -888,10 +908,10 @@ onShow(async () => {
   position: relative;
   overflow: hidden;
   border-radius: 30rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.95));
+  background: linear-gradient(180deg, var(--planner-surface), var(--planner-surface-soft));
   box-shadow:
-    0 14rpx 28rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+    0 14rpx 28rpx var(--app-shadow-color),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.14);
 }
 
 .trip-name-panel {
@@ -909,8 +929,8 @@ onShow(async () => {
   min-height: 42rpx;
   padding: 0 14rpx;
   border-radius: 999rpx;
-  background: rgba(255, 233, 202, 0.72);
-  color: #b67b2d;
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
   font-size: 20rpx;
   font-weight: 700;
   display: inline-flex;
@@ -922,7 +942,7 @@ onShow(async () => {
   display: block;
   font-size: 32rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--planner-text);
 }
 
 .trip-name-input {
@@ -930,15 +950,15 @@ onShow(async () => {
   height: 88rpx;
   padding: 0 24rpx;
   border-radius: 20rpx;
-  background: rgba(244, 248, 253, 0.98);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--planner-surface-panel);
+  border: 1rpx solid var(--planner-border);
   box-sizing: border-box;
   font-size: 26rpx;
-  color: #253447;
+  color: var(--planner-text);
 }
 
 .trip-name-placeholder {
-  color: #9aa8ba;
+  color: var(--planner-soft);
 }
 
 .spot-search-trigger {
@@ -963,7 +983,7 @@ onShow(async () => {
   position: relative;
   z-index: 1;
   font-size: 28rpx;
-  color: #8aa0b7;
+  color: var(--planner-soft);
   line-height: 1;
 }
 
@@ -981,14 +1001,14 @@ onShow(async () => {
 .spot-search-label {
   display: block;
   font-size: 20rpx;
-  color: #95a8bc;
+  color: var(--planner-soft);
 }
 
 .spot-search-text {
   display: block;
   font-size: 27rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--planner-text);
 }
 
 .spot-search-arrow {
@@ -997,13 +1017,13 @@ onShow(async () => {
   width: 60rpx;
   height: 60rpx;
   border-radius: 50%;
-  background: rgba(244, 248, 253, 0.98);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--planner-surface-panel);
+  border: 1rpx solid var(--planner-border);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 36rpx;
-  color: #90a6bc;
+  color: var(--planner-soft);
 }
 
 .draft-panel {
@@ -1022,21 +1042,21 @@ onShow(async () => {
   display: block;
   font-size: 32rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--planner-text);
 }
 
 .draft-panel-desc {
   display: block;
   font-size: 23rpx;
   margin-top: 8rpx;
-  color: #73869c;
+  color: var(--planner-muted);
 }
 
 .segment-badge {
   min-height: 54rpx;
   padding: 0 18rpx;
   border-radius: 16rpx;
-  background: rgba(230, 241, 255, 0.96);
+  background: var(--app-primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1044,7 +1064,7 @@ onShow(async () => {
 
 .segment-badge-text {
   font-size: 22rpx;
-  color: #3572b7;
+  color: var(--app-primary);
   font-weight: 700;
 }
 
@@ -1052,14 +1072,14 @@ onShow(async () => {
   margin-top: 22rpx;
   padding: 24rpx;
   border-radius: 20rpx;
-  background: rgba(244, 248, 253, 0.98);
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--planner-surface-panel);
+  border: 1rpx solid var(--planner-border);
 }
 
 .draft-summary-text {
   font-size: 24rpx;
   line-height: 1.7;
-  color: #6f8093;
+  color: var(--planner-muted);
 }
 
 .draft-segment-list {
@@ -1075,16 +1095,16 @@ onShow(async () => {
   min-height: 94rpx;
   padding: 30rpx 24rpx 24rpx;
   border-radius: 24rpx;
-  background: rgba(248, 251, 254, 0.98);
-  border: 1rpx solid rgba(225, 235, 245, 0.96);
+  background: var(--planner-surface-panel);
+  border: 1rpx solid var(--planner-border);
 }
 
 .draft-segment-item-active {
-  background: linear-gradient(180deg, rgba(237, 245, 255, 0.98), rgba(246, 250, 255, 0.98));
+  background: linear-gradient(180deg, var(--app-primary-soft), var(--planner-surface-panel));
   border-color: rgba(191, 220, 255, 0.98);
   box-shadow:
-    0 12rpx 24rpx rgba(79, 127, 165, 0.08),
-    inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+    0 12rpx 24rpx var(--app-shadow-color),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.14);
 }
 
 .draft-segment-topline {
@@ -1119,13 +1139,13 @@ onShow(async () => {
 .draft-segment-name {
   font-size: 30rpx;
   font-weight: 700;
-  color: #253447;
+  color: var(--planner-text);
 }
 
 .draft-segment-stops {
   margin-top: 10rpx;
   font-size: 22rpx;
-  color: #73869c;
+  color: var(--planner-muted);
 }
 
 .segment-inline-search {
@@ -1133,8 +1153,8 @@ onShow(async () => {
   min-height: 72rpx;
   padding: 0 18rpx;
   border-radius: 18rpx;
-  background: #ffffff;
-  border: 1rpx solid rgba(209, 225, 239, 0.72);
+  background: var(--planner-surface);
+  border: 1rpx solid var(--planner-border);
   display: flex;
   align-items: center;
   gap: 10rpx;
@@ -1146,19 +1166,19 @@ onShow(async () => {
 
 .segment-inline-search-icon {
   font-size: 24rpx;
-  color: #8aa0b7;
+  color: var(--planner-soft);
   line-height: 1;
   flex-shrink: 0;
 }
 
 .segment-inline-search-text {
   font-size: 22rpx;
-  color: #6f8093;
+  color: var(--planner-muted);
 }
 
 .segment-inline-search-label {
   font-size: 20rpx;
-  color: #95a8bc;
+  color: var(--planner-soft);
 }
 
 .segment-stop-list {
@@ -1172,8 +1192,8 @@ onShow(async () => {
   min-height: 72rpx;
   padding: 16rpx 16rpx;
   border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1rpx solid rgba(224, 232, 241, 0.96);
+  background: var(--planner-surface);
+  border: 1rpx solid var(--planner-border);
   display: flex;
   align-items: center;
   gap: 14rpx;
@@ -1204,7 +1224,7 @@ onShow(async () => {
   display: block;
   margin-bottom: 4rpx;
   font-size: 18rpx;
-  color: #94a6b9;
+  color: var(--planner-soft);
 }
 
 .segment-stop-name {
@@ -1225,27 +1245,27 @@ onShow(async () => {
   flex-shrink: 0;
   font-size: 30rpx;
   line-height: 1;
-  color: #9a5b5b;
+  color: var(--app-danger);
 }
 
 .draft-segment-empty {
   display: block;
   margin-top: 16rpx;
   font-size: 22rpx;
-  color: #73869c;
+  color: var(--planner-muted);
 }
 
 .draft-segment-total-meta {
   flex-shrink: 0;
   font-size: 20rpx;
-  color: #6f8093;
+  color: var(--planner-muted);
 }
 
 .draft-segment-remove-inline {
   flex-shrink: 0;
   font-size: 30rpx;
   line-height: 1;
-  color: #9a5b5b;
+  color: var(--app-danger);
 }
 
 .bottom-space {

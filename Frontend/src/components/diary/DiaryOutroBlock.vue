@@ -34,7 +34,7 @@ const emit = defineEmits<Emits>()
   margin-top: 24rpx;
   padding: 24rpx;
   border-radius: 28rpx;
-  background: rgba(244, 248, 252, 0.86);
+  background: var(--app-surface-panel);
 }
 
 .outro-head {
@@ -47,15 +47,15 @@ const emit = defineEmits<Emits>()
   align-self: flex-start;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(213, 227, 241, 0.92);
+  background: var(--app-primary-soft);
   font-size: 22rpx;
-  color: #6f87a1;
+  color: var(--app-primary);
 }
 
 .outro-tip {
   font-size: 22rpx;
   line-height: 1.45;
-  color: #90a0b4;
+  color: var(--app-text-soft);
 }
 
 .outro-textarea {
@@ -64,10 +64,10 @@ const emit = defineEmits<Emits>()
   margin-top: 18rpx;
   font-size: 28rpx;
   line-height: 1.8;
-  color: #2f4664;
+  color: var(--app-text);
 }
 
 .outro-placeholder {
-  color: #8b9caf;
+  color: var(--app-text-soft);
 }
 </style>

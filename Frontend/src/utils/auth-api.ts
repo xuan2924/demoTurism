@@ -43,6 +43,19 @@ interface StoredAuthSession {
 const AUTH_SESSION_KEY = 'authSession'
 const REMEMBERED_PHONE_KEY = 'rememberedPhone'
 
+export function parseApiDateTime(value: string): number {
+  const directTime = Date.parse(value)
+  if (!Number.isNaN(directTime)) {
+    return directTime
+  }
+
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)) {
+    return Date.parse(`${value}Z`)
+  }
+
+  return Number.NaN
+}
+
 export const INTEREST_TAG_CANDIDATES = [
   '自然风光',
   '人文历史',
@@ -64,7 +77,7 @@ export const INTEREST_TAG_CANDIDATES = [
 function request<T>(
   path: string,
   options: {
-    method?: 'GET' | 'POST' | 'DELETE'
+    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
     data?: Record<string, unknown>
     token?: string
   } = {},
@@ -117,7 +130,7 @@ function updateStoredUserInfo(userInfo: AuthUserInfo): void {
 }
 
 function isExpired(expiredAt: string): boolean {
-  const expiredAtMs = Date.parse(expiredAt)
+  const expiredAtMs = parseApiDateTime(expiredAt)
   return Number.isNaN(expiredAtMs) || expiredAtMs <= Date.now()
 }
 
@@ -231,6 +244,71 @@ export async function fetchCurrentUser(): Promise<AuthUserInfo> {
   const userInfo = normalizeUserInfo(res.data)
   updateStoredUserInfo(userInfo)
   return userInfo
+}
+
+export async function updateProfile(profile: {
+  nickname: string
+  phone: string
+}): Promise<AuthUserInfo> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('请先登录')
+  }
+  const res = await request<AuthUserInfo>('/api/auth/me/profile', {
+    method: 'PATCH',
+    token,
+    data: profile,
+  })
+  if (res.code !== 200 || !res.data) {
+    if (res.code === 401) {
+      clearAuthSession()
+    }
+    throw new Error(res.message || '更新个人资料失败')
+  }
+
+  const userInfo = normalizeUserInfo(res.data)
+  updateStoredUserInfo(userInfo)
+  return userInfo
+}
+
+export async function changePassword(payload: {
+  currentPassword: string
+  newPassword: string
+}): Promise<void> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('请先登录')
+  }
+  const res = await request<null>('/api/auth/me/password', {
+    method: 'PATCH',
+    token,
+    data: payload,
+  })
+  if (res.code !== 200) {
+    if (res.code === 401) {
+      clearAuthSession()
+    }
+    throw new Error(res.message || '修改密码失败')
+  }
+}
+
+export async function deleteAccount(password: string): Promise<void> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('请先登录')
+  }
+  const res = await request<null>('/api/auth/me', {
+    method: 'DELETE',
+    token,
+    data: { password },
+  })
+  if (res.code !== 200) {
+    if (res.code === 401) {
+      clearAuthSession()
+    }
+    throw new Error(res.message || '注销账号失败')
+  }
+  clearAuthSession()
 }
 
 export async function addCheckIn(lat: number, lon: number): Promise<CheckInPayload> {

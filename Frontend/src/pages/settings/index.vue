@@ -18,20 +18,6 @@
           </view>
           <view class="arrow-right"></view>
         </view>
-        <view class="setting-item" @click="navigateTo('security')">
-          <view class="item-left">
-            <image class="item-icon" src="/static/icons/lock.svg" mode="aspectFit" />
-            <text class="item-text">账号安全</text>
-          </view>
-          <view class="arrow-right"></view>
-        </view>
-        <view class="setting-item" @click="navigateTo('privacy')">
-          <view class="item-left">
-            <image class="item-icon" src="/static/icons/shield.svg" mode="aspectFit" />
-            <text class="item-text">隐私设置</text>
-          </view>
-          <view class="arrow-right"></view>
-        </view>
       </view>
 
       <view class="section">
@@ -41,24 +27,24 @@
             <image class="item-icon" src="/static/icons/bell.svg" mode="aspectFit" />
             <text class="item-text">消息通知</text>
           </view>
-          <switch class="setting-switch" color="#007aff" :checked="settings.notifications" @change="toggleSetting('notifications')" />
+          <switch
+            class="setting-switch"
+            color="#007aff"
+            :checked="settings.notificationsEnabled"
+            @change="toggleSetting('notificationsEnabled', $event.detail.value)"
+          />
         </view>
         <view class="setting-item">
           <view class="item-left">
             <image class="item-icon" src="/static/icons/location.svg" mode="aspectFit" />
             <text class="item-text">位置权限</text>
           </view>
-          <switch class="setting-switch" color="#007aff" :checked="settings.location" @change="toggleSetting('location')" />
-        </view>
-        <view class="setting-item" @click="navigateTo('language')">
-          <view class="item-left">
-            <image class="item-icon" src="/static/icons/globe.svg" mode="aspectFit" />
-            <text class="item-text">语言</text>
-          </view>
-          <view class="item-right">
-            <text class="right-text">简体中文</text>
-            <view class="arrow-right"></view>
-          </view>
+          <switch
+            class="setting-switch"
+            color="#007aff"
+            :checked="settings.locationEnabled"
+            @change="toggleSetting('locationEnabled', $event.detail.value)"
+          />
         </view>
         <view class="setting-item" @click="navigateTo('theme')">
           <view class="item-left">
@@ -66,7 +52,7 @@
             <text class="item-text">主题</text>
           </view>
           <view class="item-right">
-            <text class="right-text">跟随系统</text>
+            <text class="right-text">{{ getThemeLabel(settings.theme) }}</text>
             <view class="arrow-right"></view>
           </view>
         </view>
@@ -88,20 +74,13 @@
           </view>
           <view class="arrow-right"></view>
         </view>
-        <view class="setting-item" @click="navigateTo('privacy-policy')">
-          <view class="item-left">
-            <image class="item-icon" src="/static/icons/shield.svg" mode="aspectFit" />
-            <text class="item-text">隐私政策</text>
-          </view>
-          <view class="arrow-right"></view>
-        </view>
         <view class="setting-item" @click="navigateTo('version')">
           <view class="item-left">
             <image class="item-icon" src="/static/icons/package.svg" mode="aspectFit" />
             <text class="item-text">版本信息</text>
           </view>
           <view class="item-right">
-            <text class="right-text">v1.0.0</text>
+            <text class="right-text">1.0.0</text>
             <view class="arrow-right"></view>
           </view>
         </view>
@@ -128,24 +107,47 @@ import { onShow } from '@dcloudio/uni-app'
 
 import { getAuthSession, logout } from '../../utils/auth-api'
 import { clearPostLoginDestination, getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
+import {
+  getAppSettings,
+  getThemeLabel,
+  setLocationEnabled,
+  setNotificationsEnabled,
+} from '../../utils/app-settings'
 
-const settings = reactive({
-  notifications: true,
-  location: true
-})
+const settings = reactive(getAppSettings())
 
 function goBack() {
   uni.navigateBack()
 }
 
 function navigateTo(page: string) {
-  console.log('navigate to:', page)
-  // TODO: 实现各设置的详情页面
-  uni.showToast({ title: '功能开发中', icon: 'none' })
+  const routeMap: Record<string, string> = {
+    profile: '/pages/settings/profile',
+    theme: '/pages/settings/theme',
+    about: '/pages/settings/about',
+    agreement: '/pages/settings/agreement',
+    version: '/pages/settings/version',
+  }
+
+  const targetUrl = routeMap[page]
+  if (!targetUrl) {
+    return
+  }
+
+  uni.navigateTo({ url: targetUrl })
 }
 
-function toggleSetting(key: 'notifications' | 'location') {
-  settings[key] = !settings[key]
+function syncSettings() {
+  Object.assign(settings, getAppSettings())
+}
+
+function toggleSetting(key: 'notificationsEnabled' | 'locationEnabled', value: boolean) {
+  if (key === 'notificationsEnabled') {
+    Object.assign(settings, setNotificationsEnabled(value))
+    return
+  }
+
+  Object.assign(settings, setLocationEnabled(value))
 }
 
 function handleLogout() {
@@ -170,18 +172,11 @@ function handleLogout() {
 }
 
 function handleDeleteAccount() {
-  uni.showModal({
-    title: '警告',
-    content: '注销账号将删除所有数据，此操作不可恢复。确定要继续吗？',
-    success: (res) => {
-      if (res.confirm) {
-        uni.showToast({ title: '功能开发中', icon: 'none' })
-      }
-    }
-  })
+  uni.navigateTo({ url: '/pages/settings/profile?section=danger' })
 }
 
 onShow(() => {
+  syncSettings()
   if (!getAuthSession()) {
     openLoginPage({
       redirectUrl: getCurrentPageUrl(),
@@ -194,7 +189,7 @@ onShow(() => {
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #e7edf1;
+  background: var(--app-page-bg);
   display: flex;
   flex-direction: column;
 }
@@ -205,7 +200,7 @@ onShow(() => {
   justify-content: space-between;
   height: 88rpx;
   padding: 0 32rpx;
-  background: #ffffff;
+  background: var(--app-surface-strong);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -222,15 +217,15 @@ onShow(() => {
 .back-arrow {
   width: 20rpx;
   height: 20rpx;
-  border-left: 4rpx solid #333;
-  border-bottom: 4rpx solid #333;
+  border-left: 4rpx solid var(--app-text);
+  border-bottom: 4rpx solid var(--app-text);
   transform: rotate(45deg);
 }
 
 .page-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #000;
+  color: var(--app-text);
   line-height: 1;
 }
 
@@ -245,7 +240,7 @@ onShow(() => {
 }
 
 .section {
-  background: #ffffff;
+  background: var(--app-surface-strong);
   border-radius: 28rpx;
   padding: 4rpx 0;
   margin-bottom: 16rpx;
@@ -256,7 +251,7 @@ onShow(() => {
   display: block;
   padding: 18rpx 24rpx 10rpx;
   font-size: 22rpx;
-  color: #999;
+  color: var(--app-text-muted);
   line-height: 1;
 }
 
@@ -270,7 +265,7 @@ onShow(() => {
 }
 
 .setting-item:active {
-  background: #f5f7fa;
+  background: var(--app-primary-soft);
 }
 
 .item-left {
@@ -283,11 +278,12 @@ onShow(() => {
   width: 36rpx;
   height: 36rpx;
   opacity: 0.6;
+  filter: var(--app-icon-filter);
 }
 
 .item-text {
   font-size: 28rpx;
-  color: #333;
+  color: var(--app-text);
   line-height: 1;
 }
 
@@ -299,15 +295,15 @@ onShow(() => {
 
 .right-text {
   font-size: 24rpx;
-  color: #999;
+  color: var(--app-text-muted);
   line-height: 1;
 }
 
 .arrow-right {
   width: 16rpx;
   height: 16rpx;
-  border-right: 3rpx solid #ccc;
-  border-bottom: 3rpx solid #ccc;
+  border-right: 3rpx solid var(--app-text-soft);
+  border-bottom: 3rpx solid var(--app-text-soft);
   transform: rotate(-45deg);
 }
 

@@ -73,8 +73,8 @@ function previewImage(image: string) {
 .review-card {
   padding: 24rpx;
   border-radius: 28rpx;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 16rpx 30rpx rgba(74, 109, 170, 0.08);
+  background: var(--app-surface-elevated);
+  box-shadow: 0 16rpx 30rpx var(--app-shadow-color);
   border: 1rpx solid var(--spot-border);
 }
 
@@ -123,14 +123,14 @@ function previewImage(image: string) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(22, 114, 255, 0.12);
+  background: var(--app-primary-soft);
 }
 
 .review-score-text {
   font-size: 21rpx;
   line-height: 1;
   font-weight: 700;
-  color: #1672ff;
+  color: var(--app-primary);
 }
 
 .review-content {
@@ -138,7 +138,7 @@ function previewImage(image: string) {
   margin-top: 18rpx;
   font-size: 27rpx;
   line-height: 1.82;
-  color: #445a79;
+  color: var(--spot-ink);
   white-space: pre-wrap;
 }
 
@@ -153,7 +153,7 @@ function previewImage(image: string) {
   overflow: hidden;
   min-height: 170rpx;
   border-radius: 20rpx;
-  background: #d7e6fb;
+  background: var(--app-primary-soft);
 }
 
 .review-photo-image {
@@ -181,13 +181,13 @@ function previewImage(image: string) {
 .review-note-eyebrow {
   font-size: 18rpx;
   letter-spacing: 2rpx;
-  color: #7d96bd;
+  color: var(--spot-muted);
 }
 
 .review-note-title {
   font-size: 24rpx;
   line-height: 1.4;
-  color: #335888;
+  color: var(--app-primary-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -202,13 +202,13 @@ function previewImage(image: string) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 103, 215, 0.1);
+  background: var(--app-primary-soft);
 }
 
 .review-open-btn-text {
   font-size: 22rpx;
   line-height: 1;
   font-weight: 700;
-  color: #1f68d6;
+  color: var(--app-primary);
 }
 </style>

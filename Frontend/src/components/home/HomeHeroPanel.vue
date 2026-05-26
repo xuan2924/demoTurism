@@ -51,9 +51,9 @@ const emit = defineEmits<{
   overflow: hidden;
   padding: 20rpx 22rpx 22rpx;
   border-radius: 30rpx;
-  background: linear-gradient(180deg, #eef6ff 0%, #e8f2ff 100%);
-  box-shadow: 0 12rpx 28rpx rgba(87, 126, 182, 0.12);
-  border: 1rpx solid rgba(202, 220, 244, 0.9);
+  background: linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface) 100%);
+  box-shadow: 0 12rpx 28rpx var(--app-shadow-color);
+  border: 1rpx solid var(--app-border);
 }
 
 .hero-topbar,
@@ -84,8 +84,8 @@ const emit = defineEmits<{
   min-height: 58rpx;
   padding: 0 22rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
+  background: var(--app-surface);
+  box-shadow: inset 0 0 0 1rpx var(--app-border);
   box-sizing: border-box;
 }
 
@@ -93,8 +93,8 @@ const emit = defineEmits<{
   display: block;
   font-size: 21rpx;
   letter-spacing: 0;
-  color: #6d84a9;
-  font-weight: 700;
+  color: var(--home-hero-chip-text);
+  font-weight: var(--home-chip-weight);
   line-height: 1;
 }
 
@@ -109,8 +109,8 @@ const emit = defineEmits<{
   width: 62rpx;
   height: 62rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 0 0 1rpx rgba(204, 218, 238, 0.9);
+  background: var(--app-surface);
+  box-shadow: inset 0 0 0 1rpx var(--app-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -128,7 +128,7 @@ const emit = defineEmits<{
   top: 0;
   width: 19rpx;
   height: 19rpx;
-  border: 3rpx solid #6d84a9;
+  border: 3rpx solid var(--home-hero-search);
   border-radius: 50%;
   box-sizing: border-box;
 }
@@ -140,7 +140,7 @@ const emit = defineEmits<{
   width: 5rpx;
   height: 12rpx;
   border-radius: 999rpx;
-  background: #6d84a9;
+  background: var(--home-hero-search);
   transform: rotate(-45deg);
 }
 
@@ -160,7 +160,7 @@ const emit = defineEmits<{
 .hero-greeting {
   font-size: 28rpx;
   line-height: 1.35;
-  color: #3f5f91;
+  color: var(--home-hero-greeting);
 }
 
 .hero-title {
@@ -169,8 +169,8 @@ const emit = defineEmits<{
   font-size: 48rpx;
   line-height: 1.12;
   letter-spacing: 0;
-  color: #20385c;
-  font-weight: 800;
+  color: var(--home-hero-title);
+  font-weight: var(--home-display-weight);
   white-space: normal;
 }
 
@@ -178,6 +178,6 @@ const emit = defineEmits<{
   margin-top: 8rpx;
   font-size: 26rpx;
   line-height: 1.45;
-  color: #7286a8;
+  color: var(--home-hero-subtitle);
 }
 </style>

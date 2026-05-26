@@ -41,9 +41,9 @@ const countText = computed(() => `${props.item.ratingCount} 条评分`)
   padding: 26rpx;
   border-radius: 34rpx;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 251, 255, 0.96)),
+    linear-gradient(180deg, var(--app-surface-elevated), var(--app-surface-soft)),
     linear-gradient(135deg, rgba(145, 208, 255, 0.2), rgba(255, 255, 255, 0));
-  box-shadow: 0 22rpx 50rpx rgba(102, 141, 181, 0.16);
+  box-shadow: 0 22rpx 50rpx var(--app-shadow-color);
   overflow: hidden;
 }
 
@@ -101,27 +101,27 @@ const countText = computed(() => `${props.item.ratingCount} 条评分`)
   font-size: 36rpx;
   line-height: 1.2;
   font-weight: 700;
-  color: #102033;
+  color: var(--app-text);
 }
 
 .score-pill {
   flex-shrink: 0;
   padding: 10rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(16, 32, 51, 0.07);
+  background: var(--app-primary-soft);
 }
 
 .score-text {
   font-size: 22rpx;
   font-weight: 700;
-  color: #0f5ed8;
+  color: var(--app-primary);
   line-height: 1;
 }
 
 .meta {
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #6a7b90;
+  color: var(--app-text-muted);
   line-height: 1.2;
 }
 
@@ -129,7 +129,7 @@ const countText = computed(() => `${props.item.ratingCount} 条评分`)
   margin-top: 14rpx;
   font-size: 26rpx;
   line-height: 1.45;
-  color: #314459;
+  color: var(--app-text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

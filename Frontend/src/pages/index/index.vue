@@ -254,7 +254,7 @@ function handleMainTabSelect(key: string) {
 }
 
 function handleSendClick() {
-  uni.switchTab({ url: '/pages/navigation/outdoor' })
+  uni.navigateTo({ url: '/pages/assistant/chat' })
 }
 
 function getRankingScroller(event: MouseEvent | WheelEvent): HTMLElement | null {

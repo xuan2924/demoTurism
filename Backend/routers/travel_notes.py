@@ -19,6 +19,11 @@ from Backend.crud.travel_notes import (
     unlike_travel_note,
 )
 from Backend.model.user import User
+from Backend.services.travel_note_ai_service import (
+    TravelNoteAiConfigurationError,
+    TravelNoteAiProviderError,
+    generate_travel_note_review_content,
+)
 from Backend.utils.auth import get_current_user, get_optional_current_user
 from Backend.utils.response import success_response
 from Backend.utils.travel_note_images import save_uploaded_travel_note_image
@@ -43,6 +48,20 @@ class TravelNoteCreateReq(BaseModel):
     intro: StrictStr = Field(min_length=1)
     outro: StrictStr = Field(min_length=1)
     reviews: list[TravelNoteReviewReq] = Field(min_length=1)
+
+
+class TravelNoteAiReviewReq(BaseModel):
+    localId: StrictStr = Field(min_length=1, max_length=120)
+    spotId: int = Field(gt=0)
+    spotName: StrictStr = Field(min_length=1, max_length=100)
+    internalPointName: StrictStr | None = Field(default=None, max_length=100)
+    displayOrder: int = Field(gt=0)
+
+
+class TravelNoteAiGenerateReq(BaseModel):
+    title: str = Field(default="", max_length=100)
+    intro: str = Field(default="", max_length=2000)
+    reviews: list[TravelNoteAiReviewReq] = Field(min_length=1, max_length=30)
 
 
 def _normalize_non_empty(value: str, field_name: str) -> str:
@@ -103,6 +122,40 @@ def _validate_create_request(req: TravelNoteCreateReq) -> dict:
     }
 
 
+def _validate_ai_generate_request(req: TravelNoteAiGenerateReq) -> dict:
+    seen_local_ids: set[str] = set()
+    seen_display_orders: set[int] = set()
+    reviews: list[dict] = []
+
+    for review in req.reviews:
+        local_id = _normalize_non_empty(review.localId, "localId")
+        spot_name = _normalize_non_empty(review.spotName, "spotName")
+        internal_point_name = None
+        if review.internalPointName is not None:
+            internal_point_name = _normalize_non_empty(review.internalPointName, "internalPointName")
+        if local_id in seen_local_ids:
+            raise HTTPException(status_code=400, detail="localId 不能重复")
+        if review.displayOrder in seen_display_orders:
+            raise HTTPException(status_code=400, detail="displayOrder 不能重复")
+        seen_local_ids.add(local_id)
+        seen_display_orders.add(review.displayOrder)
+        reviews.append(
+            {
+                "localId": local_id,
+                "spotId": review.spotId,
+                "spotName": spot_name,
+                "internalPointName": internal_point_name,
+                "displayOrder": review.displayOrder,
+            }
+        )
+
+    return {
+        "title": req.title.strip(),
+        "intro": req.intro.strip(),
+        "reviews": reviews,
+    }
+
+
 @router.post("/api/travel-notes/images")
 async def upload_travel_note_image(
     current_user: User = Depends(get_current_user),
@@ -128,6 +181,26 @@ async def create_my_travel_note(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return success_response(data=data)
+
+
+@router.post("/api/auth/me/travel-notes/ai-review-content")
+async def generate_my_travel_note_review_content(
+    req: TravelNoteAiGenerateReq,
+    current_user: User = Depends(get_current_user),
+):
+    _ = current_user
+    try:
+        data = await generate_travel_note_review_content(_validate_ai_generate_request(req))
+    except TravelNoteAiConfigurationError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="游记 AI 文案服务未完成模型配置，请检查后端环境变量。",
+        ) from exc
+    except TravelNoteAiProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return success_response(data=data)

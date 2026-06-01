@@ -13,6 +13,7 @@ import { requestRoute, type RouteResponse } from '../../utils/route-api'
 
 const MAX_SEGMENT_STOPS = 7
 const STOP_COLORS = ['#2F80ED', '#27AE60', '#F2994A', '#9B51E0', '#EB5757', '#14B8A6', '#F2C94C']
+const internalSpotLookupCache = new Map<string, Map<number, InternalSpotItem>>()
 
 interface DraftTripStop extends InternalSpotItem {
   color: string
@@ -124,6 +125,84 @@ function clearPendingSelections() {
   uni.removeStorageSync('pendingSpotSelection')
 }
 
+interface AiDraftSegment {
+  spotId: number
+  spotName: string
+  displayOrder: number
+  stops: AiDraftStop[]
+}
+
+interface AiDraftStop {
+  internalPointId: number
+  internalPointName: string
+  displayOrder: number
+}
+
+interface AiDraft {
+  title: string
+  summary: string
+  segments: AiDraftSegment[]
+}
+
+function mapAiDraftStopToDraftInput(stop: AiDraftStop): InternalSpotItem {
+  return {
+    id: stop.internalPointId,
+    name: stop.internalPointName,
+    initial: stop.internalPointName.trim().charAt(0).toUpperCase() || '#',
+  }
+}
+
+async function buildDraftSegmentFromAi(segment: AiDraftSegment): Promise<DraftTripSegment> {
+  const stops = await buildDraftStopsWithLegMeta(
+    segment.spotName,
+    segment.stops.map(mapAiDraftStopToDraftInput),
+  )
+
+  return {
+    spotId: segment.spotId,
+    spotName: segment.spotName,
+    displayOrder: segment.displayOrder,
+    stops,
+  }
+}
+
+async function consumeAiDraftIfPresent(): Promise<boolean> {
+  const raw = uni.getStorageSync('aiTripDraft')
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return false
+  }
+  uni.removeStorageSync('aiTripDraft')
+
+  try {
+    const draft: AiDraft = JSON.parse(raw)
+    if (!draft.segments?.length) {
+      return false
+    }
+
+    tripTitle.value = draft.title || ''
+
+    const nextSegments: DraftTripSegment[] = []
+    for (const segment of draft.segments) {
+      nextSegments.push(await buildDraftSegmentFromAi(segment))
+    }
+
+    draftSegments.value = normalizeDraftSegments(nextSegments)
+    activeDraftSegmentIndex.value = 0
+
+    const firstSegment = draftSegments.value[0]
+    if (firstSegment) {
+      const spot = allSpots.value.find((item) => item.id === firstSegment.spotId)
+      if (spot) {
+        void prepareSpotContext(spot)
+      }
+    }
+
+    return true
+  } catch {
+    return false
+  }
+}
+
 function getDistanceMeters(a: [number, number], b: [number, number]): number {
   const earthRadiusMeters = 6371000
   const toRadians = (value: number) => (value * Math.PI) / 180
@@ -136,6 +215,71 @@ function getDistanceMeters(a: [number, number], b: [number, number]): number {
   const haversine =
     sinLat * sinLat + Math.cos(lat1) * Math.cos(lat2) * sinLon * sinLon
   return 2 * earthRadiusMeters * Math.asin(Math.min(1, Math.sqrt(haversine)))
+}
+
+function createInternalSpotLookup(spots: InternalSpotItem[]) {
+  return new Map(spots.map((spot) => [spot.id, spot]))
+}
+
+function getStoredInternalSpotLookup(spotName: string) {
+  const currentStoredSpotName = uni.getStorageSync('currentOsmSpotName')
+  const currentOsmData = uni.getStorageSync('currentOsmData') as OverpassJson | undefined
+  if (currentStoredSpotName !== spotName || !currentOsmData?.elements?.length) {
+    return null
+  }
+  return createInternalSpotLookup(getInternalSpots(currentOsmData))
+}
+
+async function getInternalSpotLookupForSpot(spotName: string) {
+  const cachedLookup = internalSpotLookupCache.get(spotName)
+  if (cachedLookup) {
+    return cachedLookup
+  }
+
+  const storedLookup = getStoredInternalSpotLookup(spotName)
+  if (storedLookup) {
+    internalSpotLookupCache.set(spotName, storedLookup)
+    return storedLookup
+  }
+
+  try {
+    const osm = await requestSpotOsm(spotName)
+    const fetchedLookup = createInternalSpotLookup(getInternalSpots(osm))
+    internalSpotLookupCache.set(spotName, fetchedLookup)
+    return fetchedLookup
+  } catch (error) {
+    console.warn('加载小景点坐标失败', error)
+    return null
+  }
+}
+
+async function hydrateStopsWithCoordinates(spotName: string, stops: InternalSpotItem[]) {
+  if (!stops.some((stop) => typeof stop.lat !== 'number' || typeof stop.lon !== 'number')) {
+    return stops
+  }
+
+  const lookup = await getInternalSpotLookupForSpot(spotName)
+  if (!lookup) {
+    return stops
+  }
+
+  return stops.map((stop) => {
+    if (typeof stop.lat === 'number' && typeof stop.lon === 'number') {
+      return stop
+    }
+
+    const matchedStop = lookup.get(stop.id)
+    if (!matchedStop) {
+      return stop
+    }
+
+    return {
+      ...stop,
+      initial: matchedStop.initial || stop.initial,
+      lat: matchedStop.lat,
+      lon: matchedStop.lon,
+    }
+  })
 }
 
 function estimateWalkMetaFromCoordinates(origin: InternalSpotItem, destination: InternalSpotItem) {
@@ -192,30 +336,32 @@ async function buildDraftStopsWithLegMeta(spotName: string, stops: InternalSpotI
     }))
   }
 
+  const hydratedStops = await hydrateStopsWithCoordinates(spotName, stops)
+
   let route: RouteResponse | null = null
   try {
     route = await requestRoute({
       spot: spotName,
-      origin: stops[0].id,
-      destination: stops[stops.length - 1].id,
-      waypoints: stops.slice(1, -1).map((stop) => stop.id),
+      origin: hydratedStops[0].id,
+      destination: hydratedStops[hydratedStops.length - 1].id,
+      waypoints: hydratedStops.slice(1, -1).map((stop) => stop.id),
       strategy: 'distance',
     })
   } catch (error) {
     console.warn('自动排序小景点失败，回退到当前顺序', error)
   }
 
-  const stopMap = new Map(stops.map((stop) => [stop.id, stop]))
+  const stopMap = new Map(hydratedStops.map((stop) => [stop.id, stop]))
   const orderedStops = route?.order?.length
     ? route.order
         .map((id) => stopMap.get(id) || null)
         .filter((item): item is InternalSpotItem => item !== null)
-    : [...stops]
+    : [...hydratedStops]
 
   const uniqueOrderedStops = orderedStops.filter(
     (stop, index, array) => array.findIndex((item) => item.id === stop.id) === index,
   )
-  const missingStops = stops.filter((stop) => !uniqueOrderedStops.some((item) => item.id === stop.id))
+  const missingStops = hydratedStops.filter((stop) => !uniqueOrderedStops.some((item) => item.id === stop.id))
   const normalizedStops = [...uniqueOrderedStops, ...missingStops]
   const result: DraftTripStop[] = []
 
@@ -387,6 +533,7 @@ async function prepareSpotContext(spot: SpotItem) {
   loadingInternal.value = true
   try {
     const osm = await requestSpotOsm(spot.name)
+    internalSpotLookupCache.set(spot.name, createInternalSpotLookup(getInternalSpots(osm)))
     uni.setStorageSync('selectedSpot', spot.name)
     uni.setStorageSync('currentOsmData', osm)
     uni.setStorageSync('currentOsmSpotName', spot.name)
@@ -614,6 +761,9 @@ onShow(async () => {
     await loadEditingTrip()
     return
   }
+  if (await consumeAiDraftIfPresent()) {
+    return
+  }
   if (hasPendingSelections()) {
     await consumeSelectionResults()
   }
@@ -758,7 +908,7 @@ onShow(async () => {
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  height: 100vh;
   position: relative;
   overflow: hidden;
   background:
@@ -770,6 +920,7 @@ onShow(async () => {
 .page-glow {
   position: absolute;
   z-index: 0;
+  pointer-events: none;
   width: 320rpx;
   height: 320rpx;
   border-radius: 50%;
@@ -793,6 +944,7 @@ onShow(async () => {
   position: absolute;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
   opacity: 0.14;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
@@ -802,13 +954,13 @@ onShow(async () => {
 }
 
 .content-scroll {
-  min-height: 100vh;
+  height: 100%;
   position: relative;
   z-index: 1;
 }
 
 .scroll-inner {
-  min-height: 100vh;
+  min-height: 100%;
   box-sizing: border-box;
 }
 

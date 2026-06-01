@@ -78,3 +78,11 @@ pyproject.toml
 .pytest-local/
 .pytest-tmp/
 .superpowers/**
+
+Docs/archive/
+Docs/codex/
+Docs/plan/
+Docs/superpowers/
+
+.learnings/
+.uploads/

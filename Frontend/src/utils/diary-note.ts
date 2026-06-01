@@ -59,6 +59,19 @@ export interface TravelNoteLikeState {
   likedByMe: boolean
 }
 
+export interface DiaryAiReviewRequest {
+  localId: string
+  spotId: number
+  spotName: string
+  internalPointName?: string
+  displayOrder: number
+}
+
+export interface DiaryAiReviewResult {
+  localId: string
+  content: string
+}
+
 interface TravelNoteAuthorApi {
   userId: number
   nickname: string
@@ -116,6 +129,10 @@ interface TravelNoteListApi {
 
 interface UploadDiaryImageApi {
   url: string
+}
+
+interface DiaryAiGenerateApi {
+  reviews: DiaryAiReviewResult[]
 }
 
 const DIARY_PREVIEW_KEY = 'diaryPreviewDraft'
@@ -442,6 +459,43 @@ async function uploadDraftAssets(draft: TravelNoteDraft): Promise<TravelNoteDraf
   }
 
   return nextDraft
+}
+
+export async function generateDiaryReviewContent(payload: {
+  title?: string
+  intro?: string
+  reviews: DiaryAiReviewRequest[]
+}): Promise<DiaryAiReviewResult[]> {
+  const token = ensureToken()
+  const res = await request<DiaryAiGenerateApi>('/api/auth/me/travel-notes/ai-review-content', {
+    method: 'POST',
+    token,
+    data: {
+      title: payload.title?.trim() || '',
+      intro: payload.intro?.trim() || '',
+      reviews: payload.reviews.map((review) => ({
+        localId: review.localId,
+        spotId: review.spotId,
+        spotName: review.spotName,
+        internalPointName: review.internalPointName || undefined,
+        displayOrder: review.displayOrder,
+      })),
+    },
+  })
+
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || 'AI 文案生成失败')
+  }
+
+  return Array.isArray(res.data.reviews)
+    ? res.data.reviews
+        .filter((review) => typeof review?.localId === 'string' && typeof review?.content === 'string' && review.content.trim())
+        .map((review) => ({
+          localId: review.localId,
+          content: review.content.trim(),
+        }))
+    : []
 }
 
 export async function publishDiaryNote(draft: TravelNoteDraft): Promise<TravelNoteDetail> {

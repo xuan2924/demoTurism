@@ -11,6 +11,7 @@ import { useDiaryEditor } from '../../composables/useDiaryEditor'
 import {
   clearDiaryTripDraft,
   clearDiaryPreviewDraft,
+  generateDiaryReviewContent,
   loadDiaryTripDraft,
   publishDiaryNote,
   saveDiaryPreviewDraft,
@@ -23,6 +24,7 @@ const editor = useDiaryEditor()
 const allSpots = ref<SpotItem[]>([])
 const loadingSpots = shallowRef(true)
 const isLeavingConfirmed = shallowRef(false)
+const isAiGenerating = shallowRef(false)
 
 const reviewCount = computed(() =>
   editor.draft.reviews.filter((review) => review.spotId !== null || review.content.trim() || review.images.length > 0).length
@@ -110,6 +112,78 @@ function handlePreview() {
   uni.navigateTo({ url: '/pages/diary/detail?mode=preview' })
 }
 
+function handleAiGenerate() {
+  if (isAiGenerating.value) {
+    return
+  }
+
+  const selectedReviews = editor.draft.reviews.filter((review) => review.spotId && review.spotName)
+  if (!selectedReviews.length) {
+    uni.showToast({
+      title: '请先添加景点',
+      icon: 'none',
+    })
+    return
+  }
+
+  const targetReviews = selectedReviews.filter((review) => !review.content.trim())
+  if (!targetReviews.length) {
+    uni.showToast({
+      title: '景点段落已有文案',
+      icon: 'none',
+    })
+    return
+  }
+
+  isAiGenerating.value = true
+  uni.showLoading({ title: 'AI写文案中...' })
+  void (async () => {
+    try {
+      const generatedReviews = await generateDiaryReviewContent({
+        title: editor.draft.title,
+        intro: editor.draft.intro,
+        reviews: targetReviews.map((review) => ({
+          localId: review.localId,
+          spotId: review.spotId!,
+          spotName: review.spotName,
+          internalPointName: review.internalPointName || undefined,
+          displayOrder: review.displayOrder,
+        })),
+      })
+
+      const generatedMap = new Map(generatedReviews.map((review) => [review.localId, review.content]))
+      let updatedCount = 0
+      targetReviews.forEach((review) => {
+        const content = generatedMap.get(review.localId)
+        if (!content) {
+          return
+        }
+        editor.updateReviewContent(review.localId, content)
+        updatedCount += 1
+      })
+
+      if (!updatedCount) {
+        throw new Error('AI 未生成有效文案')
+      }
+
+      uni.showToast({
+        title: `已填充 ${updatedCount} 段文案，图片仍需手动添加`,
+        icon: 'none',
+        duration: 2600,
+      })
+    } catch (error) {
+      uni.showToast({
+        title: error instanceof Error ? error.message : 'AI 文案生成失败',
+        icon: 'none',
+        duration: 2600,
+      })
+    } finally {
+      uni.hideLoading()
+      isAiGenerating.value = false
+    }
+  })()
+}
+
 async function handlePublish() {
   if (editor.isPublishing.value) {
     return
@@ -185,7 +259,13 @@ onUnload(() => {
     <view class="page-glow page-glow-right"></view>
     <view class="page-grid"></view>
 
-    <DiaryEditorHeader :preview-disabled="!canPreview" @back="handleBack" @preview="handlePreview" />
+    <DiaryEditorHeader
+      :ai-generating="isAiGenerating"
+      :preview-disabled="!canPreview"
+      @back="handleBack"
+      @ai-generate="handleAiGenerate"
+      @preview="handlePreview"
+    />
 
     <scroll-view show-scrollbar="false" scroll-y class="page-scroll">
       <view class="page-content">

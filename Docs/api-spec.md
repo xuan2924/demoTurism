@@ -1784,3 +1784,62 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 
 - **接口地址**: `DELETE /api/auth/me/trips/{tripId}`
 - **请求头**: `Authorization: <token>`
+
+### AI 行程规划模块
+
+本模块提供受限的 AI 行程规划能力：只接受行程规划类请求，拒绝回答其他问题；生成结果中的景区和小景点必须严格来自现有数据库。
+
+#### 28. AI 行程规划
+
+- **接口地址**: `POST /api/agent/plan`
+- **请求头**: `Authorization: <token>`（可选）
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| message | string | 是 | 用户的行程规划需求描述（1-500 字符） |
+
+- **返回字段**:
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| isTripPlan | boolean | 是否为行程规划请求。非规划类请求返回 `false` |
+| message | string | 给用户的回复文本 |
+| draft | object\|null | 行程草稿，仅当 `isTripPlan=true` 时有值 |
+
+`draft` 结构：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| title | string | 行程标题 |
+| summary | string | 简短行程说明 |
+| segments | object[] | 行程段列表 |
+
+`draft.segments[]` 结构：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| spotId | number | 景区 ID（来自 Navigation 表） |
+| spotName | string | 景区名称 |
+| displayOrder | number | 段排序，从 1 开始 |
+| stops | object[] | 小景点列表 |
+
+`draft.segments[].stops[]` 结构：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| internalPointId | number | 小景点 OSM 元素 ID |
+| internalPointName | string | 小景点名称 |
+| displayOrder | number | 段内排序，从 1 开始 |
+
+- **服务端校验**：
+  - 景区 ID 必须存在于 Navigation 表
+  - 小景点 ID 必须存在于对应景区的 `Database/json/{spot_id}.json`
+  - 不合法的实体会被自动跳过并返回警告
+
+- **错误码**：
+
+| code | 场景 |
+|------|------|
+| 422 | 请求体校验失败（message 为空或超过 500 字符） |
+| 502 | 行程规划服务异常（LLM 调用失败等） |

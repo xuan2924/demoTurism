@@ -99,6 +99,10 @@ function goCreateTrip() {
   uni.navigateTo({ url: '/pages/trip/create' })
 }
 
+function goAiCreateTrip() {
+  uni.navigateTo({ url: '/pages/assistant/chat' })
+}
+
 function goDetail(item: TripSummary) {
   uni.navigateTo({ url: `/pages/trip/detail?tripId=${item.id}` })
 }
@@ -150,7 +154,7 @@ onShow(() => {
               <view class="quick-action quick-action-secondary" @click="goCreateTrip">
                 <text class="quick-action-text">手动创建</text>
               </view>
-              <view class="quick-action">
+              <view class="quick-action" @click="goAiCreateTrip">
                 <text class="quick-action-text">AI创建</text>
               </view>
             </view>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { shallowRef } from 'vue'
 import AppBottomTabBar from '../common/AppBottomTabBar.vue'
+import { useAssistantVoiceInput } from '../../composables/useAssistantVoiceInput'
 import type { NavigationTabItem } from './navigation.types'
 
 const props = defineProps<{
@@ -9,7 +11,18 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: 'tab-click', url: string): void
+  (event: 'ai-navigate', message: string): void
 }>()
+
+const isExpanded = shallowRef(false)
+const draftText = shallowRef('')
+
+const voiceInput = useAssistantVoiceInput({
+  onRecognized(text) {
+    draftText.value = text
+    isExpanded.value = true
+  },
+})
 
 function handleSelect(key: string) {
   const target = props.tabs.find((tab) => tab.key === key)
@@ -18,27 +31,74 @@ function handleSelect(key: string) {
   }
   emit('tab-click', target.url)
 }
+
+function handleExpand() {
+  if (isExpanded.value) return
+  isExpanded.value = true
+}
+
+function handleInput(event: { detail?: { value?: string } }) {
+  draftText.value = event.detail?.value ?? ''
+}
+
+function handleBlur() {
+  if (!draftText.value.trim()) {
+    isExpanded.value = false
+  }
+}
+
+function handleVoiceClick() {
+  voiceInput.handleVoiceClick()
+}
+
+function handleSend() {
+  const text = draftText.value.trim()
+  if (!text) return
+  emit('ai-navigate', text)
+  draftText.value = ''
+  isExpanded.value = false
+}
 </script>
 
 <template>
   <view class="bottom-stack">
     <view class="ask-bar">
-      <view class="ask-lead">
-        <view class="ask-badge">
+      <view class="ask-lead" @click="handleExpand">
+        <view v-if="!isExpanded" class="ask-badge">
           <text class="ask-badge-text">AI ROUTE</text>
         </view>
 
-        <view class="ask-copy">
+        <view v-if="!isExpanded" class="ask-copy">
           <text class="ask-title">你可以在这里询问 AI 路线</text>
           <text class="ask-hint">试试直接说目的地、偏好或出行方式</text>
         </view>
+
+        <input
+          v-else
+          class="ask-input"
+          :value="draftText"
+          placeholder="想去哪里？说说你的偏好…"
+          :maxlength="240"
+          :focus="isExpanded"
+          @input="handleInput"
+          @blur="handleBlur"
+        />
       </view>
 
       <view class="ask-actions">
-        <view class="round-btn">
-          <image class="round-svg" src="/static/icons/mic.svg" mode="aspectFit" />
+        <view
+          class="round-btn"
+          :class="{
+            'round-btn-voice-disabled': voiceInput.isTranscribing.value,
+            'round-btn-voice-recording': voiceInput.isRecording.value,
+          }"
+          @click="handleVoiceClick"
+        >
+          <text v-if="voiceInput.isTranscribing.value" class="voice-status-text">识别中</text>
+          <text v-else-if="voiceInput.isRecording.value" class="voice-status-text">{{ voiceInput.remainingSeconds.value }}s</text>
+          <image v-else class="round-svg" src="/static/icons/mic.svg" mode="aspectFit" />
         </view>
-        <view class="round-btn round-btn-solid">
+        <view class="round-btn round-btn-solid" @click="handleSend">
           <image class="round-svg" src="/static/icons/send.svg" mode="aspectFit" />
         </view>
       </view>
@@ -78,7 +138,6 @@ function handleSelect(key: string) {
     linear-gradient(135deg, var(--app-primary-soft) 0%, rgba(0, 0, 0, 0) 46%),
     linear-gradient(180deg, var(--app-surface-elevated) 0%, var(--app-surface-panel) 100%);
   border: 1rpx solid var(--app-border);
-  backdrop-filter: blur(20rpx);
   box-shadow:
     0 18rpx 34rpx var(--app-shadow-color),
     inset 0 1rpx 0 rgba(255, 255, 255, 0.1);
@@ -170,6 +229,34 @@ function handleSelect(key: string) {
 
 .round-btn-solid .round-svg {
   filter: brightness(0) saturate(100%) invert(100%);
+}
+
+.round-btn-voice-recording {
+  background: linear-gradient(180deg, #ffe8e6 0%, #ffd5d1 100%);
+  border-color: rgba(232, 99, 89, 0.52);
+}
+
+.round-btn-voice-disabled {
+  opacity: 0.46;
+}
+
+.voice-status-text {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #3d7fc0;
+}
+
+.ask-input {
+  flex: 1;
+  min-width: 0;
+  height: 54rpx;
+  padding: 0 16rpx;
+  border-radius: 22rpx;
+  background: var(--app-surface-panel);
+  border: 1rpx solid var(--app-input-border);
+  font-size: 24rpx;
+  color: var(--app-text);
+  box-sizing: border-box;
 }
 
 .tabbar {

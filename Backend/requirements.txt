@@ -11,3 +11,8 @@ pytest-asyncio
 httpx
 Pillow
 python-multipart
+httpx
+langchain
+langchain-openai
+langgraph
+openai

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 
+from .routers import agent
 from .routers import auth, router as route_router
 from .routers import food
 from .routers import home
@@ -37,6 +38,7 @@ app.include_router(route_router.router, prefix="/api/route", tags=["route"])
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(travel_notes.router, tags=["travel-notes"])
 app.include_router(trips.router, tags=["trips"])
+app.include_router(agent.router, tags=["agent"])
 app.mount("/comment-img", StaticFiles(directory=str(COMMENT_IMAGE_DIR)), name="comment-img")
 app.mount("/img", StaticFiles(directory=str(SPOT_IMAGE_DIR)), name="img")
 

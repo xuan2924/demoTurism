@@ -6,6 +6,7 @@ from sqlalchemy import delete, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.algorithm.navigation import navigate
+from Backend.crud.agent import extract_internal_points
 from Backend.model.navigation import Navigation
 from Backend.model.trip import Trip, TripSegment, TripStop
 from Backend.model.user import User
@@ -158,6 +159,16 @@ async def _navigation_exists(db: AsyncSession, spot_id: int) -> bool:
     return result.scalar_one_or_none() is not None
 
 
+def _validate_internal_points(spot_id: int, stops: list[dict]) -> None:
+    valid_points = extract_internal_points(spot_id)
+    valid_ids = {p["id"] for p in valid_points}
+    for stop in stops:
+        if stop["internalPointId"] not in valid_ids:
+            raise ValueError(
+                f"小景点 {stop.get('internalPointName', stop['internalPointId'])} 不属于该景区"
+            )
+
+
 def _validate_stops(stops: list[dict]) -> None:
     if not stops:
         raise ValueError("请至少添加一个行程点")
@@ -206,6 +217,8 @@ async def create_trip(db: AsyncSession, user_id: int, payload: dict) -> dict:
     for segment_payload in segments_payload:
         if not await _navigation_exists(db, segment_payload["spotId"]):
             raise LookupError("景区不存在")
+        if segment_payload["stops"]:
+            _validate_internal_points(segment_payload["spotId"], segment_payload["stops"])
 
     first_segment = min(segments_payload, key=lambda item: item["displayOrder"])
 
@@ -271,6 +284,8 @@ async def update_trip(db: AsyncSession, trip_id: int, user_id: int, payload: dic
     for segment_payload in segments_payload:
         if not await _navigation_exists(db, segment_payload["spotId"]):
             raise LookupError("景区不存在")
+        if segment_payload["stops"]:
+            _validate_internal_points(segment_payload["spotId"], segment_payload["stops"])
 
     first_segment = min(segments_payload, key=lambda item: item["displayOrder"])
     now = _utcnow_naive()

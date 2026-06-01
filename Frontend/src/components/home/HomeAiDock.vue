@@ -4,6 +4,10 @@ defineProps<{
   description?: string
   actionLabel?: string
 }>()
+
+const emit = defineEmits<{
+  (event: 'send-click'): void
+}>()
 </script>
 
 <template>
@@ -15,7 +19,7 @@ defineProps<{
       </text>
     </view>
 
-    <view class="dock-action">
+    <view class="dock-action" @click="emit('send-click')">
       <text class="dock-action-text">{{ actionLabel || '去问问' }}</text>
     </view>
   </view>

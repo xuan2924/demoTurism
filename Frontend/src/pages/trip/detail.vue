@@ -281,15 +281,11 @@ function startNavigation(segment: DisplayTripSegment) {
   uni.setStorageSync('selectedSpot', segment.spotName)
   uni.setStorageSync('forceNavigationMapRefresh', true)
   uni.setStorageSync('pendingTripRoute', {
-    segments: [{
-      spotId: segment.spotId,
-      spotName: segment.spotName,
-      displayOrder: 1,
-      stops: segment.stops.map((item) => ({
-        id: item.internalPointId,
-        name: item.internalPointName,
-      })),
-    }],
+    spotName: segment.spotName,
+    stops: segment.stops.map((item) => ({
+      id: item.internalPointId,
+      name: item.internalPointName,
+    })),
   })
   uni.switchTab({ url: '/pages/navigation/outdoor' })
 }

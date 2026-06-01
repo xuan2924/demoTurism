@@ -146,6 +146,87 @@ async def test_create_travel_note_returns_detail_payload():
 
 
 @pytest.mark.asyncio
+async def test_generate_travel_note_review_content_returns_ai_payload():
+    current_user = _make_user()
+    payload = {
+        "title": "北京半日游",
+        "intro": "上午想轻松逛逛",
+        "reviews": [
+            {
+                "localId": "review-1",
+                "spotId": 101,
+                "spotName": "北京邮电大学",
+                "displayOrder": 1,
+            },
+            {
+                "localId": "review-2",
+                "spotId": 102,
+                "spotName": "故宫",
+                "internalPointName": "太和殿",
+                "displayOrder": 2,
+            },
+        ],
+    }
+
+    generated_payload = {
+        "reviews": [
+            {"localId": "review-1", "content": "第一段 AI 文案"},
+            {"localId": "review-2", "content": "第二段 AI 文案"},
+        ]
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch(
+            "Backend.routers.travel_notes.generate_travel_note_review_content",
+            return_value=generated_payload,
+        ) as mock_generate,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/auth/me/travel-notes/ai-review-content",
+                headers={"Authorization": "valid-token"},
+                json=payload,
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["reviews"][0]["content"] == "第一段 AI 文案"
+    assert body["data"]["reviews"][1]["localId"] == "review-2"
+    mock_generate.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_generate_travel_note_review_content_requires_auth():
+    payload = {
+        "title": "北京半日游",
+        "intro": "上午想轻松逛逛",
+        "reviews": [
+            {
+                "localId": "review-1",
+                "spotId": 101,
+                "spotName": "北京邮电大学",
+                "displayOrder": 1,
+            }
+        ],
+    }
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post(
+            "/api/auth/me/travel-notes/ai-review-content",
+            json=payload,
+        )
+
+    assert resp.status_code == 401
+    body = resp.json()
+    assert body["code"] == 401
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
 async def test_create_travel_note_accepts_internal_point_metadata():
     current_user = _make_user()
     created_note = {

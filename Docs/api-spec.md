@@ -41,6 +41,7 @@
 | 404 | 资源不存在（景点名错、id 不在目标景区 OSM 数据内等） |
 | 422 | 参数合法但语义上无可行解（图不连通、策略下无可达路径等） |
 | 500 | 服务端内部异常 |
+| 502 | 上游服务不可用（LLM 调用失败、语音识别服务异常等） |
 
 失败时 `data` 为 `null`，`message` 为可直接展示的人话。
 
@@ -528,6 +529,217 @@ GET /api/spots/nearest?lat=39.996904&lon=116.278897
 }
 ```
 
+### 美食模块
+
+#### 获取美食推荐列表
+
+- **接口地址**: `GET /api/food/recommend`
+- **接口说明**: 返回指定景点附近的美食推荐列表，基于 Top-K 最小堆算法排序。
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| spotName | string | 否 | null | 景点或学校名称，不传则返回全部 |
+| cuisine | string | 否 | "all" | 菜系筛选，`"all"` 表示全部 |
+| sortBy | enum | 否 | "popularity" | 排序方式：`popularity` / `rating` / `distance` |
+| topK | int | 否 | 10 | 返回条目数，范围 `[1, 50]` |
+
+- **请求示例**:
+
+```
+GET /api/food/recommend?spotName=颐和园&cuisine=all&sortBy=popularity&topK=10
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "spotName": "颐和园",
+    "cuisine": "all",
+    "sortBy": "popularity",
+    "topK": 10,
+    "total": 5,
+    "items": [
+      {
+        "name": "烤鸭",
+        "cuisine": "京菜",
+        "restaurant": "全聚德",
+        "window": "一楼大厅",
+        "popularity": 95,
+        "rating": 4.8,
+        "distance": 500
+      }
+    ],
+    "algorithm": "top-k-min-heap"
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `topK` 超出 `[1, 50]` 范围 |
+
+#### 搜索美食
+
+- **接口地址**: `GET /api/food/search`
+- **接口说明**: 基于 n-gram 倒排索引的全文美食搜索，支持按名称、菜系、饭店、窗口关键词搜索。
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| keyword | string | 是 | - | 搜索关键词（美食名称、菜系、饭店或窗口），最少 1 字符 |
+| spotName | string | 否 | null | 景点或学校名称 |
+| cuisine | string | 否 | "all" | 菜系筛选，`"all"` 表示全部 |
+| sortBy | enum | 否 | "popularity" | 排序方式：`popularity` / `rating` / `distance` |
+| topK | int | 否 | 10 | 返回条目数，范围 `[1, 50]` |
+
+- **请求示例**:
+
+```
+GET /api/food/search?keyword=烤鸭&spotName=颐和园&topK=5
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "keyword": "烤鸭",
+    "spotName": "颐和园",
+    "cuisine": "all",
+    "sortBy": "popularity",
+    "topK": 5,
+    "total": 2,
+    "items": [
+      {
+        "name": "烤鸭",
+        "cuisine": "京菜",
+        "restaurant": "全聚德",
+        "window": "一楼大厅",
+        "popularity": 95,
+        "rating": 4.8,
+        "distance": 500
+      }
+    ],
+    "algorithm": "ngram-inverted-index + top-k-min-heap"
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `keyword` 为空，或 `topK` 超出 `[1, 50]` 范围 |
+
+#### 获取菜系列表
+
+- **接口地址**: `GET /api/food/cuisines`
+- **接口说明**: 返回指定景点下可用的菜系列表，供前端筛选器使用。
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| spotName | string | 否 | null | 景点或学校名称，不传则返回全部菜系 |
+
+- **请求示例**:
+
+```
+GET /api/food/cuisines?spotName=颐和园
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "spotName": "颐和园",
+    "items": ["京菜", "川菜", "小吃"]
+  }
+}
+```
+
+### 室内地图模块
+
+#### 获取室内建筑列表
+
+- **接口地址**: `GET /api/indoor/buildings`
+- **接口说明**: 返回所有可用的室内建筑列表，供前端室内导航选择使用。
+- **请求参数**: 无
+
+- **请求示例**:
+
+```
+GET /api/indoor/buildings
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "id": "default",
+      "name": "主楼",
+      "floors": ["F1", "F2", "F3"]
+    }
+  ]
+}
+```
+
+#### 获取室内建筑地图
+
+- **接口地址**: `GET /api/indoor/buildings/{building_id}/map`
+- **接口说明**: 返回指定室内建筑的地图数据，包含楼层、房间、通道等信息，供前端渲染室内地图。
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| building_id | string | 是 | 建筑 ID，取自 `/api/indoor/buildings` 返回的 `id` |
+
+- **请求示例**:
+
+```
+GET /api/indoor/buildings/default/map
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": "default",
+    "name": "主楼",
+    "floors": [
+      {
+        "id": "F1",
+        "nodes": [],
+        "ways": []
+      }
+    ]
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 404 | `building_id` 不存在 |
+
 ### 路径规划模块
 
 #### 5. 室外路径规划
@@ -640,6 +852,72 @@ POST /api/route/outdoor
 | 404 | `spot` 不存在，或 `origin` / `destination` / `waypoints` 中任一 `id` 未出现在该 `spot` 的 OSM 数据中 |
 | 422 | 参数合法但图上无可行路径（如起终点所在子图不连通） |
 | 500 | 服务端构图 / 算路异常 |
+
+#### 室内路径规划
+
+- **接口地址**: `POST /api/route/indoor`
+- **接口说明**: 在指定室内建筑范围内，基于室内地图数据构图，从起点到终点（可含途经点）的最优路线。建筑 ID 和点位 ID 来自 `/api/indoor/buildings/{building_id}/map` 返回的室内地图数据。
+- **请求头**: `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 默认值 | 说明 |
+|------|------|------|--------|------|
+| buildingId | string | 否 | `"default"` | 室内建筑 ID，取自 `/api/indoor/buildings` |
+| origin | int | 是 | - | 起点的室内节点 ID |
+| destination | int | 是 | - | 终点的室内节点 ID |
+| waypoints | int[] | 否 | `[]` | 途经点 ID 数组，长度范围 `[0, 5]` |
+| strategy | enum | 否 | `"distance"` | `distance` / `time` / `transport` |
+
+- **请求示例**:
+
+```json
+POST /api/route/indoor
+{
+  "buildingId": "default",
+  "origin": 1001,
+  "destination": 1050,
+  "waypoints": [1020, 1035],
+  "strategy": "distance"
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "totalDistance": 320,
+    "totalDuration": 180,
+    "order": [1001, 1020, 1035, 1050],
+    "segments": [
+      {
+        "distance": 100,
+        "duration": 60,
+        "nodeIds": [1001, 1010, 1020]
+      },
+      {
+        "distance": 120,
+        "duration": 60,
+        "nodeIds": [1020, 1025, 1035]
+      },
+      {
+        "distance": 100,
+        "duration": 60,
+        "nodeIds": [1035, 1040, 1050]
+      }
+    ]
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `strategy` 不支持、`waypoints.length > 5`、字段缺失或类型错误 |
+| 404 | `buildingId` 不存在，或 `origin` / `destination` / `waypoints` 中任一 ID 未出现在该建筑的室内地图数据中 |
 
 ### 用户认证模块
 
@@ -867,6 +1145,140 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 |------|----------|
 | 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
 | 500 | 注销失败 |
+
+#### 更新当前用户资料
+
+- **接口地址**: `PATCH /api/auth/me/profile`
+- **接口说明**: 更新当前登录用户的昵称和手机号。手机号变更时需校验是否已被其他用户注册。
+- **请求头**:
+  - `Authorization: <token>`
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| nickname | string | 是 | 用户昵称，长度 `[1, 16]`，前后空格会被去除 |
+| phone | string | 是 | 手机号，固定 11 位数字 |
+
+- **请求示例**:
+
+```json
+PATCH /api/auth/me/profile
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "nickname": "旅行达人",
+  "phone": "13900139000"
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": 10001,
+    "phone": "13900139000",
+    "nickname": "旅行达人",
+    "tag": ["自然风光", "摄影出片"],
+    "visitedSpots": [23, 169],
+    "lastLoginAt": "2026-04-30T13:10:00Z"
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `nickname` 为空、`phone` 格式非法，或手机号已被其他用户注册 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 500 | 更新用户资料失败 |
+
+#### 修改密码
+
+- **接口地址**: `PATCH /api/auth/me/password`
+- **接口说明**: 修改当前登录用户的密码。需先验证当前密码。
+- **请求头**:
+  - `Authorization: <token>`
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| currentPassword | string | 是 | 当前密码明文，长度 `[6, 64]` |
+| newPassword | string | 是 | 新密码明文，长度 `[6, 64]` |
+
+- **请求示例**:
+
+```json
+PATCH /api/auth/me/password
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "currentPassword": "abc123456",
+  "newPassword": "newpass789"
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "密码修改成功",
+  "data": null
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `currentPassword` 或 `newPassword` 缺失、长度不合规，或当前密码错误 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 500 | 修改密码失败 |
+
+#### 注销账号
+
+- **接口地址**: `DELETE /api/auth/me`
+- **接口说明**: 注销当前登录用户的账号。需验证密码确认操作。注销后该用户的所有数据（游记、行程、打卡记录等）将被删除，token 同时失效。
+- **请求头**:
+  - `Authorization: <token>`
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| password | string | 是 | 当前密码明文，长度 `[6, 64]`，用于确认操作 |
+
+- **请求示例**:
+
+```json
+DELETE /api/auth/me
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "password": "abc123456"
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "账号已注销",
+  "data": null
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `password` 缺失、长度不合规，或密码错误 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 500 | 注销账号失败 |
 
 #### 10. 添加当前用户兴趣标签
 
@@ -1191,8 +1603,8 @@ Content-Type: multipart/form-data
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| title | string | 是 | 游记标题 |
-| coverImage | string | 是 | 封面图 URL，通常来自 `/api/travel-notes/images` |
+| title | string | 是 | 游记标题，最大 100 字符 |
+| coverImage | string | 是 | 封面图 URL，通常来自 `/api/travel-notes/images`，最大 255 字符 |
 | intro | string | 是 | 整篇游记导语 |
 | outro | string | 是 | 整篇游记结语 |
 | reviews | object[] | 是 | 景点段落数组，长度 `>= 1`，按阅读顺序传入 |
@@ -1202,9 +1614,12 @@ Content-Type: multipart/form-data
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | spotId | int | 是 | 手动选择的景点 id，取自 `/api/spots/all` |
+| navigationId | int | 否 | 导航景区 ID，用于行程生成的游记关联 |
+| internalPointId | int | 否 | 景区内部点位 ID，用于行程生成的游记关联 |
+| internalPointName | string | 否 | 内部点位名称，最大 100 字符；当 `internalPointId` 非空时必填 |
 | score | int | 是 | 当前景点段落评分，范围 `[1, 5]` |
 | content | string | 是 | 当前景点段落正文 |
-| images | string[] | 是 | 当前景点段落图片 URL 数组，可为空数组 |
+| images | string[] | 否 | 当前景点段落图片 URL 数组，可为空数组，最多 9 张 |
 | displayOrder | int | 是 | 当前段落在整篇游记中的顺序，从 `1` 开始递增 |
 
 - **请求示例**:
@@ -1318,6 +1733,87 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 | 404 | `reviews[].spotId` 中存在不存在的景点 id |
 | 409 | 同一篇游记内重复绑定同一 `spotId` |
 | 500 | 游记发布失败 |
+
+#### AI 生成游记点评内容
+
+- **接口地址**: `POST /api/auth/me/travel-notes/ai-review-content`
+- **接口说明**: 调用 AI 为游记中的景点点评段落生成文案内容。传入游记标题、导语和各景点段落的基本信息，AI 为每个段落生成点评正文。用于游记编辑时的 AI 辅助写作。
+- **请求头**:
+  - `Authorization: <token>`
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| title | string | 否 | 游记标题，最大 100 字符 |
+| intro | string | 否 | 游记导语，最大 2000 字符 |
+| reviews | object[] | 是 | 需要生成内容的景点段落列表，长度 `[1, 30]` |
+
+`reviews[]` 元素字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| localId | string | 是 | 前端本地段落标识，最大 120 字符，用于匹配返回结果 |
+| spotId | int | 是 | 景点 ID |
+| spotName | string | 是 | 景点名称，最大 100 字符 |
+| internalPointName | string | 否 | 内部点位名称，最大 100 字符 |
+| displayOrder | int | 是 | 段落顺序，从 `1` 开始 |
+
+- **请求示例**:
+
+```json
+POST /api/auth/me/travel-notes/ai-review-content
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "title": "北京一日慢行",
+  "intro": "从校门到长城再到院落",
+  "reviews": [
+    {
+      "localId": "review-1",
+      "spotId": 101,
+      "spotName": "北京邮电大学",
+      "displayOrder": 1
+    },
+    {
+      "localId": "review-2",
+      "spotId": 102,
+      "spotName": "八达岭长城",
+      "displayOrder": 2
+    }
+  ]
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "reviews": [
+      {
+        "localId": "review-1",
+        "spotId": 101,
+        "content": "清晨的校门安静而庄重，梧桐树荫下几位晨练的老人缓缓走过……"
+      },
+      {
+        "localId": "review-2",
+        "spotId": 102,
+        "content": "站在城墙上远眺，山脊线在雾气中若隐若现……"
+      }
+    ]
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `reviews` 为空、`localId` 重复、`displayOrder` 重复，或字段校验失败 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 502 | AI 文案服务未配置或调用失败 |
 
 #### 16. 获取公开游记列表
 
@@ -1449,6 +1945,68 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 | 400 | `page` / `pageSize` 非法，或 `pageSize > 50` |
 | 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
 | 500 | 查询游记列表失败 |
+
+#### 获取当前用户点赞的游记列表
+
+- **接口地址**: `GET /api/auth/me/liked-travel-notes`
+- **接口说明**: 返回当前登录用户点赞过的游记摘要列表，用于个人主页"我的点赞"展示。
+- **请求头**:
+  - `Authorization: <token>`
+- **请求参数**:
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+|--------|------|------|--------|------|
+| page | int | 否 | 1 | 页码，从 `1` 开始 |
+| pageSize | int | 否 | 10 | 每页数量，上限 `50` |
+
+- **请求示例**:
+
+```http
+GET /api/auth/me/liked-travel-notes?page=1&pageSize=10
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "page": 1,
+    "pageSize": 10,
+    "total": 3,
+    "items": [
+      {
+        "id": 3001,
+        "title": "北京一日慢行：从校门到长城再到院落",
+        "coverImage": "/comment-img/20260506182000-10001-1.jpg",
+        "spotCount": 2,
+        "likeCount": 5,
+        "likedByMe": true,
+        "createdAt": "2026-05-06T18:20:00Z",
+        "author": {
+          "userId": 10001,
+          "nickname": "用户13800138000"
+        }
+      }
+    ]
+  }
+}
+```
+
+- **补充约定**:
+  - 列表按点赞时间倒序排列。
+  - 本接口返回摘要，不返回 `intro`、`outro` 或 `reviews`。
+  - 响应中 `likedByMe` 固定为 `true`。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `page` / `pageSize` 非法，或 `pageSize > 50` |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 500 | 查询点赞游记列表失败 |
 
 #### 18. 获取游记详情
 
@@ -1747,16 +2305,74 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| title | string | 是 | 行程标题 |
-| spotId | number | 是 | 外层景区/校园 ID |
-| spotName | string | 是 | 外层景区/校园名称 |
+| title | string | 是 | 行程标题，最大 100 字符 |
+| spotId | number | 否 | 外层景区/校园 ID；当使用 `segments` 时可省略，自动取第一段 |
+| spotName | string | 否 | 外层景区/校园名称；当使用 `segments` 时可省略 |
 | source | string | 是 | `navigation` 或 `manual` |
 | strategy | string | 否 | `distance` / `time` / `transport` |
 | totalDistance | number | 否 | 路线总距离，单位米 |
 | totalDuration | number | 否 | 路线总耗时，单位秒 |
-| stops | object[] | 是 | 内部参观点，至少 1 个 |
+| stops | object[] | 否 | 单景区模式的内部参观点；与 `segments` 二选一 |
+| segments | object[] | 否 | 多景区段模式；与 `stops` 二选一 |
 
-`stops[]` 字段：`internalPointId`、`internalPointName`、`displayOrder`。
+**单景区模式**：提供顶层 `spotId` + `spotName` + `stops[]`，自动创建一个 `displayOrder=1` 的段。
+
+**多景区段模式**：提供 `segments[]`，每段包含独立的 `spotId`、`spotName`、`displayOrder` 和 `stops[]`。
+
+`stops[]` 字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| internalPointId | int | 是 | 内部点位 OSM 元素 ID |
+| internalPointName | string | 是 | 内部点位名称，最大 100 字符 |
+| displayOrder | int | 是 | 站点顺序，从 `1` 开始 |
+
+`segments[]` 字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| spotId | int | 是 | 景区 ID |
+| spotName | string | 是 | 景区名称，最大 100 字符 |
+| displayOrder | int | 是 | 段顺序，从 `1` 开始，不可重复 |
+| stops | object[] | 否 | 该段内的参观点列表 |
+
+- **请求示例**（多景区段模式）:
+
+```json
+POST /api/auth/me/trips
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "title": "北京两日游",
+  "source": "manual",
+  "segments": [
+    {
+      "spotId": 23,
+      "spotName": "颐和园",
+      "displayOrder": 1,
+      "stops": [
+        { "internalPointId": 1001, "internalPointName": "东宫门", "displayOrder": 1 },
+        { "internalPointId": 1002, "internalPointName": "长廊", "displayOrder": 2 }
+      ]
+    },
+    {
+      "spotId": 169,
+      "spotName": "北京大学",
+      "displayOrder": 2,
+      "stops": [
+        { "internalPointId": 2001, "internalPointName": "西门", "displayOrder": 1 }
+      ]
+    }
+  ]
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | 缺少必填字段、`stops` 和 `segments` 均未提供、`displayOrder` 重复、行程点重复 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 404 | `spotId` 或 `internalPointId` 不存在 |
 
 #### 24. 查询我的行程列表
 
@@ -1769,6 +2385,50 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 - **接口地址**: `GET /api/auth/me/trips/{tripId}`
 - **请求头**: `Authorization: <token>`
 - **返回**: 行程基础信息和按 `displayOrder` 排序的 `stops`。
+
+#### 更新我的行程
+
+- **接口地址**: `PATCH /api/auth/me/trips/{tripId}`
+- **接口说明**: 更新已有行程的全部内容（标题、景区段、站点等）。请求体与创建行程相同，采用全量替换语义。
+- **请求头**: `Authorization: <token>`
+- **路径参数**:
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| tripId | int | 是 | 行程 ID |
+
+- **请求体**: 与 `POST /api/auth/me/trips` 相同（参见第 23 节）。
+
+- **请求示例**:
+
+```json
+PATCH /api/auth/me/trips/1001
+Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
+{
+  "title": "北京两日游（更新版）",
+  "source": "manual",
+  "segments": [
+    {
+      "spotId": 23,
+      "spotName": "颐和园",
+      "displayOrder": 1,
+      "stops": [
+        { "internalPointId": 1001, "internalPointName": "东宫门", "displayOrder": 1 },
+        { "internalPointId": 1003, "internalPointName": "佛香阁", "displayOrder": 2 },
+        { "internalPointId": 1002, "internalPointName": "长廊", "displayOrder": 3 }
+      ]
+    }
+  ]
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | 缺少必填字段、`stops` 和 `segments` 均未提供、`displayOrder` 重复、行程点重复 |
+| 401 | 未传 `Authorization`、token 无效、token 已过期或已注销 |
+| 404 | 行程不存在、`spotId` 或 `internalPointId` 不存在 |
 
 #### 26. 更新行程点打卡状态
 
@@ -1843,3 +2503,120 @@ Authorization: 828f2a4d-ec3d-4b59-aaef-623437ad58fb
 |------|------|
 | 422 | 请求体校验失败（message 为空或超过 500 字符） |
 | 502 | 行程规划服务异常（LLM 调用失败等） |
+
+#### 29. 语音转文字
+
+- **接口地址**: `POST /api/agent/transcribe`
+- **接口说明**: 将用户录制的语音音频转换为文字。支持常见音频格式，音频时长上限 15 秒。用于 AI 助手语音输入场景。
+- **请求头**:
+  - `Authorization: <token>`（可选）
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| audioBase64 | string | 是 | 音频文件的 Base64 编码 |
+| mimeType | string | 是 | 音频 MIME 类型，最大 120 字符（如 `audio/wav`、`audio/mp3`） |
+| durationMs | int | 是 | 音频时长，单位毫秒，范围 `(0, 15000]` |
+
+- **请求示例**:
+
+```json
+POST /api/agent/transcribe
+{
+  "audioBase64": "UklGRi...",
+  "mimeType": "audio/wav",
+  "durationMs": 5000
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "text": "我想去颐和园和故宫，帮我规划一下路线"
+  }
+}
+```
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `audioBase64` 为空、`mimeType` 为空或超长、`durationMs` 超出范围 |
+| 502 | 语音识别服务未配置或调用失败 |
+
+#### 30. AI 导航意图解析
+
+- **接口地址**: `POST /api/agent/navigate`
+- **接口说明**: 解析用户的自然语言导航请求，提取出发地、目的地和途经点，返回结构化的导航意图。用于语音或文字输入导航场景。当未提供 `currentSpotName` 时，AI 会根据消息内容推断景区。
+- **请求头**:
+  - `Authorization: <token>`（可选）
+  - `Content-Type: application/json`
+- **请求体字段**:
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| message | string | 是 | 用户的导航需求描述，最大 240 字符 |
+| currentSpotName | string | 否 | 当前所在景区名称，用于限定导航范围 |
+
+- **请求示例**:
+
+```json
+POST /api/agent/navigate
+{
+  "message": "从东宫门出发，经过长廊，到佛香阁",
+  "currentSpotName": "颐和园"
+}
+```
+
+- **响应示例**:
+
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "spotId": 23,
+    "spotName": "颐和园",
+    "origin": {
+      "id": 1001,
+      "name": "东宫门"
+    },
+    "destination": {
+      "id": 1005,
+      "name": "佛香阁"
+    },
+    "waypoints": [
+      {
+        "id": 1002,
+        "name": "长廊"
+      }
+    ]
+  }
+}
+```
+
+- **响应字段说明**:
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| spotId | int | 识别出的景区 ID |
+| spotName | string | 识别出的景区名称 |
+| origin | object\|null | 出发地，含 `id`（OSM 元素 ID）和 `name`；未识别时为 `null` |
+| destination | object | 目的地，含 `id` 和 `name` |
+| waypoints | object[] | 途经点列表，每项含 `id` 和 `name`；无途经点时为空数组 |
+
+- **备注**:
+  - 返回的 `origin`、`destination`、`waypoints` 中的 `id` 均为该景区 OSM 数据中的元素 ID，可直接用于 `/api/route/outdoor` 接口。
+  - 当 `origin` 为 `null` 时，前端可提示用户先定位当前位置或手动选择出发点。
+
+- **错误码**:
+
+| code | 触发条件 |
+|------|----------|
+| 400 | `message` 为空或超过 240 字符 |
+| 502 | 导航识别服务未配置或调用失败 |

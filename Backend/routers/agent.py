@@ -149,6 +149,8 @@ async def navigate_plan(
             detail="导航识别服务暂时不可用，请稍后再试。",
         ) from exc
     except Exception as exc:
+        import logging
+        logging.getLogger(__name__).error("Navigate endpoint error: %s", exc, exc_info=True)
         raise HTTPException(status_code=502, detail="导航识别服务异常，请稍后再试。") from exc
 
     return success_response(data=result.model_dump())

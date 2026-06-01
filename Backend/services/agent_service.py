@@ -141,19 +141,19 @@ PLANNING_SYSTEM_PROMPT = """你是一个行程规划助手。你的唯一职责�
 只回复 JSON，不要回复其他内容。"""
 
 NAV_SPOT_DETECTION_PROMPT = """你是一个导航助手。从用户消息中识别用户想去的景区名称。
-如果用户没有提到景区，使用默认景区：{current_spot_name}
+如果用户没有提到景区，使用默认景区：%s
 如果两者都没有，返回 null。
 
 景区列表（id: name）：
-{spot_list}
+%s
 
-只回复 JSON：{{"spotId": <id>, "spotName": "<name>"}} 或 {{"spotId": null, "spotName": null}}"""
+只回复 JSON：{"spotId": <id>, "spotName": "<name>"} 或 {"spotId": null, "spotName": null}"""
 
 NAV_ROUTE_PARSING_PROMPT = """你是一个导航助手。根据用户描述，从小景点候选列表中匹配起点、终点和途经点。
 
-景区：{spot_name}
+景区：%s
 小景点列表（id: name）：
-{internal_points_list}
+%s
 
 规则：
 1. 只能使用候选列表中的小景点
@@ -165,20 +165,20 @@ NAV_ROUTE_PARSING_PROMPT = """你是一个导航助手。根据用户描述，�
 
 只回复 JSON：
 {
-  "origin": {{"id": <id>, "name": "<name>"}} 或 null,
-  "destination": {{"id": <id>, "name": "<name>"}} 或 null,
-  "waypoints": [{{"id": <id>, "name": "<name>"}}]
+  "origin": {"id": <id>, "name": "<name>"} 或 null,
+  "destination": {"id": <id>, "name": "<name>"} 或 null,
+  "waypoints": [{"id": <id>, "name": "<name>"}]
 }"""
 
 NAV_CORRECTION_PROMPT = """上一次解析有错误，请重新解析。
 
 错误信息：
-{warnings}
+%s
 
-用户原始描述：{user_message}
-景区：{spot_name}
+用户原始描述：%s
+景区：%s
 小景点列表（id: name）：
-{internal_points_list}
+%s
 
 请严格从候选列表中选择，不要使用不在列表中的景点。
 只回复 JSON。"""
@@ -548,10 +548,7 @@ async def detect_nav_spot_node(state: NavigateState) -> dict:
 
     current = state.get("current_spot_name") or "无"
     spot_list = _build_spot_list_string(state["db_spots"])
-    prompt = NAV_SPOT_DETECTION_PROMPT.format(
-        current_spot_name=current,
-        spot_list=spot_list,
-    )
+    prompt = NAV_SPOT_DETECTION_PROMPT % (current, spot_list)
     messages = [
         SystemMessage(content=prompt),
         HumanMessage(content=state["user_message"]),
@@ -591,10 +588,7 @@ async def parse_nav_route_node(state: NavigateState) -> dict:
     from langchain_core.messages import HumanMessage, SystemMessage
 
     points_str = _build_internal_points_string(state["internal_points"])
-    prompt = NAV_ROUTE_PARSING_PROMPT.format(
-        spot_name=state["target_spot_name"],
-        internal_points_list=points_str,
-    )
+    prompt = NAV_ROUTE_PARSING_PROMPT % (state["target_spot_name"], points_str)
     messages = [
         SystemMessage(content=prompt),
         HumanMessage(content=state["user_message"]),
@@ -710,12 +704,7 @@ async def retry_nav_correction_node(state: NavigateState) -> dict:
 
     points_str = _build_internal_points_string(state["internal_points"])
     warnings_text = "\n".join(state.get("warnings", []))
-    prompt = NAV_CORRECTION_PROMPT.format(
-        warnings=warnings_text,
-        user_message=state["user_message"],
-        spot_name=state["target_spot_name"],
-        internal_points_list=points_str,
-    )
+    prompt = NAV_CORRECTION_PROMPT % (warnings_text, state["user_message"], state["target_spot_name"], points_str)
     messages = [
         SystemMessage(content=prompt),
         HumanMessage(content=state["user_message"]),

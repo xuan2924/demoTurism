@@ -2,10 +2,10 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 
-import DiaryAnimationPreview from '../../components/diary/DiaryAnimationPreview.vue'
 import DiaryEditorHeader from '../../components/diary/DiaryEditorHeader.vue'
 import DiaryMetaForm from '../../components/diary/DiaryMetaForm.vue'
 import DiaryOutroBlock from '../../components/diary/DiaryOutroBlock.vue'
+import DiaryOutroVideoGeneratingDialog from '../../components/diary/DiaryOutroVideoGeneratingDialog.vue'
 import DiarySpotPickerSheet from '../../components/diary/DiarySpotPickerSheet.vue'
 import SpotReviewEditorCard from '../../components/diary/SpotReviewEditorCard.vue'
 import { useDiaryEditor } from '../../composables/useDiaryEditor'
@@ -20,13 +20,18 @@ import {
 import { ensureAuthenticated } from '../../utils/auth-api'
 import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import { getAllSpots, type SpotItem } from '../../utils/spot-api'
-import type { AnimationSourcePhoto } from '../../utils/animation-preview'
 
 const editor = useDiaryEditor()
 const allSpots = ref<SpotItem[]>([])
 const loadingSpots = shallowRef(true)
 const isLeavingConfirmed = shallowRef(false)
 const isAiGenerating = shallowRef(false)
+const isOutroVideoGeneratingDialogVisible = shallowRef(false)
+
+const AI_GENERATED_OUTRO_VIDEO_PATH = '/comment-video/1.mp4'
+
+let outroVideoGeneratingTimer: ReturnType<typeof setInterval> | null = null
+let outroVideoGeneratingDeadlineMs = 0
 
 const reviewCount = computed(() =>
   editor.draft.reviews.filter((review) => review.spotId !== null || review.content.trim() || review.images.length > 0).length
@@ -34,42 +39,6 @@ const reviewCount = computed(() =>
 )
 
 const canPreview = computed(() => !loadingSpots.value)
-const animationSourcePhotos = computed<AnimationSourcePhoto[]>(() => {
-  const photos: AnimationSourcePhoto[] = []
-  const seen = new Set<string>()
-
-  function appendPhoto(photo: AnimationSourcePhoto) {
-    const src = photo.src.trim()
-    if (!src || seen.has(src)) {
-      return
-    }
-    seen.add(src)
-    photos.push({
-      ...photo,
-      src,
-    })
-  }
-
-  appendPhoto({
-    id: 'cover',
-    src: editor.draft.coverImage,
-    source: 'cover',
-  })
-
-  const orderedReviews = [...editor.draft.reviews].sort((left, right) => left.displayOrder - right.displayOrder)
-  orderedReviews.forEach((review) => {
-    review.images.forEach((image, imageIndex) => {
-      appendPhoto({
-        id: `${review.localId}-${imageIndex}`,
-        src: image,
-        source: 'review',
-        spotName: review.spotName || review.internalPointName || undefined,
-      })
-    })
-  })
-
-  return photos
-})
 
 async function loadSpots() {
   try {
@@ -222,6 +191,54 @@ function handleAiGenerate() {
   })()
 }
 
+function clearOutroVideoGeneratingTimer() {
+  if (!outroVideoGeneratingTimer) {
+    return
+  }
+
+  clearInterval(outroVideoGeneratingTimer)
+  outroVideoGeneratingTimer = null
+}
+
+function closeOutroVideoGeneratingDialog() {
+  clearOutroVideoGeneratingTimer()
+  isOutroVideoGeneratingDialogVisible.value = false
+  outroVideoGeneratingDeadlineMs = 0
+}
+
+function completeOutroVideoGenerating() {
+  if (!editor.draft.outroVideo) {
+    editor.setOutroVideo(AI_GENERATED_OUTRO_VIDEO_PATH)
+  }
+  closeOutroVideoGeneratingDialog()
+}
+
+function syncOutroVideoGeneratingCountdown() {
+  if (!isOutroVideoGeneratingDialogVisible.value) {
+    closeOutroVideoGeneratingDialog()
+    return
+  }
+
+  const remainingSeconds = Math.max(0, Math.ceil((outroVideoGeneratingDeadlineMs - Date.now()) / 1000))
+  if (remainingSeconds > 0) {
+    return
+  }
+
+  completeOutroVideoGenerating()
+}
+
+function openOutroVideoGeneratingDialog() {
+  if (isOutroVideoGeneratingDialogVisible.value) {
+    return
+  }
+
+  isOutroVideoGeneratingDialogVisible.value = true
+  outroVideoGeneratingDeadlineMs = Date.now() + 3 * 60 * 1000
+  clearOutroVideoGeneratingTimer()
+  syncOutroVideoGeneratingCountdown()
+  outroVideoGeneratingTimer = setInterval(syncOutroVideoGeneratingCountdown, 1000)
+}
+
 async function handlePublish() {
   if (editor.isPublishing.value) {
     return
@@ -287,6 +304,7 @@ onShow(() => {
 })
 
 onUnload(() => {
+  closeOutroVideoGeneratingDialog()
   editor.closePicker()
 })
 </script>
@@ -318,8 +336,6 @@ onUnload(() => {
           @pick-cover="editor.chooseCoverImage"
           @remove-cover="editor.removeCoverImage"
         />
-
-        <DiaryAnimationPreview :source-photos="animationSourcePhotos" />
 
         <view class="section-head">
           <view>
@@ -374,7 +390,11 @@ onUnload(() => {
 
         <DiaryOutroBlock
           :outro="editor.draft.outro"
+          :outro-video="editor.draft.outroVideo"
           @update:outro="editor.updateOutro"
+          @generate-ai-video="openOutroVideoGeneratingDialog"
+          @pick-video="editor.chooseOutroVideo"
+          @remove-video="editor.removeOutroVideo"
         />
 
         <view class="bottom-space"></view>
@@ -398,6 +418,11 @@ onUnload(() => {
       :spots="allSpots"
       @close="editor.closePicker"
       @select-spot="editor.selectSpotForTarget"
+    />
+
+    <DiaryOutroVideoGeneratingDialog
+      :visible="isOutroVideoGeneratingDialogVisible"
+      @close="closeOutroVideoGeneratingDialog"
     />
   </view>
 </template>

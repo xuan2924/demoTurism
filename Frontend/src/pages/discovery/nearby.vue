@@ -669,19 +669,28 @@ onMounted(() => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding-left: 20rpx;
   padding-right: 20rpx;
 }
 
 .header-internal-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 180rpx);
   font-size: 34rpx;
   font-weight: 600;
   color: var(--app-text);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 .header-internal-spacer {
-  width: 60rpx;
+  display: none;
 }
 
 /* 内部模式景点显示 */

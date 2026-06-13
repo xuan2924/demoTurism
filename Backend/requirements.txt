@@ -16,3 +16,4 @@ langchain
 langchain-openai
 langgraph
 openai
+cryptography

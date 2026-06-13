@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS `TravelNote` (
   `cover_image` VARCHAR(255) NULL DEFAULT NULL,
   `intro` MEDIUMBLOB NOT NULL,
   `outro` MEDIUMBLOB NOT NULL,
+  `outro_video` VARCHAR(255) NULL DEFAULT NULL,
   `rating_avg` DECIMAL(2,1) NOT NULL DEFAULT 0.0,
   `rating_count` INT NOT NULL DEFAULT 0,
   `view_count` INT NOT NULL DEFAULT 0,

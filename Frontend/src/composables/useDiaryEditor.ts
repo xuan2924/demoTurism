@@ -1,5 +1,6 @@
 import { computed, reactive, shallowRef } from 'vue'
 import type { SpotItem } from '../utils/spot-api'
+import { validateDiaryOutroVideoSelection } from '../utils/diary-video.js'
 import {
   cloneTravelNoteDraft,
   createSpotReviewDraft,
@@ -17,6 +18,7 @@ export function useDiaryEditor() {
     coverImage: '',
     intro: '',
     outro: '',
+    outroVideo: '',
     reviews: [createSpotReviewDraft(1)],
   })
 
@@ -43,6 +45,7 @@ export function useDiaryEditor() {
       || draft.coverImage
       || draft.intro.trim()
       || draft.outro.trim()
+      || draft.outroVideo
       || draft.reviews.some((review) =>
         review.spotId !== null
         || review.score !== null
@@ -141,6 +144,35 @@ export function useDiaryEditor() {
 
   function removeCoverImage() {
     draft.coverImage = ''
+  }
+
+  function chooseOutroVideo() {
+    uni.chooseVideo({
+      compressed: true,
+      sourceType: ['album', 'camera'],
+      success: (res) => {
+        const validation = validateDiaryOutroVideoSelection({
+          path: res.tempFilePath,
+          sizeBytes: res.size,
+          durationSeconds: res.duration,
+        })
+
+        if (!validation.valid) {
+          uni.showToast({ title: validation.message, icon: 'none' })
+          return
+        }
+
+        draft.outroVideo = res.tempFilePath
+      },
+    })
+  }
+
+  function removeOutroVideo() {
+    draft.outroVideo = ''
+  }
+
+  function setOutroVideo(path: string) {
+    draft.outroVideo = typeof path === 'string' ? path : ''
   }
 
   function addReviewImages(reviewLocalId: string) {
@@ -280,6 +312,7 @@ export function useDiaryEditor() {
     draft.coverImage = clonedDraft.coverImage
     draft.intro = clonedDraft.intro
     draft.outro = clonedDraft.outro
+    draft.outroVideo = clonedDraft.outroVideo
     draft.reviews.splice(0, draft.reviews.length, ...clonedDraft.reviews)
     normalizeDisplayOrder()
   }
@@ -298,6 +331,9 @@ export function useDiaryEditor() {
     isPublishing,
     chooseCoverImage,
     removeCoverImage,
+    chooseOutroVideo,
+    removeOutroVideo,
+    setOutroVideo,
     updateTitle,
     updateIntro,
     updateOutro,

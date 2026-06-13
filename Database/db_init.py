@@ -260,6 +260,7 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
         "intro": "这次把行程压缩到一天，从故宫一路走到天坛，再把傍晚留给长城，节奏很满，但每一站都值回票价。",
         "outro": "如果只给外地朋友推荐一条北京经典线路，我还是会选这条线，历史感、仪式感和城市尺度都很完整。",
+        "outro_video": "/comment-video/1.mp4",
         "rating_avg": 4.7,
         "rating_count": 15,
         "view_count": 256,
@@ -1950,6 +1951,7 @@ async def load_seed_travel_notes(db_url: str) -> tuple[int, int]:
                 "cover_image": note["cover_image"],
                 "intro": encode_text_to_binary(note["intro"]),
                 "outro": encode_text_to_binary(note["outro"]),
+                "outro_video": note.get("outro_video"),
                 "rating_avg": note.get("rating_avg", 0.0),
                 "rating_count": note.get("rating_count", 0),
                 "view_count": note.get("view_count", 0),
@@ -1982,15 +1984,16 @@ async def load_seed_travel_notes(db_url: str) -> tuple[int, int]:
             text(
                 """
                 INSERT INTO TravelNote
-                  (id, user_id, title, cover_image, intro, outro, rating_avg, rating_count, view_count, created_at)
+                  (id, user_id, title, cover_image, intro, outro, outro_video, rating_avg, rating_count, view_count, created_at)
                 VALUES
-                  (:id, :user_id, :title, :cover_image, :intro, :outro, :rating_avg, :rating_count, :view_count, :created_at)
+                  (:id, :user_id, :title, :cover_image, :intro, :outro, :outro_video, :rating_avg, :rating_count, :view_count, :created_at)
                 ON DUPLICATE KEY UPDATE
                   user_id = VALUES(user_id),
                   title = VALUES(title),
                   cover_image = VALUES(cover_image),
                   intro = VALUES(intro),
                   outro = VALUES(outro),
+                  outro_video = VALUES(outro_video),
                   rating_avg = VALUES(rating_avg),
                   rating_count = VALUES(rating_count),
                   view_count = VALUES(view_count),

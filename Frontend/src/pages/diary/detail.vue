@@ -71,6 +71,7 @@ function buildLegacyNote(options: Record<string, string | undefined>): TravelNot
       coverImage: '/static/mock-diary/great-wall.jpg',
       intro: '早上从校门出发，中午把城墙和山脊走到尽头，傍晚再把节奏收进古建院落。这一段不是装饰文案，而是整篇游记的必要开场，用来先交代路线、节奏和当天最值得看的重点。',
       outro: '一天的路线不算长，但从校门、山脊到院落，节奏是完整的。傍晚回看这条线，最留下来的不是某一张照片，而是这一天从热闹到安静的收束感。',
+      outroVideo: '',
       reviews: [
         {
           ...createSpotReviewDraft(1),
@@ -356,6 +357,10 @@ onLoad((options) => {
           <view class="ending-block">
             <text class="summary-label">结语</text>
             <text class="summary-text">{{ note.outro }}</text>
+
+            <view v-if="note.outroVideo" class="ending-video-block">
+              <video class="ending-video-player" :src="note.outroVideo" controls />
+            </view>
           </view>
 
           <view class="bottom-space"></view>
@@ -431,6 +436,17 @@ onLoad((options) => {
 
 .ending-block {
   margin-top: 12rpx;
+}
+
+.ending-video-block {
+  margin-top: 20rpx;
+}
+
+.ending-video-player {
+  width: 100%;
+  height: 360rpx;
+  border-radius: 18rpx;
+  background: #000000;
 }
 
 .bottom-space {

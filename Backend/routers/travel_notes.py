@@ -31,6 +31,7 @@ from Backend.services.travel_note_ai_service import (
 from Backend.utils.auth import get_current_user, get_optional_current_user
 from Backend.utils.response import success_response
 from Backend.utils.travel_note_images import save_uploaded_travel_note_image
+from Backend.utils.travel_note_videos import save_uploaded_travel_note_video
 
 router = APIRouter()
 
@@ -51,6 +52,7 @@ class TravelNoteCreateReq(BaseModel):
     coverImage: StrictStr = Field(min_length=1, max_length=255)
     intro: StrictStr = Field(min_length=1)
     outro: StrictStr = Field(min_length=1)
+    outroVideo: StrictStr = Field(default="", max_length=255)
     reviews: list[TravelNoteReviewReq] = Field(min_length=1)
 
 
@@ -84,6 +86,7 @@ def _validate_create_request(req: TravelNoteCreateReq) -> dict:
     cover_image = _normalize_non_empty(req.coverImage, "coverImage")
     intro = _normalize_non_empty(req.intro, "intro")
     outro = _normalize_non_empty(req.outro, "outro")
+    outro_video = req.outroVideo.strip()
 
     reviews = []
     seen_spot_ids: set[int] = set()
@@ -126,6 +129,7 @@ def _validate_create_request(req: TravelNoteCreateReq) -> dict:
         "coverImage": cover_image,
         "intro": intro,
         "outro": outro,
+        "outroVideo": outro_video,
         "reviews": reviews,
     }
 
@@ -172,6 +176,18 @@ async def upload_travel_note_image(
 ):
     try:
         url = await save_uploaded_travel_note_image(file, user_id=current_user.id, usage=usage)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return success_response(data={"url": url})
+
+
+@router.post("/api/travel-notes/videos")
+async def upload_travel_note_video(
+    current_user: User = Depends(get_current_user),
+    file: UploadFile = File(...),
+):
+    try:
+        url = await save_uploaded_travel_note_video(file, user_id=current_user.id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return success_response(data={"url": url})

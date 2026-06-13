@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 
+import DiaryAnimationPreview from '../../components/diary/DiaryAnimationPreview.vue'
 import DiaryEditorHeader from '../../components/diary/DiaryEditorHeader.vue'
 import DiaryMetaForm from '../../components/diary/DiaryMetaForm.vue'
 import DiaryOutroBlock from '../../components/diary/DiaryOutroBlock.vue'
@@ -19,6 +20,7 @@ import {
 import { ensureAuthenticated } from '../../utils/auth-api'
 import { getCurrentPageUrl, openLoginPage } from '../../utils/auth-navigation'
 import { getAllSpots, type SpotItem } from '../../utils/spot-api'
+import type { AnimationSourcePhoto } from '../../utils/animation-preview'
 
 const editor = useDiaryEditor()
 const allSpots = ref<SpotItem[]>([])
@@ -32,6 +34,42 @@ const reviewCount = computed(() =>
 )
 
 const canPreview = computed(() => !loadingSpots.value)
+const animationSourcePhotos = computed<AnimationSourcePhoto[]>(() => {
+  const photos: AnimationSourcePhoto[] = []
+  const seen = new Set<string>()
+
+  function appendPhoto(photo: AnimationSourcePhoto) {
+    const src = photo.src.trim()
+    if (!src || seen.has(src)) {
+      return
+    }
+    seen.add(src)
+    photos.push({
+      ...photo,
+      src,
+    })
+  }
+
+  appendPhoto({
+    id: 'cover',
+    src: editor.draft.coverImage,
+    source: 'cover',
+  })
+
+  const orderedReviews = [...editor.draft.reviews].sort((left, right) => left.displayOrder - right.displayOrder)
+  orderedReviews.forEach((review) => {
+    review.images.forEach((image, imageIndex) => {
+      appendPhoto({
+        id: `${review.localId}-${imageIndex}`,
+        src: image,
+        source: 'review',
+        spotName: review.spotName || review.internalPointName || undefined,
+      })
+    })
+  })
+
+  return photos
+})
 
 async function loadSpots() {
   try {
@@ -280,6 +318,8 @@ onUnload(() => {
           @pick-cover="editor.chooseCoverImage"
           @remove-cover="editor.removeCoverImage"
         />
+
+        <DiaryAnimationPreview :source-photos="animationSourcePhotos" />
 
         <view class="section-head">
           <view>

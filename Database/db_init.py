@@ -37,7 +37,7 @@ CREATE_TRIGGER_NAME_RE = re.compile(
     r"CREATE\s+TRIGGER\s+`([^`]+)`",
     re.IGNORECASE,
 )
-AUTO_INCREMENT_ID_TABLES = ("User", "TravelNote", "TravelNoteLike", "SpotReview", "Token")
+AUTO_INCREMENT_ID_TABLES = ("User", "TravelNote", "TravelNoteLike", "TravelNoteRating", "SpotReview", "Token")
 
 
 TAGS_CANDIDATES = [
@@ -260,6 +260,9 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
         "intro": "这次把行程压缩到一天，从故宫一路走到天坛，再把傍晚留给长城，节奏很满，但每一站都值回票价。",
         "outro": "如果只给外地朋友推荐一条北京经典线路，我还是会选这条线，历史感、仪式感和城市尺度都很完整。",
+        "rating_avg": 4.7,
+        "rating_count": 15,
+        "view_count": 256,
         "created_at": "2026-05-01 09:00:00",
         "reviews": [
             {
@@ -308,6 +311,9 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
         "intro": "杭州这趟没有排满清单，只留了两个核心点位。白天在湖边慢慢绕，晚上再看灯光和水面的颜色变化，反而更轻松。",
         "outro": "西湖不是靠景点密度取胜，而是靠步行和停留。愿意放慢一点，体验会比赶场更好。",
+        "rating_avg": 4.5,
+        "rating_count": 12,
+        "view_count": 189,
         "created_at": "2026-05-02 16:00:00",
         "reviews": [
             {
@@ -344,6 +350,9 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
         "intro": "这一趟只安排了乌镇，没有硬塞周边景点。白天看水巷，夜里看灯和倒影，时间拉长以后，古镇的层次才会出来。",
         "outro": "乌镇适合住一晚，不然很难避开人潮。真正让我记住的不是某个机位，而是晚上的河面和慢下来的脚步。",
+        "rating_avg": 4.8,
+        "rating_count": 8,
+        "view_count": 142,
         "created_at": "2026-05-03 11:00:00",
         "reviews": [
             {
@@ -367,6 +376,9 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
         "intro": "这一段行程没有安排太多点位，只留给颐和园。湖面、长廊和远处山线把节奏自然放慢，比打卡式赶路舒服很多。",
         "outro": "北京并不只有宏大的历史轴线，像颐和园这种需要停下来看的地方，反而更容易让人记住。",
+        "rating_avg": 4.6,
+        "rating_count": 10,
+        "view_count": 178,
         "created_at": "2026-05-04 09:20:00",
         "reviews": [
             {
@@ -391,6 +403,9 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
         "intro": "苏州这次只挑了一个园林细看。与其追着几个点位赶，不如在园子里多绕几圈，才能看出借景和水面组织的妙处。",
         "outro": "拙政园最值得的不是某一张照片，而是走动过程中景框不断变化的节奏，这种层层展开的体验很难被压缩。",
+        "rating_avg": 4.9,
+        "rating_count": 6,
+        "view_count": 95,
         "created_at": "2026-05-04 14:00:00",
         "reviews": [
             {
@@ -415,6 +430,9 @@ SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
         "intro": "西安这次没有做复杂线路，只围绕一条最经典的城市体验展开：先看大雁塔，再回到城墙附近，把白天和夜色都留给老城。",
         "outro": "这类城市最适合步行串联，真正让体验完整的不是景点数量，而是从塔下到城墙的空间变化。",
+        "rating_avg": 4.4,
+        "rating_count": 9,
+        "view_count": 134,
         "created_at": "2026-05-05 10:30:00",
         "reviews": [
             {
@@ -446,6 +464,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
         "intro": "这是一条扩展种子线路，编号01，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号01线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.0,
+        "rating_count": 5,
+        "view_count": 67,
         "created_at": "2026-05-06 08:00:00",
         "reviews": [
             {
@@ -469,6 +490,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
         "intro": "这是一条扩展种子线路，编号02，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号02线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 3.8,
+        "rating_count": 4,
+        "view_count": 52,
         "created_at": "2026-05-06 10:00:00",
         "reviews": [
             {
@@ -492,6 +516,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
         "intro": "这是一条扩展种子线路，编号03，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号03线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.2,
+        "rating_count": 7,
+        "view_count": 89,
         "created_at": "2026-05-06 12:00:00",
         "reviews": [
             {
@@ -515,6 +542,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
         "intro": "这是一条扩展种子线路，编号04，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号04线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 3.5,
+        "rating_count": 3,
+        "view_count": 41,
         "created_at": "2026-05-06 14:00:00",
         "reviews": [
             {
@@ -538,6 +568,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
         "intro": "这是一条扩展种子线路，编号05，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号05线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.1,
+        "rating_count": 6,
+        "view_count": 73,
         "created_at": "2026-05-06 16:00:00",
         "reviews": [
             {
@@ -561,6 +594,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beijing%2C_Summer_Palace_%286170361562%29.jpg",
         "intro": "这是一条扩展种子线路，编号06，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号06线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 3.9,
+        "rating_count": 5,
+        "view_count": 58,
         "created_at": "2026-05-06 18:00:00",
         "reviews": [
             {
@@ -584,6 +620,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Humble_Administrator%27s_Garden%2C_Suzhou%2C_China_%2837825378061%29.jpg",
         "intro": "这是一条扩展种子线路，编号07，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号07线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.3,
+        "rating_count": 4,
+        "view_count": 45,
         "created_at": "2026-05-06 20:00:00",
         "reviews": [
             {
@@ -607,6 +646,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wild_Goose_Pagoda.jpg",
         "intro": "这是一条扩展种子线路，编号08，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号08线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 3.7,
+        "rating_count": 3,
+        "view_count": 37,
         "created_at": "2026-05-06 22:00:00",
         "reviews": [
             {
@@ -630,6 +672,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_-_Hangzhou%2C_China.jpg",
         "intro": "这是一条扩展种子线路，编号09，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号09线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.0,
+        "rating_count": 6,
+        "view_count": 62,
         "created_at": "2026-05-07 00:00:00",
         "reviews": [
             {
@@ -653,6 +698,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Forbidden_City_Beijing_Shenwumen_Gate.JPG",
         "intro": "这是一条扩展种子线路，编号10，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号10线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 3.6,
+        "rating_count": 4,
+        "view_count": 48,
         "created_at": "2026-05-07 02:00:00",
         "reviews": [
             {
@@ -676,6 +724,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests.jpg",
         "intro": "这是一条扩展种子线路，编号11，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号11线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.4,
+        "rating_count": 5,
+        "view_count": 55,
         "created_at": "2026-05-07 04:00:00",
         "reviews": [
             {
@@ -699,6 +750,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Badaling_Great_Wall_%286170369160%29.jpg",
         "intro": "这是一条扩展种子线路，编号12，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号12线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 3.8,
+        "rating_count": 4,
+        "view_count": 42,
         "created_at": "2026-05-07 06:00:00",
         "reviews": [
             {
@@ -722,6 +776,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/West_Lake_IMG_8793_leifeng_pagoda.jpg",
         "intro": "这是一条扩展种子线路，编号13，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
         "outro": "编号13线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
+        "rating_avg": 4.1,
+        "rating_count": 5,
+        "view_count": 51,
         "created_at": "2026-05-07 08:00:00",
         "reviews": [
             {
@@ -744,6 +801,9 @@ EXTRA_SEED_TRAVEL_NOTES = [
         "title": "扩展游记14：城市与景观半日线",
         "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wuzhen%2C_Watertown.jpg",
         "intro": "这是一条扩展种子线路，编号14，行程以步行为主，节奏偏慢，适合拍照和轻松打卡。",
+        "rating_avg": 4.2,
+        "rating_count": 6,
+        "view_count": 63,
         "outro": "编号14线路整体可在半天内完成，适合作为演示数据与推荐排序测试样本。",
         "created_at": "2026-05-07 10:00:00",
         "reviews": [
@@ -1890,6 +1950,9 @@ async def load_seed_travel_notes(db_url: str) -> tuple[int, int]:
                 "cover_image": note["cover_image"],
                 "intro": encode_text_to_binary(note["intro"]),
                 "outro": encode_text_to_binary(note["outro"]),
+                "rating_avg": note.get("rating_avg", 0.0),
+                "rating_count": note.get("rating_count", 0),
+                "view_count": note.get("view_count", 0),
                 "created_at": _parse_dt(note["created_at"]),
             }
         )
@@ -1919,15 +1982,18 @@ async def load_seed_travel_notes(db_url: str) -> tuple[int, int]:
             text(
                 """
                 INSERT INTO TravelNote
-                  (id, user_id, title, cover_image, intro, outro, created_at)
+                  (id, user_id, title, cover_image, intro, outro, rating_avg, rating_count, view_count, created_at)
                 VALUES
-                  (:id, :user_id, :title, :cover_image, :intro, :outro, :created_at)
+                  (:id, :user_id, :title, :cover_image, :intro, :outro, :rating_avg, :rating_count, :view_count, :created_at)
                 ON DUPLICATE KEY UPDATE
                   user_id = VALUES(user_id),
                   title = VALUES(title),
                   cover_image = VALUES(cover_image),
                   intro = VALUES(intro),
                   outro = VALUES(outro),
+                  rating_avg = VALUES(rating_avg),
+                  rating_count = VALUES(rating_count),
+                  view_count = VALUES(view_count),
                   created_at = VALUES(created_at)
                 """
             ),
@@ -2003,6 +2069,37 @@ async def load_seed_travel_notes(db_url: str) -> tuple[int, int]:
                     ),
                     {"spot_id": spot_id},
                 )
+
+        # 插入游记评分数据
+        rating_rows = []
+        for note in SEED_TRAVEL_NOTES:
+            if note.get("rating_count", 0) > 0:
+                # 为每个游记生成评分记录
+                for i in range(note["rating_count"]):
+                    user_id = (i % 13) + 1  # 循环使用用户ID
+                    rating_rows.append({
+                        "travel_note_id": note["id"],
+                        "user_id": user_id,
+                        "score": min(5, max(1, round(note["rating_avg"]))),  # 使用平均评分作为基准
+                        "created_at": _parse_dt(note["created_at"]),
+                        "updated_at": _parse_dt(note["created_at"]),
+                    })
+
+        if rating_rows:
+            await conn.execute(
+                text(
+                    """
+                    INSERT INTO TravelNoteRating
+                      (travel_note_id, user_id, score, created_at, updated_at)
+                    VALUES
+                      (:travel_note_id, :user_id, :score, :created_at, :updated_at)
+                    ON DUPLICATE KEY UPDATE
+                      score = VALUES(score),
+                      updated_at = VALUES(updated_at)
+                    """
+                ),
+                rating_rows,
+            )
 
     await db_engine.dispose()
     return len(note_rows), len(review_rows)

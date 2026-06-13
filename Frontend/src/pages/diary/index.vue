@@ -10,6 +10,7 @@ import {
   fetchPublicTravelNotesPage,
   likeTravelNote,
   PUBLIC_TRAVEL_NOTES_PAGE_SIZE,
+  searchTravelNotes,
   unlikeTravelNote,
   type TravelNoteSummary,
 } from '../../utils/diary-note'
@@ -51,6 +52,9 @@ const lastFeedToken = shallowRef(getAuthToken())
 
 const searchQuery = ref('')
 const searchActive = ref(false)
+const searchResultCards = ref<DiaryCard[]>([])
+const searching = shallowRef(false)
+const fulltextMode = shallowRef(false)
 
 const tabs: TabItem[] = [
   { key: 'home', text: '首页', icon: '/static/icons/home.svg', iconActive: '/static/icons/home-active.svg', active: false, path: '/pages/index/index' },
@@ -65,21 +69,48 @@ const profileInitial = computed(() => {
 })
 
 const allCards = computed(() => {
-  if (!searchQuery.value) {
-    return [...publishedCards.value]
+  if (searchActive.value && searchQuery.value.trim()) {
+    return [...searchResultCards.value]
   }
-  const q = searchQuery.value.toLowerCase()
-  return publishedCards.value.filter(
-    (card) =>
-      card.title.toLowerCase().includes(q) ||
-      card.author.toLowerCase().includes(q)
-  )
+  return [...publishedCards.value]
 })
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+
+async function doSearch(keyword: string) {
+  if (!keyword.trim()) {
+    searchResultCards.value = []
+    return
+  }
+
+  searching.value = true
+
+  try {
+    const result = await searchTravelNotes(keyword, 1, 50)
+    searchResultCards.value = result.items.map((note, index) => buildPublishedCard(note, index))
+  } catch (error) {
+    searchResultCards.value = []
+    const message = error instanceof Error ? error.message : '搜索失败'
+    uni.showToast({ title: message, icon: 'none' })
+  } finally {
+    searching.value = false
+  }
+}
+
+function onSearchInput() {
+  if (searchTimer) {
+    clearTimeout(searchTimer)
+  }
+  searchTimer = setTimeout(() => {
+    void doSearch(searchQuery.value)
+  }, 300)
+}
 
 function toggleSearch() {
   searchActive.value = !searchActive.value
   if (!searchActive.value) {
     searchQuery.value = ''
+    searchResultCards.value = []
   }
 }
 
@@ -484,11 +515,12 @@ onShow(() => {
         <view class="header-actions">
           <!-- 展开式输入框 -->
           <view class="search-expansion" :class="{ 'is-expanded': searchActive }">
-            <input 
-              class="search-input" 
-              v-model="searchQuery" 
-              placeholder="搜索游记/用户" 
-              confirm-type="search" 
+            <input
+              class="search-input"
+              v-model="searchQuery"
+              placeholder="搜索游记"
+              confirm-type="search"
+              @input="onSearchInput"
             />
           </view>
 
@@ -510,10 +542,10 @@ onShow(() => {
       class="content-scroll"
       :show-scrollbar="false"
       lower-threshold="260"
-      refresher-enabled
+      :refresher-enabled="!(searchActive && searchQuery.trim())"
       :refresher-triggered="refreshingPublishedCards"
       @refresherrefresh="handlePullRefresh"
-      @scrolltolower="loadMorePublishedCards"
+      @scrolltolower="(searchActive && searchQuery.trim()) ? undefined : loadMorePublishedCards"
     >
       <view class="feed-shell">
         <view v-if="allCards.length" class="waterfall">
@@ -596,7 +628,7 @@ onShow(() => {
 
         <view v-if="allCards.length" class="feed-more-state">
           <text class="feed-more-text">
-            {{ loadingMorePublishedCards ? '正在加载更多游记' : hasMorePublishedCards ? `继续下滑加载更多（共${totalPublishedCount}条）` : '已经到底了' }}
+            {{ searching ? '正在搜索...' : searchActive && searchQuery.trim() ? `搜索到 ${searchResultCards.length} 条结果` : loadingMorePublishedCards ? '正在加载更多游记' : hasMorePublishedCards ? `继续下滑加载更多（共${totalPublishedCount}条）` : '已经到底了' }}
           </text>
         </view>
 

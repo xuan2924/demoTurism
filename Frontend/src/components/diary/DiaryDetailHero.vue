@@ -12,17 +12,52 @@ interface Props {
   likeCount: number
   likedByMe: boolean
   likeSubmitting?: boolean
+  ratingAvg?: number
+  ratingCount?: number
+  viewCount?: number
+  myRating?: number
+  ratingSubmitting?: boolean
 }
 
 interface Emits {
   (e: 'back'): void
   (e: 'toggle-like'): void
+  (e: 'rate', score: number): void
+  (e: 'cancel-rating'): void
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  ratingAvg: 0,
+  ratingCount: 0,
+  viewCount: 0,
+  myRating: 0,
+  ratingSubmitting: false,
+})
 const emit = defineEmits<Emits>()
 
 const fallbackBackground = computed(() => createMockCoverGradient(props.title))
+
+const ratingStars = computed(() => {
+  const stars = []
+  for (let i = 1; i <= 5; i++) {
+    stars.push({
+      value: i,
+      active: i <= (props.myRating || 0),
+    })
+  }
+  return stars
+})
+
+function handleRateStar(score: number) {
+  if (props.previewMode || props.ratingSubmitting) {
+    return
+  }
+  if (!props.myRating || props.myRating !== score) {
+    emit('rate', score)
+  } else {
+    emit('cancel-rating')
+  }
+}
 </script>
 
 <template>
@@ -42,6 +77,16 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
 
       <view class="hero-copy">
         <text class="hero-title">{{ title }}</text>
+        <view class="hero-stats">
+          <view v-if="viewCount > 0" class="hero-stat">
+            <text class="hero-stat-value">{{ viewCount }}</text>
+            <text class="hero-stat-label">浏览</text>
+          </view>
+          <view v-if="ratingCount > 0" class="hero-stat">
+            <text class="hero-stat-value">{{ ratingAvg.toFixed(1) }}</text>
+            <text class="hero-stat-label">评分</text>
+          </view>
+        </view>
         <view class="hero-meta">
           <view class="hero-meta-copy">
             <text class="hero-meta-text">{{ authorName }}</text>
@@ -61,6 +106,21 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
             />
             <text class="hero-like-text">{{ likeCount }}</text>
           </view>
+        </view>
+        <view v-if="!previewMode" class="hero-rating">
+          <text class="hero-rating-label">我的评分</text>
+          <view class="hero-rating-stars">
+            <view
+              v-for="star in ratingStars"
+              :key="star.value"
+              class="hero-rating-star"
+              :class="{ active: star.active, disabled: ratingSubmitting }"
+              @click.stop="handleRateStar(star.value)"
+            >
+              <text class="hero-rating-star-text">{{ star.active ? '★' : '☆' }}</text>
+            </view>
+          </view>
+          <text v-if="myRating > 0" class="hero-rating-hint">再次点击取消评分</text>
         </view>
       </view>
     </view>
@@ -148,8 +208,34 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
   text-shadow: 0 10rpx 24rpx rgba(5, 12, 24, 0.46);
 }
 
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-top: 12rpx;
+}
+
+.hero-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+
+.hero-stat-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: rgba(248, 251, 255, 0.98);
+  text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
+}
+
+.hero-stat-label {
+  font-size: 20rpx;
+  color: rgba(242, 248, 255, 0.78);
+  text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
+}
+
 .hero-meta {
-  margin-top: 16rpx;
+  margin-top: 12rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -192,6 +278,49 @@ const fallbackBackground = computed(() => createMockCoverGradient(props.title))
 .hero-like-text {
   font-size: 22rpx;
   color: rgba(248, 251, 255, 0.98);
+  text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
+}
+
+.hero-rating {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.hero-rating-label {
+  font-size: 22rpx;
+  color: rgba(242, 248, 255, 0.78);
+  text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
+}
+
+.hero-rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.hero-rating-star {
+  padding: 4rpx;
+}
+
+.hero-rating-star.disabled {
+  opacity: 0.72;
+}
+
+.hero-rating-star-text {
+  font-size: 36rpx;
+  color: rgba(242, 248, 255, 0.48);
+  text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
+}
+
+.hero-rating-star.active .hero-rating-star-text {
+  color: #ffd700;
+}
+
+.hero-rating-hint {
+  font-size: 18rpx;
+  color: rgba(242, 248, 255, 0.58);
   text-shadow: 0 4rpx 14rpx rgba(5, 12, 24, 0.34);
 }
 </style>

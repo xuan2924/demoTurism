@@ -49,6 +49,10 @@ export interface TravelNoteDetail {
   authorName: string
   likeCount: number
   likedByMe: boolean
+  ratingAvg: number
+  ratingCount: number
+  viewCount: number
+  myRating: number
   createdAt: string
   reviews: SpotReviewDraft[]
 }
@@ -57,6 +61,13 @@ export interface TravelNoteLikeState {
   noteId: string
   likeCount: number
   likedByMe: boolean
+}
+
+export interface TravelNoteRatingState {
+  noteId: string
+  ratingAvg: number
+  ratingCount: number
+  myRating: number
 }
 
 export interface DiaryAiReviewRequest {
@@ -100,6 +111,10 @@ interface TravelNoteDetailApi {
   createdAt: string
   likeCount?: number
   likedByMe?: boolean
+  ratingAvg?: number
+  ratingCount?: number
+  viewCount?: number
+  myRating?: number
   reviews: TravelNoteReviewApi[]
 }
 
@@ -118,6 +133,13 @@ interface TravelNoteLikeStateApi {
   noteId: number
   likeCount: number
   likedByMe: boolean
+}
+
+interface TravelNoteRatingStateApi {
+  noteId: number
+  ratingAvg: number
+  ratingCount: number
+  myRating: number
 }
 
 interface TravelNoteListApi {
@@ -269,6 +291,10 @@ export function buildTravelNoteDetailFromDraft(
     authorName: options.authorName,
     likeCount: 0,
     likedByMe: false,
+    ratingAvg: 0,
+    ratingCount: 0,
+    viewCount: 0,
+    myRating: 0,
     createdAt: options.createdAt ?? new Date().toISOString(),
     reviews: cloneReviews(draft.reviews),
   }
@@ -367,6 +393,10 @@ function mapTravelNoteDetailFromApi(note: TravelNoteDetailApi): TravelNoteDetail
     authorName: note.author?.nickname || '旅行用户',
     likeCount: normalizeLikeCount(note.likeCount),
     likedByMe: Boolean(note.likedByMe),
+    ratingAvg: typeof note.ratingAvg === 'number' ? note.ratingAvg : 0,
+    ratingCount: typeof note.ratingCount === 'number' ? note.ratingCount : 0,
+    viewCount: typeof note.viewCount === 'number' ? note.viewCount : 0,
+    myRating: typeof note.myRating === 'number' ? note.myRating : 0,
     createdAt: note.createdAt,
     reviews: (note.reviews || []).map((review) => mapTravelNoteReviewFromApi(review)),
   }
@@ -390,6 +420,15 @@ function mapTravelNoteLikeStateFromApi(payload: TravelNoteLikeStateApi): TravelN
     noteId: String(payload.noteId),
     likeCount: normalizeLikeCount(payload.likeCount),
     likedByMe: Boolean(payload.likedByMe),
+  }
+}
+
+function mapTravelNoteRatingStateFromApi(payload: TravelNoteRatingStateApi): TravelNoteRatingState {
+  return {
+    noteId: String(payload.noteId),
+    ratingAvg: typeof payload.ratingAvg === 'number' ? payload.ratingAvg : 0,
+    ratingCount: typeof payload.ratingCount === 'number' ? payload.ratingCount : 0,
+    myRating: typeof payload.myRating === 'number' ? payload.myRating : 0,
   }
 }
 
@@ -659,6 +698,55 @@ export async function unlikeTravelNote(noteId: string): Promise<TravelNoteLikeSt
   return mapTravelNoteLikeStateFromApi(res.data)
 }
 
+export async function rateTravelNote(noteId: string, score: number): Promise<TravelNoteRatingState> {
+  const normalizedNoteId = Number(noteId)
+  if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
+    throw new Error('游记不存在')
+  }
+
+  if (!Number.isInteger(score) || score < 1 || score > 5) {
+    throw new Error('评分必须是1-5之间的整数')
+  }
+
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('未登录无法评分')
+  }
+  const res = await request<TravelNoteRatingStateApi>(`/api/travel-notes/${normalizedNoteId}/ratings`, {
+    method: 'POST',
+    token,
+    data: { score },
+  })
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '评分失败')
+  }
+
+  return mapTravelNoteRatingStateFromApi(res.data)
+}
+
+export async function deleteTravelNoteRating(noteId: string): Promise<TravelNoteRatingState> {
+  const normalizedNoteId = Number(noteId)
+  if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
+    throw new Error('游记不存在')
+  }
+
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error('未登录无法取消评分')
+  }
+  const res = await request<TravelNoteRatingStateApi>(`/api/travel-notes/${normalizedNoteId}/ratings`, {
+    method: 'DELETE',
+    token,
+  })
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '取消评分失败')
+  }
+
+  return mapTravelNoteRatingStateFromApi(res.data)
+}
+
 export async function deleteTravelNote(noteId: string): Promise<void> {
   const normalizedNoteId = Number(noteId)
   if (!Number.isInteger(normalizedNoteId) || normalizedNoteId <= 0) {
@@ -674,5 +762,88 @@ export async function deleteTravelNote(noteId: string): Promise<void> {
   if (res.code !== 200 || !res.data?.deleted) {
     handleUnauthorized(res.code)
     throw new Error(res.message || '删除游记失败')
+  }
+}
+
+export interface TravelNoteSearchResult {
+  keyword: string
+  page: number
+  pageSize: number
+  total: number
+  items: TravelNoteSummary[]
+}
+
+interface TravelNoteSearchApi {
+  keyword: string
+  page: number
+  pageSize: number
+  total: number
+  items: TravelNoteSummaryApi[]
+}
+
+interface SpotTravelNotesApi {
+  spotId: number
+  page: number
+  pageSize: number
+  total: number
+  items: TravelNoteSummaryApi[]
+}
+
+export async function searchTravelNotes(
+  keyword: string,
+  page: number = 1,
+  pageSize: number = 10,
+): Promise<TravelNoteSearchResult> {
+  if (!keyword || !keyword.trim()) {
+    throw new Error('请输入搜索关键词')
+  }
+
+  const token = getOptionalToken()
+  const res = await request<TravelNoteSearchApi>('/api/travel-notes/search', {
+    method: 'GET',
+    data: { keyword: keyword.trim(), page, pageSize },
+    token: token || undefined,
+  })
+
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '搜索失败')
+  }
+
+  return {
+    keyword: res.data.keyword,
+    page: res.data.page,
+    pageSize: res.data.pageSize,
+    total: res.data.total,
+    items: (res.data.items || []).map((item) => mapTravelNoteSummaryFromApi(item)),
+  }
+}
+
+export async function fetchTravelNotesBySpot(
+  spotId: number,
+  page: number = 1,
+  pageSize: number = 10,
+): Promise<TravelNotePage> {
+  if (!Number.isInteger(spotId) || spotId <= 0) {
+    throw new Error('景点不存在')
+  }
+
+  const token = getOptionalToken()
+  const res = await request<SpotTravelNotesApi>(`/api/spots/${spotId}/travel-notes`, {
+    method: 'GET',
+    data: { page, pageSize },
+    token: token || undefined,
+  })
+
+  if (res.code !== 200 || !res.data) {
+    handleUnauthorized(res.code)
+    throw new Error(res.message || '获取景点游记失败')
+  }
+
+  return {
+    page: res.data.page,
+    pageSize: res.data.pageSize,
+    total: res.data.total,
+    items: (res.data.items || []).map((item) => mapTravelNoteSummaryFromApi(item)),
   }
 }

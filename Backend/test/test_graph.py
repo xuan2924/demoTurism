@@ -155,11 +155,12 @@ class TestEdgeValues:
         assert isinstance(walk_duration, int)
         assert walk_duration >= 0
 
-    def test_walk_duration_within_20pct_of_base(self):
+    def test_walk_duration_within_ideal_speed_range(self):
         g = _build_graph(_two_node_data())
         edge: Edge = g.adj[1][0]
         walk_duration = edge.duration_for("walk")
-        assert math.floor(edge.weight * 0.2) <= walk_duration <= math.ceil(edge.weight * 2.0)
+        # 理想速度 1.4，拥挤度 ∈ [0.3, 1.0]，真实速度 ∈ [0.42, 1.4]
+        assert math.floor(edge.weight / 1.4) <= walk_duration <= math.ceil(edge.weight / 0.42)
 
     def test_bidirectional_weights_equal(self):
         g = _build_graph(_two_node_data())
@@ -184,7 +185,8 @@ class TestEdgeValues:
         assert edge.duration_for("walk") >= 0
         bike_duration = edge.duration_for("bike")
         assert bike_duration > 0
-        assert round(edge.weight / 5.0) <= bike_duration <= round(edge.weight / 2.0)
+        # bike 理想速度 ∈ [2.0, 5.0]，拥挤度 ∈ [0.3, 1.0]，真实速度 ∈ [0.6, 5.0]
+        assert round(edge.weight / 5.0) <= bike_duration <= round(edge.weight / 0.6)
 
     def test_footway_with_bicycle_yes_supports_bike(self):
         g = _build_graph(_two_node_data(extra_tags={"bicycle": "yes"}))
@@ -198,4 +200,6 @@ class TestEdgeValues:
         assert edge.supports("walk")
         assert edge.supports("ebike")
         assert not edge.supports("bike")
-        assert edge.duration_for("ebike") == max(1, round(edge.weight / 5.0))
+        # ebike 理想速度 5.0，拥挤度 ∈ [0.3, 1.0]，真实速度 ∈ [1.5, 5.0]
+        ebike_duration = edge.duration_for("ebike")
+        assert round(edge.weight / 5.0) <= ebike_duration <= round(edge.weight / 1.5)

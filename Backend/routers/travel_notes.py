@@ -10,12 +10,16 @@ from Backend.config.db_config import get_db
 from Backend.crud.travel_notes import (
     create_travel_note,
     delete_travel_note_for_user,
+    delete_travel_note_rating,
     get_travel_note_detail,
     like_travel_note,
     list_liked_travel_notes,
     list_public_travel_notes,
     list_spot_reviews,
+    list_travel_notes_by_spot,
     list_user_travel_notes,
+    rate_travel_note,
+    search_travel_notes,
     unlike_travel_note,
 )
 from Backend.model.user import User
@@ -62,6 +66,10 @@ class TravelNoteAiGenerateReq(BaseModel):
     title: str = Field(default="", max_length=100)
     intro: str = Field(default="", max_length=2000)
     reviews: list[TravelNoteAiReviewReq] = Field(min_length=1, max_length=30)
+
+
+class TravelNoteRatingReq(BaseModel):
+    score: int = Field(ge=1, le=5)
 
 
 def _normalize_non_empty(value: str, field_name: str) -> str:
@@ -241,6 +249,20 @@ async def get_public_travel_notes(
     return success_response(data=data)
 
 
+@router.get("/api/travel-notes/search")
+async def search_travel_notes_by_keyword(
+    keyword: str = Query(..., min_length=1, max_length=100),
+    page: int = Query(1, gt=0),
+    pageSize: int = Query(10, gt=0, le=50),
+    current_user: User | None = Depends(get_optional_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """全文检索旅游日记"""
+    current_user_id = current_user.id if current_user else None
+    data = await search_travel_notes(db, keyword, page, pageSize, current_user_id)
+    return success_response(data=data)
+
+
 @router.get("/api/travel-notes/{note_id}")
 async def get_note_detail(
     note_id: int = Path(..., gt=0),
@@ -277,6 +299,33 @@ async def unlike_note(
     return success_response(data=data)
 
 
+@router.post("/api/travel-notes/{note_id}/ratings")
+async def rate_note(
+    req: TravelNoteRatingReq,
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """对游记进行评分"""
+    data = await rate_travel_note(db, note_id, current_user, req.score)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在")
+    return success_response(data=data)
+
+
+@router.delete("/api/travel-notes/{note_id}/ratings")
+async def delete_note_rating(
+    note_id: int = Path(..., gt=0),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """取消游记评分"""
+    data = await delete_travel_note_rating(db, note_id, current_user)
+    if data is None:
+        raise HTTPException(status_code=404, detail="游记不存在或未评分")
+    return success_response(data=data)
+
+
 @router.get("/api/spots/{spot_id}/reviews")
 async def get_spot_review_list(
     spot_id: int = Path(..., gt=0),
@@ -285,6 +334,22 @@ async def get_spot_review_list(
     db: AsyncSession = Depends(get_db),
 ):
     data = await list_spot_reviews(db, spot_id, page, pageSize)
+    if data is None:
+        raise HTTPException(status_code=404, detail="景点不存在")
+    return success_response(data=data)
+
+
+@router.get("/api/spots/{spot_id}/travel-notes")
+async def get_spot_travel_notes(
+    spot_id: int = Path(..., gt=0),
+    page: int = Query(1, gt=0),
+    pageSize: int = Query(10, gt=0, le=50),
+    current_user: User | None = Depends(get_optional_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """按目的地搜索旅游日记，根据热度和评分排序"""
+    current_user_id = current_user.id if current_user else None
+    data = await list_travel_notes_by_spot(db, spot_id, page, pageSize, current_user_id)
     if data is None:
         raise HTTPException(status_code=404, detail="景点不存在")
     return success_response(data=data)

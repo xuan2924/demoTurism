@@ -41,7 +41,7 @@ const pinyinCollator = typeof Intl !== 'undefined'
   ? new Intl.Collator('zh-CN-u-co-pinyin')
   : null
 
-type NamedElement = Extract<OverpassJson['elements'][number], { type: 'node' | 'way' }>
+type NamedElement = Extract<OverpassJson['elements'][number], { type: 'node' | 'way' | 'relation' }>
 
 function historyKey(spotName: string): string {
   return `internalSpotHistory_${spotName || 'default'}`
@@ -59,7 +59,8 @@ function shouldIncludeInternalElement(element: NamedElement): boolean {
     return false
   }
 
-  return element.type === 'node'
+  // 有 name 的 node/way/relation 都保留（排除无意义的纯几何元素）
+  return true
 }
 
 export function getInternalSpotInitial(name: string): string {
@@ -86,8 +87,15 @@ export function getInternalSpotInitial(name: string): string {
 }
 
 export function getInternalSpots(osm: OverpassJson): InternalSpotItem[] {
-  const items = osm.elements
-    .filter((element): element is NamedElement => element.type !== 'relation')
+  // 预构建 node 坐标索引，用于 way/relation 坐标计算
+  const nodeCoords = new Map<number, { lat: number; lon: number }>()
+  for (const el of osm.elements) {
+    if (el.type === 'node') {
+      nodeCoords.set(el.id, { lat: el.lat, lon: el.lon })
+    }
+  }
+
+  const items = (osm.elements as NamedElement[])
     .filter(shouldIncludeInternalElement)
     .map((element) => {
       let lat: number | undefined
@@ -96,12 +104,29 @@ export function getInternalSpots(osm: OverpassJson): InternalSpotItem[] {
         lat = element.lat
         lon = element.lon
       } else if (element.type === 'way' && element.nodes && element.nodes.length > 0) {
-        // we just use the first node's lat/lon if we can find it in osm.elements,
-        // to be precise we should build a lookup, but for simplicity let's find the first node
-        const firstNode = osm.elements.find((e) => e.type === 'node' && e.id === element.nodes![0])
-        if (firstNode && firstNode.type === 'node') {
-          lat = firstNode.lat
-          lon = firstNode.lon
+        const first = nodeCoords.get(element.nodes[0])
+        if (first) {
+          lat = first.lat
+          lon = first.lon
+        }
+      } else if (element.type === 'relation' && element.members) {
+        // 收集所有成员 node 的坐标，计算质心
+        const coords: Array<{ lat: number; lon: number }> = []
+        for (const member of element.members) {
+          if (member.type === 'node') {
+            const c = nodeCoords.get(member.ref)
+            if (c) coords.push(c)
+          } else if (member.type === 'way') {
+            const way = osm.elements.find((e) => e.type === 'way' && e.id === member.ref) as { type: 'way'; nodes?: number[] } | undefined
+            if (way?.nodes) {
+              const c = nodeCoords.get(way.nodes[0])
+              if (c) coords.push(c)
+            }
+          }
+        }
+        if (coords.length > 0) {
+          lat = coords.reduce((s, c) => s + c.lat, 0) / coords.length
+          lon = coords.reduce((s, c) => s + c.lon, 0) / coords.length
         }
       }
       return {

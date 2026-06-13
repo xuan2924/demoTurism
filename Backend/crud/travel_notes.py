@@ -6,8 +6,9 @@ from sqlalchemy import bindparam, case, delete, desc, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from Backend.model.navigation import Navigation
-from Backend.model.travel_note import SpotReview, TravelNote, TravelNoteLike
+from Backend.model.travel_note import SpotReview, TravelNote, TravelNoteLike, TravelNoteRating
 from Backend.model.user import User
+from Backend.utils.huffman import decode_text_from_binary
 
 
 def _utcnow_naive() -> datetime:
@@ -46,6 +47,10 @@ def _serialize_travel_note_detail(
     reviews: list[dict],
     like_count: int,
     liked_by_me: bool,
+    rating_avg: float = 0.0,
+    rating_count: int = 0,
+    view_count: int = 0,
+    my_rating: int = 0,
 ) -> dict:
     return {
         "id": note.id,
@@ -57,6 +62,10 @@ def _serialize_travel_note_detail(
         "createdAt": note.created_at,
         "likeCount": like_count,
         "likedByMe": liked_by_me,
+        "ratingAvg": rating_avg,
+        "ratingCount": rating_count,
+        "viewCount": view_count,
+        "myRating": my_rating,
         "reviews": reviews,
     }
 
@@ -70,6 +79,9 @@ def _serialize_travel_note_summary(
     spot_count: int,
     like_count: int,
     liked_by_me: bool,
+    rating_avg: float = 0.0,
+    rating_count: int = 0,
+    view_count: int = 0,
     author_user_id: int | None = None,
     author_nickname: str | None = None,
 ) -> dict:
@@ -81,6 +93,9 @@ def _serialize_travel_note_summary(
         "createdAt": created_at,
         "likeCount": like_count,
         "likedByMe": liked_by_me,
+        "ratingAvg": rating_avg,
+        "ratingCount": rating_count,
+        "viewCount": view_count,
     }
     if author_user_id is not None and author_nickname is not None:
         payload["author"] = _serialize_author(author_user_id, author_nickname)
@@ -260,6 +275,10 @@ async def create_travel_note(db: AsyncSession, current_user: User, payload: dict
         reviews=serialized_reviews,
         like_count=0,
         liked_by_me=False,
+        rating_avg=0.0,
+        rating_count=0,
+        view_count=0,
+        my_rating=0,
     )
 
 
@@ -285,6 +304,9 @@ async def list_user_travel_notes(
             TravelNote.title,
             TravelNote.cover_image,
             TravelNote.created_at,
+            TravelNote.rating_avg,
+            TravelNote.rating_count,
+            TravelNote.view_count,
             func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
             func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
         )
@@ -316,6 +338,9 @@ async def list_user_travel_notes(
                 current_user_id is not None
                 and getattr(row, "liked_travel_note_id", None) is not None
             ),
+            rating_avg=float(row.rating_avg),
+            rating_count=row.rating_count,
+            view_count=row.view_count,
         )
         for row in result.all()
     ]
@@ -349,6 +374,9 @@ async def list_liked_travel_notes(
             TravelNote.title,
             TravelNote.cover_image,
             TravelNote.created_at,
+            TravelNote.rating_avg,
+            TravelNote.rating_count,
+            TravelNote.view_count,
             User.id.label("author_user_id"),
             User.nickname.label("author_nickname"),
             func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
@@ -384,6 +412,9 @@ async def list_liked_travel_notes(
                 current_user_id is not None
                 and getattr(row, "liked_travel_note_id", None) is not None
             ),
+            rating_avg=float(row.rating_avg),
+            rating_count=row.rating_count,
+            view_count=row.view_count,
             author_user_id=row.author_user_id,
             author_nickname=row.author_nickname,
         )
@@ -418,6 +449,9 @@ async def list_public_travel_notes(
         TravelNote.title,
         TravelNote.cover_image,
         TravelNote.created_at,
+        TravelNote.rating_avg,
+        TravelNote.rating_count,
+        TravelNote.view_count,
         User.id.label("author_user_id"),
         User.nickname.label("author_nickname"),
         func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
@@ -440,7 +474,8 @@ async def list_public_travel_notes(
         order_by_columns.append(matching_tag_expression.desc())
     order_by_columns.extend(
         [
-            like_count_expression.desc(),
+            desc(TravelNote.view_count),  # 热度（浏览量）
+            desc(TravelNote.rating_avg),  # 评分
             desc(TravelNote.created_at),
             desc(TravelNote.id),
         ]
@@ -467,6 +502,9 @@ async def list_public_travel_notes(
                 current_user_id is not None
                 and getattr(row, "liked_travel_note_id", None) is not None
             ),
+            rating_avg=float(row.rating_avg),
+            rating_count=row.rating_count,
+            view_count=row.view_count,
             author_user_id=row.author_user_id,
             author_nickname=row.author_nickname,
         )
@@ -494,6 +532,9 @@ async def get_travel_note_detail(
     if row is None:
         return None
 
+    # 增加浏览量
+    await increment_travel_note_view_count(db, note_id)
+
     review_result = await db.execute(
         select(SpotReview, Navigation.name.label("spot_name"))
         .join(Navigation, Navigation.id == SpotReview.spot_id)
@@ -506,6 +547,8 @@ async def get_travel_note_detail(
     ]
 
     like_state = await get_travel_note_like_state(db, note_id, current_user_id, check_note_exists=False)
+    rating_state = await get_travel_note_rating_state(db, note_id, current_user_id, check_note_exists=False)
+
     return _serialize_travel_note_detail(
         row.TravelNote,
         author_user_id=row.author_user_id,
@@ -513,6 +556,10 @@ async def get_travel_note_detail(
         reviews=reviews,
         like_count=like_state["likeCount"],
         liked_by_me=like_state["likedByMe"],
+        rating_avg=rating_state["ratingAvg"],
+        rating_count=rating_state["ratingCount"],
+        view_count=row.TravelNote.view_count,
+        my_rating=rating_state["myRating"],
     )
 
 
@@ -583,6 +630,142 @@ async def unlike_travel_note(db: AsyncSession, note_id: int, current_user: User)
     return await get_travel_note_like_state(db, note_id, current_user.id, check_note_exists=False)
 
 
+async def get_travel_note_rating_state(
+    db: AsyncSession,
+    note_id: int,
+    current_user_id: int | None = None,
+    *,
+    check_note_exists: bool = True,
+) -> dict | None:
+    if check_note_exists and not await _travel_note_exists(db, note_id):
+        return None
+
+    note_result = await db.execute(
+        select(TravelNote.rating_avg, TravelNote.rating_count).where(TravelNote.id == note_id)
+    )
+    note_row = note_result.first()
+    if note_row is None:
+        return None
+
+    rating_avg = float(note_row.rating_avg)
+    rating_count = int(note_row.rating_count)
+
+    my_rating = 0
+    if current_user_id is not None:
+        rating_result = await db.execute(
+            select(TravelNoteRating.score).where(
+                TravelNoteRating.travel_note_id == note_id,
+                TravelNoteRating.user_id == current_user_id,
+            )
+        )
+        rating_row = rating_result.scalar_one_or_none()
+        if rating_row is not None:
+            my_rating = int(rating_row)
+
+    return {
+        "noteId": note_id,
+        "ratingAvg": rating_avg,
+        "ratingCount": rating_count,
+        "myRating": my_rating,
+    }
+
+
+async def rate_travel_note(db: AsyncSession, note_id: int, current_user: User, score: int) -> dict | None:
+    if not await _travel_note_exists(db, note_id):
+        return None
+
+    now = _utcnow_naive()
+
+    # 使用 INSERT ... ON DUPLICATE KEY UPDATE 实现插入或更新
+    await db.execute(
+        text(
+            """
+            INSERT INTO TravelNoteRating (travel_note_id, user_id, score, created_at, updated_at)
+            VALUES (:travel_note_id, :user_id, :score, :now, :now)
+            ON DUPLICATE KEY UPDATE score = :score, updated_at = :now
+            """
+        ),
+        {
+            "travel_note_id": note_id,
+            "user_id": current_user.id,
+            "score": score,
+            "now": now,
+        },
+    )
+
+    # 重新计算平均评分
+    avg_result = await db.execute(
+        select(func.avg(TravelNoteRating.score), func.count(TravelNoteRating.id))
+        .where(TravelNoteRating.travel_note_id == note_id)
+    )
+    avg_row = avg_result.one()
+    new_avg = float(avg_row[0]) if avg_row[0] is not None else 0.0
+    new_count = int(avg_row[1])
+
+    # 更新 TravelNote 表
+    await db.execute(
+        text(
+            """
+            UPDATE TravelNote SET rating_avg = :rating_avg, rating_count = :rating_count
+            WHERE id = :note_id
+            """
+        ),
+        {"rating_avg": round(new_avg, 1), "rating_count": new_count, "note_id": note_id},
+    )
+
+    await db.flush()
+    return await get_travel_note_rating_state(db, note_id, current_user.id, check_note_exists=False)
+
+
+async def delete_travel_note_rating(db: AsyncSession, note_id: int, current_user: User) -> dict | None:
+    if not await _travel_note_exists(db, note_id):
+        return None
+
+    result = await db.execute(
+        delete(TravelNoteRating).where(
+            TravelNoteRating.travel_note_id == note_id,
+            TravelNoteRating.user_id == current_user.id,
+        )
+    )
+    if result.rowcount == 0:
+        return None
+
+    # 重新计算平均评分
+    avg_result = await db.execute(
+        select(func.avg(TravelNoteRating.score), func.count(TravelNoteRating.id))
+        .where(TravelNoteRating.travel_note_id == note_id)
+    )
+    avg_row = avg_result.one()
+    new_avg = float(avg_row[0]) if avg_row[0] is not None else 0.0
+    new_count = int(avg_row[1])
+
+    # 更新 TravelNote 表
+    await db.execute(
+        text(
+            """
+            UPDATE TravelNote SET rating_avg = :rating_avg, rating_count = :rating_count
+            WHERE id = :note_id
+            """
+        ),
+        {"rating_avg": round(new_avg, 1), "rating_count": new_count, "note_id": note_id},
+    )
+
+    await db.flush()
+    return await get_travel_note_rating_state(db, note_id, current_user.id, check_note_exists=False)
+
+
+async def increment_travel_note_view_count(db: AsyncSession, note_id: int) -> None:
+    await db.execute(
+        text(
+            """
+            UPDATE TravelNote SET view_count = view_count + 1 WHERE id = :note_id
+            """
+        ),
+        {"note_id": note_id},
+    )
+    await db.flush()
+
+
 async def list_spot_reviews(db: AsyncSession, spot_id: int, page: int, page_size: int) -> dict | None:
     spot_exists_result = await db.execute(
         select(Navigation.id).where(Navigation.id == spot_id)
@@ -632,6 +815,265 @@ async def list_spot_reviews(db: AsyncSession, spot_id: int, page: int, page_size
 
     return {
         "spotId": spot_id,
+        "page": page,
+        "pageSize": page_size,
+        "total": total,
+        "items": items,
+    }
+
+
+async def list_travel_notes_by_spot(
+    db: AsyncSession,
+    spot_id: int,
+    page: int,
+    page_size: int,
+    current_user_id: int | None = None,
+) -> dict | None:
+    """按目的地搜索旅游日记，根据热度（点赞数）和游记评分排序"""
+    # 检查景点是否存在
+    spot_exists_result = await db.execute(
+        select(Navigation.id).where(Navigation.id == spot_id)
+    )
+    if spot_exists_result.scalar_one_or_none() is None:
+        return None
+
+    # 构建子查询
+    spot_count_subquery = _build_spot_count_subquery()
+    like_count_subquery = _build_like_count_subquery()
+    liked_note_subquery = _build_liked_note_subquery(current_user_id)
+
+    # 统计总数
+    total_result = await db.execute(
+        select(func.count(func.distinct(SpotReview.travel_note_id)))
+        .where(SpotReview.spot_id == spot_id)
+    )
+    total = total_result.scalar_one()
+
+    # 查询包含该景点的游记，使用游记本身的评分
+    stmt = (
+        select(
+            TravelNote.id,
+            TravelNote.title,
+            TravelNote.cover_image,
+            TravelNote.created_at,
+            TravelNote.rating_avg,
+            TravelNote.rating_count,
+            TravelNote.view_count,
+            User.id.label("author_user_id"),
+            User.nickname.label("author_nickname"),
+            func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
+        )
+        .join(SpotReview, SpotReview.travel_note_id == TravelNote.id)
+        .join(User, User.id == TravelNote.user_id)
+        .outerjoin(spot_count_subquery, spot_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(like_count_subquery, like_count_subquery.c.travel_note_id == TravelNote.id)
+        .where(SpotReview.spot_id == spot_id)
+        .group_by(TravelNote.id)
+        .order_by(
+            desc(TravelNote.view_count),  # 热度（浏览量）
+            desc(TravelNote.rating_avg),  # 评分
+            desc(TravelNote.created_at),
+        )
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+
+    if liked_note_subquery is not None:
+        stmt = stmt.add_columns(liked_note_subquery.c.liked_travel_note_id).outerjoin(
+            liked_note_subquery,
+            liked_note_subquery.c.liked_travel_note_id == TravelNote.id,
+        )
+
+    result = await db.execute(stmt)
+
+    items = [
+        _serialize_travel_note_summary(
+            note_id=row.id,
+            title=row.title,
+            cover_image=row.cover_image,
+            created_at=row.created_at,
+            spot_count=row.spot_count,
+            like_count=row.like_count,
+            liked_by_me=bool(
+                current_user_id is not None
+                and getattr(row, "liked_travel_note_id", None) is not None
+            ),
+            rating_avg=float(row.rating_avg),
+            rating_count=row.rating_count,
+            view_count=row.view_count,
+            author_user_id=row.author_user_id,
+            author_nickname=row.author_nickname,
+        )
+        for row in result.all()
+    ]
+    return {
+        "spotId": spot_id,
+        "page": page,
+        "pageSize": page_size,
+        "total": total,
+        "items": items,
+    }
+
+
+def _build_text_search_score(keyword: str) -> int:
+    """计算文本相关性分数（简单的关键词匹配）"""
+    keyword_lower = keyword.lower()
+    return keyword_lower
+
+
+def _match_text(text: str, keyword: str) -> bool:
+    """检查文本是否包含关键词（不区分大小写）"""
+    return keyword.lower() in text.lower()
+
+
+def _calculate_relevance_score(text: str, keyword: str) -> float:
+    """计算文本与关键词的相关性分数（基于BM25思想简化版）"""
+    text_lower = text.lower()
+    keyword_lower = keyword.lower()
+
+    # 完全匹配
+    if keyword_lower in text_lower:
+        # 计算关键词出现次数
+        count = text_lower.count(keyword_lower)
+        # 关键词长度占比
+        ratio = len(keyword_lower) / len(text_lower) if text_lower else 0
+        return count * (1 + ratio)
+
+    return 0.0
+
+
+async def search_travel_notes(
+    db: AsyncSession,
+    keyword: str,
+    page: int,
+    page_size: int,
+    current_user_id: int | None = None,
+) -> dict:
+    """全文检索旅游日记（解压Huffman后搜索）"""
+    spot_count_subquery = _build_spot_count_subquery()
+    like_count_subquery = _build_like_count_subquery()
+    liked_note_subquery = _build_liked_note_subquery(current_user_id)
+
+    # 获取所有游记（需要解压后搜索，无法在SQL层面完成）
+    stmt = (
+        select(
+            TravelNote.id,
+            TravelNote.title,
+            TravelNote.cover_image,
+            TravelNote.created_at,
+            TravelNote.intro,
+            TravelNote.outro,
+            TravelNote.rating_avg,
+            TravelNote.rating_count,
+            TravelNote.view_count,
+            User.id.label("author_user_id"),
+            User.nickname.label("author_nickname"),
+            func.coalesce(spot_count_subquery.c.spot_count, 0).label("spot_count"),
+            func.coalesce(like_count_subquery.c.like_count, 0).label("like_count"),
+        )
+        .join(User, User.id == TravelNote.user_id)
+        .outerjoin(spot_count_subquery, spot_count_subquery.c.travel_note_id == TravelNote.id)
+        .outerjoin(like_count_subquery, like_count_subquery.c.travel_note_id == TravelNote.id)
+    )
+
+    if liked_note_subquery is not None:
+        stmt = stmt.add_columns(liked_note_subquery.c.liked_travel_note_id).outerjoin(
+            liked_note_subquery,
+            liked_note_subquery.c.liked_travel_note_id == TravelNote.id,
+        )
+
+    result = await db.execute(stmt)
+    all_notes = result.all()
+
+    # 解压并搜索
+    matched_notes = []
+    for row in all_notes:
+        # 检查标题
+        title_match = _match_text(row.title, keyword)
+
+        # 检查作者名
+        author_match = _match_text(row.author_nickname, keyword)
+
+        # 解压并检查intro
+        intro_text = decode_text_from_binary(row.intro)
+        intro_match = _match_text(intro_text, keyword)
+
+        # 解压并检查outro
+        outro_text = decode_text_from_binary(row.outro)
+        outro_match = _match_text(outro_text, keyword)
+
+        # 获取该游记的所有review内容和景点名称
+        review_result = await db.execute(
+            select(SpotReview.content, Navigation.name.label("spot_name"))
+            .join(Navigation, Navigation.id == SpotReview.spot_id)
+            .where(SpotReview.travel_note_id == row.id)
+        )
+        review_rows = review_result.all()
+        review_contents = [decode_text_from_binary(r.content) for r in review_rows]
+        spot_names = [r.spot_name for r in review_rows]
+
+        # 检查review内容
+        review_match = any(_match_text(content, keyword) for content in review_contents)
+
+        # 检查目的地名称
+        spot_match = any(_match_text(name, keyword) for name in spot_names)
+
+        # 如果任何字段匹配
+        if title_match or author_match or intro_match or outro_match or review_match or spot_match:
+            # 计算相关性分数
+            relevance = 0.0
+            if title_match:
+                relevance += _calculate_relevance_score(row.title, keyword) * 2  # 标题权重更高
+            if author_match:
+                relevance += _calculate_relevance_score(row.author_nickname, keyword) * 1.5  # 作者名权重
+            if spot_match:
+                relevance += 3.0  # 目的地名称匹配加高分
+            if intro_match:
+                relevance += _calculate_relevance_score(intro_text, keyword)
+            if outro_match:
+                relevance += _calculate_relevance_score(outro_text, keyword)
+            for content in review_contents:
+                relevance += _calculate_relevance_score(content, keyword)
+
+            matched_notes.append({
+                "row": row,
+                "relevance": relevance,
+                "liked_by_me": bool(
+                    current_user_id is not None
+                    and getattr(row, "liked_travel_note_id", None) is not None
+                ),
+            })
+
+    # 按相关性排序，然后按热度排序
+    matched_notes.sort(key=lambda x: (x["relevance"], x["row"].like_count), reverse=True)
+
+    # 分页
+    total = len(matched_notes)
+    start = (page - 1) * page_size
+    end = start + page_size
+    paginated_notes = matched_notes[start:end]
+
+    items = [
+        _serialize_travel_note_summary(
+            note_id=note["row"].id,
+            title=note["row"].title,
+            cover_image=note["row"].cover_image,
+            created_at=note["row"].created_at,
+            spot_count=note["row"].spot_count,
+            like_count=note["row"].like_count,
+            liked_by_me=note["liked_by_me"],
+            rating_avg=float(note["row"].rating_avg),
+            rating_count=note["row"].rating_count,
+            view_count=note["row"].view_count,
+            author_user_id=note["row"].author_user_id,
+            author_nickname=note["row"].author_nickname,
+        )
+        for note in paginated_notes
+    ]
+
+    return {
+        "keyword": keyword,
         "page": page,
         "pageSize": page_size,
         "total": total,

@@ -24,6 +24,7 @@ class TravelNote(Base):
     cover_image: Mapped[str | None] = mapped_column(String(255), nullable=True, default=None)
     intro: Mapped[bytes] = mapped_column(MEDIUMBLOB, nullable=False)
     outro: Mapped[bytes] = mapped_column(MEDIUMBLOB, nullable=False)
+    outro_video: Mapped[str | None] = mapped_column(String(255), nullable=True, default=None)
     rating_avg: Mapped[float] = mapped_column(DECIMAL(2, 1), nullable=False, server_default="0.0")
     rating_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     view_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")

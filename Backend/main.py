@@ -17,8 +17,10 @@ from .utils.exception_handlers import register_exception_handlers
 
 app = FastAPI()
 COMMENT_IMAGE_DIR = Path(__file__).resolve().parents[1] / "Database" / "comment-img"
+COMMENT_VIDEO_DIR = Path(__file__).resolve().parents[1] / "Database" / "comment-video"
 SPOT_IMAGE_DIR = Path(__file__).resolve().parents[1] / "Data" / "img"
 COMMENT_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+COMMENT_VIDEO_DIR.mkdir(parents=True, exist_ok=True)
 SPOT_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 register_exception_handlers(app)
@@ -42,6 +44,7 @@ app.include_router(travel_notes.router, tags=["travel-notes"])
 app.include_router(trips.router, tags=["trips"])
 app.include_router(agent.router, tags=["agent"])
 app.mount("/comment-img", StaticFiles(directory=str(COMMENT_IMAGE_DIR)), name="comment-img")
+app.mount("/comment-video", StaticFiles(directory=str(COMMENT_VIDEO_DIR)), name="comment-video")
 app.mount("/img", StaticFiles(directory=str(SPOT_IMAGE_DIR)), name="img")
 
 

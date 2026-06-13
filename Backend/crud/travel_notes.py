@@ -59,6 +59,7 @@ def _serialize_travel_note_detail(
         "coverImage": note.cover_image,
         "intro": note.get_intro_text(),
         "outro": note.get_outro_text(),
+        "outroVideo": note.outro_video or "",
         "createdAt": note.created_at,
         "likeCount": like_count,
         "likedByMe": liked_by_me,
@@ -237,6 +238,7 @@ async def create_travel_note(db: AsyncSession, current_user: User, payload: dict
         user_id=current_user.id,
         title=payload["title"].strip(),
         cover_image=payload["coverImage"].strip(),
+        outro_video=(payload.get("outroVideo") or "").strip() or None,
         created_at=now,
     )
     note.set_intro_text(payload["intro"].strip())

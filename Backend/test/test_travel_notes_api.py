@@ -84,6 +84,52 @@ async def test_upload_travel_note_image_requires_auth():
 
 
 @pytest.mark.asyncio
+async def test_upload_travel_note_video_returns_mp4_url():
+    current_user = _make_user()
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch(
+            "Backend.routers.travel_notes.save_uploaded_travel_note_video",
+            return_value="/comment-video/20260613182000-10001-1.mp4",
+            create=True,
+        ) as mock_save,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/travel-notes/videos",
+                headers={"Authorization": "valid-token"},
+                files={"file": ("outro.mp4", b"fake-video-bytes", "video/mp4")},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["url"] == "/comment-video/20260613182000-10001-1.mp4"
+    mock_save.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_upload_travel_note_video_rejects_non_mp4():
+    current_user = _make_user()
+
+    with patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/travel-notes/videos",
+                headers={"Authorization": "valid-token"},
+                files={"file": ("outro.mov", b"fake-video-bytes", "video/quicktime")},
+            )
+
+    assert resp.status_code == 400
+    body = resp.json()
+    assert body["code"] == 400
+    assert "mp4" in body["message"].lower()
+
+
+@pytest.mark.asyncio
 async def test_create_travel_note_returns_detail_payload():
     current_user = _make_user()
     created_note = {
@@ -93,6 +139,7 @@ async def test_create_travel_note_returns_detail_payload():
         "coverImage": "/comment-img/20260506182000-10001-1.jpg",
         "intro": "Intro",
         "outro": "Outro",
+        "outroVideo": "/comment-video/20260613182000-10001-1.mp4",
         "createdAt": "2026-05-06T18:20:00Z",
         "reviews": [
             {
@@ -114,6 +161,7 @@ async def test_create_travel_note_returns_detail_payload():
         "coverImage": "/comment-img/20260506182000-10001-1.jpg",
         "intro": "Intro",
         "outro": "Outro",
+        "outroVideo": "/comment-video/20260613182000-10001-1.mp4",
         "reviews": [
             {
                 "spotId": 101,
@@ -141,8 +189,10 @@ async def test_create_travel_note_returns_detail_payload():
     body = resp.json()
     assert body["code"] == 200
     assert body["data"]["intro"] == "Intro"
+    assert body["data"]["outroVideo"] == "/comment-video/20260613182000-10001-1.mp4"
     assert body["data"]["reviews"][0]["content"] == "First section"
     mock_create.assert_awaited_once()
+    assert mock_create.await_args.args[2]["outroVideo"] == "/comment-video/20260613182000-10001-1.mp4"
 
 
 @pytest.mark.asyncio

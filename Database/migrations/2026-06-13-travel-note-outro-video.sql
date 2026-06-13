@@ -1,0 +1,2 @@
+ALTER TABLE `TravelNote`
+  ADD COLUMN `outro_video` VARCHAR(255) NULL DEFAULT NULL AFTER `outro`;

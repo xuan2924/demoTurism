@@ -321,6 +321,7 @@ function buildDiaryDraft(): TravelNoteDraft | null {
     coverImage: '',
     intro: '',
     outro: '',
+    outroVideo: '',
     reviews,
   }
 }

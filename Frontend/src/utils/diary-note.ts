@@ -1,5 +1,6 @@
 import { buildApiUrl } from './api-base'
 import { clearAuthSession, getAuthToken, type ApiResponse } from './auth-api'
+import { shouldUploadDiaryVideo } from './diary-video.js'
 
 export interface SpotReviewDraft {
   localId: string
@@ -19,6 +20,7 @@ export interface TravelNoteDraft {
   coverImage: string
   intro: string
   outro: string
+  outroVideo: string
   reviews: SpotReviewDraft[]
 }
 
@@ -46,6 +48,7 @@ export interface TravelNoteDetail {
   coverImage: string
   intro: string
   outro: string
+  outroVideo: string
   authorName: string
   likeCount: number
   likedByMe: boolean
@@ -107,6 +110,7 @@ interface TravelNoteDetailApi {
   coverImage: string
   intro: string
   outro: string
+  outroVideo?: string
   author: TravelNoteAuthorApi
   createdAt: string
   likeCount?: number
@@ -150,6 +154,10 @@ interface TravelNoteListApi {
 }
 
 interface UploadDiaryImageApi {
+  url: string
+}
+
+interface UploadDiaryVideoApi {
   url: string
 }
 
@@ -206,7 +214,7 @@ function createLocalId(prefix: string): string {
 }
 
 function isServerMediaPath(path: string): boolean {
-  return path.startsWith('/comment-img/')
+  return path.startsWith('/comment-img/') || path.startsWith('/comment-video/')
 }
 
 function resolveDiaryMediaUrl(path: string): string {
@@ -270,6 +278,7 @@ export function cloneTravelNoteDraft(draft: TravelNoteDraft): TravelNoteDraft {
     coverImage: draft.coverImage,
     intro: draft.intro,
     outro: draft.outro,
+    outroVideo: draft.outroVideo || '',
     reviews: cloneReviews(draft.reviews),
   }
 }
@@ -288,6 +297,7 @@ export function buildTravelNoteDetailFromDraft(
     coverImage: draft.coverImage,
     intro: draft.intro.trim(),
     outro: draft.outro.trim(),
+    outroVideo: draft.outroVideo,
     authorName: options.authorName,
     likeCount: 0,
     likedByMe: false,
@@ -390,6 +400,7 @@ function mapTravelNoteDetailFromApi(note: TravelNoteDetailApi): TravelNoteDetail
     coverImage: resolveDiaryMediaUrl(note.coverImage),
     intro: note.intro,
     outro: note.outro,
+    outroVideo: resolveDiaryMediaUrl(note.outroVideo ?? ''),
     authorName: note.author?.nickname || '旅行用户',
     likeCount: normalizeLikeCount(note.likeCount),
     likedByMe: Boolean(note.likedByMe),
@@ -478,11 +489,45 @@ async function uploadDiaryImage(filePath: string, usage: 'cover' | 'review'): Pr
   })
 }
 
+async function uploadDiaryVideo(filePath: string): Promise<string> {
+  const token = ensureToken()
+
+  return new Promise((resolve, reject) => {
+    uni.uploadFile({
+      url: buildApiUrl('/api/travel-notes/videos'),
+      filePath,
+      name: 'file',
+      header: { Authorization: token },
+      success: (response) => {
+        try {
+          const parsed = JSON.parse(response.data) as ApiResponse<UploadDiaryVideoApi>
+          if (parsed.code !== 200 || !parsed.data?.url) {
+            handleUnauthorized(parsed.code)
+            reject(new Error(parsed.message || '视频上传失败'))
+            return
+          }
+          resolve(parsed.data.url)
+        } catch {
+          reject(new Error('视频上传失败'))
+        }
+      },
+      fail: () => reject(new Error('视频上传失败')),
+    })
+  })
+}
+
 async function uploadIfNeeded(path: string, usage: 'cover' | 'review'): Promise<string> {
   if (!path || isServerMediaPath(path) || /^https?:\/\//.test(path)) {
     return path
   }
   return uploadDiaryImage(path, usage)
+}
+
+async function uploadVideoIfNeeded(path: string): Promise<string> {
+  if (!shouldUploadDiaryVideo(path)) {
+    return path
+  }
+  return uploadDiaryVideo(path)
 }
 
 async function uploadDraftAssets(draft: TravelNoteDraft): Promise<TravelNoteDraft> {
@@ -496,6 +541,8 @@ async function uploadDraftAssets(draft: TravelNoteDraft): Promise<TravelNoteDraf
     }
     review.images = nextImages
   }
+
+  nextDraft.outroVideo = await uploadVideoIfNeeded(nextDraft.outroVideo)
 
   return nextDraft
 }
@@ -549,6 +596,7 @@ export async function publishDiaryNote(draft: TravelNoteDraft): Promise<TravelNo
       coverImage: uploadedDraft.coverImage,
       intro: uploadedDraft.intro.trim(),
       outro: uploadedDraft.outro.trim(),
+      outroVideo: uploadedDraft.outroVideo,
       reviews: uploadedDraft.reviews.map((review) => ({
         spotId: review.spotId,
         navigationId: review.navigationId ?? review.spotId,

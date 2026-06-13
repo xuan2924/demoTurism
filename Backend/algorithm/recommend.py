@@ -5,6 +5,7 @@ from typing import TypedDict
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from Backend.algorithms.heap import MinHeap
 from Backend.model.navigation import Navigation
 
 
@@ -116,8 +117,18 @@ async def get_recommend_ranking_spots(
             }
         )
 
-    ranked_spots.sort(key=_build_recommendation_sort_key, reverse=True)
-    return ranked_spots[:top_k]
+    heap = MinHeap(capacity=top_k)
+    for spot in ranked_spots:
+        key = _build_recommendation_sort_key(spot)
+        # MinHeap 按第一个元素排序，用 key 元组作为分数
+        # 为保证 Top-K 正确性，需要将 tuple 转为可比较的单一数值
+        # 这里用 (matchingTagCount, popularity_score, rating_avg) 组合
+        score = key[0] * 1e15 + key[1] * 1e8 + key[2] * 1e5
+        heap.push((score, spot))
+
+    # MinHeap.to_sorted_list 返回升序，需要反转得到降序
+    sorted_items = heap.to_sorted_list(desc=True)
+    return [item for _, item in sorted_items]
 
 
 async def get_recommended_spots(

@@ -121,9 +121,15 @@ CREATE TABLE IF NOT EXISTS `TravelNote` (
   `cover_image` VARCHAR(255) NULL DEFAULT NULL,
   `intro` MEDIUMBLOB NOT NULL,
   `outro` MEDIUMBLOB NOT NULL,
+  `rating_avg` DECIMAL(2,1) NOT NULL DEFAULT 0.0,
+  `rating_count` INT NOT NULL DEFAULT 0,
+  `view_count` INT NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_travel_note_user_created` (`user_id`, `created_at`),
+  CHECK (`rating_avg` >= 0.0 AND `rating_avg` <= 5.0),
+  CHECK (`rating_count` >= 0),
+  CHECK (`view_count` >= 0),
   CONSTRAINT `fk_travel_note_user_id`
     FOREIGN KEY (`user_id`) REFERENCES `User`(`id`)
     ON UPDATE CASCADE
@@ -144,6 +150,28 @@ CREATE TABLE IF NOT EXISTS `TravelNoteLike` (
     ON UPDATE CASCADE
     ON DELETE CASCADE,
   CONSTRAINT `fk_travel_note_like_user_id`
+    FOREIGN KEY (`user_id`) REFERENCES `User`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `TravelNoteRating` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `travel_note_id` BIGINT NOT NULL,
+  `user_id` BIGINT NOT NULL,
+  `score` INT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_travel_note_rating_note_user` (`travel_note_id`, `user_id`),
+  KEY `idx_travel_note_rating_note` (`travel_note_id`),
+  KEY `idx_travel_note_rating_user` (`user_id`),
+  CHECK (`score` >= 1 AND `score` <= 5),
+  CONSTRAINT `fk_travel_note_rating_note_id`
+    FOREIGN KEY (`travel_note_id`) REFERENCES `TravelNote`(`id`)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CONSTRAINT `fk_travel_note_rating_user_id`
     FOREIGN KEY (`user_id`) REFERENCES `User`(`id`)
     ON UPDATE CASCADE
     ON DELETE CASCADE

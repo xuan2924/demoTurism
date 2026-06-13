@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import math
 import random
-import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Iterable, Literal, Union, cast
@@ -45,6 +44,10 @@ BIKE_HIGH_SPEED_MIN = 3.5
 BIKE_HIGH_SPEED_MAX = 5.0
 BIKE_LOW_SPEED_PROBABILITY = 0.35
 EBIKE_SPEED_METRES_PER_SECOND = 5.0
+
+# 理想速度（m/s），真实速度 = 理想速度 × 拥挤度（拥挤度 ∈ (0.3, 1.0]）
+WALK_IDEAL_SPEED = 1.4   # ≈ 5 km/h
+BIKE_IDEAL_SPEED = 4.0   # ≈ 14.4 km/h
 
 
 # ---------------------------------------------------------------------------
@@ -212,20 +215,23 @@ def _durations_for_modes(
     walk_duration: int,
     modes: frozenset[TransportMode],
     rng: random.Random,
+    crowdedness: float,
 ) -> dict[TransportMode, int]:
     durations: dict[TransportMode, int] = {}
     if "walk" in modes:
         durations["walk"] = walk_duration
     if "bike" in modes:
-        durations["bike"] = _duration_from_speed(distance, _sample_bike_speed(rng))
+        bike_speed = _sample_bike_speed(rng) * crowdedness
+        durations["bike"] = _duration_from_speed(distance, bike_speed)
     if "ebike" in modes:
-        durations["ebike"] = _duration_from_speed(distance, EBIKE_SPEED_METRES_PER_SECOND)
+        ebike_speed = EBIKE_SPEED_METRES_PER_SECOND * crowdedness
+        durations["ebike"] = _duration_from_speed(distance, ebike_speed)
     return durations
 
 
 def _build_graph(data: dict, navigation_id: Union[int, str, None] = None) -> Graph:
     g = Graph()
-    rng = random.Random(time.time_ns())
+    rng = random.Random(hash(str(navigation_id)) if navigation_id is not None else 0)
 
     elements: list[dict] = data.get("elements", [])
 
@@ -260,7 +266,8 @@ def _build_graph(data: dict, navigation_id: Union[int, str, None] = None) -> Gra
             dist = _haversine(a.lat, a.lon, b.lat, b.lon)
 
             if oneway == "-1":
-                t = round(dist * rng.uniform(0.2, 2))
+                crowdedness = rng.uniform(0.3, 1.0)
+                t = _duration_from_speed(dist, WALK_IDEAL_SPEED * crowdedness)
                 g.add_edge(
                     b_id,
                     a_id,
@@ -268,10 +275,11 @@ def _build_graph(data: dict, navigation_id: Union[int, str, None] = None) -> Gra
                     t,
                     tags,
                     modes=modes,
-                    durations=_durations_for_modes(dist, t, modes, rng),
+                    durations=_durations_for_modes(dist, t, modes, rng, crowdedness),
                 )
             elif oneway == "yes":
-                t = round(dist * rng.uniform(0.2, 2))
+                crowdedness = rng.uniform(0.3, 1.0)
+                t = _duration_from_speed(dist, WALK_IDEAL_SPEED * crowdedness)
                 g.add_edge(
                     a_id,
                     b_id,
@@ -279,11 +287,13 @@ def _build_graph(data: dict, navigation_id: Union[int, str, None] = None) -> Gra
                     t,
                     tags,
                     modes=modes,
-                    durations=_durations_for_modes(dist, t, modes, rng),
+                    durations=_durations_for_modes(dist, t, modes, rng, crowdedness),
                 )
             else:
-                t_ab = round(dist * rng.uniform(0.2, 2))
-                t_ba = round(dist * rng.uniform(0.2, 2))
+                crowdedness_ab = rng.uniform(0.3, 1.0)
+                crowdedness_ba = rng.uniform(0.3, 1.0)
+                t_ab = _duration_from_speed(dist, WALK_IDEAL_SPEED * crowdedness_ab)
+                t_ba = _duration_from_speed(dist, WALK_IDEAL_SPEED * crowdedness_ba)
                 g.add_edge(
                     a_id,
                     b_id,
@@ -291,7 +301,7 @@ def _build_graph(data: dict, navigation_id: Union[int, str, None] = None) -> Gra
                     t_ab,
                     tags,
                     modes=modes,
-                    durations=_durations_for_modes(dist, t_ab, modes, rng),
+                    durations=_durations_for_modes(dist, t_ab, modes, rng, crowdedness_ab),
                 )
                 g.add_edge(
                     b_id,
@@ -300,7 +310,7 @@ def _build_graph(data: dict, navigation_id: Union[int, str, None] = None) -> Gra
                     t_ba,
                     tags,
                     modes=modes,
-                    durations=_durations_for_modes(dist, t_ba, modes, rng),
+                    durations=_durations_for_modes(dist, t_ba, modes, rng, crowdedness_ba),
                 )
 
     return g

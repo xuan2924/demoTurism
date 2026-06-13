@@ -8,9 +8,11 @@ import { getAuthToken, getCurrentUserFromStorage } from '../../utils/auth-api'
 import {
   buildTravelNoteDetailFromDraft,
   createSpotReviewDraft,
+  deleteTravelNoteRating,
   fetchTravelNoteDetail,
   likeTravelNote,
   loadDiaryPreviewDraft,
+  rateTravelNote,
   unlikeTravelNote,
   type TravelNoteDetail,
 } from '../../utils/diary-note'
@@ -18,6 +20,7 @@ import {
 const note = shallowRef<TravelNoteDetail | null>(null)
 const previewMode = shallowRef(false)
 const likeSubmitting = shallowRef(false)
+const ratingSubmitting = shallowRef(false)
 
 const createdAtLabel = computed(() => {
   const createdAt = note.value?.createdAt
@@ -161,6 +164,118 @@ async function handleToggleLike() {
   }
 }
 
+async function handleRate(score: number) {
+  if (!note.value || previewMode.value || ratingSubmitting.value) {
+    return
+  }
+  if (!getAuthToken()) {
+    uni.showToast({
+      title: '未登录无法评分',
+      icon: 'none',
+    })
+    return
+  }
+
+  const current = note.value
+  const previousMyRating = current.myRating
+  const previousRatingAvg = current.ratingAvg
+  const previousRatingCount = current.ratingCount
+
+  // 乐观更新
+  const newRatingCount = previousMyRating > 0 ? previousRatingCount : previousRatingCount + 1
+  const newRatingAvg = newRatingCount > 0
+    ? ((previousRatingAvg * previousRatingCount - previousMyRating + score) / newRatingCount)
+    : score
+
+  note.value = {
+    ...current,
+    myRating: score,
+    ratingAvg: Math.round(newRatingAvg * 10) / 10,
+    ratingCount: newRatingCount,
+  }
+  ratingSubmitting.value = true
+
+  try {
+    const nextState = await rateTravelNote(current.id, score)
+    note.value = {
+      ...current,
+      myRating: nextState.myRating,
+      ratingAvg: nextState.ratingAvg,
+      ratingCount: nextState.ratingCount,
+    }
+  } catch (error) {
+    note.value = {
+      ...current,
+      myRating: previousMyRating,
+      ratingAvg: previousRatingAvg,
+      ratingCount: previousRatingCount,
+    }
+    const message = error instanceof Error ? error.message : '评分操作失败'
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+  } finally {
+    ratingSubmitting.value = false
+  }
+}
+
+async function handleCancelRating() {
+  if (!note.value || previewMode.value || ratingSubmitting.value) {
+    return
+  }
+  if (!getAuthToken()) {
+    uni.showToast({
+      title: '未登录无法取消评分',
+      icon: 'none',
+    })
+    return
+  }
+
+  const current = note.value
+  const previousMyRating = current.myRating
+  const previousRatingAvg = current.ratingAvg
+  const previousRatingCount = current.ratingCount
+
+  // 乐观更新
+  const newRatingCount = Math.max(previousRatingCount - 1, 0)
+  const newRatingAvg = newRatingCount > 0
+    ? ((previousRatingAvg * previousRatingCount - previousMyRating) / newRatingCount)
+    : 0
+
+  note.value = {
+    ...current,
+    myRating: 0,
+    ratingAvg: Math.round(newRatingAvg * 10) / 10,
+    ratingCount: newRatingCount,
+  }
+  ratingSubmitting.value = true
+
+  try {
+    const nextState = await deleteTravelNoteRating(current.id)
+    note.value = {
+      ...current,
+      myRating: nextState.myRating,
+      ratingAvg: nextState.ratingAvg,
+      ratingCount: nextState.ratingCount,
+    }
+  } catch (error) {
+    note.value = {
+      ...current,
+      myRating: previousMyRating,
+      ratingAvg: previousRatingAvg,
+      ratingCount: previousRatingCount,
+    }
+    const message = error instanceof Error ? error.message : '取消评分失败'
+    uni.showToast({
+      title: message,
+      icon: 'none',
+    })
+  } finally {
+    ratingSubmitting.value = false
+  }
+}
+
 onLoad((options) => {
   const normalizedOptions = (options ?? {}) as Record<string, string | undefined>
 
@@ -208,8 +323,15 @@ onLoad((options) => {
           :like-count="note.likeCount"
           :liked-by-me="note.likedByMe"
           :like-submitting="likeSubmitting"
+          :rating-avg="note.ratingAvg"
+          :rating-count="note.ratingCount"
+          :view-count="note.viewCount"
+          :my-rating="note.myRating"
+          :rating-submitting="ratingSubmitting"
           @back="goBack"
           @toggle-like="handleToggleLike"
+          @rate="handleRate"
+          @cancel-rating="handleCancelRating"
         />
 
         <view v-if="note" class="page-content">

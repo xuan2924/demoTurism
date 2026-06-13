@@ -594,3 +594,366 @@ async def test_delete_my_travel_note_returns_deleted_true():
     assert body["code"] == 200
     assert body["data"] == {"id": 3001, "deleted": True}
     mock_delete.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_list_spot_travel_notes_returns_sorted_items():
+    """测试按目的地搜索旅游日记，根据热度（浏览量）和评分排序"""
+    list_payload = {
+        "spotId": 101,
+        "page": 1,
+        "pageSize": 10,
+        "total": 2,
+        "items": [
+            {
+                "id": 3001,
+                "title": "北京一日游",
+                "coverImage": "/comment-img/cover1.jpg",
+                "spotCount": 3,
+                "createdAt": "2026-05-06T18:20:00Z",
+                "likeCount": 15,
+                "likedByMe": False,
+                "ratingAvg": 4.5,
+                "ratingCount": 10,
+                "viewCount": 200,
+                "author": {"userId": 10001, "nickname": "user-1"},
+            },
+            {
+                "id": 3002,
+                "title": "故宫游记",
+                "coverImage": "/comment-img/cover2.jpg",
+                "spotCount": 2,
+                "createdAt": "2026-05-05T10:00:00Z",
+                "likeCount": 8,
+                "likedByMe": True,
+                "ratingAvg": 4.0,
+                "ratingCount": 5,
+                "viewCount": 100,
+                "author": {"userId": 10002, "nickname": "user-2"},
+            },
+        ],
+    }
+
+    with patch("Backend.routers.travel_notes.list_travel_notes_by_spot", return_value=list_payload) as mock_list:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/spots/101/travel-notes",
+                params={"page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["spotId"] == 101
+    assert body["data"]["total"] == 2
+    assert len(body["data"]["items"]) == 2
+    assert body["data"]["items"][0]["viewCount"] == 200  # 按浏览量排序
+    assert body["data"]["items"][0]["ratingAvg"] == 4.5
+    assert body["data"]["items"][1]["likedByMe"] is True
+    mock_list.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_list_spot_travel_notes_with_auth_returns_liked_by_me():
+    """测试带认证的按目的地搜索"""
+    current_user = _make_user()
+    list_payload = {
+        "spotId": 101,
+        "page": 1,
+        "pageSize": 10,
+        "total": 1,
+        "items": [
+            {
+                "id": 3001,
+                "title": "北京一日游",
+                "coverImage": "/comment-img/cover1.jpg",
+                "spotCount": 3,
+                "createdAt": "2026-05-06T18:20:00Z",
+                "likeCount": 15,
+                "likedByMe": True,
+                "author": {"userId": 10001, "nickname": "user-1"},
+            }
+        ],
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.list_travel_notes_by_spot", return_value=list_payload) as mock_list,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/spots/101/travel-notes",
+                headers={"Authorization": "valid-token"},
+                params={"page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["items"][0]["likedByMe"] is True
+    mock_list.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_list_spot_travel_notes_returns_404_for_invalid_spot():
+    """测试景点不存在时返回404"""
+    with patch("Backend.routers.travel_notes.list_travel_notes_by_spot", return_value=None) as mock_list:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/spots/999/travel-notes",
+                params={"page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert body["data"] is None
+    mock_list.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_search_travel_notes_returns_matched_items():
+    """测试全文检索旅游日记"""
+    search_payload = {
+        "keyword": "Beijing",
+        "page": 1,
+        "pageSize": 10,
+        "total": 2,
+        "items": [
+            {
+                "id": 3001,
+                "title": "One day in Beijing",
+                "coverImage": "/comment-img/cover1.jpg",
+                "spotCount": 3,
+                "createdAt": "2026-05-06T18:20:00Z",
+                "likeCount": 15,
+                "likedByMe": False,
+                "author": {"userId": 10001, "nickname": "user-1"},
+            },
+            {
+                "id": 3002,
+                "title": "Beijing travel note",
+                "coverImage": "/comment-img/cover2.jpg",
+                "spotCount": 2,
+                "createdAt": "2026-05-05T10:00:00Z",
+                "likeCount": 8,
+                "likedByMe": False,
+                "author": {"userId": 10002, "nickname": "user-2"},
+            },
+        ],
+    }
+
+    with patch("Backend.routers.travel_notes.search_travel_notes", return_value=search_payload) as mock_search:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/travel-notes/search",
+                params={"keyword": "Beijing", "page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["keyword"] == "Beijing"
+    assert body["data"]["total"] == 2
+    assert len(body["data"]["items"]) == 2
+    mock_search.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_search_travel_notes_with_auth_returns_liked_by_me():
+    """测试带认证的全文检索"""
+    current_user = _make_user()
+    search_payload = {
+        "keyword": "Forbidden",
+        "page": 1,
+        "pageSize": 10,
+        "total": 1,
+        "items": [
+            {
+                "id": 3002,
+                "title": "Forbidden City tour",
+                "coverImage": "/comment-img/cover2.jpg",
+                "spotCount": 2,
+                "createdAt": "2026-05-05T10:00:00Z",
+                "likeCount": 8,
+                "likedByMe": True,
+                "author": {"userId": 10002, "nickname": "user-2"},
+            }
+        ],
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.search_travel_notes", return_value=search_payload) as mock_search,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/travel-notes/search",
+                headers={"Authorization": "valid-token"},
+                params={"keyword": "Forbidden", "page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["items"][0]["likedByMe"] is True
+    mock_search.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_search_travel_notes_returns_empty_for_no_match():
+    """测试无匹配时返回空列表"""
+    search_payload = {
+        "keyword": "nonexistent",
+        "page": 1,
+        "pageSize": 10,
+        "total": 0,
+        "items": [],
+    }
+
+    with patch("Backend.routers.travel_notes.search_travel_notes", return_value=search_payload) as mock_search:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(
+                "/api/travel-notes/search",
+                params={"keyword": "nonexistent", "page": 1, "pageSize": 10},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["total"] == 0
+    assert body["data"]["items"] == []
+    mock_search.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_rate_travel_note_returns_rating_state():
+    """测试对游记进行评分"""
+    current_user = _make_user()
+    rating_payload = {
+        "noteId": 3001,
+        "ratingAvg": 4.5,
+        "ratingCount": 2,
+        "myRating": 5,
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.rate_travel_note", return_value=rating_payload) as mock_rate,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/travel-notes/3001/ratings",
+                headers={"Authorization": "valid-token"},
+                json={"score": 5},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["myRating"] == 5
+    assert body["data"]["ratingAvg"] == 4.5
+    assert body["data"]["ratingCount"] == 2
+    mock_rate.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_rate_travel_note_requires_auth():
+    """测试评分需要认证"""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post(
+            "/api/travel-notes/3001/ratings",
+            json={"score": 5},
+        )
+
+    assert resp.status_code == 401
+    body = resp.json()
+    assert body["code"] == 401
+    assert body["data"] is None
+
+
+@pytest.mark.asyncio
+async def test_rate_travel_note_returns_404_for_invalid_note():
+    """测试游记不存在时返回404"""
+    current_user = _make_user()
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.rate_travel_note", return_value=None) as mock_rate,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/travel-notes/999/ratings",
+                headers={"Authorization": "valid-token"},
+                json={"score": 5},
+            )
+
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert body["data"] is None
+    mock_rate.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_delete_travel_note_rating_returns_rating_state():
+    """测试取消游记评分"""
+    current_user = _make_user()
+    rating_payload = {
+        "noteId": 3001,
+        "ratingAvg": 4.0,
+        "ratingCount": 1,
+        "myRating": 0,
+    }
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.delete_travel_note_rating", return_value=rating_payload) as mock_delete,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.request(
+                "DELETE",
+                "/api/travel-notes/3001/ratings",
+                headers={"Authorization": "valid-token"},
+            )
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["code"] == 200
+    assert body["data"]["myRating"] == 0
+    assert body["data"]["ratingCount"] == 1
+    mock_delete.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_delete_travel_note_rating_returns_404_for_no_rating():
+    """测试取消不存在的评分返回404"""
+    current_user = _make_user()
+
+    with (
+        patch("Backend.utils.auth.users.get_user_by_token", return_value=current_user),
+        patch("Backend.routers.travel_notes.delete_travel_note_rating", return_value=None) as mock_delete,
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.request(
+                "DELETE",
+                "/api/travel-notes/3001/ratings",
+                headers={"Authorization": "valid-token"},
+            )
+
+    assert resp.status_code == 404
+    body = resp.json()
+    assert body["code"] == 404
+    assert body["data"] is None
+    mock_delete.assert_awaited_once()

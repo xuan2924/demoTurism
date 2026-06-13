@@ -1157,5 +1157,2036 @@
       "甜品店窗口"
     ],
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Waffles_with_Strawberries.jpg/1920px-Waffles_with_Strawberries.jpg"
+  },
+  {
+    "id": "food_041",
+    "name": "京味炸酱面",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "京味小吃",
+    "restaurant": "园区游客餐厅",
+    "window": "面食窗口",
+    "popularity": 3310,
+    "rating": 4.8,
+    "ratingCount": 1080,
+    "distanceMeters": 180,
+    "description": "京味炸酱面结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "遗址公园游客服务区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "北京风味",
+      "面食",
+      "游客补给",
+      "园区游客餐厅",
+      "面食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_042",
+    "name": "豌豆黄拼驴打滚",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "饮品甜点",
+    "restaurant": "圆明园茶点铺",
+    "window": "宫廷点心窗口",
+    "popularity": 2860,
+    "rating": 4.7,
+    "ratingCount": 840,
+    "distanceMeters": 230,
+    "description": "豌豆黄拼驴打滚结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "遗址公园游客服务区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "京味甜点",
+      "休息补给",
+      "圆明园茶点铺",
+      "宫廷点心窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/1920px-Baked_cheesecake_with_raspberries_and_blueberries.jpg"
+  },
+  {
+    "id": "food_043",
+    "name": "羊肉烧饼",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "京味小吃",
+    "restaurant": "荷花池小吃亭",
+    "window": "烧饼窗口",
+    "popularity": 2630,
+    "rating": 4.7,
+    "ratingCount": 790,
+    "distanceMeters": 310,
+    "description": "羊肉烧饼结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 20,
+    "price": "20元",
+    "location": "遗址公园游客服务区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "热食",
+      "高性价比",
+      "荷花池小吃亭",
+      "烧饼窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Fresh_made_bread_05.jpg/1920px-Fresh_made_bread_05.jpg"
+  },
+  {
+    "id": "food_044",
+    "name": "宫保鸡丁盖饭",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "家常中餐",
+    "restaurant": "游客餐厅",
+    "window": "快餐窗口",
+    "popularity": 2400,
+    "rating": 4.6,
+    "ratingCount": 710,
+    "distanceMeters": 360,
+    "description": "宫保鸡丁盖饭结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 28,
+    "price": "28元",
+    "location": "游客餐厅",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "快餐",
+      "午餐",
+      "游客餐厅",
+      "快餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Kung-pao-shanghai.jpg/1920px-Kung-pao-shanghai.jpg"
+  },
+  {
+    "id": "food_045",
+    "name": "老北京小笼包",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "京味小吃",
+    "restaurant": "早餐包点铺",
+    "window": "包点窗口",
+    "popularity": 2520,
+    "rating": 4.7,
+    "ratingCount": 760,
+    "distanceMeters": 420,
+    "description": "老北京小笼包结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 19,
+    "price": "19元",
+    "location": "早餐包点铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "早餐友好",
+      "包点",
+      "早餐包点铺",
+      "包点窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Xiaolongbao_Shanghai.jpg/1920px-Xiaolongbao_Shanghai.jpg"
+  },
+  {
+    "id": "food_046",
+    "name": "酸梅汤",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "饮品甜点",
+    "restaurant": "圆明园饮品站",
+    "window": "饮品窗口",
+    "popularity": 2210,
+    "rating": 4.6,
+    "ratingCount": 650,
+    "distanceMeters": 260,
+    "description": "酸梅汤结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 12,
+    "price": "12元",
+    "location": "圆明园饮品站",
+    "signature": false,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "解暑",
+      "休息补给",
+      "圆明园饮品站",
+      "饮品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Orange_juice_1.jpg"
+  },
+  {
+    "id": "food_047",
+    "name": "红烧肉饭",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "家常中餐",
+    "restaurant": "园区游客餐厅",
+    "window": "米饭套餐窗口",
+    "popularity": 2350,
+    "rating": 4.6,
+    "ratingCount": 690,
+    "distanceMeters": 520,
+    "description": "红烧肉饭结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 32,
+    "price": "32元",
+    "location": "园区游客餐厅",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "套餐",
+      "热食",
+      "园区游客餐厅",
+      "米饭套餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg/1920px-Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg"
+  },
+  {
+    "id": "food_048",
+    "name": "鸡丝凉面",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "京味小吃",
+    "restaurant": "长春园轻食铺",
+    "window": "凉面窗口",
+    "popularity": 2140,
+    "rating": 4.5,
+    "ratingCount": 610,
+    "distanceMeters": 610,
+    "description": "鸡丝凉面结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "长春园轻食铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "清爽轻食",
+      "面食",
+      "长春园轻食铺",
+      "凉面窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_049",
+    "name": "清炒时蔬套餐",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "家常中餐",
+    "restaurant": "游客餐厅",
+    "window": "素食窗口",
+    "popularity": 1880,
+    "rating": 4.5,
+    "ratingCount": 560,
+    "distanceMeters": 690,
+    "description": "清炒时蔬套餐结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 24,
+    "price": "24元",
+    "location": "游客餐厅",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "清爽轻食",
+      "素食",
+      "游客餐厅",
+      "素食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/CaesarSalad3.jpg"
+  },
+  {
+    "id": "food_050",
+    "name": "现磨咖啡",
+    "spotName": "圆明园遗址公园",
+    "placeId": "place_010",
+    "cuisine": "饮品甜点",
+    "restaurant": "湖畔咖啡亭",
+    "window": "咖啡窗口",
+    "popularity": 2050,
+    "rating": 4.6,
+    "ratingCount": 620,
+    "distanceMeters": 740,
+    "description": "现磨咖啡结合圆明园游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 20,
+    "price": "20元",
+    "location": "湖畔咖啡亭",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "咖啡",
+      "休息补给",
+      "湖畔咖啡亭",
+      "咖啡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG"
+  },
+  {
+    "id": "food_051",
+    "name": "奥运烤鸭卷",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "京味小吃",
+    "restaurant": "奥园风味铺",
+    "window": "烤鸭卷窗口",
+    "popularity": 3560,
+    "rating": 4.8,
+    "ratingCount": 1160,
+    "distanceMeters": 160,
+    "description": "奥运烤鸭卷结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 32,
+    "price": "32元",
+    "location": "奥林匹克公园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "北京风味",
+      "招牌",
+      "奥园风味铺",
+      "烤鸭卷窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Whitecutchicken.jpg"
+  },
+  {
+    "id": "food_052",
+    "name": "冠军牛肉汉堡",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "西式简餐",
+    "restaurant": "场馆快餐店",
+    "window": "汉堡窗口",
+    "popularity": 3380,
+    "rating": 4.7,
+    "ratingCount": 1050,
+    "distanceMeters": 210,
+    "description": "冠军牛肉汉堡结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 36,
+    "price": "36元",
+    "location": "奥林匹克公园餐饮区",
+    "signature": true,
+    "tags": [
+      "西式",
+      "西式简餐"
+    ],
+    "keywords": [
+      "快餐",
+      "赛事补给",
+      "场馆快餐店",
+      "汉堡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/RedDot_Burger.jpg/1920px-RedDot_Burger.jpg"
+  },
+  {
+    "id": "food_053",
+    "name": "京味炸酱面",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "京味小吃",
+    "restaurant": "奥园面馆",
+    "window": "面食窗口",
+    "popularity": 3050,
+    "rating": 4.7,
+    "ratingCount": 980,
+    "distanceMeters": 280,
+    "description": "京味炸酱面结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 24,
+    "price": "24元",
+    "location": "奥林匹克公园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "面食",
+      "北京风味",
+      "奥园面馆",
+      "面食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_054",
+    "name": "麻辣香锅",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "川湘菜",
+    "restaurant": "观赛美食街",
+    "window": "香锅窗口",
+    "popularity": 2920,
+    "rating": 4.7,
+    "ratingCount": 930,
+    "distanceMeters": 340,
+    "description": "麻辣香锅结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 38,
+    "price": "38元",
+    "location": "观赛美食街",
+    "signature": false,
+    "tags": [
+      "中式",
+      "川湘菜"
+    ],
+    "keywords": [
+      "重口味",
+      "多人分享",
+      "观赛美食街",
+      "香锅窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Mala_Xiangguo_with_a_bowl_of_rice_and_a_beverage.jpg/1920px-Mala_Xiangguo_with_a_bowl_of_rice_and_a_beverage.jpg"
+  },
+  {
+    "id": "food_055",
+    "name": "能量鸡肉沙拉",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "西式简餐",
+    "restaurant": "运动轻食站",
+    "window": "轻食窗口",
+    "popularity": 2180,
+    "rating": 4.6,
+    "ratingCount": 670,
+    "distanceMeters": 390,
+    "description": "能量鸡肉沙拉结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 28,
+    "price": "28元",
+    "location": "运动轻食站",
+    "signature": false,
+    "tags": [
+      "西式",
+      "西式简餐"
+    ],
+    "keywords": [
+      "清爽轻食",
+      "运动补给",
+      "运动轻食站",
+      "轻食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/CaesarSalad3.jpg"
+  },
+  {
+    "id": "food_056",
+    "name": "冰镇酸梅汤",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "饮品甜点",
+    "restaurant": "奥园饮品站",
+    "window": "饮品窗口",
+    "popularity": 2440,
+    "rating": 4.6,
+    "ratingCount": 760,
+    "distanceMeters": 260,
+    "description": "冰镇酸梅汤结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 14,
+    "price": "14元",
+    "location": "奥园饮品站",
+    "signature": false,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "解暑",
+      "休息补给",
+      "奥园饮品站",
+      "饮品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Orange_juice_1.jpg"
+  },
+  {
+    "id": "food_057",
+    "name": "热狗套餐",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "西式简餐",
+    "restaurant": "场馆快餐店",
+    "window": "热狗窗口",
+    "popularity": 2360,
+    "rating": 4.5,
+    "ratingCount": 720,
+    "distanceMeters": 430,
+    "description": "热狗套餐结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 26,
+    "price": "26元",
+    "location": "场馆快餐店",
+    "signature": false,
+    "tags": [
+      "西式",
+      "西式简餐"
+    ],
+    "keywords": [
+      "快餐",
+      "高性价比",
+      "场馆快餐店",
+      "热狗窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/NCI_Visuals_Food_Hot_Dog.jpg/1920px-NCI_Visuals_Food_Hot_Dog.jpg"
+  },
+  {
+    "id": "food_058",
+    "name": "鸡翅拼盘",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "西式简餐",
+    "restaurant": "观赛小吃亭",
+    "window": "炸物窗口",
+    "popularity": 2580,
+    "rating": 4.6,
+    "ratingCount": 820,
+    "distanceMeters": 500,
+    "description": "鸡翅拼盘结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 34,
+    "price": "34元",
+    "location": "观赛小吃亭",
+    "signature": false,
+    "tags": [
+      "西式",
+      "西式简餐"
+    ],
+    "keywords": [
+      "热食",
+      "观赛小吃",
+      "观赛小吃亭",
+      "炸物窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/HK_Food_Chicken_Wings_Party_903_a.jpg"
+  },
+  {
+    "id": "food_059",
+    "name": "咖啡拿铁",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "饮品甜点",
+    "restaurant": "奥园咖啡厅",
+    "window": "咖啡窗口",
+    "popularity": 2030,
+    "rating": 4.5,
+    "ratingCount": 620,
+    "distanceMeters": 580,
+    "description": "咖啡拿铁结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "奥园咖啡厅",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "咖啡",
+      "休息补给",
+      "奥园咖啡厅",
+      "咖啡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG"
+  },
+  {
+    "id": "food_060",
+    "name": "芝士蛋糕",
+    "spotName": "鸟巢",
+    "placeId": "place_134",
+    "cuisine": "饮品甜点",
+    "restaurant": "甜品补给站",
+    "window": "甜品窗口",
+    "popularity": 1900,
+    "rating": 4.5,
+    "ratingCount": 570,
+    "distanceMeters": 660,
+    "description": "芝士蛋糕结合鸟巢游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 24,
+    "price": "24元",
+    "location": "甜品补给站",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "甜点",
+      "休息补给",
+      "甜品补给站",
+      "甜品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/1920px-Baked_cheesecake_with_raspberries_and_blueberries.jpg"
+  },
+  {
+    "id": "food_061",
+    "name": "清华园麻辣香锅",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "川湘菜",
+    "restaurant": "紫荆园食堂",
+    "window": "香锅窗口",
+    "popularity": 3420,
+    "rating": 4.9,
+    "ratingCount": 1160,
+    "distanceMeters": 170,
+    "description": "清华园麻辣香锅结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 26,
+    "price": "26元",
+    "location": "清华校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "川湘菜"
+    ],
+    "keywords": [
+      "校园食堂",
+      "重口味",
+      "紫荆园食堂",
+      "香锅窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Mala_Xiangguo_with_a_bowl_of_rice_and_a_beverage.jpg/1920px-Mala_Xiangguo_with_a_bowl_of_rice_and_a_beverage.jpg"
+  },
+  {
+    "id": "food_062",
+    "name": "荷塘月色套餐",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "家常中餐",
+    "restaurant": "观畴园食堂",
+    "window": "套餐窗口",
+    "popularity": 3160,
+    "rating": 4.8,
+    "ratingCount": 1020,
+    "distanceMeters": 220,
+    "description": "荷塘月色套餐结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 24,
+    "price": "24元",
+    "location": "清华校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "校园食堂",
+      "套餐",
+      "观畴园食堂",
+      "套餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Homemade_fried_rice_at_home.jpg/1920px-Homemade_fried_rice_at_home.jpg"
+  },
+  {
+    "id": "food_063",
+    "name": "学堂路咖啡",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "饮品甜点",
+    "restaurant": "校园咖啡厅",
+    "window": "咖啡窗口",
+    "popularity": 2880,
+    "rating": 4.8,
+    "ratingCount": 910,
+    "distanceMeters": 260,
+    "description": "学堂路咖啡结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "清华校园餐饮区",
+    "signature": true,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "咖啡",
+      "学习补给",
+      "校园咖啡厅",
+      "咖啡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG"
+  },
+  {
+    "id": "food_064",
+    "name": "鸡丝凉面",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "京味小吃",
+    "restaurant": "桃李园食堂",
+    "window": "面食窗口",
+    "popularity": 2650,
+    "rating": 4.7,
+    "ratingCount": 830,
+    "distanceMeters": 310,
+    "description": "鸡丝凉面结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 16,
+    "price": "16元",
+    "location": "桃李园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "面食",
+      "清爽轻食",
+      "桃李园食堂",
+      "面食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_065",
+    "name": "宫保鸡丁饭",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "家常中餐",
+    "restaurant": "听涛园食堂",
+    "window": "盖饭窗口",
+    "popularity": 2540,
+    "rating": 4.7,
+    "ratingCount": 800,
+    "distanceMeters": 360,
+    "description": "宫保鸡丁饭结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "听涛园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "校园食堂",
+      "下饭",
+      "听涛园食堂",
+      "盖饭窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Kung-pao-shanghai.jpg/1920px-Kung-pao-shanghai.jpg"
+  },
+  {
+    "id": "food_066",
+    "name": "小笼包套餐",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "京味小吃",
+    "restaurant": "早餐包点铺",
+    "window": "包点窗口",
+    "popularity": 2460,
+    "rating": 4.6,
+    "ratingCount": 760,
+    "distanceMeters": 420,
+    "description": "小笼包套餐结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 15,
+    "price": "15元",
+    "location": "早餐包点铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "京味小吃"
+    ],
+    "keywords": [
+      "早餐友好",
+      "高性价比",
+      "早餐包点铺",
+      "包点窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Xiaolongbao_Shanghai.jpg/1920px-Xiaolongbao_Shanghai.jpg"
+  },
+  {
+    "id": "food_067",
+    "name": "牛肉意面",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "西式简餐",
+    "restaurant": "校园西餐厅",
+    "window": "西餐窗口",
+    "popularity": 2220,
+    "rating": 4.6,
+    "ratingCount": 680,
+    "distanceMeters": 500,
+    "description": "牛肉意面结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 28,
+    "price": "28元",
+    "location": "校园西餐厅",
+    "signature": false,
+    "tags": [
+      "西式",
+      "西式简餐"
+    ],
+    "keywords": [
+      "西餐",
+      "快餐",
+      "校园西餐厅",
+      "西餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg/1920px-%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg"
+  },
+  {
+    "id": "food_068",
+    "name": "青菜豆腐汤",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "家常中餐",
+    "restaurant": "观畴园食堂",
+    "window": "汤品窗口",
+    "popularity": 1980,
+    "rating": 4.5,
+    "ratingCount": 590,
+    "distanceMeters": 560,
+    "description": "青菜豆腐汤结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 12,
+    "price": "12元",
+    "location": "观畴园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "清爽轻食",
+      "汤品",
+      "观畴园食堂",
+      "汤品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Billyfoodmabodofu3.jpg/1920px-Billyfoodmabodofu3.jpg"
+  },
+  {
+    "id": "food_069",
+    "name": "水果酸奶杯",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "饮品甜点",
+    "restaurant": "轻食补给站",
+    "window": "甜品窗口",
+    "popularity": 2100,
+    "rating": 4.6,
+    "ratingCount": 630,
+    "distanceMeters": 620,
+    "description": "水果酸奶杯结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "轻食补给站",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "清爽轻食",
+      "甜点",
+      "轻食补给站",
+      "甜品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/CaesarSalad3.jpg"
+  },
+  {
+    "id": "food_070",
+    "name": "红烧肉套餐",
+    "spotName": "清华大学",
+    "placeId": "place_154",
+    "cuisine": "家常中餐",
+    "restaurant": "紫荆园食堂",
+    "window": "热菜窗口",
+    "popularity": 2380,
+    "rating": 4.7,
+    "ratingCount": 740,
+    "distanceMeters": 680,
+    "description": "红烧肉套餐结合清华游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 26,
+    "price": "26元",
+    "location": "紫荆园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "校园食堂",
+      "热食",
+      "紫荆园食堂",
+      "热菜窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg/1920px-Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg"
+  },
+  {
+    "id": "food_071",
+    "name": "武汉热干面",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北小吃",
+    "restaurant": "珞珈风味铺",
+    "window": "热干面窗口",
+    "popularity": 3680,
+    "rating": 4.9,
+    "ratingCount": 1260,
+    "distanceMeters": 150,
+    "description": "武汉热干面结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 12,
+    "price": "12元",
+    "location": "武汉大学校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "武汉风味",
+      "早餐友好",
+      "珞珈风味铺",
+      "热干面窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_072",
+    "name": "三鲜豆皮",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北小吃",
+    "restaurant": "樱园小吃铺",
+    "window": "豆皮窗口",
+    "popularity": 3360,
+    "rating": 4.8,
+    "ratingCount": 1100,
+    "distanceMeters": 210,
+    "description": "三鲜豆皮结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 14,
+    "price": "14元",
+    "location": "武汉大学校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "武汉风味",
+      "高性价比",
+      "樱园小吃铺",
+      "豆皮窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Homemade_fried_rice_at_home.jpg/1920px-Homemade_fried_rice_at_home.jpg"
+  },
+  {
+    "id": "food_073",
+    "name": "莲藕排骨汤",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北菜",
+    "restaurant": "珞珈汤馆",
+    "window": "汤品窗口",
+    "popularity": 3180,
+    "rating": 4.8,
+    "ratingCount": 1040,
+    "distanceMeters": 260,
+    "description": "莲藕排骨汤结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 28,
+    "price": "28元",
+    "location": "武汉大学校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "湖北菜"
+    ],
+    "keywords": [
+      "汤品",
+      "武汉风味",
+      "珞珈汤馆",
+      "汤品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg/1920px-Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg"
+  },
+  {
+    "id": "food_074",
+    "name": "武昌鱼套餐",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北菜",
+    "restaurant": "湖滨餐厅",
+    "window": "鱼鲜窗口",
+    "popularity": 2920,
+    "rating": 4.7,
+    "ratingCount": 920,
+    "distanceMeters": 330,
+    "description": "武昌鱼套餐结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 36,
+    "price": "36元",
+    "location": "湖滨餐厅",
+    "signature": false,
+    "tags": [
+      "中式",
+      "湖北菜"
+    ],
+    "keywords": [
+      "鱼鲜",
+      "地方特色",
+      "湖滨餐厅",
+      "鱼鲜窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/%E9%85%B8%E8%8F%9C%E9%B1%BC_Preserved_Mustard_Green_with_Fish_-_Charming_Spice_AUD24.80_%284104355401%29.jpg/1920px-%E9%85%B8%E8%8F%9C%E9%B1%BC_Preserved_Mustard_Green_with_Fish_-_Charming_Spice_AUD24.80_%284104355401%29.jpg"
+  },
+  {
+    "id": "food_075",
+    "name": "糊汤粉",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北小吃",
+    "restaurant": "早餐粉面铺",
+    "window": "粉面窗口",
+    "popularity": 2760,
+    "rating": 4.7,
+    "ratingCount": 850,
+    "distanceMeters": 380,
+    "description": "糊汤粉结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 13,
+    "price": "13元",
+    "location": "早餐粉面铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "早餐友好",
+      "粉面",
+      "早餐粉面铺",
+      "粉面窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_076",
+    "name": "牛肉粉",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北小吃",
+    "restaurant": "珞珈粉面馆",
+    "window": "牛肉粉窗口",
+    "popularity": 2650,
+    "rating": 4.7,
+    "ratingCount": 830,
+    "distanceMeters": 430,
+    "description": "牛肉粉结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "珞珈粉面馆",
+    "signature": false,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "粉面",
+      "热食",
+      "珞珈粉面馆",
+      "牛肉粉窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_077",
+    "name": "藕夹拼盘",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "湖北小吃",
+    "restaurant": "樱园小吃铺",
+    "window": "炸物窗口",
+    "popularity": 2440,
+    "rating": 4.6,
+    "ratingCount": 760,
+    "distanceMeters": 500,
+    "description": "藕夹拼盘结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "樱园小吃铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "小吃",
+      "热食",
+      "樱园小吃铺",
+      "炸物窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Xiaolongbao_Shanghai.jpg/1920px-Xiaolongbao_Shanghai.jpg"
+  },
+  {
+    "id": "food_078",
+    "name": "米酒汤圆",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "饮品甜点",
+    "restaurant": "珞珈甜品站",
+    "window": "甜品窗口",
+    "popularity": 2280,
+    "rating": 4.6,
+    "ratingCount": 710,
+    "distanceMeters": 560,
+    "description": "米酒汤圆结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 12,
+    "price": "12元",
+    "location": "珞珈甜品站",
+    "signature": false,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "甜品",
+      "武汉风味",
+      "珞珈甜品站",
+      "甜品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/1920px-Baked_cheesecake_with_raspberries_and_blueberries.jpg"
+  },
+  {
+    "id": "food_079",
+    "name": "鸡腿饭",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "家常中餐",
+    "restaurant": "梅园食堂",
+    "window": "盖饭窗口",
+    "popularity": 2180,
+    "rating": 4.5,
+    "ratingCount": 650,
+    "distanceMeters": 620,
+    "description": "鸡腿饭结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "梅园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "校园食堂",
+      "热食",
+      "梅园食堂",
+      "盖饭窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/%E6%82%9F%E9%A5%95%E6%B1%A0%E4%B8%8A%E9%A3%AF%E5%8C%85_%E9%9B%9E%E8%85%BF%E9%A3%AF%E5%8C%85_20170414.jpg/1920px-%E6%82%9F%E9%A5%95%E6%B1%A0%E4%B8%8A%E9%A3%AF%E5%8C%85_%E9%9B%9E%E8%85%BF%E9%A3%AF%E5%8C%85_20170414.jpg"
+  },
+  {
+    "id": "food_080",
+    "name": "桂花酸梅汤",
+    "spotName": "武汉大学",
+    "placeId": "place_179",
+    "cuisine": "饮品甜点",
+    "restaurant": "湖滨饮品站",
+    "window": "饮品窗口",
+    "popularity": 2050,
+    "rating": 4.5,
+    "ratingCount": 610,
+    "distanceMeters": 690,
+    "description": "桂花酸梅汤结合武大游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 10,
+    "price": "10元",
+    "location": "湖滨饮品站",
+    "signature": false,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "解暑",
+      "休息补给",
+      "湖滨饮品站",
+      "饮品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Orange_juice_1.jpg"
+  },
+  {
+    "id": "food_081",
+    "name": "华科热干面",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "湖北小吃",
+    "restaurant": "集贸风味档口",
+    "window": "热干面窗口",
+    "popularity": 3520,
+    "rating": 4.9,
+    "ratingCount": 1180,
+    "distanceMeters": 160,
+    "description": "华科热干面结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 12,
+    "price": "12元",
+    "location": "华中科技大学校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "武汉风味",
+      "早餐友好",
+      "集贸风味档口",
+      "热干面窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_082",
+    "name": "喻园豆皮",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "湖北小吃",
+    "restaurant": "喻园小吃铺",
+    "window": "豆皮窗口",
+    "popularity": 3240,
+    "rating": 4.8,
+    "ratingCount": 1040,
+    "distanceMeters": 220,
+    "description": "喻园豆皮结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 14,
+    "price": "14元",
+    "location": "华中科技大学校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "武汉风味",
+      "高性价比",
+      "喻园小吃铺",
+      "豆皮窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Homemade_fried_rice_at_home.jpg/1920px-Homemade_fried_rice_at_home.jpg"
+  },
+  {
+    "id": "food_083",
+    "name": "藕汤套餐",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "湖北菜",
+    "restaurant": "东园汤馆",
+    "window": "汤品窗口",
+    "popularity": 3060,
+    "rating": 4.8,
+    "ratingCount": 980,
+    "distanceMeters": 280,
+    "description": "藕汤套餐结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 26,
+    "price": "26元",
+    "location": "华中科技大学校园餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "湖北菜"
+    ],
+    "keywords": [
+      "汤品",
+      "地方特色",
+      "东园汤馆",
+      "汤品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg/1920px-Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg"
+  },
+  {
+    "id": "food_084",
+    "name": "香辣牛肉粉",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "湖北小吃",
+    "restaurant": "粉面档口",
+    "window": "牛肉粉窗口",
+    "popularity": 2860,
+    "rating": 4.7,
+    "ratingCount": 900,
+    "distanceMeters": 330,
+    "description": "香辣牛肉粉结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "粉面档口",
+    "signature": false,
+    "tags": [
+      "中式",
+      "湖北小吃"
+    ],
+    "keywords": [
+      "粉面",
+      "重口味",
+      "粉面档口",
+      "牛肉粉窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_085",
+    "name": "干锅土豆片",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "川湘菜",
+    "restaurant": "西园风味街",
+    "window": "干锅窗口",
+    "popularity": 2740,
+    "rating": 4.7,
+    "ratingCount": 860,
+    "distanceMeters": 390,
+    "description": "干锅土豆片结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 20,
+    "price": "20元",
+    "location": "西园风味街",
+    "signature": false,
+    "tags": [
+      "中式",
+      "川湘菜"
+    ],
+    "keywords": [
+      "重口味",
+      "校园食堂",
+      "西园风味街",
+      "干锅窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Mala_Xiangguo_with_a_bowl_of_rice_and_a_beverage.jpg/1920px-Mala_Xiangguo_with_a_bowl_of_rice_and_a_beverage.jpg"
+  },
+  {
+    "id": "food_086",
+    "name": "排骨藕夹饭",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "湖北菜",
+    "restaurant": "百景园食堂",
+    "window": "套餐窗口",
+    "popularity": 2580,
+    "rating": 4.6,
+    "ratingCount": 800,
+    "distanceMeters": 450,
+    "description": "排骨藕夹饭结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 24,
+    "price": "24元",
+    "location": "百景园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "湖北菜"
+    ],
+    "keywords": [
+      "套餐",
+      "热食",
+      "百景园食堂",
+      "套餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Homemade_fried_rice_at_home.jpg/1920px-Homemade_fried_rice_at_home.jpg"
+  },
+  {
+    "id": "food_087",
+    "name": "麻婆豆腐饭",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "川湘菜",
+    "restaurant": "东园食堂",
+    "window": "盖饭窗口",
+    "popularity": 2420,
+    "rating": 4.6,
+    "ratingCount": 760,
+    "distanceMeters": 520,
+    "description": "麻婆豆腐饭结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "东园食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "川湘菜"
+    ],
+    "keywords": [
+      "下饭",
+      "高性价比",
+      "东园食堂",
+      "盖饭窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Billyfoodmabodofu3.jpg/1920px-Billyfoodmabodofu3.jpg"
+  },
+  {
+    "id": "food_088",
+    "name": "校园咖啡",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "饮品甜点",
+    "restaurant": "图书馆咖啡角",
+    "window": "咖啡窗口",
+    "popularity": 2180,
+    "rating": 4.6,
+    "ratingCount": 690,
+    "distanceMeters": 580,
+    "description": "校园咖啡结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 16,
+    "price": "16元",
+    "location": "图书馆咖啡角",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "咖啡",
+      "学习补给",
+      "图书馆咖啡角",
+      "咖啡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG"
+  },
+  {
+    "id": "food_089",
+    "name": "水果酸奶杯",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "饮品甜点",
+    "restaurant": "轻食补给站",
+    "window": "甜品窗口",
+    "popularity": 2040,
+    "rating": 4.5,
+    "ratingCount": 620,
+    "distanceMeters": 650,
+    "description": "水果酸奶杯结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 17,
+    "price": "17元",
+    "location": "轻食补给站",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "清爽轻食",
+      "甜点",
+      "轻食补给站",
+      "甜品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/CaesarSalad3.jpg"
+  },
+  {
+    "id": "food_090",
+    "name": "香煎鸡排饭",
+    "spotName": "华中科技大学",
+    "placeId": "place_180",
+    "cuisine": "家常中餐",
+    "restaurant": "韵苑食堂",
+    "window": "鸡排窗口",
+    "popularity": 2340,
+    "rating": 4.6,
+    "ratingCount": 730,
+    "distanceMeters": 710,
+    "description": "香煎鸡排饭结合华科游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "韵苑食堂",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "校园食堂",
+      "热食",
+      "韵苑食堂",
+      "鸡排窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Whitecutchicken.jpg"
+  },
+  {
+    "id": "food_091",
+    "name": "黄山臭鳜鱼套餐",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州菜",
+    "restaurant": "山脚徽菜馆",
+    "window": "徽菜窗口",
+    "popularity": 3580,
+    "rating": 4.9,
+    "ratingCount": 1200,
+    "distanceMeters": 190,
+    "description": "黄山臭鳜鱼套餐结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 58,
+    "price": "58元",
+    "location": "黄山景区补给点",
+    "signature": true,
+    "tags": [
+      "中式",
+      "徽州菜"
+    ],
+    "keywords": [
+      "黄山特色",
+      "鱼鲜",
+      "山脚徽菜馆",
+      "徽菜窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/%E9%85%B8%E8%8F%9C%E9%B1%BC_Preserved_Mustard_Green_with_Fish_-_Charming_Spice_AUD24.80_%284104355401%29.jpg/1920px-%E9%85%B8%E8%8F%9C%E9%B1%BC_Preserved_Mustard_Green_with_Fish_-_Charming_Spice_AUD24.80_%284104355401%29.jpg"
+  },
+  {
+    "id": "food_092",
+    "name": "毛豆腐煲",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州菜",
+    "restaurant": "云谷美食铺",
+    "window": "热菜窗口",
+    "popularity": 3360,
+    "rating": 4.8,
+    "ratingCount": 1100,
+    "distanceMeters": 260,
+    "description": "毛豆腐煲结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 36,
+    "price": "36元",
+    "location": "黄山景区补给点",
+    "signature": true,
+    "tags": [
+      "中式",
+      "徽州菜"
+    ],
+    "keywords": [
+      "徽州特色",
+      "热食",
+      "云谷美食铺",
+      "热菜窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Billyfoodmabodofu3.jpg/1920px-Billyfoodmabodofu3.jpg"
+  },
+  {
+    "id": "food_093",
+    "name": "黄山烧饼",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州小吃",
+    "restaurant": "游客补给站",
+    "window": "烧饼窗口",
+    "popularity": 3220,
+    "rating": 4.8,
+    "ratingCount": 1040,
+    "distanceMeters": 130,
+    "description": "黄山烧饼结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 12,
+    "price": "12元",
+    "location": "黄山景区补给点",
+    "signature": true,
+    "tags": [
+      "中式",
+      "徽州小吃"
+    ],
+    "keywords": [
+      "高性价比",
+      "便携补给",
+      "游客补给站",
+      "烧饼窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Fresh_made_bread_05.jpg/1920px-Fresh_made_bread_05.jpg"
+  },
+  {
+    "id": "food_094",
+    "name": "笋干老鸭汤",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州菜",
+    "restaurant": "山间汤馆",
+    "window": "汤品窗口",
+    "popularity": 2960,
+    "rating": 4.7,
+    "ratingCount": 930,
+    "distanceMeters": 350,
+    "description": "笋干老鸭汤结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 42,
+    "price": "42元",
+    "location": "山间汤馆",
+    "signature": false,
+    "tags": [
+      "中式",
+      "徽州菜"
+    ],
+    "keywords": [
+      "汤品",
+      "山珍",
+      "山间汤馆",
+      "汤品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Whitecutchicken.jpg"
+  },
+  {
+    "id": "food_095",
+    "name": "石耳炖鸡饭",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州菜",
+    "restaurant": "白云餐厅",
+    "window": "套餐窗口",
+    "popularity": 2840,
+    "rating": 4.7,
+    "ratingCount": 900,
+    "distanceMeters": 420,
+    "description": "石耳炖鸡饭结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 48,
+    "price": "48元",
+    "location": "白云餐厅",
+    "signature": false,
+    "tags": [
+      "中式",
+      "徽州菜"
+    ],
+    "keywords": [
+      "山珍",
+      "套餐",
+      "白云餐厅",
+      "套餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Whitecutchicken.jpg"
+  },
+  {
+    "id": "food_096",
+    "name": "徽州炒饭",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州小吃",
+    "restaurant": "山顶快餐点",
+    "window": "炒饭窗口",
+    "popularity": 2580,
+    "rating": 4.6,
+    "ratingCount": 820,
+    "distanceMeters": 500,
+    "description": "徽州炒饭结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 28,
+    "price": "28元",
+    "location": "山顶快餐点",
+    "signature": false,
+    "tags": [
+      "中式",
+      "徽州小吃"
+    ],
+    "keywords": [
+      "快餐",
+      "热食",
+      "山顶快餐点",
+      "炒饭窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Homemade_fried_rice_at_home.jpg/1920px-Homemade_fried_rice_at_home.jpg"
+  },
+  {
+    "id": "food_097",
+    "name": "笋尖面",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "徽州小吃",
+    "restaurant": "云海面馆",
+    "window": "面食窗口",
+    "popularity": 2460,
+    "rating": 4.6,
+    "ratingCount": 760,
+    "distanceMeters": 570,
+    "description": "笋尖面结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 24,
+    "price": "24元",
+    "location": "云海面馆",
+    "signature": false,
+    "tags": [
+      "中式",
+      "徽州小吃"
+    ],
+    "keywords": [
+      "面食",
+      "山珍",
+      "云海面馆",
+      "面食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_098",
+    "name": "登山能量三明治",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "西式简餐",
+    "restaurant": "索道轻食站",
+    "window": "轻食窗口",
+    "popularity": 2200,
+    "rating": 4.5,
+    "ratingCount": 680,
+    "distanceMeters": 610,
+    "description": "登山能量三明治结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 26,
+    "price": "26元",
+    "location": "索道轻食站",
+    "signature": false,
+    "tags": [
+      "西式",
+      "西式简餐"
+    ],
+    "keywords": [
+      "便携补给",
+      "清爽轻食",
+      "索道轻食站",
+      "轻食窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Toasted_tomato%2C_avocado%2C_cucumber_and_hummus_sandwich_%284815088397%29.jpg/1920px-Toasted_tomato%2C_avocado%2C_cucumber_and_hummus_sandwich_%284815088397%29.jpg"
+  },
+  {
+    "id": "food_099",
+    "name": "热咖啡",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "饮品甜点",
+    "restaurant": "观景咖啡亭",
+    "window": "咖啡窗口",
+    "popularity": 2140,
+    "rating": 4.5,
+    "ratingCount": 640,
+    "distanceMeters": 690,
+    "description": "热咖啡结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "观景咖啡亭",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "咖啡",
+      "休息补给",
+      "观景咖啡亭",
+      "咖啡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG"
+  },
+  {
+    "id": "food_100",
+    "name": "桂花糕",
+    "spotName": "黄山风景区",
+    "placeId": "place_023",
+    "cuisine": "饮品甜点",
+    "restaurant": "徽州甜品铺",
+    "window": "甜品窗口",
+    "popularity": 2020,
+    "rating": 4.5,
+    "ratingCount": 600,
+    "distanceMeters": 740,
+    "description": "桂花糕结合黄山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 16,
+    "price": "16元",
+    "location": "徽州甜品铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "甜点",
+      "休息补给",
+      "徽州甜品铺",
+      "甜品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/1920px-Baked_cheesecake_with_raspberries_and_blueberries.jpg"
+  },
+  {
+    "id": "food_101",
+    "name": "庐山石鸡煲",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "江西菜",
+    "restaurant": "牯岭风味馆",
+    "window": "砂锅窗口",
+    "popularity": 3480,
+    "rating": 4.9,
+    "ratingCount": 1140,
+    "distanceMeters": 180,
+    "description": "庐山石鸡煲结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 52,
+    "price": "52元",
+    "location": "庐山景区餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "江西菜"
+    ],
+    "keywords": [
+      "庐山特色",
+      "热食",
+      "牯岭风味馆",
+      "砂锅窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Whitecutchicken.jpg"
+  },
+  {
+    "id": "food_102",
+    "name": "石鱼炒蛋",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "江西菜",
+    "restaurant": "山城餐厅",
+    "window": "热菜窗口",
+    "popularity": 3260,
+    "rating": 4.8,
+    "ratingCount": 1050,
+    "distanceMeters": 240,
+    "description": "石鱼炒蛋结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 38,
+    "price": "38元",
+    "location": "庐山景区餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "江西菜"
+    ],
+    "keywords": [
+      "庐山特色",
+      "湖鲜",
+      "山城餐厅",
+      "热菜窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Homemade_fried_rice_at_home.jpg/1920px-Homemade_fried_rice_at_home.jpg"
+  },
+  {
+    "id": "food_103",
+    "name": "三杯鸡饭",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "江西菜",
+    "restaurant": "游客餐厅",
+    "window": "套餐窗口",
+    "popularity": 3080,
+    "rating": 4.8,
+    "ratingCount": 980,
+    "distanceMeters": 310,
+    "description": "三杯鸡饭结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 34,
+    "price": "34元",
+    "location": "庐山景区餐饮区",
+    "signature": true,
+    "tags": [
+      "中式",
+      "江西菜"
+    ],
+    "keywords": [
+      "地方特色",
+      "套餐",
+      "游客餐厅",
+      "套餐窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Whitecutchicken.jpg"
+  },
+  {
+    "id": "food_104",
+    "name": "瓦罐汤",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "江西小吃",
+    "restaurant": "牯岭汤铺",
+    "window": "汤品窗口",
+    "popularity": 2920,
+    "rating": 4.7,
+    "ratingCount": 920,
+    "distanceMeters": 360,
+    "description": "瓦罐汤结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 18,
+    "price": "18元",
+    "location": "牯岭汤铺",
+    "signature": false,
+    "tags": [
+      "中式",
+      "江西小吃"
+    ],
+    "keywords": [
+      "汤品",
+      "休息补给",
+      "牯岭汤铺",
+      "汤品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg/1920px-Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg"
+  },
+  {
+    "id": "food_105",
+    "name": "南昌拌粉",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "江西小吃",
+    "restaurant": "山城粉面馆",
+    "window": "拌粉窗口",
+    "popularity": 2760,
+    "rating": 4.7,
+    "ratingCount": 870,
+    "distanceMeters": 410,
+    "description": "南昌拌粉结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 14,
+    "price": "14元",
+    "location": "山城粉面馆",
+    "signature": false,
+    "tags": [
+      "中式",
+      "江西小吃"
+    ],
+    "keywords": [
+      "粉面",
+      "高性价比",
+      "山城粉面馆",
+      "拌粉窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Noodles_with_soy_bean_paste.jpg/1920px-Noodles_with_soy_bean_paste.jpg"
+  },
+  {
+    "id": "food_106",
+    "name": "藜蒿炒腊肉",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "江西菜",
+    "restaurant": "牯岭风味馆",
+    "window": "热菜窗口",
+    "popularity": 2660,
+    "rating": 4.7,
+    "ratingCount": 830,
+    "distanceMeters": 480,
+    "description": "藜蒿炒腊肉结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 36,
+    "price": "36元",
+    "location": "牯岭风味馆",
+    "signature": false,
+    "tags": [
+      "中式",
+      "江西菜"
+    ],
+    "keywords": [
+      "下饭",
+      "地方特色",
+      "牯岭风味馆",
+      "热菜窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg/1920px-Food_%E8%80%81%E5%90%89%E5%A3%AB%2C_%E4%B8%8A%E6%B5%B7%E8%8F%9C%2C_%E6%BB%AC%E8%8F%9C%2C_%E6%9C%AC%E5%B9%AB%E8%8F%9C%2C_%E4%B8%8A%E6%B5%B7%2C_%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%2C_%E4%B8%AD%E5%9C%8B%2C_Shanghai%2C_People%27s_Republic_of_China%2C_PRC%2C_China_%2830166079710%29.jpg"
+  },
+  {
+    "id": "food_107",
+    "name": "庐山云雾茶点",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "饮品甜点",
+    "restaurant": "云雾茶室",
+    "window": "茶点窗口",
+    "popularity": 2440,
+    "rating": 4.6,
+    "ratingCount": 760,
+    "distanceMeters": 540,
+    "description": "庐山云雾茶点结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "云雾茶室",
+    "signature": false,
+    "tags": [
+      "中式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "茶点",
+      "休息补给",
+      "云雾茶室",
+      "茶点窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/1920px-Baked_cheesecake_with_raspberries_and_blueberries.jpg"
+  },
+  {
+    "id": "food_108",
+    "name": "景区鸡腿饭",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "家常中餐",
+    "restaurant": "游客快餐点",
+    "window": "盖饭窗口",
+    "popularity": 2320,
+    "rating": 4.6,
+    "ratingCount": 720,
+    "distanceMeters": 590,
+    "description": "景区鸡腿饭结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 26,
+    "price": "26元",
+    "location": "游客快餐点",
+    "signature": false,
+    "tags": [
+      "中式",
+      "家常中餐"
+    ],
+    "keywords": [
+      "快餐",
+      "热食",
+      "游客快餐点",
+      "盖饭窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/%E6%82%9F%E9%A5%95%E6%B1%A0%E4%B8%8A%E9%A3%AF%E5%8C%85_%E9%9B%9E%E8%85%BF%E9%A3%AF%E5%8C%85_20170414.jpg/1920px-%E6%82%9F%E9%A5%95%E6%B1%A0%E4%B8%8A%E9%A3%AF%E5%8C%85_%E9%9B%9E%E8%85%BF%E9%A3%AF%E5%8C%85_20170414.jpg"
+  },
+  {
+    "id": "food_109",
+    "name": "热橙汁",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "饮品甜点",
+    "restaurant": "观景饮品站",
+    "window": "饮品窗口",
+    "popularity": 2080,
+    "rating": 4.5,
+    "ratingCount": 630,
+    "distanceMeters": 650,
+    "description": "热橙汁结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 14,
+    "price": "14元",
+    "location": "观景饮品站",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "解暑",
+      "休息补给",
+      "观景饮品站",
+      "饮品窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Orange_juice_1.jpg"
+  },
+  {
+    "id": "food_110",
+    "name": "山景咖啡",
+    "spotName": "庐山",
+    "placeId": "place_017",
+    "cuisine": "饮品甜点",
+    "restaurant": "牯岭咖啡亭",
+    "window": "咖啡窗口",
+    "popularity": 1980,
+    "rating": 4.5,
+    "ratingCount": 590,
+    "distanceMeters": 720,
+    "description": "山景咖啡结合庐山游览场景设计，口味稳定，适合在游览途中就近用餐或短暂停留补给。",
+    "avgPrice": 22,
+    "price": "22元",
+    "location": "牯岭咖啡亭",
+    "signature": false,
+    "tags": [
+      "西式",
+      "饮品甜点"
+    ],
+    "keywords": [
+      "咖啡",
+      "休息补给",
+      "牯岭咖啡亭",
+      "咖啡窗口"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG"
   }
 ]

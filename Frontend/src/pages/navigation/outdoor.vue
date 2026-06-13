@@ -121,6 +121,7 @@ const points = ref<RoutePoint[]>([
   { name: '选择终点', closable: false, role: 'destination' },
 ])
 const idToName = ref<Map<number, string>>(new Map())
+const customCoords = ref<Map<number, [number, number]>>(new Map())
 const routeResult = ref<RouteResponse | null>(null)
 const savingTrip = shallowRef(false)
 
@@ -680,23 +681,20 @@ function getSelectedRouteRequest(): RouteRequest | null {
     .filter((point) => point.role === 'waypoint' && point.id)
     .map((point) => point.id!)
 
-  const hasDuplicateWaypoint = waypoints.some((id) => id === originPoint.id || id === destinationPoint.id)
-  if (hasDuplicateWaypoint) {
-    uni.showToast({ title: '途经点不能与起点或终点重复', icon: 'none' })
-    return null
-  }
+  // 去重途经点
+  const uniqueWaypoints = [...new Set(waypoints)]
 
   return {
     spot: selectedSpotName.value,
     origin: originPoint.id,
     destination: destinationPoint.id,
-    waypoints: waypoints.length > 0 ? waypoints : undefined,
+    waypoints: uniqueWaypoints.length > 0 ? uniqueWaypoints : undefined,
     strategy: strategyType.value,
   }
 }
 
-function handleSpotSelected(data: { id: number; name: string; role: string; index: number }) {
-  const { id, name, role, index } = data
+function handleSpotSelected(data: { id: number; name: string; role: string; index: number; lat?: number; lon?: number }) {
+  const { id, name, role, index, lat, lon } = data
   if (!id || !name || !role) {
     uni.showToast({ title: '数据错误，请重试', icon: 'none' })
     return
@@ -720,6 +718,12 @@ function handleSpotSelected(data: { id: number; name: string; role: string; inde
   }
 
   idToName.value.set(id, name)
+
+  // 存储设施原始坐标（用于标记显示）
+  if (lat && lon && lat !== 0 && lon !== 0) {
+    customCoords.value.set(id, [lat, lon])
+  }
+
   debouncedCalculateRoute()
 }
 
@@ -1186,13 +1190,15 @@ function renderRouteOnMap(routeResponse: RouteResponse, options: { fitBounds?: b
 
     let validMarkers = 0
     buildOrderMarkers(routeResponse.order, indexes).forEach(({ elementId, index, coordinate }) => {
-      if (!coordinate) return
+      // 优先使用自定义坐标（设施原始位置）
+      const finalCoordinate = customCoords.value.get(elementId) ?? coordinate
+      if (!finalCoordinate) return
 
       validMarkers += 1
       const color = getRouteStopColor(index, routeResponse.order.length)
       const iconClass = getRouteStopIconClass(index, routeResponse.order.length)
       const pointName = idToName.value.get(elementId) || `点位${index + 1}`
-      const marker = L.marker(coordinate, {
+      const marker = L.marker(finalCoordinate, {
         icon: createRouteMarkerIcon(color, zoomMetrics, iconClass),
       })
       marker.setZIndexOffset(1000)
@@ -1241,12 +1247,63 @@ watch(selectedSpotName, (name) => {
   }
 })
 
+// 处理从附近页面传来的导航请求
+function handleNavigateToFacility(data: { name: string; category: string; roadNodeId: number; lat?: number; lon?: number }) {
+  // 确保景区已加载（同步景区名称，避免 onShow 重置导航选择）
+  const storedSpotName = uni.getStorageSync('selectedSpot') || ''
+  if (storedSpotName) {
+    selectedSpotName.value = storedSpotName
+    if (!osmLayer) {
+      loadSpotOsm(storedSpotName)
+    }
+  }
+
+  // 验证 roadNodeId 是否有效
+  if (!data.roadNodeId || data.roadNodeId === 0) {
+    uni.showToast({ title: '该设施无法导航，未找到附近道路', icon: 'none' })
+    return
+  }
+
+  // 使用响应式方式更新终点
+  const destinationIndex = points.value.findIndex(p => p.role === 'destination')
+  if (destinationIndex !== -1) {
+    points.value[destinationIndex] = {
+      ...points.value[destinationIndex],
+      name: data.name,
+      id: data.roadNodeId,
+    }
+  }
+
+  // 更新 idToName 映射，这样地图标记会显示正确的名称
+  idToName.value.set(data.roadNodeId, data.name)
+
+  // 存储设施原始坐标（用于标记显示）
+  if (data.lat && data.lon) {
+    customCoords.value.set(data.roadNodeId, [data.lat, data.lon])
+  }
+
+  resetRouteResult()
+
+  // 检查起点是否已设置，如果已设置则自动计算路线
+  const originPoint = points.value.find(p => p.role === 'origin')
+  if (!originPoint?.id) {
+    uni.showToast({ title: `终点已设置为：${data.name}，请选择起点`, icon: 'none' })
+  } else {
+    uni.showToast({ title: `终点：${data.name}，正在计算路线...`, icon: 'none' })
+    // 自动计算路线
+    debouncedCalculateRoute()
+  }
+}
+
 onMounted(() => {
   nextTick(() => {
     initLeafletMap()
     measureBottomStack()
   })
   tryRegisterListener()
+
+  // 监听从附近页面传来的导航事件
+  uni.$on('navigateToFacility', handleNavigateToFacility)
 })
 
 onBeforeUnmount(() => {
@@ -1259,6 +1316,9 @@ onBeforeUnmount(() => {
     uni.$off('spotSelected', handleSpotSelected)
     isListenerRegistered = false
   }
+
+  // 移除附近页面导航事件监听
+  uni.$off('navigateToFacility', handleNavigateToFacility)
 
   if (leafletMap) {
     leafletMap.off('zoomend', rerenderMapOverlays)

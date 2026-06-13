@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import {
   clearInternalSpotHistory,
@@ -9,6 +9,7 @@ import {
   type InternalSpotItem,
 } from '../../utils/internal-spot'
 import type { OverpassJson } from '../../utils/osm-render'
+import { buildApiUrl } from '../../utils/api-base'
 
 const role = shallowRef<'origin' | 'destination' | 'waypoint'>('origin')
 const index = shallowRef(0)
@@ -112,6 +113,59 @@ function selectSpot(spot: InternalSpotItem) {
   uni.navigateBack()
 }
 
+// 计算两点间距离（Haversine公式）
+function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371000 // 地球半径（米）
+  const phi1 = (lat1 * Math.PI) / 180
+  const phi2 = (lat2 * Math.PI) / 180
+  const deltaPhi = ((lat2 - lat1) * Math.PI) / 180
+  const deltaLambda = ((lon2 - lon1) * Math.PI) / 180
+  const a =
+    Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+    Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2)
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return R * c
+}
+
+// 使用我的位置
+function useMyLocation() {
+  if (!allSpots.value.length) {
+    uni.showToast({ title: '暂无可用景点', icon: 'none' })
+    return
+  }
+
+  uni.showLoading({ title: '定位中' })
+  uni.getLocation({
+    type: 'wgs84',
+    success: (res) => {
+      uni.hideLoading()
+      const { latitude, longitude } = res
+
+      // 找到最近的景点
+      let nearestSpot: InternalSpotItem | null = null
+      let minDistance = Infinity
+
+      for (const spot of allSpots.value) {
+        const distance = haversineDistance(latitude, longitude, spot.lat, spot.lon)
+        if (distance < minDistance) {
+          minDistance = distance
+          nearestSpot = spot
+        }
+      }
+
+      if (nearestSpot) {
+        selectSpot(nearestSpot)
+      } else {
+        uni.showToast({ title: '未找到附近景点', icon: 'none' })
+      }
+    },
+    fail: () => {
+      uni.hideLoading()
+      uni.showToast({ title: '定位失败，请检查权限', icon: 'none' })
+    },
+  })
+}
+
 function pickLetter(letter: string) {
   if (keyword.value) return
   if (!availableLetters.value.includes(letter) && letter !== 'history') return
@@ -134,12 +188,51 @@ onLoad((options) => {
 
 onMounted(() => {
   loadSpots()
+
+  // 监听从附近页面回传的数据
+  uni.$on('selectFacilityAsPoint', handleFacilitySelected)
 })
+
+onBeforeUnmount(() => {
+  uni.$off('selectFacilityAsPoint', handleFacilitySelected)
+})
+
+// 跳转到附近设施页面（内部模式）
+function goNearbyFacilities() {
+  uni.navigateTo({
+    url: `/pages/discovery/nearby?mode=internal&spotName=${encodeURIComponent(selectedSpotName.value)}`
+  })
+}
+
+// 处理从附近页面选择的设施
+function handleFacilitySelected(data: { id: number; name: string; roadNodeId: number; lat?: number; lon?: number }) {
+  // 直接设置数据，不调用 selectSpot（避免重复 navigateBack）
+  const eventData = {
+    id: data.roadNodeId,
+    name: data.name,
+    lat: data.lat || 0,
+    lon: data.lon || 0,
+    role: role.value,
+    index: index.value,
+  }
+
+  uni.$emit('spotSelected', eventData)
+  uni.setStorageSync('pendingSpotSelection', eventData)
+
+  // 延迟返回，等 nearby.vue 的 navigateBack 完成
+  setTimeout(() => {
+    uni.navigateBack()
+  }, 100)
+}
 </script>
 
 <template>
   <view class="page">
     <view class="nav-bar">
+      <view class="nav-left" @click="goNearbyFacilities">
+        <image class="nav-left-icon" src="/static/icons/location.svg" mode="aspectFit" />
+        <text class="nav-left-text">附近设施</text>
+      </view>
       <text class="nav-title">选择地点</text>
       <view class="nav-close" @click="closePage">
         <text class="nav-close-icon">×</text>
@@ -156,6 +249,10 @@ onMounted(() => {
           placeholder-class="search-placeholder"
           confirm-type="search"
         />
+        <view class="location-btn" @click="useMyLocation">
+          <text class="location-icon">◎</text>
+          <text class="location-text">我的位置</text>
+        </view>
       </view>
     </view>
 
@@ -302,6 +399,30 @@ onMounted(() => {
   justify-content: center;
 }
 
+.nav-left {
+  position: absolute;
+  left: 28rpx;
+  top: calc(var(--status-bar-height) + 18rpx);
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 16rpx;
+  background: var(--app-primary-soft);
+  border: 2rpx solid var(--app-primary);
+}
+
+.nav-left-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.nav-left-text {
+  font-size: 24rpx;
+  color: var(--app-primary);
+  font-weight: 600;
+}
+
 .nav-close-icon {
   font-size: 44rpx;
   line-height: 1;
@@ -338,6 +459,26 @@ onMounted(() => {
 
 .search-placeholder {
   color: var(--app-text-soft);
+}
+
+.location-btn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding-left: 16rpx;
+  border-left: 1rpx solid var(--app-border);
+}
+
+.location-icon {
+  font-size: 32rpx;
+  color: var(--app-primary);
+  position: relative;
+  top: -2rpx;
+}
+
+.location-text {
+  font-size: 26rpx;
+  color: var(--app-primary);
 }
 
 .scroll-area {

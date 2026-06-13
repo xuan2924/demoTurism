@@ -1022,6 +1022,21 @@ function initLeafletMap() {
   }
 }
 
+// 强制刷新当前景点的地图（用于从景点选择页返回时，即使名称相同也刷新）
+function refreshCurrentSpotMap() {
+  if (!leafletMap) return
+  const name = selectedSpotName.value || uni.getStorageSync('selectedSpot') || ''
+  if (name) {
+    if (selectedSpotName.value !== name) {
+      selectedSpotName.value = name
+    } else {
+      // 名称相同，手动触发刷新（watch 不会触发）
+      osmLayer = null
+      loadSpotOsm(name)
+    }
+  }
+}
+
 function tryRegisterListener() {
   if (isListenerRegistered) return
   uni.$on('spotSelected', handleSpotSelected)
@@ -1304,6 +1319,8 @@ onMounted(() => {
 
   // 监听从附近页面传来的导航事件
   uni.$on('navigateToFacility', handleNavigateToFacility)
+  // 监听景点选择页的变更（包括重复选择同一景点）
+  uni.$on('spotChanged', refreshCurrentSpotMap)
 })
 
 onBeforeUnmount(() => {
@@ -1319,6 +1336,7 @@ onBeforeUnmount(() => {
 
   // 移除附近页面导航事件监听
   uni.$off('navigateToFacility', handleNavigateToFacility)
+  uni.$off('spotChanged', refreshCurrentSpotMap)
 
   if (leafletMap) {
     leafletMap.off('zoomend', rerenderMapOverlays)
